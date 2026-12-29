@@ -18,7 +18,7 @@ import {
 	type Rail,
 	type Widget,
 } from "../core/store";
-import "./catalogues";
+import "./texts";
 import { moving, without } from "./logic/drag";
 import { navOf } from "../core/profiles";
 import { overlap, type Box } from "../core/layout/box";

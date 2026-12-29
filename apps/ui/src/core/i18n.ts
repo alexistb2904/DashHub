@@ -3,7 +3,7 @@ import { lang } from "./lang.ts";
 
 // English (the fallback) and French ship in the main bundle. Every other language is its own chunk, fetched only by
 // the screens that use it, so a Nest Hub doesn't download and parse fifteen languages.
-// Only the texts a screen shows are here: the pages with the editor add the others with editor/catalogues.ts.
+// Only the texts a screen shows are here: the pages with the editor add the others with editor/texts.ts.
 const eager = import.meta.glob<Record<string, string>>("../i18n/{en,fr}/{hub,windows}.json", { eager: true, import: "default" });
 const lazy = import.meta.glob<Record<string, string>>(["../i18n/*/{hub,windows}.json", "!../i18n/{en,fr}/*.json"], { import: "default" });
 

@@ -6,7 +6,7 @@ import test from "node:test";
 const REPO = resolve(import.meta.dirname, "../../../..");
 const SRC = join(REPO, "apps/ui/src");
 const EN = join(SRC, "i18n/en");
-// The two catalogues core/i18n.ts loads by itself. The others come with editor/catalogues.ts, which a screen never loads.
+// The two catalogues core/i18n.ts loads by itself. The others come with editor/texts.ts, which a screen never loads.
 const ON_SCREENS = ["hub", "windows"];
 const elsewhere = readdirSync(EN).map((f) => f.replace(".json", "")).filter((ns) => !ON_SCREENS.includes(ns));
 const known = new Set(ON_SCREENS.flatMap((ns) => Object.keys(JSON.parse(readFileSync(join(EN, `${ns}.json`), "utf8")))));
