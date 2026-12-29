@@ -7,7 +7,8 @@ from pathlib import Path
 
 import aiohttp
 
-from dashhub import i18n, keyart
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, field
 
 LOCALES = Path(__file__).parent / "locales"
@@ -141,7 +142,7 @@ def _up_source(path):
 
 
 async def upower():
-    from dashhub import dbus
+    from dashhub.platform.linux import dbus
 
     out = []
     for path in (await dbus.call(UPOWER, "/org/freedesktop/UPower", UPOWER, "EnumerateDevices", system=True))[0]:
@@ -238,7 +239,7 @@ class Battery(Plugin):
     async def poll(self):
         if sys.platform == "darwin":
             import psutil
-            from dashhub.macos import hardware as machardware
+            from dashhub.platform.macos import hardware as machardware
             found = await asyncio.to_thread(machardware.bluetooth)
             # Prefer the OS controller API. The existing HID path is only a fallback.
             try:

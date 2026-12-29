@@ -14,8 +14,8 @@ sys.path[:0] = [str(HERE), str(HERE.parents[1] / "plugins")]
 from aiohttp import web  # noqa: E402
 
 from activity import context, plugin as activity, sessions, store  # noqa: E402
-from dashhub.activity_native import IdleSample  # noqa: E402
-from dashhub.focus import Window  # noqa: E402
+from dashhub.platform.activity_native import IdleSample  # noqa: E402
+from dashhub.platform.focus import Window  # noqa: E402
 
 FOLDER = HERE.parents[1] / "plugins" / "activity"
 MIDNIGHT = dt.datetime(2025, 11, 19).timestamp()
@@ -352,7 +352,7 @@ class DayTests(unittest.IsolatedAsyncioTestCase):
                   {"name": "Blender 5.1", "process": "blender-launcher.exe"}, {"name": "Discord", "process": "Update.exe"}]
         desk.host.set_config = AsyncMock()
         request = SimpleNamespace(app={})
-        with patch.object(desk.extension, "screen_access", lambda req: "admin"), patch("dashhub.apps.running_apps", lambda: []), \
+        with patch.object(desk.extension, "screen_access", lambda req: "admin"), patch("dashhub.platform.apps.running_apps", lambda: []), \
                 patch("dashhub.routes.base._installed", AsyncMock(return_value=listed)):
             import json
             options = {o["value"]: o["label"] for o in json.loads((await desk.extension._exclusions(request)).text)}

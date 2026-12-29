@@ -6,7 +6,7 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field, preset
 
 TOKEN_ID = re.compile(r"[^\s=!@]+@[^\s=!@]+![A-Za-z][A-Za-z0-9._-]*")

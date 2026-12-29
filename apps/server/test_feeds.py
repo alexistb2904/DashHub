@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
-from dashhub import deck  # noqa: E402
+from dashhub.dashboard import deck  # noqa: E402
 from dashhub.builtin.feeds import Feeds, extract, fill, script, shape  # noqa: E402
 
 RELEASES = [

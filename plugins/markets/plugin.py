@@ -5,7 +5,8 @@ import time
 import aiohttp
 from aiohttp import web
 
-from dashhub import i18n, keyart
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, field, preset
 
 COINGECKO = "https://api.coingecko.com/api/v3"

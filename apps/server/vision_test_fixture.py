@@ -1,7 +1,7 @@
 import tempfile
 from pathlib import Path
 
-from dashhub import vision_packs as packs
+from dashhub.screen_vision import packs as packs
 
 
 def seed_signed_pack(data, assets):

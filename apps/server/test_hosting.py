@@ -25,11 +25,12 @@ from aiohttp import web
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
-from dashhub import devices, permissions, pki  # noqa: E402
-from dashhub.admin_auth import AdminAuth, Limits, network_allowed  # noqa: E402
-from dashhub.link_client import LinkClient, parse_link  # noqa: E402
-from dashhub.link_server import LinkHub, clean_catalog  # noqa: E402
-from dashhub.profiles import FORMAT, VERSION  # noqa: E402
+from dashhub.displays import devices
+from dashhub.hosting import permissions, pki  # noqa: E402
+from dashhub.hosting.admin_auth import AdminAuth, Limits, network_allowed  # noqa: E402
+from dashhub.hosting.link_client import LinkClient, parse_link  # noqa: E402
+from dashhub.hosting.link_server import LinkHub, clean_catalog  # noqa: E402
+from dashhub.dashboard.profiles import FORMAT, VERSION  # noqa: E402
 
 
 def test_permissions():
@@ -53,7 +54,7 @@ def test_permissions():
 
 
 def test_aim():
-    from dashhub.host import Host
+    from dashhub.extensions.host import Host
 
     bound = lambda: permissions.MACHINE_PLUGINS  # noqa: E731
     same = lambda pid, target, device: (target, target, False)  # noqa: E731
@@ -74,7 +75,7 @@ def test_aim():
         finally:
             devices.aim.reset(token)
 
-    from dashhub.host import Aimed
+    from dashhub.extensions.host import Aimed
     mute = {"type": "button", "actions": [{"do": "windows.mute"}]}
     remote = ({"active": "pc-0000000b.state.windows.muted"}, None)
     host = SimpleNamespace(me="server", hub=object(), state={"system": {"cpu": 5}, "pc-0000000b": {"online": False, "name": "Fixe", "state": {}}},
@@ -88,7 +89,7 @@ def test_aim():
     assert seen.blocked(mute) is None and seen.state["system"] == {"cpu": 70} and seen.state["windows"]["muted"]
     assert seen.actions.get("windows.mute") is remote and seen.actions.get("flow.page") is None
 
-    from dashhub import deck
+    from dashhub.dashboard import deck
     page = {"id": "p", "machine": "profile", "widgets": [{"id": "w"}]}
     piloted = {"tab": "0000000c", "wall": "server"}
     hub = SimpleNamespace(partners=SimpleNamespace(get=piloted.get), clients={"0000000d": {}, "0000000e": {}})
@@ -116,10 +117,11 @@ def test_aim():
 
 
 def test_relayed_extensions():
-    from dashhub import i18n, market
+    from dashhub.core import i18n
+    from dashhub.extensions import market
     from dashhub.builtin.timers import Timers
-    from dashhub.host import Host
-    from dashhub.paths import USER_PLUGINS
+    from dashhub.extensions.host import Host
+    from dashhub.core.paths import USER_PLUGINS
     from dashhub.web import _relayed_reply
 
     def ext(pid, version=None):
@@ -361,7 +363,7 @@ async def test_client_checks():
 
 
 def test_pages_after_link(folder):
-    import dashhub.link_client as link_client
+    import dashhub.hosting.link_client as link_client
 
     class Host:
         mirror, actions = None, {}
@@ -497,8 +499,8 @@ def test_copy_pages():
 
 
 def test_kept_pages_and_pc_actions(folder):
-    from dashhub import deck as deck_module
-    from dashhub.link_server import _pc_actions
+    from dashhub.dashboard import deck as deck_module
+    from dashhub.hosting.link_server import _pc_actions
     from dashhub.routes import onboarding
 
     keep, deck_module.BACKUP = deck_module.BACKUP, folder / "deck.backup.json"
@@ -1324,7 +1326,7 @@ async def test_server_automations_from_pc():
 
 
 def test_catalogue_from_another_pc():
-    from dashhub.link_server import RemotePC
+    from dashhub.hosting.link_server import RemotePC
 
     odd = [{"key": "a", "choices": [1, [], ["x", "X"]]}, {"key": "b", "choices": 5, "fields": 5}]
     catalog = clean_catalog([{"id": "media.play", "label": "Play", "fields": odd}, {"id": "keyboard.text", "label": "Type"}])
@@ -1349,7 +1351,7 @@ async def test_server_extensions():
     from types import MethodType
 
     from dashhub.api import Plugin, field
-    from dashhub.host import Host
+    from dashhub.extensions.host import Host
 
     class Tool(Plugin):
         id, name = "tool", "Tool"

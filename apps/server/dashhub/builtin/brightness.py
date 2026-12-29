@@ -9,7 +9,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from .. import xdg
+from ..platform import xdg
 from ..api import Plugin, action, button, control, field, slider
 
 INPUT_DISPLAY = field("display", "core.brightness_display", kind="remote", url="/p/brightness/input-displays")
@@ -148,7 +148,7 @@ def mac_displays(target=None, value=0, relative=False, panel=None, external=None
 def mac_external(others, target, value, relative, external=None):
     """Screens Apple's control does not drive: over DDC on Apple silicon, else through the Homebrew brightness tool."""
     if external is None:
-        from ..macos.ddc import screens as external
+        from ..platform.macos.ddc import screens as external
     externals = [o for o in others if not o[2]]
     external.recount(len(externals))
     levels = external.levels() if externals else []

@@ -13,7 +13,8 @@ from xml.parsers import expat
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform import xdg
 from dashhub.api import Plugin, action, button, field
 
 clock = time.time

@@ -13,10 +13,13 @@ from urllib.parse import urlencode
 
 from aiohttp import web
 
-from .. import deck, devices, fonts, i18n, photos, profiles, themes, widget_code
+from ..dashboard import deck, profiles, themes, widget_code
+from ..displays import devices
+from ..media import fonts, photos
+from ..core import i18n
 from ..builtin.sound import SOUNDS, wav
-from ..paths import ICONS, raw_settings
-from ..apps import app_icon, browse_program, process_for, process_list, running_apps
+from ..core.paths import ICONS, raw_settings
+from ..platform.apps import app_icon, browse_program, process_for, process_list, running_apps
 from .base import LOCAL, ICON_TYPES, _host, _installed
 from .device_names import address_label, known_names
 

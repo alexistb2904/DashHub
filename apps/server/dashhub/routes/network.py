@@ -2,9 +2,9 @@ import asyncio
 
 from aiohttp import web
 
-from .. import i18n
-from ..cast import CastKeeper, discover, reachable
-from ..paths import free_port, hub_url, local_ip, offered, page_url, port_free
+from ..core import i18n
+from ..displays.cast import CastKeeper, discover, reachable
+from ..core.paths import free_port, hub_url, local_ip, offered, page_url, port_free
 from .base import access, device_address
 from .preferences import _interfaces, set_casting
 

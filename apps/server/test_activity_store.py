@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from dashhub.storage import Storage
+from dashhub.core.storage import Storage
 
 module_path = Path(__file__).resolve().parents[2] / "plugins/activity/store.py"
 spec = importlib.util.spec_from_file_location("test_activity_store_module", module_path)
@@ -211,7 +211,7 @@ class ActivityStoreTests(unittest.IsolatedAsyncioTestCase):
         storage = Storage(path, None)
         store = ActivityStore(storage, tz=dt.timezone.utc)
         try:
-            with patch("dashhub.storage.LIMIT", 768 * 1024):
+            with patch("dashhub.core.storage.LIMIT", 768 * 1024):
                 await store.start()
             for group in range(12):
                 samples = []

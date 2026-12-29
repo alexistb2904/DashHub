@@ -19,8 +19,9 @@ from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import padding, rsa  # noqa: E402
 from cryptography.hazmat.primitives.hashes import SHA256  # noqa: E402
 
-from dashhub import chatgpt, deck, dictation  # noqa: E402
-from dashhub.assistant import PROVIDERS, Assistant, address  # noqa: E402
+from dashhub.ai import chatgpt, dictation
+from dashhub.dashboard import deck  # noqa: E402
+from dashhub.ai.assistant import PROVIDERS, Assistant, address  # noqa: E402
 from dashhub.routes.assistant import routes  # noqa: E402
 
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)

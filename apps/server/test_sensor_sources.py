@@ -14,8 +14,8 @@ from aiohttp import web
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins"))
 
 from dashhub.builtin import power
-from dashhub.usage import Usage
-from dashhub.windows import sensor_exports
+from dashhub.extensions.usage import Usage
+from dashhub.platform.windows import sensor_exports
 from sensors import plugin
 
 
@@ -61,7 +61,7 @@ def windows():
     assert sorted((row["value"], row["unit"]) for row in result.values()) == [(0, "rpm"), (49.5, "°C"), (63.5, "°C")]
     assert all(row["source"] == "OpenHardwareMonitor" for row in result.values())
     if sys.platform == "win32":
-        from dashhub.windows import wmi
+        from dashhub.platform.windows import wmi
         power.HardwareMonitor().sample()
         wmi.pythoncom.CoInitialize()
         assert [wmi.get(s, "Caption")[:9] for s in wmi.rows("root\\cimv2:Win32_OperatingSystem")] == ["Microsoft"]

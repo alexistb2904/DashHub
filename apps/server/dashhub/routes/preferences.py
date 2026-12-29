@@ -9,13 +9,14 @@ import time
 import aiohttp
 from aiohttp import web
 
-from ..android import SCREEN_PREFIX
-from .. import devices, display_failover, feedback, i18n, whatsnew
-from ..cast import SHOW, CastKeeper, cast_url, find
-from ..deck import BARS, SAVERS, SIDES
-from ..market import app_version
-from ..updates import ACTIONS
-from ..paths import KEYBOARDS, LOG, hub_url, locate, offered, port_free, raw_settings, save_settings, up_addresses
+from ..mobile.android import SCREEN_PREFIX
+from ..displays import devices, display_failover
+from ..core import feedback, i18n, whatsnew
+from ..displays.cast import SHOW, CastKeeper, cast_url, find
+from ..dashboard.deck import BARS, SAVERS, SIDES
+from ..extensions.market import app_version
+from ..core.updates import ACTIONS
+from ..core.paths import KEYBOARDS, LOG, hub_url, locate, offered, port_free, raw_settings, save_settings, up_addresses
 from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, shared_address, device_address, claim_of, settle_claim, _host, _announce
 from .device_names import known_names
 

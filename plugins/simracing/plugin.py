@@ -12,7 +12,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from dashhub import tiles
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, field, preset
 
 from . import keys, parts

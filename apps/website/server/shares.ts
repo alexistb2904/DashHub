@@ -28,7 +28,7 @@ export type Theme = {
 };
 export type Widget = { dashhub_widget: 1; name: string; widget: { type: string; [key: string]: unknown }; needs?: string[] };
 export type Flags = { html: boolean; runs: string[]; risky: string[]; addresses?: string[] };
-// Same pattern as apps/server/dashhub/widget_code.py: the addresses a widget names, listed before anyone adds it.
+// Same pattern as apps/server/dashhub/dashboard/widget_code.py: the addresses a widget names, listed before anyone adds it.
 const ADDRESS = /(?:\b(?:https?|wss?):)?\/\/[^\s"'`<>()\\]{3,300}/gi;
 export type Kind = "theme" | "widget";
 
@@ -223,7 +223,7 @@ export function readTheme(raw: unknown): Theme | string {
 	return look;
 }
 
-// Copied from apps/server/dashhub/profiles.py: the actions that reach outside the deck.
+// Copied from apps/server/dashhub/dashboard/profiles.py: the actions that reach outside the deck.
 const RISKY_ENDS = [".command", ".open", ".app", ".power", ".lock", ".sleep", ".close_window", ".recycle"];
 const RISKY = new Set([
 	...["keyboard.text", "keyboard.hotkey", "network.wake", "api.run", "api.refresh", "youtube.chat"],

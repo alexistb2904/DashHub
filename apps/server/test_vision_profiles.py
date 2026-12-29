@@ -9,9 +9,9 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
 from dashhub.api import Plugin
-from dashhub.vision import validate_regions
-from dashhub.vision_aspect import aspect_matches
-from dashhub.vision_profiles import VisionProfiles, aspect_key, profiles_for, slot_spec
+from dashhub.screen_vision.service import validate_regions
+from dashhub.screen_vision.aspect import aspect_matches
+from dashhub.screen_vision.profiles import VisionProfiles, aspect_key, profiles_for, slot_spec
 from dashhub.routes.vision_profiles import routes
 from dashhub.routes.base import guard
 
@@ -114,7 +114,7 @@ class VisionProfilesTests(unittest.IsolatedAsyncioTestCase):
     async def test_automatic_aspect_reuse_and_changed_resolution(self):
         await self.profiles.save(self.plugin, 1, {"score": REGION})
         await self.profiles.save(self.plugin, 1, {"score": REGION}, "16:9")
-        with patch("dashhub.vision_profiles.probe_monitors",
+        with patch("dashhub.screen_vision.profiles.probe_monitors",
                    return_value=[{"monitor": 1, "width": 1280, "height": 720}]) as probe:
             self.plugin.config["vision_capture"] = False
             with self.assertRaises(PermissionError):

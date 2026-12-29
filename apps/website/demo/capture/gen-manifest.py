@@ -17,7 +17,7 @@ if sys.platform != "win32":
     from unittest.mock import MagicMock
 
     WINDOWS_ONLY = {"winsdk", "win32api", "win32con", "win32gui", "win32process", "win32ui", "win32pdh", "win32clipboard", "win32com",
-                    "pywintypes", "pycaw", "comtypes", "winreg", "dashhub.windows.sound"}
+                    "pywintypes", "pycaw", "comtypes", "winreg", "dashhub.platform.windows.sound"}
 
     class StandIn(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         def find_spec(self, name, path=None, target=None):
@@ -43,10 +43,11 @@ if sys.platform != "win32":
     winreg.OpenKey.side_effect = winreg.QueryValueEx.side_effect = OSError
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp(prefix="dashhub-promo-")
 sys.path.insert(0, str(ROOT / "apps" / "server"))
-from dashhub import catalogue, i18n  # noqa: E402
-from dashhub.host import Host  # noqa: E402
-from dashhub.link_client import LinkClient  # noqa: E402
-from dashhub.paths import DEFAULTS  # noqa: E402
+from dashhub.dashboard import catalogue
+from dashhub.core import i18n  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.hosting.link_client import LinkClient  # noqa: E402
+from dashhub.core.paths import DEFAULTS  # noqa: E402
 
 i18n.set_language("en")
 host = Host({})

@@ -7,7 +7,7 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field, player, read_capped
 
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)

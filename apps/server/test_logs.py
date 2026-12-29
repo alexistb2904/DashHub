@@ -11,7 +11,7 @@ from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
 from dashhub import __main__ as main  # noqa: E402
-from dashhub.paths import LOG  # noqa: E402
+from dashhub.core.paths import LOG  # noqa: E402
 from dashhub.routes.preferences import clear_logs, get_logs  # noqa: E402
 
 

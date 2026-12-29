@@ -11,9 +11,9 @@ sys.path.insert(0, str(HERE))
 
 from aiohttp import web  # noqa: E402
 
-from dashhub import devices, screens  # noqa: E402
+from dashhub.displays import devices, screens  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
-from dashhub.host import Host as RealHost  # noqa: E402
+from dashhub.extensions.host import Host as RealHost  # noqa: E402
 from dashhub.web import screen_report  # noqa: E402
 
 flow = Flow.__new__(Flow)
@@ -22,7 +22,7 @@ assert flow.prev_page() == {"client": [{"do": "flow.page", "page": "prev"}]}
 assert flow.profile_on("game") == {"client": [{"do": "flow.profile", "profile": "game", "on": True}]}
 assert flow.profile_off("game") == {"client": [{"do": "flow.profile", "profile": "game", "on": False}]}
 
-from dashhub import themes  # noqa: E402
+from dashhub.dashboard import themes  # noqa: E402
 
 assert len(themes.BUILTIN) >= 4 and all(t["dashhub_theme"] == 1 and t["dark"] and t["light"] for t in themes.BUILTIN)
 mine = {"dashhub_theme": 1, "id": "arcade-night-432197", "name": "Arcade", "accent": "#ff3366"}

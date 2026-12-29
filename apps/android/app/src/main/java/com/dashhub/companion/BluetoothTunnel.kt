@@ -36,7 +36,7 @@ import javax.crypto.spec.SecretKeySpec
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
-// The protocol: apps/server/dashhub/tunnel.py speaks the other side of it.
+// The protocol: apps/server/dashhub/mobile/tunnel.py speaks the other side of it.
 
 internal const val DEVICE_LINK = 'D'
 internal const val TICKET_LINK = 'T'

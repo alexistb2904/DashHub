@@ -18,10 +18,10 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field, preset
 
-from dashhub.mqtt import MqttClient
+from dashhub.toolkit.mqtt import MqttClient
 
 SLOTS = (1, 2, 3)
 LABELS = {1: "printers.printer_1", 2: "printers.printer_2", 3: "printers.printer_3"}

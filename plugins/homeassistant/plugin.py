@@ -10,7 +10,8 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, tiles
+from dashhub.stream_deck import keyart
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, button, control, field, player, preset, read_capped, slider
 
 MODES = [["toggle", "homeassistant.toggle"], ["on", "homeassistant.turn_on"], ["off", "homeassistant.turn_off"]]

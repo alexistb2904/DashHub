@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock
 
 from PIL import Image, ImageDraw
 
-from dashhub.automations import Automations
+from dashhub.automation.automations import Automations
 from dashhub.routes.vision import _store_reference
-from dashhub import vision_studio as studio
+from dashhub.screen_vision import studio as studio
 
 
 def spec(kind="gauge", color=(255, 0, 0)):

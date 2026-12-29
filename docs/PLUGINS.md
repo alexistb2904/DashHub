@@ -418,7 +418,7 @@ DashHub is in English and French. English is the default; the user can pick Fren
 
 `python apps/server/test_i18n.py` checks every plugin in `plugins/`: each language has the same keys as English (plugins shipped with DashHub are fully translated), every `t("…")` points to an existing key, and no key is unused. Run it before you open a pull request.
 
-To add a language to the whole of DashHub, declare it in `LANGUAGES` (`apps/server/dashhub/i18n.py`), then add `apps/server/dashhub/locales/<language>.json`, a `apps/ui/src/i18n/<language>/` folder (one file per area, as in `en/`) and a `locales/<language>.json` for every plugin.
+To add a language to the whole of DashHub, declare it in `LANGUAGES` (`apps/server/dashhub/core/i18n.py`), then add `apps/server/dashhub/locales/<language>.json`, a `apps/ui/src/i18n/<language>/` folder (one file per area, as in `en/`) and a `locales/<language>.json` for every plugin.
 
 ## Platform-specific plugins
 

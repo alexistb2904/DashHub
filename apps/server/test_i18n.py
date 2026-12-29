@@ -10,8 +10,8 @@ SOURCE = "en"
 # The experimental companion ships a smaller set of desktop translations; others use the English fallback.
 PARTIAL_WEB = {"android"}
 sys.path.insert(0, str(ROOT / "apps" / "server"))
-from dashhub.i18n import LANGUAGES  # noqa: E402
-from dashhub.paths import FOLDERS  # noqa: E402
+from dashhub.core.i18n import LANGUAGES  # noqa: E402
+from dashhub.core.paths import FOLDERS  # noqa: E402
 
 OTHERS = tuple(code for code in LANGUAGES if code != SOURCE)
 

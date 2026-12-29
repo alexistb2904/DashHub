@@ -8,7 +8,9 @@ import time
 
 from aiohttp import web
 
-from dashhub import apps, devices, tiles, xdg
+from dashhub.platform import apps, xdg
+from dashhub.displays import devices
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, control, field, slider
 
 from . import picker

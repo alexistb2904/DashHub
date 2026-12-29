@@ -21,7 +21,8 @@ spec = importlib.util.spec_from_file_location("ha_plugin", HERE / "plugin.py")
 ha = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ha)
 
-from dashhub import logic, pki  # noqa: E402
+from dashhub.core import logic
+from dashhub.hosting import pki  # noqa: E402
 
 TOKEN = "secret-long-lived-token"
 # Use a long fixture so a feed timestamp cannot accidentally contain it.

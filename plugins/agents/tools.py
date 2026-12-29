@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-from dashhub import i18n
+from dashhub.core import i18n
 
 from . import edits
 

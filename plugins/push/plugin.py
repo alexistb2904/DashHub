@@ -18,9 +18,9 @@ import secrets
 import time
 from collections import deque
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field
-from dashhub.paths import DATA, write_json
+from dashhub.core.paths import DATA, write_json
 
 KEY = re.compile(r"[A-Za-z0-9_-]{1,64}")
 MAX_KEYS = 200

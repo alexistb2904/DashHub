@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import widget_code  # noqa: E402
+from dashhub.dashboard import widget_code  # noqa: E402
 from dashhub.api import Plugin, action, field  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
 

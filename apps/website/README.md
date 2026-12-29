@@ -63,7 +63,7 @@ docker run -p 3000:3000 --env-file apps/website/.env dashhub-market
 | `BREAKS_URL` | no | Where the list of breaking API changes is read from |
 | `PORT` | no | 3000 in the image |
 
-The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET` setting (`apps/server/dashhub/market.py`). Its default must match `PUBLIC_URL`.
+The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET` setting (`apps/server/dashhub/extensions/market.py`). Its default must match `PUBLIC_URL`.
 
 ## Roles
 

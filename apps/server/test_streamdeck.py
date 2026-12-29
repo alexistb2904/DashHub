@@ -14,8 +14,11 @@ sys.path.insert(0, str(HERE))
 
 from PIL import Image  # noqa: E402
 
-from dashhub import catalogue, deck, i18n, keyart, keypanel, keytheme, starters, streamdeck, windows  # noqa: E402
-from dashhub.host import PIN_TRIES, Host  # noqa: E402
+from dashhub.dashboard import catalogue, deck, starters
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart, keypanel, keytheme, streamdeck
+from dashhub.platform import windows  # noqa: E402
+from dashhub.extensions.host import PIN_TRIES, Host  # noqa: E402
 
 keyart.pillow()
 assert len(keyart.icons()) > 150 and all(keyart.outline(d) for d in keyart.icons().values()), "every icon has a shape to fill"

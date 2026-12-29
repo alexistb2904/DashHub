@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock, Mock, patch
 from aiohttp import web
 from aiohttp.test_utils import make_mocked_request
 
-from dashhub import paths
-from dashhub.companion import clean_screen
-from dashhub.display_failover import READY_MARKER, READY_PATH, origin
+from dashhub.core import paths
+from dashhub.mobile.companion import clean_screen
+from dashhub.displays.display_failover import READY_MARKER, READY_PATH, origin
 from dashhub.routes.base import guard
 from dashhub.routes.preferences import _casts, put_settings
 from dashhub.web import display_ready, manifest

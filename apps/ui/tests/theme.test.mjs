@@ -63,7 +63,7 @@ assert.equal(pickAccent(pixels([128, 128, 128])), undefined, "a grey picture giv
 assert.equal(pickAccent([...pixels([30, 90, 220], 40), ...pixels([20, 20, 20], 24)]), "#1e5adc");
 assert.equal(pickAccent(pixels([250, 120, 30], 4)), "#fa781e");
 
-const builtin = JSON.parse(readFileSync(new URL("../../server/dashhub/themes.json", import.meta.url), "utf8"));
+const builtin = JSON.parse(readFileSync(new URL("../../server/dashhub/assets/themes.json", import.meta.url), "utf8"));
 assert.ok(builtin.length >= 4);
 for (const raw of builtin) {
 	const l = readLook(raw);

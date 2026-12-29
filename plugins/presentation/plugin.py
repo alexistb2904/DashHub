@@ -3,7 +3,7 @@ import math
 import sys
 import time
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 from dashhub.builtin.inputs import winput
 

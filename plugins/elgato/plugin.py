@@ -7,7 +7,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.api import Plugin, action, button, control, field, slider
-from dashhub.interfaces import interface_of, networks, refresh_allowed
+from dashhub.platform.interfaces import interface_of, networks, refresh_allowed
 
 PORT = 9123
 SERVICE = "_elg._tcp.local."

@@ -204,13 +204,13 @@ class Sight:
         return picture.resize((WIDE, HIGH), Image.BOX, box=(x, y, WIDE - x, HIGH - y)) if x or y else picture
 
     def _open(self):
-        from dashhub.vision_display import DisplayCapture
+        from dashhub.screen_vision.display import DisplayCapture
 
         self.display = self.display or DisplayCapture()
         return self.display
 
     def _monitors(self):
-        from dashhub.vision_display import monitor_metadata
+        from dashhub.screen_vision.display import monitor_metadata
 
         display = self._open()
         display.select(1)

@@ -11,9 +11,9 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field, preset
-from dashhub.paths import DATA, write_json
+from dashhub.core.paths import DATA, write_json
 
 LOL_URL = "https://127.0.0.1:2999/liveclientdata/allgamedata"
 MAX_BODY = 1 << 20

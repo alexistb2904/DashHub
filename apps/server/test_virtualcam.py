@@ -6,7 +6,7 @@ import sys
 
 from PIL import Image
 
-from dashhub import virtualcam
+from dashhub.toolkit import virtualcam
 
 WIDE, HIGH = 64, 32
 RED = (63, 102, 240)

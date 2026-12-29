@@ -7,7 +7,7 @@ from uuid import UUID
 import pythoncom
 from pywintypes import com_error
 
-from ..windows import wmi
+from ..platform.windows import wmi
 from .brightness import percentage
 
 

@@ -9,7 +9,9 @@ from datetime import datetime
 import aiohttp
 from aiohttp import web
 
-from dashhub import i18n, keyart, setup_page
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
+from dashhub.toolkit import setup_page
 from dashhub.api import Plugin, action, button, field, preset
 
 API = "https://api.twitch.tv/helix"

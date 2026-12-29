@@ -12,8 +12,8 @@ if sys.platform != "darwin":
     print("loopback: skipped on this platform")
     raise SystemExit(0)
 
-from dashhub.macos import activity, coreaudio as ca, player
-from dashhub.pc import sensors
+from dashhub.platform.macos import activity, coreaudio as ca, player
+from dashhub.platform.pc import sensors
 
 loopback = next((d for d in ca.devices() if "blackhole" in d["name"].lower() and d["output"] and d["input"]), None)
 if loopback is None:

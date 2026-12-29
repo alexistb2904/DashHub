@@ -4,7 +4,7 @@ import contextlib
 import io
 import time
 
-from dashhub.logic import resolve
+from dashhub.core.logic import resolve
 
 from . import effects
 

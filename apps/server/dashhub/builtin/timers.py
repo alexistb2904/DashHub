@@ -2,7 +2,7 @@ import asyncio
 import time
 
 from ..api import Plugin, action, field
-from ..deck import find
+from ..dashboard.deck import find
 
 KINDS = ("timer", "pomodoro")
 

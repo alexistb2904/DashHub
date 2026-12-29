@@ -7,8 +7,8 @@ from urllib.parse import urlencode, urlsplit
 
 from aiohttp import web
 
-from ..companion import TICKET_TTL, clean_screen, clean_settings, integer, with_screen
-from ..paths import page_url, save_settings
+from ..mobile.companion import TICKET_TTL, clean_screen, clean_settings, integer, with_screen
+from ..core.paths import page_url, save_settings
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}

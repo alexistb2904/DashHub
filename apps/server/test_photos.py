@@ -10,9 +10,10 @@ HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
-from dashhub import deck, photos  # noqa: E402
-from dashhub.mirror import Mirror  # noqa: E402
-from dashhub.paths import DATA, write_json  # noqa: E402
+from dashhub.dashboard import deck
+from dashhub.media import photos  # noqa: E402
+from dashhub.hosting.mirror import Mirror  # noqa: E402
+from dashhub.core.paths import DATA, write_json  # noqa: E402
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 40
 WEBP = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"y" * 40

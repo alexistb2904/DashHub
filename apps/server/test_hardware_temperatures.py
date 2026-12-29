@@ -9,8 +9,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from dashhub.builtin import system
-from dashhub.usage import Usage
-from dashhub.windows import gpu_temperature
+from dashhub.extensions.usage import Usage
+from dashhub.platform.windows import gpu_temperature
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins"))
 from hwinfo import plugin as hwinfo
@@ -179,7 +179,7 @@ asyncio.run(windows_gpus())
 
 
 async def monitor_priority():
-    from dashhub.windows import sensor_exports
+    from dashhub.platform.windows import sensor_exports
 
     sensor = SimpleNamespace(folder=None, sample=lambda: {"cpu_temp": 48.5})
     obj = object.__new__(system.System)

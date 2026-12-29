@@ -533,7 +533,7 @@ class ContextResolver:
         source = self.icon_sources.get(app_id)
         if source is None or not source[0]:
             return None
-        from dashhub.apps import app_icon
+        from dashhub.platform.apps import app_icon
 
         executable, process = source
         if sys.platform == "darwin" and ".app/Contents/MacOS/" in executable:

@@ -6,11 +6,14 @@ import sys
 
 from aiohttp import web
 
-from .. import deck, focus, i18n, starters, streamdeck
-from ..linux import deps as linuxdeps
-from ..apps import app_icon
-from ..mirror import filled
-from ..paths import PLUGINS, raw_settings
+from ..dashboard import deck, starters
+from ..platform import focus
+from ..core import i18n
+from ..stream_deck import streamdeck
+from ..platform.linux import deps as linuxdeps
+from ..platform.apps import app_icon
+from ..hosting.mirror import filled
+from ..core.paths import PLUGINS, raw_settings
 from .base import NO_CACHE, _host, _installed
 from .editor import _save_program_icon
 
@@ -43,7 +46,7 @@ async def _network_apps():
 def _steelseries_audio():
     if sys.platform != "win32":
         return False
-    from ..windows import sound
+    from ..platform.windows import sound
 
     try:
         names = [(name or "").lower() for _, name, _ in sound.devices(sound.EITHER)]
@@ -82,7 +85,7 @@ async def linux_install(_):
 
 @routes.get("/api/admin/macos/permissions")
 async def mac_permissions(_):
-    from ..macos import permissions as macpermissions
+    from ..platform.macos import permissions as macpermissions
     return web.json_response(await asyncio.to_thread(macpermissions.status), headers=NO_CACHE)
 
 
@@ -94,7 +97,7 @@ async def mac_permission_action(req):
     # a same-origin browser request as well before triggering OS dialogs.
     if req.headers.get("Origin") != f"http://{req.host}":
         raise web.HTTPForbidden()
-    from ..macos import permissions as macpermissions
+    from ..platform.macos import permissions as macpermissions
     try:
         body = await req.json()
         action = body.get("action")
@@ -128,7 +131,7 @@ async def _games(app):
 
 @routes.get("/api/admin/setup/apps")
 async def setup_apps(req):
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     host = _host(req)
     installed, network_apps, physical, games = await asyncio.gather(
@@ -209,7 +212,7 @@ async def _starter(req, landing="general", *, save_icons=False):
 
 
 def _context(req, installed):
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     return catalogue.Context(_host(req), installed, raw_settings()["apps"])
 
@@ -222,7 +225,7 @@ async def setup_programs(req):
 
 @routes.get("/api/admin/catalogue")
 async def get_catalogue(req):
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     installed, running, games = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names), _games(req.app))
     detected = set(running) | {focus.app_name(a.get("process") or a.get("name")) for a in installed}
@@ -272,7 +275,7 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
     """Turn on the extensions the templates use, build their pages, and add them to the deck or replace it.
     `build` only returns the pages and the profile, for the editor to add them itself.
     Each of the `packs` becomes a profile with its own pages. The first one is the default, and holds the templates of `ids`."""
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     if mode != "build":
         _this_pc_only(req)
@@ -335,7 +338,7 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
 
 @routes.post("/api/admin/catalogue/apply")
 async def apply_catalogue(req):
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     try:
         body = await req.json()
@@ -365,7 +368,7 @@ async def use_starter(req):
     landing = body.get("landing", "general") if isinstance(body, dict) else None
     template = body.get("template") if isinstance(body, dict) else None
     if kind == "template":
-        from .. import catalogue
+        from ..dashboard import catalogue
 
         template = catalogue.ALIASES.get(template, template) if isinstance(template, str) else None
         if template not in catalogue.BY_ID:

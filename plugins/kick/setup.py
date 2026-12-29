@@ -1,6 +1,6 @@
 import time
 
-from dashhub import setup_page as page
+from dashhub.toolkit import setup_page as page
 
 CONSOLE = "https://kick.com/settings/developer"
 TAILSCALE = "https://tailscale.com/download"

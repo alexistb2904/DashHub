@@ -9,10 +9,11 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import deck, photos, profiles, tiles  # noqa: E402
+from dashhub.dashboard import deck, profiles, tiles
+from dashhub.media import photos  # noqa: E402
 from dashhub.api import Plugin, action, field  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
-from dashhub.host import Host  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
 
 STACK = {"id": "s1", "type": "stack", "x": 0, "y": 0, "w": 4, "h": 4, "mode": "sparkles", "every": 0.5, "children": [
     {"id": "c1", "type": "button", "x": 9, "y": 9, "w": 2, "h": 2, "machine": "nowhere", "label": "Go",

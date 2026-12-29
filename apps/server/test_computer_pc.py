@@ -9,11 +9,12 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
-from dashhub import i18n, mqtt  # noqa: E402
-from dashhub.activity_native import IdleSample  # noqa: E402
+from dashhub.core import i18n
+from dashhub.toolkit import mqtt  # noqa: E402
+from dashhub.platform.activity_native import IdleSample  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
-from dashhub.pc import bridge, controls, sensors  # noqa: E402
-from dashhub.pc.integration import PcIntegration  # noqa: E402
+from dashhub.platform.pc import bridge, controls, sensors  # noqa: E402
+from dashhub.platform.pc.integration import PcIntegration  # noqa: E402
 
 i18n.set_language("en")
 
@@ -322,7 +323,7 @@ async def mixer():
     finally:
         controls.apps, controls.set_app_mute, controls.set_app_volume, controls.sys.platform = real
 
-    from dashhub.permissions import shared_state
+    from dashhub.hosting.permissions import shared_state
 
     assert shared_state({"windows": {"volume": 0.5, "mixer": [], "app_muted": {}, "apps": {}}}) == {"windows": {"volume": 0.5}}
     assert next(w for w in PcIntegration.widgets if w["type"] == "windows.mixer")["may"] == ["windows.app_volume", "windows.app_mute"]
@@ -351,7 +352,7 @@ def fake_playing(log):
 
 def windows_sound():
     """The default devices are kept until Windows says that one changed, and found again when a kept one no longer answers."""
-    from dashhub.windows import sound
+    from dashhub.platform.windows import sound
 
     kept, asked, real = sound.Sound(), [], sound.ask
     kept.enumerator = lambda: "devices"
@@ -396,7 +397,7 @@ SINK_INPUTS = [
 
 async def app_groups():
     """A group or the other apps move by the same step, through the real Windows and Linux paths, and never change mute."""
-    from dashhub import xdg
+    from dashhub.platform import xdg
 
     assert controls.spread({"a": 80, "b": 40}) == {"a": 0, "b": -40}
     assert controls.shifted({"a": 0, "b": -40}, 60) == {"a": 60, "b": 20}
@@ -484,7 +485,7 @@ async def app_groups():
     finally:
         controls.apps, controls.set_app_volume, controls.sys.platform = real
 
-    from dashhub import deck
+    from dashhub.dashboard import deck
 
     cfg = {"pages": [{"id": "p", "widgets": [
         {"id": "a", "type": "slider", "control": "windows.app_level", "app": "spotify"},
@@ -501,7 +502,7 @@ async def app_groups():
 
     import types
 
-    from dashhub import keyart
+    from dashhub.stream_deck import keyart
 
     meta = {"value": "windows.apps.{app}", "muted": "windows.app_muted.{app}", "pool": "windows.playing", "fields": [{"key": "target", "default": "app"}]}
     screen = types.SimpleNamespace(deck={}, mirror=types.SimpleNamespace(deck=cfg), controls={"windows.app_level": (meta, None)}, state={"windows": {

@@ -9,9 +9,9 @@ from datetime import date, timedelta
 import aiohttp
 import quickjs
 
-from .. import i18n
+from ..core import i18n
 from ..api import Plugin, action, button, field
-from ..logic import render
+from ..core.logic import render
 
 TOKEN = re.compile(r"\[([^\]]*)\]|([^.\[\]]+)")
 OPS = ("sum", "avg", "min", "max", "count", "first", "last", "reverse")

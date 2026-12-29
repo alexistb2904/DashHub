@@ -142,7 +142,7 @@ class HardwareMonitor:
             return "", []
         import pythoncom
 
-        from ..windows import wmi
+        from ..platform.windows import wmi
 
         pythoncom.CoInitialize()
         try:

@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 
 import psutil  # noqa: E402
 
-from dashhub import interfaces  # noqa: E402
+from dashhub.platform import interfaces  # noqa: E402
 from dashhub.builtin import system  # noqa: E402
 
 ours, theirs = system.nic_counters(), psutil.net_io_counters(pernic=True)
@@ -26,7 +26,7 @@ with mock.patch.object(system, "up_nics", lambda: {"lan": None, "vpn": None}):
 if sys.platform == "win32":
     import time
 
-    from dashhub.windows import load
+    from dashhub.platform.windows import load
 
     assert None not in system.up_nics().values(), "every adapter is known by its number"
     with mock.patch.object(system, "up_nics", lambda: {"gone": None}):

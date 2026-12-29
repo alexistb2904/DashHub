@@ -1,6 +1,6 @@
 import sys
 
-from dashhub import appearance
+from dashhub.platform import appearance
 
 assert appearance.hex_color(76, 74, 72) == "#4c4a48"
 

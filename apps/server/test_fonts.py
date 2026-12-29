@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import fonts, photos  # noqa: E402
+from dashhub.media import fonts, photos  # noqa: E402
 
 
 def font(family, style, typographic=None):

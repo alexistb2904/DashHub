@@ -11,9 +11,9 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 from aiohttp import web  # noqa: E402
 
 from dashhub.api import field  # noqa: E402
-from dashhub.manager import Manager  # noqa: E402
-from dashhub import phones  # noqa: E402
-from dashhub.phones import MAX_WAITING, STALE, Phones, clean_caps  # noqa: E402
+from dashhub.toolkit.manager import Manager  # noqa: E402
+from dashhub.mobile import phones  # noqa: E402
+from dashhub.mobile.phones import MAX_WAITING, STALE, Phones, clean_caps  # noqa: E402
 
 UID = "a1b2c3d4e5f60718"
 HOST = "AA:BB:CC:DD:EE:01"

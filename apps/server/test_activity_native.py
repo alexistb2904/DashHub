@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest import mock
 
-from dashhub import activity_native, focus
+from dashhub.platform import activity_native, focus
 
 
 class NativeTests(unittest.TestCase):

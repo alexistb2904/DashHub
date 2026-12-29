@@ -8,11 +8,11 @@ from unittest.mock import patch
 
 from aiohttp import ClientSession, web
 
-from dashhub.android import AndroidBridge
-from dashhub.automations import Automations
-from dashhub.companion import Companions, clean_state, clean_settings
+from dashhub.mobile.android import AndroidBridge
+from dashhub.automation.automations import Automations
+from dashhub.mobile.companion import Companions, clean_state, clean_settings
 from dashhub.routes.base import guard
-from dashhub.phones import Phones
+from dashhub.mobile.phones import Phones
 from dashhub.routes.companion import routes
 
 

@@ -2,7 +2,7 @@
 
 Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`.
 Depth: [../PLUGIN_API.md](../PLUGIN_API.md) (reference), [../PLUGINS.md](../PLUGINS.md) (tour).
-Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
+Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
 
@@ -111,7 +111,7 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 - `active`: state path lighting the button (`{field}` substituted). `select`: lit on press, never off. `guess=False`: lit only once the state says so, for a press that may be refused or needs a next step. `short`: library button. `hidden`: only own widgets.
 - Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise: screen shows `"<label>: <msg>"`, write msg for users.
 
-`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `apps/server/dashhub/pc/integration.py`.
+`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `apps/server/dashhub/platform/pc/integration.py`.
 
 `button(label, icon, do, icon_on=None, **params)`, `slider(label, icon, control, w=2, h=6, **params)`, `preset(label, icon, type, /, w=2, h=2, **props)`.
 

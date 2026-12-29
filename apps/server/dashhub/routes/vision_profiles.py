@@ -2,7 +2,7 @@
 from aiohttp import web
 
 from .base import _host
-from ..vision_profiles import declarations, profiles_for
+from ..screen_vision.profiles import declarations, profiles_for
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}

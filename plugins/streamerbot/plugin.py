@@ -8,7 +8,7 @@ import re
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field
 
 ALERTS = {"Follow", "Cheer", "Sub", "ReSub", "GiftSub", "GiftBomb", "Raid", "HypeChat", "CharityDonation", "Donation", "Tip", "Merch",

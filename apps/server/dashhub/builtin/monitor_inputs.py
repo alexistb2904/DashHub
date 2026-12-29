@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-from .. import xdg
+from ..platform import xdg
 from .brightness import command
 
 # MCCS VCP 0x60. USB-C and other vendor-specific inputs are not standardized.
@@ -79,7 +79,7 @@ def linux_inputs(target=None, source=None):
 
 def mac_inputs(target=None, source=None):
     from Quartz import CGDisplayIsBuiltin, CGGetOnlineDisplayList
-    from ..macos.ddc import screens
+    from ..platform.macos.ddc import screens
     status, displays, _ = CGGetOnlineDisplayList(32, None, None)
     if status:
         return {}

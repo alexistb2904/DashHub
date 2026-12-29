@@ -4,10 +4,10 @@ import json
 
 from aiohttp import web
 
-from .. import i18n
-from ..assistant import ProviderError
-from ..chatgpt import CALLBACK, SignInError
-from ..dictation import MAX_SECONDS, MODELS, RATE
+from ..core import i18n
+from ..ai.assistant import ProviderError
+from ..ai.chatgpt import CALLBACK, SignInError
+from ..ai.dictation import MAX_SECONDS, MODELS, RATE
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}

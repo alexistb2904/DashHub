@@ -17,12 +17,15 @@ from datetime import datetime
 
 from aiohttp import web
 
-from dashhub import codex_app, i18n, keyart, tiles
+from dashhub.ai import codex_app
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, field
-from dashhub.paths import read_json, write_json
+from dashhub.core.paths import read_json, write_json
 from collections import Counter, OrderedDict
 
-from dashhub.xdg import clean_env
+from dashhub.platform.xdg import clean_env
 from . import accounts, approvals, chats, conversation, edits, pace, pictures, ponytail, quotas, sources, tools, workflows
 from .approval_hook import APPROVERS, QUESTIONERS, TEST_COMMAND
 from .approval_hook import changes as relay_changes
@@ -970,7 +973,7 @@ class Agents(Plugin):
         PC whose idle time can't be read keeps sending requests to the Hub, as without the option."""
         try:
             if self.probe is None:
-                from dashhub.activity_native import IdleProbe
+                from dashhub.platform.activity_native import IdleProbe
                 self.probe = IdleProbe()
             sample = await self.probe.read(threshold=AWAY_AFTER)
         except Exception:

@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 
 from aiohttp import web
 
-from dashhub import i18n, keyart
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, field
 
 GEOCODE = "https://geocoding-api.open-meteo.com/v1/search"

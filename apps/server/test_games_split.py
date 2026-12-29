@@ -9,10 +9,12 @@ HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
-from dashhub import deck, paths, permissions, profiles  # noqa: E402
-from dashhub.host import GAME_LAUNCHERS, RETIRED, Host, split_games  # noqa: E402
-from dashhub.link_server import clean_extensions  # noqa: E402
-from dashhub.paths import read_json, write_json  # noqa: E402
+from dashhub.dashboard import deck, profiles
+from dashhub.core import paths
+from dashhub.hosting import permissions  # noqa: E402
+from dashhub.extensions.host import GAME_LAUNCHERS, RETIRED, Host, split_games  # noqa: E402
+from dashhub.hosting.link_server import clean_extensions  # noqa: E402
+from dashhub.core.paths import read_json, write_json  # noqa: E402
 
 PLAIN = ["D:\\steam_games\\Foo\\foo.exe", "E:/steam_library/x.lnk", "{vars.steam_running}", "https://steam.games"]
 OLD = {

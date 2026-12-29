@@ -9,8 +9,8 @@ from urllib.parse import urlsplit
 import aiohttp
 
 from dashhub.api import read_capped
-from dashhub.cast import scan_targets
-from dashhub.interfaces import call_out, neighbours, networks
+from dashhub.displays.cast import scan_targets
+from dashhub.platform.interfaces import call_out, neighbours, networks
 
 from . import denon, musiccast, roku, tizen
 from .base import reachable

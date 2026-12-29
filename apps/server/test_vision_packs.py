@@ -16,7 +16,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 from nacl.signing import SigningKey
 
-from dashhub import vision_packs as packs
+from dashhub.screen_vision import packs as packs
 from dashhub.routes import vision as routes
 
 

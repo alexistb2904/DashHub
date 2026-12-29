@@ -11,7 +11,7 @@ import time
 import winreg
 from ctypes import wintypes
 
-from dashhub.windows.input import Watch
+from dashhub.platform.windows.input import Watch
 
 kernel32 = ctypes.WinDLL("kernel32")
 kernel32.OpenThread.restype = wintypes.HANDLE

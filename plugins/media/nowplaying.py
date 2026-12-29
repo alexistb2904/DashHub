@@ -45,7 +45,7 @@ def find(path=None):
 
 def _env():
     try:
-        from dashhub.xdg import clean_env
+        from dashhub.platform.xdg import clean_env
         return clean_env()
     except ImportError:
         return None

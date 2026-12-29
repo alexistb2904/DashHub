@@ -21,7 +21,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from dashhub.macos import coreaudio as ca, hardware as machardware, smc
+from dashhub.platform.macos import coreaudio as ca, hardware as machardware, smc
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "plugins"))
@@ -157,7 +157,7 @@ def test_coreaudio():
 
 def test_activity():
     from ctypes import c_uint32, memmove, sizeof
-    from dashhub.macos import activity
+    from dashhub.platform.macos import activity
 
     class FakeCMIO:
         def __init__(self, devices, running):
@@ -530,9 +530,9 @@ if sys.platform != "darwin":
 import objc
 from AppKit import NSPasteboard
 from PIL import Image
-from dashhub.macos import input as minput, layout as maclayout, permissions as macpermissions
+from dashhub.platform.macos import input as minput, layout as maclayout, permissions as macpermissions
 from dashhub.builtin import BUILTIN
-from dashhub.macos import builtin as macos
+from dashhub.platform.macos import builtin as macos
 
 
 def test_input():
@@ -766,10 +766,10 @@ def test_media():
 def test_system_apis():
     import ctypes
     import wave
-    from dashhub import i18n
+    from dashhub.core import i18n
     from dashhub.builtin import brightness
-    from dashhub.macos import activity, player
-    from dashhub.pc import controls
+    from dashhub.platform.macos import activity, player
+    from dashhub.platform.pc import controls
 
     assert set(macos.audio_defaults()) == {"pc", "mic"}
     assert isinstance(ca.process_pids(ca.RECORDING), list) and isinstance(ca.process_pids(ca.PLAYING), list)
@@ -777,7 +777,7 @@ def test_system_apis():
     assert activity.app_name(os.getpid()) and activity.app_names([os.getpid()]) == []
     assert activity.responsible(os.getpid()) > 0
     assert brightness.mac_panel() is not None and isinstance(brightness.mac_displays(), dict)
-    from dashhub.macos import ddc
+    from dashhub.platform.macos import ddc
     assert isinstance(ddc.screens.levels(), list)
     assert hasattr(ctypes.CDLL(controls.IOBLUETOOTH), "IOBluetoothPreferenceSetControllerPowerState")
     assert hasattr(ctypes.CDLL(macos.LOGIN), "SACLockScreenImmediate")

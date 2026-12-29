@@ -3,14 +3,14 @@ import sys
 import time
 
 if sys.platform == "win32":
-    from ..windows import input as winput
+    from ..platform.windows import input as winput
 elif sys.platform == "darwin":
-    from ..macos import input as winput
+    from ..platform.macos import input as winput
 else:
-    from ..linux import input as winput
-from .. import i18n
+    from ..platform.linux import input as winput
+from ..core import i18n
 from ..api import Plugin, action, button, field
-from ..hotkeys import MODIFIERS
+from ..automation.hotkeys import MODIFIERS
 
 
 class Keyboard(Plugin):

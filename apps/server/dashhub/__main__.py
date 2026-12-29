@@ -5,7 +5,7 @@ import sys
 import threading
 import time
 
-from .paths import FROZEN, LOG
+from .core.paths import FROZEN, LOG
 
 
 LIMIT = 1_000_000
@@ -54,7 +54,7 @@ class Stamped:
 def run_script():
     import runpy
 
-    from .paths import PLUGINS
+    from .core.paths import PLUGINS
 
     i = sys.argv.index("--script")
     path = (PLUGINS / sys.argv[i + 1]).resolve()
@@ -65,8 +65,8 @@ def run_script():
 
 
 def admin_command(args):
-    from .admin_auth import AdminAuth
-    from .paths import DATA
+    from .hosting.admin_auth import AdminAuth
+    from .core.paths import DATA
 
     auth = AdminAuth(DATA / "server" / "admin.json")
     if args[:1] == ["reset"]:
@@ -91,11 +91,11 @@ def main():
 
         freeze_support()
     if sys.argv[1:] == ["--vision-worker"]:
-        from .vision_worker import run_stdio
+        from .screen_vision.worker import run_stdio
 
         return run_stdio()
     if "--bluetooth-worker" in sys.argv:
-        from .macos.rfcomm import main as bluetooth_worker
+        from .platform.macos.rfcomm import main as bluetooth_worker
 
         return bluetooth_worker(sys.argv[sys.argv.index("--bluetooth-worker") + 1])
     if "--script" in sys.argv:

@@ -13,8 +13,8 @@ sys.path.insert(0, str(HERE))
 if sys.platform == "win32":
     sys.modules["fcntl"] = mock.MagicMock()
 
-from dashhub import pulse  # noqa: E402
-from dashhub.linux.builtin import Linux  # noqa: E402
+from dashhub.platform.linux import pulse  # noqa: E402
+from dashhub.platform.linux.builtin import Linux  # noqa: E402
 
 spawned = []
 

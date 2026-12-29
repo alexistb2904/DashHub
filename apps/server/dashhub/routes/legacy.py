@@ -2,7 +2,7 @@ import asyncio
 
 from aiohttp import web
 
-from ..legacy import APK, install_page
+from ..displays.old_tablets import APK, install_page
 
 routes = web.RouteTableDef()
 

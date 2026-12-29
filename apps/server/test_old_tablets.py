@@ -13,8 +13,8 @@ from aiohttp import ClientSession, web
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dashhub import legacy  # noqa: E402
-from dashhub.legacy import APK, COOKIE, MARK, OldTablets, clean_touches  # noqa: E402
+from dashhub.displays import old_tablets as legacy  # noqa: E402
+from dashhub.displays.old_tablets import APK, COOKIE, MARK, OldTablets, clean_touches  # noqa: E402
 from dashhub.routes.base import access, guard  # noqa: E402
 from dashhub.routes.legacy import routes  # noqa: E402
 

@@ -11,9 +11,10 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import devices, link_client, permissions  # noqa: E402
-from dashhub.link_client import LinkClient  # noqa: E402
-from dashhub.link_server import LinkHub  # noqa: E402
+from dashhub.displays import devices
+from dashhub.hosting import link_client, permissions  # noqa: E402
+from dashhub.hosting.link_client import LinkClient  # noqa: E402
+from dashhub.hosting.link_server import LinkHub  # noqa: E402
 
 A, B = "0a1b2c3d", "11112222"
 TABLET, TV = "b:192.168.1.20", "c:192.168.1.30"
@@ -359,7 +360,7 @@ async def test_pc_answers():
         calls.append((url, role, commands))
         return {"status": 200, "type": "application/json", "data": {}}
 
-    from dashhub import relay
+    from dashhub.hosting import relay
     real, relay.call_route = relay.call_route, call_route
     try:
         assert (await pc.screen({"op": "fetch", "url": "/p/notes/list?x=1"}))["status"] == 200
@@ -374,7 +375,7 @@ async def test_pc_answers():
 async def test_guarded_rights():
     """A button the owner wrote runs for a screen of the server only as far as the rights go: shutting down, a command line and
     typing each keep their own right, also inside a sequence or a condition."""
-    from dashhub.host import Host
+    from dashhub.extensions.host import Host
 
     assert [permissions.page_right(do, params) for do, params in (
         ("windows.power", {}), ("windows.power", {"what": "restart"}), ("windows.power", {"what": "hibernate"}), ("windows.power", {"what": "signout"}),

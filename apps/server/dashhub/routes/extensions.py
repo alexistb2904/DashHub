@@ -13,8 +13,8 @@ import aiohttp
 from aiohttp import web
 from yarl import URL
 
-from .. import market
-from ..paths import USER_PLUGINS, bundled
+from ..extensions import market
+from ..core.paths import USER_PLUGINS, bundled
 from .base import _host
 
 routes = web.RouteTableDef()

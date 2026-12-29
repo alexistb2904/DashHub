@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dashhub import market  # noqa: E402
+from dashhub.extensions import market  # noqa: E402
 
 
 def archive(files):

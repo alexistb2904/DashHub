@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote
 
-from dashhub.musicapp import AppError, card, processes
+from dashhub.toolkit.musicapp import AppError, card, processes
 
 NAME = "applemusic"
 PACKAGE = "AppleInc.AppleMusicWin_nzyj5cx40ttqa"

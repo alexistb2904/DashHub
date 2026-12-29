@@ -8,7 +8,8 @@ from datetime import datetime
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, shots, virtualcam
+from dashhub.stream_deck import keyart
+from dashhub.toolkit import shots, virtualcam
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 
 MODES = [["toggle", "streamlabs.toggle"], ["start", "streamlabs.start"], ["stop", "streamlabs.stop"]]

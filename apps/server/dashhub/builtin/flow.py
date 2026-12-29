@@ -3,9 +3,12 @@ import contextvars
 import json
 import time
 
-from .. import devices, i18n, logic, overlay, themes
+from ..displays import devices
+from ..core import i18n, logic
+from ..platform import overlay
+from ..dashboard import themes
 from ..api import Plugin, action, button, field
-from ..logic import complete, convert, render, test_all
+from ..core.logic import complete, convert, render, test_all
 
 OP_LABELS = [["true", "core.is_true"], ["false", "core.is_false"], ["==", "core.equals"], ["!=", "core.is_not_equal_to"],
              [">", "core.is_greater_than"], ["<", "core.is_less_than"], [">=", "core.is_at_least"], ["<=", "core.is_at_most"],

@@ -10,9 +10,9 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, control, field, player, read_capped, slider
-from dashhub.interfaces import interface_of, networks, refresh_allowed
+from dashhub.platform.interfaces import interface_of, networks, refresh_allowed
 
 PORT = 1400
 SSDP = ("239.255.255.250", 1900)

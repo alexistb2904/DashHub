@@ -11,9 +11,8 @@ import threading
 
 from aiohttp import web
 
-from ..vision_packs import OCRPackRequired
-from ..vision_studio import (REFERENCE, create_automation, format_aspect, grant_source,
-                            lookup_monitor, reference_folder, synthetic_plugin)
+from ..screen_vision.packs import OCRPackRequired
+from ..screen_vision.studio import REFERENCE, create_automation, format_aspect, grant_source, lookup_monitor, reference_folder, synthetic_plugin
 from .base import _host
 
 routes = web.RouteTableDef()
@@ -51,7 +50,7 @@ async def ocr_install(req):
 
 def image_preview(monitor):
     """Single low-resolution frame, never written to disk."""
-    from ..vision import check_capture_backend
+    from ..screen_vision.service import check_capture_backend
     check_capture_backend()
     if sys.platform == "darwin":
         from Quartz import CGPreflightScreenCaptureAccess
@@ -115,7 +114,7 @@ async def pick_screen_color(req):
     state = req.app[PREVIEW_STATE]
     if state.picker is not None:
         raise web.HTTPConflict(headers=NO_STORE)
-    from ..vision_picker import pick
+    from ..screen_vision.picker import pick
 
     cancel = state.picker = threading.Event()
     task = asyncio.create_task(pick(cancel))
@@ -143,7 +142,7 @@ async def calibrate(req):
         host = _host(req)
         folder = None
         if "plugin" in body:
-            from ..vision_profiles import slot_spec
+            from ..screen_vision.profiles import slot_spec
             name, slot = body["plugin"], body["slot"]
             if not isinstance(name, str) or not isinstance(slot, str):
                 raise ValueError("invalid slot")

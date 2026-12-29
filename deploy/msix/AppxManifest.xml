@@ -39,7 +39,7 @@
     </Application>
   </Applications>
   <Extensions>
-    <!-- Phones and Cast devices on the home network reach the server. The range is PORTS in apps/server/dashhub/paths.py.
+    <!-- Phones and Cast devices on the home network reach the server. The range is PORTS in apps/server/dashhub/core/paths.py.
          Every profile, because Windows files most home networks under Public. The server still refuses devices that are not allowed. -->
     <desktop2:Extension Category="windows.firewallRules">
       <desktop2:FirewallRules Executable="server\dashhub-server.exe">

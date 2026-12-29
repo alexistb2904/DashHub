@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock, patch
 
 from PIL import Image, ImageDraw
 
-from dashhub.vision import PluginVision, VisionService, normalize_region, pixel_region, validate_regions
-from dashhub.vision_packs import OCRPackRequired
-from dashhub.vision_worker import VisionWorker
+from dashhub.screen_vision.service import PluginVision, VisionService, normalize_region, pixel_region, validate_regions
+from dashhub.screen_vision.packs import OCRPackRequired
+from dashhub.screen_vision.worker import VisionWorker
 
 BOX = [0, 0, .1, .1]
 COLOR = {"red": {"kind": "color", "region": BOX, "rgb": [255, 0, 0]}}
@@ -175,7 +175,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
                                host=SimpleNamespace(enabled=lambda plugin: enabled, data=self.data, vision=self.service))
 
     async def test_permission_and_lazy_worker(self):
-        with patch("dashhub.vision_packs.ocr_command") as pack:
+        with patch("dashhub.screen_vision.packs.ocr_command") as pack:
             for plugin in (self.plugin(capture=False),self.plugin(enabled=False)):
                 with self.assertRaises(PermissionError):
                     await self.service.read(plugin, OCR)
@@ -184,7 +184,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.service._ocr)
 
     async def test_missing_ocr_error_and_lite_never_asks_for_pack(self):
-        with patch("dashhub.vision_packs.ocr_command", side_effect=OCRPackRequired) as pack, \
+        with patch("dashhub.screen_vision.packs.ocr_command", side_effect=OCRPackRequired) as pack, \
                 patch.object(self.service,"_exchange",return_value={"red":{"value":True}}):
             await self.service.read(self.plugin(), COLOR)
             pack.assert_not_called()
@@ -194,8 +194,8 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.service._ocr)
 
     async def test_ocr_process_reused_and_expires_while_lite_is_active(self):
-        with patch("dashhub.vision_packs.ocr_command", return_value=[sys.executable,"-u","-c",FAKE_WORKER]) as pack, \
-                patch("dashhub.vision.IDLE_SECONDS", .15), \
+        with patch("dashhub.screen_vision.packs.ocr_command", return_value=[sys.executable,"-u","-c",FAKE_WORKER]) as pack, \
+                patch("dashhub.screen_vision.service.IDLE_SECONDS", .15), \
                 patch.object(self.service, "_exchange", return_value={"red":{"value":True}}):
             light, ocr = self.plugin("light"), self.plugin("ocr")
             await self.service.prepare_ocr(ocr)
@@ -216,7 +216,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_slow_ocr_never_blocks_lite_and_cancellation_kills_it(self):
         path = self.data / "processing"
-        with patch("dashhub.vision_packs.ocr_command",return_value=[sys.executable,"-u","-c",FAKE_WORKER,str(path)]), \
+        with patch("dashhub.screen_vision.packs.ocr_command",return_value=[sys.executable,"-u","-c",FAKE_WORKER,str(path)]), \
                 patch.object(self.service, "_exchange", return_value={"red":{"value":True}}):
             reader = asyncio.create_task(self.service.read(self.plugin("ocr"),OCR,hz=20))
             self.addAsyncCleanup(self._cancel_and_join, reader)
@@ -240,7 +240,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_unexpected_oversized_ocr_response_is_reaped(self):
         code = ("import sys,time; input(); "
                 "sys.stdout.buffer.write(b'x'*(256*1024)); sys.stdout.flush(); time.sleep(5)")
-        with patch("dashhub.vision_packs.ocr_command", return_value=[sys.executable,"-u","-c",code]):
+        with patch("dashhub.screen_vision.packs.ocr_command", return_value=[sys.executable,"-u","-c",code]):
             with self.assertRaises(ValueError):
                 await asyncio.wait_for(self.service.read(self.plugin("ocr"),OCR,hz=20),2)
         self.assertIsNone(self.service._ocr)
@@ -296,8 +296,8 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(second.is_set())
 
     async def test_wayland_rejected_before_fetch_or_worker(self):
-        with patch("dashhub.vision.sys.platform","linux"), patch.dict("os.environ",{"XDG_SESSION_TYPE":"wayland"}):
-            with patch("dashhub.vision_packs.ocr_command") as pack:
+        with patch("dashhub.screen_vision.service.sys.platform","linux"), patch.dict("os.environ",{"XDG_SESSION_TYPE":"wayland"}):
+            with patch("dashhub.screen_vision.packs.ocr_command") as pack:
                 with self.assertRaisesRegex(RuntimeError,"Wayland.*PipeWire"):
                     await self.service.read(self.plugin(),OCR)
                 pack.assert_not_called()

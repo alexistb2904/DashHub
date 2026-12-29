@@ -21,7 +21,7 @@ def seed(data):
     sys.path.insert(0, str(ROOT / "apps" / "server"))
     sys.path.insert(0, str(ROOT / "plugins"))
     from activity.store import ActivityStore, Session
-    from dashhub.storage import Storage
+    from dashhub.core.storage import Storage
 
     async def write():
         storage = Storage(data / "storage" / "activity.db", None)

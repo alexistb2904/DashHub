@@ -90,7 +90,7 @@ On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new e
 
 **2.6 Data routes**
 
-- New `apps/server/dashhub/relay.py: call_route(host, app, url, role, commands)`: the body of `_fetch` (link_server.py:838-862) made shared. It returns JSON, or base64 for `image/png|jpeg|webp gif` up to 1.5 MB, and reads a `FileResponse` from disk. No SVG, no HTML, no streams.
+- New `apps/server/dashhub/hosting/relay.py: call_route(host, app, url, role, commands)`: the body of `_fetch` (link_server.py:838-862) made shared. It returns JSON, or base64 for `image/png|jpeg|webp gif` up to 1.5 MB, and reads a `FileResponse` from disk. No SVG, no HTML, no streams.
 - Server: `extension_route` (web.py:374-388), GET, pid offered and not run here: `hub.ext_get(device, pid, path_qs)`. Candidates are the machines the device's deck binds that pid to, online ones, in deck order, first 200 wins. Reply headers: `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox`, `Cache-Control: private, max-age=60`.
 - PC: `ext_get` runs `call_route` with role view. The request has no loopback address, so admin-only handlers (plugins/discord/plugin.py:193) refuse.
 - Mirror hop: `fetch` carries `device`, and `_fetch` falls through to `ext_get` for an offered pid. Its reply gains `type` and `b64`, so images of server extensions also reach PC screens.

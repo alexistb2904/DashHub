@@ -11,7 +11,7 @@ import aiohttp
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
-from dashhub import i18n  # noqa: E402
+from dashhub.core import i18n  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
 
 i18n.set_language("en")

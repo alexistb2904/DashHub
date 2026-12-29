@@ -383,7 +383,8 @@ async def main():
         f.truncate(250_000_000)
     launchers.heroic_folders = lambda: [heroic]
     launchers.lutris_folders = lambda: [lutris]
-    from dashhub import apps, photos
+    from dashhub.platform import apps
+    from dashhub.media import photos
     apps.app_icon = lambda path, process: b"\x89PNGicon" if path.endswith("Portal2.exe") else None
 
     host = Host()

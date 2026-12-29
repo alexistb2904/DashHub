@@ -1,6 +1,6 @@
 from html import escape
 
-from dashhub.setup_page import COPY, STYLE, copy as copy_row, document, main, step
+from dashhub.toolkit.setup_page import COPY, STYLE, copy as copy_row, document, main, step
 
 DASHBOARD = "https://developer.spotify.com/dashboard"
 

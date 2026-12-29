@@ -15,7 +15,7 @@ spec = importlib.util.spec_from_file_location("mqtt_plugin", HERE / "plugin.py")
 mq = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mq)
 
-from dashhub import mqtt  # noqa: E402
+from dashhub.toolkit import mqtt  # noqa: E402
 
 PASSWORD = "broker-password"
 

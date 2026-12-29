@@ -12,7 +12,8 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform import xdg
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 RUNNING_EVERY, SHOWN_EVERY, HIDDEN_EVERY = 30, 120, 300

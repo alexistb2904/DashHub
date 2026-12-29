@@ -11,9 +11,10 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from dashhub import deck, player
+from dashhub.dashboard import deck
+from dashhub.media import player
 from dashhub.builtin.sound import Sound
-from dashhub.host import Host
+from dashhub.extensions.host import Host
 from dashhub.routes.editor import builtin_sound
 from dashhub.web import page_sound
 

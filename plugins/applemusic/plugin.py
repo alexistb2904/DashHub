@@ -4,7 +4,7 @@ import time
 from aiohttp import web
 
 from dashhub.api import field
-from dashhub.musicapp import AppError, MusicApp, presets, widgets
+from dashhub.toolkit.musicapp import AppError, MusicApp, presets, widgets
 
 from .cider import Cider
 

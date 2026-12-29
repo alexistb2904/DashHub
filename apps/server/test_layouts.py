@@ -12,8 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
-from dashhub import deck, devices  # noqa: E402
-from dashhub.link_server import LinkHub  # noqa: E402
+from dashhub.dashboard import deck
+from dashhub.displays import devices  # noqa: E402
+from dashhub.hosting.link_server import LinkHub  # noqa: E402
 
 AT = {"a": [0, 0, 4, 4], "b": [4, 0, 2, 2]}
 
@@ -126,7 +127,7 @@ async def deck_seen(client, ip, kind="deck"):
 
 
 async def test_over_http():
-    from dashhub.paths import load_settings
+    from dashhub.core.paths import load_settings
     from dashhub.web import make_app
 
     control, view, stranger = "192.168.77.20", "192.168.77.21", "192.168.77.99"

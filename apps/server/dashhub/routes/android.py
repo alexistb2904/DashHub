@@ -4,7 +4,7 @@ import sys
 
 from aiohttp import web
 
-from ..android import AdbError, private_endpoint
+from ..mobile.android import AdbError, private_endpoint
 
 routes = web.RouteTableDef()
 

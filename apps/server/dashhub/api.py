@@ -4,8 +4,9 @@ import itertools
 import re
 import time
 
-from . import i18n, tiles
-from .storage import Storage
+from .core import i18n
+from .dashboard import tiles
+from .core.storage import Storage
 
 _ids = itertools.count(1)
 
@@ -206,7 +207,7 @@ class Plugin:
 
     @functools.cached_property
     def vision(self):
-        from .vision import PluginVision
+        from .screen_vision.service import PluginVision
 
         return PluginVision(self)
 

@@ -2,8 +2,8 @@ import io
 
 from aiohttp import web
 
-from ..hotspot import HotspotError
-from ..paths import save_settings
+from ..mobile.hotspot import HotspotError
+from ..core.paths import save_settings
 from .companion import NO_STORE, json_body, reply
 from .preferences import follow_addresses
 
@@ -57,7 +57,7 @@ async def change(req):
 
 
 async def _radio_on(app):
-    from ..pc.controls import radio
+    from ..platform.pc.controls import radio
 
     await app["bluetooth"].start()
     if app["bluetooth"].why == "off":

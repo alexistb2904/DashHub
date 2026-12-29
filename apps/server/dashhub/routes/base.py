@@ -16,13 +16,15 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from .. import deck, devices, display_failover, i18n
-from ..host import Host
-from ..android import SCREEN_PREFIX
-from ..legacy import MARK
+from ..dashboard import deck
+from ..displays import devices, display_failover
+from ..core import i18n
+from ..extensions.host import Host
+from ..mobile.android import SCREEN_PREFIX
+from ..displays.old_tablets import MARK
 from .companion import NATIVE
-from ..paths import offered, raw_settings
-from ..apps import installed_apps
+from ..core.paths import offered, raw_settings
+from ..platform.apps import installed_apps
 
 LOCAL = {"127.0.0.1", "::1"}
 PC_ONLY = {"/edit", "/setup", "/app", "/desktop"}
@@ -163,7 +165,7 @@ def _refused(app, ip):
 
 
 def _notify_pc(title, body, buttons=(), on_answer=None, port=None):
-    from .. import overlay
+    from ..platform import overlay
 
     async def send():
         try:
@@ -330,7 +332,7 @@ SESSION_LOOPBACK = "127.0.0.1"
 
 
 def server_hosts(settings, tls_port):
-    from ..pki import local_names
+    from ..hosting.pki import local_names
 
     extra = [h.strip().lower() for h in os.environ.get("DASHHUB_HOSTS", "").split(",") if h.strip()]
     names, ips = local_names(extra)
@@ -342,7 +344,7 @@ def server_hosts(settings, tls_port):
 
 def _server_gate(req, settings, hosts):
     """A server's editor answers only to a signed-in browser over HTTPS. Returns the request as the rest of DashHub sees it."""
-    from ..admin_auth import COOKIE
+    from ..hosting.admin_auth import COOKIE
     from .hosting import admin_network, secure_url
 
     auth = req.app["admin_auth"]

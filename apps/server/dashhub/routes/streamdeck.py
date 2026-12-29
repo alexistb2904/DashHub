@@ -3,7 +3,7 @@ import json
 
 from aiohttp import web
 
-from .. import keyart, streamdeck
+from ..stream_deck import keyart, streamdeck
 from .base import _host
 
 routes = web.RouteTableDef()
@@ -36,7 +36,7 @@ def _answer(decks):
 
 @routes.get("/api/admin/streamdeck")
 async def about(req):
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     decks = _decks(req)
     decks.nudge()
@@ -46,7 +46,7 @@ async def about(req):
 
 @routes.post("/api/admin/streamdeck/presets")
 async def preset(req):
-    from .. import catalogue
+    from ..dashboard import catalogue
 
     host, body = _host(req), await _body(req)
     grid = body.get("grid") if isinstance(body.get("grid"), dict) else host.deck.get("streamdeck") or {}
@@ -72,7 +72,7 @@ async def marks(req):
 async def render(req):
     host, decks = _host(req), _decks(req)
     if req.query.get("id"):
-        from .. import deck
+        from ..dashboard import deck
 
         widget = deck.find(host.deck, req.query["id"])
     else:

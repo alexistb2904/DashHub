@@ -9,10 +9,10 @@ from urllib.parse import unquote
 
 from aiohttp import web
 
-from dashhub.activity_native import IdleProbe
-from dashhub import keyart
+from dashhub.platform.activity_native import IdleProbe
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field
-from dashhub.focus import backend
+from dashhub.platform.focus import backend
 
 from .agents import AgentActivity
 from .catalog import PRESETS, WIDGETS
@@ -548,7 +548,7 @@ class Activity(Plugin):
                 ("GET", "exclusions", self._exclusions), ("POST", "exclude", self._exclude)]
 
     async def _labels(self, req):
-        from dashhub import i18n
+        from dashhub.core import i18n
 
         self._check(req, "admin")
         dimension = req.query.get("dimension", "")
@@ -568,15 +568,15 @@ class Activity(Plugin):
         return {name for r in (rules[:200] if isinstance(rules, list) else []) if "=" in str(r) and (name := str(r).rpartition("=")[2].strip())}
 
     def _category_label(self, value):
-        from dashhub import i18n
+        from dashhub.core import i18n
 
         key = "activity." + ("gaming_category" if value.casefold() == "gaming" else value.casefold())
         shown = i18n.t(key, self.folder and self.folder / "locales")
         return value if shown == key else shown
 
     async def _exclusions(self, req):
-        from dashhub import i18n
-        from dashhub.apps import running_apps
+        from dashhub.core import i18n
+        from dashhub.platform.apps import running_apps
         from dashhub.routes.base import _installed
 
         self._check(req, "admin")

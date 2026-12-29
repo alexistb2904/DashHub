@@ -12,8 +12,8 @@ from contextlib import suppress
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dashhub.audio import AudioFeatures, Analyzer, RATE, FRAMES
-from dashhub.host import Host
+from dashhub.media.audio import AudioFeatures, Analyzer, RATE, FRAMES
+from dashhub.extensions.host import Host
 from dashhub.web import ScreenQueue, audio_events
 
 

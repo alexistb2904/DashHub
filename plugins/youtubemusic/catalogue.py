@@ -5,8 +5,8 @@ import time
 
 import aiohttp
 
-from dashhub import i18n
-from dashhub.musicapp import AppError, card
+from dashhub.core import i18n
+from dashhub.toolkit.musicapp import AppError, card
 
 FILTERS = {"track": "EgWKAQIIAWoMEA4QChADEAQQCRAF", "album": "EgWKAQIYAWoMEA4QChADEAQQCRAF", "artist": "EgWKAQIgAWoMEA4QChADEAQQCRAF",
            "playlist": "EgWKAQIoAWoMEA4QChADEAQQCRAF"}

@@ -19,7 +19,7 @@ import json
 
 from aiohttp import web
 
-from .. import i18n
+from ..core import i18n
 from ..api import read_capped
 from .base import _host
 

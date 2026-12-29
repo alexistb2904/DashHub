@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE))
 
 from dashhub.builtin import power, processes, system  # noqa: E402
 from dashhub.builtin.processes import ProcessEntry, Processes, parse_stat, parse_windows  # noqa: E402
-from dashhub.usage import Usage  # noqa: E402
+from dashhub.extensions.usage import Usage  # noqa: E402
 
 line = b"1234 (Web Content (x)) S 1 1234 1234 0 -1 4194560 2000 0 0 0 250 150 0 0 20 0 30 0 100 900000 5000 18446744073709551615"
 assert parse_stat(line, 100, 4096) == ("Web Content (x)", 4.0, 5000 * 4096), "the name may hold spaces and brackets"

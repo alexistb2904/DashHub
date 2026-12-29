@@ -11,7 +11,7 @@ import tempfile
 import wave
 from pathlib import Path
 
-from .. import i18n
+from ..core import i18n
 from ..api import Plugin, action, button, field
 
 RATE = 32000
@@ -204,7 +204,7 @@ class Sound(Plugin):
             path = f"sounds/{name}.wav"
             return await self._send(speaker, f"{self.host.settings['hub_url']}{path}",
                                     {"url": f"/{path}", "channel": wid, "loop": loop, "volume": volume})
-        from ..player import play
+        from ..media.player import play
 
         file = Path(tempfile.gettempdir()) / f"dashhub-{name}.wav"
         file.write_bytes(entry["wav"])

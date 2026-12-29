@@ -16,7 +16,8 @@ from urllib.parse import urlencode
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, setup_page
+from dashhub.stream_deck import keyart
+from dashhub.toolkit import setup_page
 from dashhub.api import Plugin, action, field, preset, read_capped
 
 API = "https://api.kick.com/public/v1"

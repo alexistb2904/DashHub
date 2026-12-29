@@ -8,12 +8,12 @@ import time
 
 from aiohttp import web
 
-from dashhub import tiles
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, button, control, field, slider
-from dashhub.logic import render
-from dashhub.manager import Manager
-from dashhub.paths import read_json, write_json
-from dashhub.surface import Surface
+from dashhub.core.logic import render
+from dashhub.toolkit.manager import Manager
+from dashhub.core.paths import read_json, write_json
+from dashhub.toolkit.surface import Surface
 
 from . import wire
 

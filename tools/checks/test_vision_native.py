@@ -109,7 +109,7 @@ def server(executable, data, port):
 
 
 def smoke(executable, assets):
-    from dashhub import vision_packs as packs
+    from dashhub.screen_vision import packs as packs
     from vision_test_fixture import seed_signed_pack
 
     verify_base_payload(executable)

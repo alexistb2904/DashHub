@@ -13,10 +13,12 @@ from concurrent.futures import Future
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, power, tiles
+from dashhub.stream_deck import keyart
+from dashhub.platform import power
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, field, preset
-from dashhub.deck import all_actions
-from dashhub.xdg import clean_env
+from dashhub.dashboard.deck import all_actions
+from dashhub.platform.xdg import clean_env
 
 IDLE = {"running": False, "phase": None, "live": None, "percent": None}
 FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0

@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import aiohttp
 
 from dashhub.api import action, field
-from dashhub.musicapp import AppError, MusicApp, card, presets, widgets
+from dashhub.toolkit.musicapp import AppError, MusicApp, card, presets, widgets
 
 from . import link
 

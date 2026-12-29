@@ -48,7 +48,7 @@ asyncio.run(test_action())
 print('monitor inputs: ok')
 
 # An NC VCP reply may report max=0, unlike continuous brightness.
-from dashhub.macos.ddc import Screens, parse_reply, set_packet
+from dashhub.platform.macos.ddc import Screens, parse_reply, set_packet
 assert parse_reply(bytes([0x6E, 0x88, 2, 0, 0x60, 0, 0, 0, 0, 17, 0]), 0x60) == (17, 0)
 
 class FakeDDC:

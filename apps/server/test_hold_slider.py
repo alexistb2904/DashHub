@@ -3,8 +3,9 @@ import asyncio
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from dashhub import profiles, web as hub
-from dashhub.host import Host, machine_use
+from dashhub.dashboard import profiles
+from dashhub import web as hub
+from dashhub.extensions.host import Host, machine_use
 
 
 async def main():

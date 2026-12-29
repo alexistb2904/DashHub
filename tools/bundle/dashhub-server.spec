@@ -73,6 +73,8 @@ hidden = imports(sources) | {
     "zeroconf", "zeroconf.asyncio", "hid", "html.parser",
     "_cffi_backend", "nacl._sodium",  # NaCl dynamically loads its CFFI backend when verifying OCR packs.
 }
+# An installed extension may import any of them, under the name it has now or had before.
+hidden |= {".".join(f.relative_to(SERVER).with_suffix("").parts).removesuffix(".__init__") for f in (SERVER / "dashhub").rglob("*.py")}
 if sys.platform == "win32":
     hidden |= {"pythoncom", "pywintypes", "win32api", "win32con", "win32gui", "win32ui", "win32process", "win32pdh",
                "win32com", "win32com.client", "win32timezone", "comtypes", "comtypes.client", "pycaw", "pycaw.pycaw"}
@@ -105,10 +107,7 @@ if sys.platform == "darwin":
     binaries.append((str(helper), "plugins/media/native"))
 if sys.platform.startswith("linux"):
     datas.append((str(ROOT / "deploy" / "linux" / "70-dashhub.rules"), "linux"))
-datas.append((str(SERVER / "dashhub" / "remix.json"), "dashhub"))
-datas.append((str(SERVER / "dashhub" / "themes.json"), "dashhub"))
-datas.append((str(SERVER / "dashhub" / "themes_retired.json"), "dashhub"))
-datas.append((str(SERVER / "dashhub" / "old-tablet.apk"), "dashhub"))
+datas += tree(SERVER / "dashhub" / "assets", "dashhub/assets")
 if (SERVER / "dashhub" / "locales").exists():
     datas += tree(SERVER / "dashhub" / "locales", "dashhub/locales")
 # Time zone data for the calendar extension: dateutil's own copy everywhere, tzdata where the OS has none (Windows).

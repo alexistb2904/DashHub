@@ -17,8 +17,10 @@ sys.path.insert(0, str(HERE))
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import make_mocked_request  # noqa: E402
 
-from dashhub import catalogue, deck, deck_tools, i18n, starters, tiles  # noqa: E402
-from dashhub.host import Host  # noqa: E402
+from dashhub.dashboard import catalogue, deck, starters, tiles
+from dashhub.ai import deck_tools
+from dashhub.core import i18n  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.routes import onboarding  # noqa: E402
 
 ROOT = HERE.parents[1]

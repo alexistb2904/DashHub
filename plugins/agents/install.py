@@ -16,8 +16,8 @@ from threading import Lock
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "server"))
 
-from dashhub import i18n, paths
-from dashhub.xdg import clean_env
+from dashhub.core import i18n, paths
+from dashhub.platform.xdg import clean_env
 
 LOCALES = Path(__file__).parent / "locales"
 BRIDGES = Path(__file__).parent / "bridges"

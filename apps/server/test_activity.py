@@ -121,7 +121,7 @@ class Privacy(unittest.TestCase):
         self.assertEqual(default, "screens")
 
     def test_deck_keeps_widget_filters_only_for_shared_screens(self):
-        from dashhub.profiles import activity_share
+        from dashhub.dashboard.profiles import activity_share
 
         widget = {"type": "activity.summary", "report": "app_time", "app": "Firefox", "label": "Web"}
         self.assertEqual(activity_share(widget, shared=True), widget)

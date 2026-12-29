@@ -13,18 +13,18 @@ from unittest.mock import patch
 
 from aiohttp import web
 
-from dashhub import tunnel
-from dashhub.android import AndroidBridge
-from dashhub.bluetooth import Bluetooth, RadioError, adapter_of
-from dashhub.companion import Companions, digest
-from dashhub.hotspot import Hotspot, HotspotError, wifi_cards
-from dashhub.paths import offered
-from dashhub.phones import Phones
+from dashhub.mobile import tunnel
+from dashhub.mobile.android import AndroidBridge
+from dashhub.mobile.bluetooth import Bluetooth, RadioError, adapter_of
+from dashhub.mobile.companion import Companions, digest
+from dashhub.mobile.hotspot import Hotspot, HotspotError, wifi_cards
+from dashhub.core.paths import offered
+from dashhub.mobile.phones import Phones
 from dashhub.routes import companion as companion_routes
 from dashhub.routes import direct
 from dashhub.routes.base import guard
 from dashhub.routes.device_names import known_names
-from dashhub.tunnel import CLOSE, CREDIT, DATA, HEAD, HELLO, OPEN, PING, PONG, WINDOW, Sealer, SocketChannel, derive
+from dashhub.mobile.tunnel import CLOSE, CREDIT, DATA, HEAD, HELLO, OPEN, PING, PONG, WINDOW, Sealer, SocketChannel, derive
 
 MAC = "AA:BB:CC:DD:EE:FF"
 AUTHORITY = "127.0.0.1:47616"

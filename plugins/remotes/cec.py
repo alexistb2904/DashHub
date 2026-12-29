@@ -3,7 +3,7 @@ import os
 import re
 import sys
 
-from dashhub.xdg import clean_env, which
+from dashhub.platform.xdg import clean_env, which
 
 from .base import COLORS, DIGITS, Adapter
 

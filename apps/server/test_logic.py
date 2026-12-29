@@ -1,4 +1,4 @@
-from dashhub.logic import test_all
+from dashhub.core.logic import test_all
 
 STATE = {"a": 1, "b": 0, "c": 1}
 A, B, C = ({"path": k, "op": "true"} for k in "abc")

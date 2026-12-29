@@ -192,7 +192,7 @@ EOF
   }
 
   # ---- agent hooks and data -----------------------------------------------------------------------------------------
-  data_dirs() { # the folders that hold settings, pages, caches and web data (see apps/server/dashhub/paths.py)
+  data_dirs() { # the folders that hold settings, pages, caches and web data (see apps/server/dashhub/core/paths.py)
     if [ "$os" = macos ]; then
       printf '%s\n' "$HOME/Library/Application Support/$app_id" "$HOME/Library/Caches/$app_id" \
         "$HOME/Library/WebKit/$app_id" "$HOME/Library/HTTPStorages/$app_id" "$HOME/Library/Logs/$app_id" \
@@ -428,7 +428,7 @@ EOF
     if [ "$pm" = brew ] || need_sudo "Installing $1" optional; then install_tools "$1"; fi
   }
 
-  offer_tools_linux() { # the list the setup assistant checks (apps/server/dashhub/linux/deps.py), then what only some features use
+  offer_tools_linux() { # the list the setup assistant checks (apps/server/dashhub/platform/linux/deps.py), then what only some features use
     local pm="$1" packages="" wayland=0 kde=0 ffmpeg=ffmpeg
     if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = wayland ]; then wayland=1; fi
     case "${XDG_CURRENT_DESKTOP:-}" in *KDE*) kde=1 ;; esac

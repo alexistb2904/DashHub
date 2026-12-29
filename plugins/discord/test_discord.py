@@ -22,7 +22,7 @@ spec = importlib.util.spec_from_file_location("dashhub_ext_discord", HERE / "plu
 discord = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = discord
 spec.loader.exec_module(discord)
-from dashhub.usage import Usage  # noqa: E402
+from dashhub.extensions.usage import Usage  # noqa: E402
 rpcmod = sys.modules[discord.Rpc.__module__]
 BACKOFF = rpcmod.backoff
 rpcmod.backoff = lambda failures: 0.01  # no real waits between reconnects
@@ -332,7 +332,7 @@ async def login_tests(http, tokens):
 
 
 def migration_test():
-    from dashhub import host as hostmod
+    from dashhub.extensions import host as hostmod
     data = Path(tempfile.mkdtemp())
     (data / "plugins").mkdir()
     saved = data / "plugins" / "discord.json"

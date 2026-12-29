@@ -12,7 +12,7 @@ from pathlib import Path
 import psutil
 from aiohttp import web
 
-from dashhub import overlay, xdg
+from dashhub.platform import overlay, xdg
 from dashhub.api import Plugin, action, button, field
 
 from .engine import Failed
@@ -501,7 +501,7 @@ class Clips(Plugin):
         elif sys.platform == "darwin":
             xdg.spawn(["open", "-R", str(path)])
         else:
-            from dashhub import dbus
+            from dashhub.platform.linux import dbus
 
             try:
                 await dbus.call("org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1", "ShowItems", "ass", [[path.as_uri()], ""])

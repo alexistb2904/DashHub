@@ -10,7 +10,8 @@ from functools import cached_property, lru_cache
 
 import psutil
 
-from .. import deck, focus, interfaces
+from ..dashboard import deck
+from ..platform import focus, interfaces
 from ..api import Plugin, field, preset
 from . import power
 from .processes import Processes
@@ -183,7 +184,7 @@ def disks():
 def memory():
     """Bytes used, bytes in all, and how full the memory and the page file are."""
     if sys.platform == "win32":
-        from ..windows import load
+        from ..platform.windows import load
 
         total, free = load.memory()
         return total - free, total, 100 * (total - free) / total, load.page_file()
@@ -194,7 +195,7 @@ def memory():
 def cpu_load():
     # Above 64 cores Windows splits them in groups, psutil adds them up.
     if sys.platform == "win32" and psutil.cpu_count() <= 64:
-        from ..windows.load import CpuLoad
+        from ..platform.windows.load import CpuLoad
 
         return CpuLoad().read
     psutil.cpu_percent(None)
@@ -405,7 +406,7 @@ class System(Plugin):
         self.gpu_temperature_at, self.gpu_temperatures, self.gpu_measured = -PROCESS_EVERY, {}, set()
         self.mac_gpu = None
         if sys.platform == "darwin":
-            from ..macos.hardware import MacGpus
+            from ..platform.macos.hardware import MacGpus
             self.mac_gpu = MacGpus()
         self.follow()
 
@@ -428,7 +429,7 @@ class System(Plugin):
         if self.gpu:
             return
         try:
-            from ..windows.load import Gpus
+            from ..platform.windows.load import Gpus
 
             gpu = Gpus()
             gpu.read()
@@ -481,7 +482,7 @@ class System(Plugin):
         await self._extras(out)
         sensor_defaults = getattr(usage, "sensor_defaults", ())
         if self.mac_gpu and (sensor_defaults or usage.reads("system", "cpu_temp", "gpu_temp", "fan_rpm")):
-            from ..macos.hardware import temperatures
+            from ..platform.macos.hardware import temperatures
             out.update(await asyncio.to_thread(temperatures))
         gpu = "gpu" in sensor_defaults or usage.reads("system", *GPU_KEYS)
         watts = self._wants(POWER_KEYS)
@@ -558,7 +559,7 @@ class System(Plugin):
         missing = [luid for _, luid, card in cards if "gpu_temp" not in card]
         if not missing:
             return
-        from ..windows import gpu_temperature
+        from ..platform.windows import gpu_temperature
         now = time.monotonic()
         if now - self.gpu_temperature_at >= PROCESS_EVERY:
             self.gpu_temperature_at = now
@@ -583,7 +584,7 @@ class System(Plugin):
             if "cpu_temp" in snapshot:
                 values["cpu_temp"] = snapshot["cpu_temp"]
         if "cpu_temp" not in values:
-            from ..windows.sensor_exports import cpu_temperature
+            from ..platform.windows.sensor_exports import cpu_temperature
 
             temp = await asyncio.to_thread(cpu_temperature)
             if temp is not None:

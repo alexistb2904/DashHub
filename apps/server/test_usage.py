@@ -10,10 +10,10 @@ HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
-from dashhub import usage as usage_module  # noqa: E402
-from dashhub.automations import Automations  # noqa: E402
-from dashhub.paths import PLUGINS  # noqa: E402
-from dashhub.usage import Usage  # noqa: E402
+from dashhub.extensions import usage as usage_module  # noqa: E402
+from dashhub.automation.automations import Automations  # noqa: E402
+from dashhub.core.paths import PLUGINS  # noqa: E402
+from dashhub.extensions.usage import Usage  # noqa: E402
 
 
 def plugin(pid, on_demand=True, reads=None, wanted=False, folder=PLUGINS):
@@ -267,9 +267,9 @@ async def check_automations_idle():
 
 
 async def check_network_on_call():
-    from dashhub import host as host_module
+    from dashhub.extensions import host as host_module
     from dashhub.api import Plugin, action
-    from dashhub.host import Host
+    from dashhub.extensions.host import Host
 
     class Net(Plugin):
         id, name, scope, opt_in = "zznet", "Net", "network", True

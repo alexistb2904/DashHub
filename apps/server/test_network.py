@@ -4,7 +4,7 @@ import ipaddress
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from dashhub import paths
+from dashhub.core import paths
 from dashhub.routes.base import guard
 from dashhub.routes.preferences import _keepers, follow_addresses
 
@@ -54,7 +54,7 @@ assert paths.address_for(bridge, "192.168.1.130") == "192.168.1.200", "a TV at h
 assert paths.address_for(bridge, "100.90.1.1") == "100.85.97.82", "a Tailscale device gets the Tailscale address"
 assert paths.address_for(settings("100.85.97.82", up={"eth0": ["10.0.13.3"]}), "192.168.1.130") == "100.85.97.82"
 
-from dashhub.cast import scan_targets
+from dashhub.displays.cast import scan_targets
 lan = scan_targets(["192.168.1.200", "100.85.97.82", "10.0.13.3x"])
 assert len(lan) == 253 and "192.168.1.200" not in lan and lan[0] == "192.168.1.1", "only the home /24, Tailscale left out"
 assert scan_targets(["8.8.8.8", "127.0.0.1"]) == []

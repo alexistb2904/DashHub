@@ -3,7 +3,7 @@ import ipaddress
 import socket
 import time
 
-from ..companion import BLUETOOTH, clean_text
+from ..mobile.companion import BLUETOOTH, clean_text
 
 
 def _reverse_name(ip):

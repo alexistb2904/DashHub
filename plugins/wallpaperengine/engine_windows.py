@@ -11,7 +11,7 @@ import win32con
 import win32gui
 from PIL import Image
 
-from dashhub.windows.windowing import _monitors, physical
+from dashhub.platform.windows.windowing import _monitors, physical
 
 SPAN, CLONE = 1, 2
 WINDOW = "DashHub"

@@ -16,7 +16,7 @@ for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
 
 import approval_hook as relay  # noqa: E402
 from agents import approvals, conversation, edits, install, sources, tools  # noqa: E402
-from dashhub import i18n  # noqa: E402
+from dashhub.core import i18n  # noqa: E402
 from agents.plugin import Agents, git_check  # noqa: E402
 
 hunk = {"oldStart": 3, "oldLines": 1, "newStart": 3, "newLines": 2, "lines": [" a", "-b", "+c", "+d"]}
@@ -655,7 +655,7 @@ async def real_scripts():
     for start in (("-I",), frozen):
         assert await run("picked", "Stop", args=("claude", port, "answer"), start=start, code=2) == "Décoder"
         assert await run("plain", "Stop", args=("claude", port, "answer"), start=start) == ""
-    outside = "../../apps/server/dashhub/paths.py"
+    outside = "../../apps/server/dashhub/core/paths.py"
     assert await run("other", script=outside, start=frozen) == "server"
     assert (await run("other", script=outside, start=("-m", "dashhub", "--script"), code=1)).startswith("Unknown script")
 

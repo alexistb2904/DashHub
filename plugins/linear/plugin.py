@@ -10,7 +10,8 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform import xdg
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 API = "https://api.linear.app/graphql"

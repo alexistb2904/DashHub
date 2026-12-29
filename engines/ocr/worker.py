@@ -12,7 +12,7 @@ if not getattr(sys, "frozen", False):
     # Developer entry point, invoked directly from the monorepo. The packaged
     # worker gets this same module at build time through its PyInstaller spec.
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "server"))
-from dashhub.vision_display import DisplayCapture, enforce_expected_aspect
+from dashhub.screen_vision.display import DisplayCapture, enforce_expected_aspect
 
 MAX_LINE = 64 * 1024
 MAX_PIXELS = 2_000_000

@@ -11,7 +11,7 @@ from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
 from dashhub import web as hub  # noqa: E402
-from dashhub.host import Host  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
 
 ran = []
 host = Host({"disabled": [], "opted": []})

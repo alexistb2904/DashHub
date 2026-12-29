@@ -13,11 +13,12 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import focus, profiles  # noqa: E402
+from dashhub.platform import focus
+from dashhub.dashboard import profiles  # noqa: E402
 from dashhub.builtin import BUILTIN  # noqa: E402
-from dashhub.host import Host  # noqa: E402
-from dashhub.mirror import Mirror  # noqa: E402
-from dashhub.paths import DATA, PLUGINS, raw_settings  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.hosting.mirror import Mirror  # noqa: E402
+from dashhub.core.paths import DATA, PLUGINS, raw_settings  # noqa: E402
 from dashhub.routes.onboarding import catalogue_widgets  # noqa: E402
 from dashhub.web import ScreenQueue, extension_file  # noqa: E402
 
@@ -102,7 +103,7 @@ def check_queue():
 
 
 def check_winrt():
-    from dashhub.windows import winrt
+    from dashhub.platform.windows import winrt
 
     winrt.trim(DATA / "extensions")
     from winsdk.windows.ui.notifications.management import UserNotificationListener  # noqa: F401

@@ -13,9 +13,11 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import deck, desktop, devices, profiles, screens, starters, tiles  # noqa: E402
-from dashhub.host import Host  # noqa: E402
-from dashhub.link_client import LinkClient  # noqa: E402
+from dashhub.dashboard import deck, profiles, starters, tiles
+from dashhub.platform import desktop
+from dashhub.displays import devices, screens  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.hosting.link_client import LinkClient  # noqa: E402
 from dashhub.routes import base, onboarding  # noqa: E402
 from dashhub.web import _screen_deck, make_app  # noqa: E402
 
@@ -161,7 +163,7 @@ asyncio.run(windows())
 
 
 async def assistant():
-    from dashhub.assistant import Assistant
+    from dashhub.ai.assistant import Assistant
 
     said = lambda out: json.loads(out["content"][0]["text"])
     host.set_deck({**cfg, "desktop": {"pages": cfg["desktop"]["pages"][:1]}})
@@ -199,7 +201,7 @@ asyncio.run(backup())
 
 
 # Linux
-from dashhub.linux import desktop as linux  # noqa: E402
+from dashhub.platform.linux import desktop as linux  # noqa: E402
 
 assert linux.seen((0, 0, 1920, 1080), []) and not linux.seen((0, 0, 1920, 1080), [(0, 0, 1920, 1080)])
 assert not linux.seen((0, 30, 1920, 1050), [(10, 40, 945, 1030), (965, 40, 945, 1030)]), "two tiled windows cover a monitor, gaps and all"

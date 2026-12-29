@@ -12,12 +12,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from aiohttp import web  # noqa: E402
 
-from dashhub import permissions, profiles  # noqa: E402
+from dashhub.hosting import permissions
+from dashhub.dashboard import profiles  # noqa: E402
 from dashhub.api import Plugin, button  # noqa: E402
-from dashhub.host import Host as RealHost  # noqa: E402
-from dashhub.linux import windowing as linux  # noqa: E402
-from dashhub.pc import windowing  # noqa: E402
-from dashhub.pc.integration import PcIntegration  # noqa: E402
+from dashhub.extensions.host import Host as RealHost  # noqa: E402
+from dashhub.platform.linux import windowing as linux  # noqa: E402
+from dashhub.platform.pc import windowing  # noqa: E402
+from dashhub.platform.pc.integration import PcIntegration  # noqa: E402
 
 LEFT = {"id": "screen-left-7781", "name": "Small", "area": (-1920, 452, 1920, 1080), "work": (-1920, 452, 1920, 1032), "primary": False}
 MAIN = {"id": "screen-main-7782", "name": "Big", "area": (0, 0, 2560, 1440), "work": (0, 0, 2560, 1392), "primary": True}
@@ -502,7 +503,7 @@ def kwin_script():
 
 
 def macos():
-    from dashhub.macos import windowing as mac
+    from dashhub.platform.macos import windowing as mac
 
     kept = {}
     point, size = ("point", (10.0, 20.0)), ("size", (300.0, 200.0))
@@ -542,7 +543,7 @@ def macos():
 def windows_parsing():
     if sys.platform != "win32":
         return
-    from dashhub.windows import windowing as real
+    from dashhub.platform.windows import windowing as real
 
     edid = bytearray(128)
     edid[72:90] = b"\0\0\0\xfc\0" + b"U2720Q\n      "
@@ -553,7 +554,7 @@ def windows_parsing():
     from unittest import mock
 
     import pywintypes
-    from dashhub.windows import builtin
+    from dashhub.platform.windows import builtin
 
     work, at = (0, 0, 1920, 1032), [100, 100, 1286, 749]
 

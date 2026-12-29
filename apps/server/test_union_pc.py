@@ -14,10 +14,10 @@ sys.path.insert(0, str(HERE))
 
 from aiohttp import web  # noqa: E402
 
-from dashhub import link_client, permissions  # noqa: E402
+from dashhub.hosting import link_client, permissions  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
-from dashhub.host import Host  # noqa: E402
-from dashhub.link_client import LinkClient  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.hosting.link_client import LinkClient  # noqa: E402
 
 LOCAL = {"127.0.0.1", "::1"}
 
@@ -149,9 +149,9 @@ async def test_routes():
         calls.append((url, role, commands))
         return {"status": 200, "type": "application/json", "data": {}}
 
-    real = sys.modules.get("dashhub.relay")
+    real = sys.modules.get("dashhub.hosting.relay")
     try:
-        import dashhub.relay  # noqa: F401
+        import dashhub.hosting.relay  # noqa: F401
         have_relay = True
     except ImportError:
         have_relay = False
@@ -159,9 +159,9 @@ async def test_routes():
     if have_relay:
         assert (await c.ext_get("/p/steam/guilds"))["status"] == 403
         assert (await c.ext_get("/p/steam/cover?x=1"))["status"] == 200
-    fake = types.ModuleType("dashhub.relay")
+    fake = types.ModuleType("dashhub.hosting.relay")
     fake.call_route = call_route
-    sys.modules["dashhub.relay"] = fake
+    sys.modules["dashhub.hosting.relay"] = fake
     import dashhub
 
     saved = getattr(dashhub, "relay", None)
@@ -176,9 +176,9 @@ async def test_routes():
         assert calls == [("/p/steam/cover?size=2", "view", False)]
     finally:
         if real is not None:
-            sys.modules["dashhub.relay"] = real
+            sys.modules["dashhub.hosting.relay"] = real
         else:
-            sys.modules.pop("dashhub.relay", None)
+            sys.modules.pop("dashhub.hosting.relay", None)
         if saved is not None:
             dashhub.relay = saved
         else:
@@ -199,7 +199,7 @@ async def test_server_machines():
 
     async def get(url, ip="127.0.0.1", device=None):
         req = make_mocked_request("GET", url, app=app)
-        with mock.patch.object(type(req), "remote", ip), mock.patch("dashhub.devices.for_ip", lambda app, ip: device):
+        with mock.patch.object(type(req), "remote", ip), mock.patch("dashhub.displays.devices.for_ip", lambda app, ip: device):
             return json.loads((await manifest(req)).text)
     assert "server_machines" not in await get("/api/manifest")
     assert (await get("/api/manifest?deck=server"))["server_machines"] == {"steam": ["pc:0000000b"]}
@@ -210,7 +210,7 @@ async def test_server_machines():
 
 
 async def test_server_language():
-    from dashhub import i18n
+    from dashhub.core import i18n
 
     folder = Path(tempfile.mkdtemp())
     (folder / "locales").mkdir()

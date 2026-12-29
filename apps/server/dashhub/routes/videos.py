@@ -4,8 +4,10 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from .. import deck, i18n, videos
-from ..usage import EDITORS
+from ..dashboard import deck
+from ..core import i18n
+from ..media import videos
+from ..extensions.usage import EDITORS
 from .base import NO_CACHE, _device, _host
 
 routes = web.RouteTableDef()

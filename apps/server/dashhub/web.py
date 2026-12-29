@@ -14,23 +14,27 @@ from urllib.parse import urlencode, urlsplit
 
 from aiohttp import web
 
-from . import deck, devices, display_failover, feedback, i18n, overlay, photos, power, screens
-from .android import AndroidBridge
-from .legacy import OldTablets
-from .automations import Automations
-from .beacon import Beacon
-from .cast import shown
-from .bluetooth import Bluetooth
-from .companion import Companions
-from .desktop import Desktop
-from .host import PIN_ANSWERS, Host, plain
-from .hotspot import Hotspot
-from .market import app_version
-from .streamdeck import StreamDecks
-from .updates import ServerUpdates, Updates
-from .usage import EDITORS
-from .paths import DATA, ICONS, PLUGINS, WEB, free_port, load_settings, offered, raw_settings, save_settings, server_ports
-from .phones import Phones
+from .dashboard import deck
+from .displays import devices, display_failover, screens
+from .core import feedback, i18n
+from .platform import overlay, power
+from .media import photos
+from .mobile.android import AndroidBridge
+from .displays.old_tablets import OldTablets
+from .automation.automations import Automations
+from .mobile.beacon import Beacon
+from .displays.cast import shown
+from .mobile.bluetooth import Bluetooth
+from .mobile.companion import Companions
+from .platform.desktop import Desktop
+from .extensions.host import PIN_ANSWERS, Host, plain
+from .mobile.hotspot import Hotspot
+from .extensions.market import app_version
+from .stream_deck.streamdeck import StreamDecks
+from .core.updates import ServerUpdates, Updates
+from .extensions.usage import EDITORS
+from .core.paths import DATA, ICONS, PLUGINS, WEB, free_port, load_settings, offered, raw_settings, save_settings, server_ports
+from .mobile.phones import Phones
 from .routes import TABLES
 from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, display_peer, follow_names, guard, lens, screen_of, _device, _host, _widget, _sse, _announce
 from .routes.companion import publish_phones
@@ -301,7 +305,7 @@ def _screen_deck(cfg, role, req, rev=None, machine=None, name=None):
     out.pop("desktop", None)
     if cfg.get("apis"):
         out["apis"] = [{k: src[k] for k in ("id", "name", "every", "open", "enabled") if k in src} for src in cfg["apis"]]
-    from .profiles import activity_share
+    from .dashboard.profiles import activity_share
 
     shared = _activity_shared(req)
     out["pages"] = [{**deck.only_layouts(page, lambda key: key.rpartition("@")[0] == name), "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
@@ -836,8 +840,8 @@ async def _lifecycle(app):
 
 
 def make_app(settings, managed=False):
-    from .assistant import Assistant
-    from .vision_packs import OCRInstall
+    from .ai.assistant import Assistant
+    from .screen_vision.packs import OCRInstall
     from .routes.device_names import DeviceNames
     from .routes.vision import PREVIEW_STATE, PreviewState
 
@@ -879,9 +883,9 @@ def make_app(settings, managed=False):
     app["beacon"] = Beacon()
     app["casts"] = _keepers(app)
     if settings.get("_server"):
-        from .admin_auth import AdminAuth
-        from .link_server import LinkHub
-        from .pki import Authority
+        from .hosting.admin_auth import AdminAuth
+        from .hosting.link_server import LinkHub
+        from .hosting.pki import Authority
 
         folder = DATA / "server"
         folder.mkdir(parents=True, exist_ok=True)
@@ -892,9 +896,9 @@ def make_app(settings, managed=False):
         app["link_hub"] = app["host"].hub = LinkHub(app, folder)
         app["link_hub"].authority = Authority(folder / "pki", app["extra_names"])
     else:
-        from .link_client import LinkClient
+        from .hosting.link_client import LinkClient
 
-        from .mirror import Mirror
+        from .hosting.mirror import Mirror
 
         app["link_client"] = LinkClient(app["host"], settings, app)
         app["host"].mirror = Mirror(app["host"], app["link_client"])

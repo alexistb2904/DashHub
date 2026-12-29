@@ -8,8 +8,9 @@ from unittest.mock import patch
 from aiohttp import web
 from aiohttp.test_utils import make_mocked_request
 
-from dashhub import beacon, cast, devices
-from dashhub.companion import Companions, digest
+from dashhub.mobile import beacon
+from dashhub.displays import cast, devices
+from dashhub.mobile.companion import Companions, digest
 from dashhub.routes import base, preferences
 
 FOLDER = Path(tempfile.mkdtemp())
@@ -45,7 +46,7 @@ async def visit(app, ip, token=None, host="192.168.1.10:4000", path="/"):
 
 async def test_browser():
     saved = lambda patch: patch
-    with patch("dashhub.paths.save_settings", saved), patch.object(base, "_notify_pc", lambda *a: None):
+    with patch("dashhub.core.paths.save_settings", saved), patch.object(base, "_notify_pc", lambda *a: None):
         app = make_app("browser", [client("192.168.1.20"), client("192.168.1.30", "view")])
         role, token = await visit(app, "192.168.1.20")
         assert role == "control" and token
@@ -91,7 +92,7 @@ async def test_browser():
 
 async def test_same_device():
     asked = []
-    with patch("dashhub.paths.save_settings", lambda patch: patch), patch.object(base, "_notify_pc", lambda *a: asked.append(a)):
+    with patch("dashhub.core.paths.save_settings", lambda patch: patch), patch.object(base, "_notify_pc", lambda *a: asked.append(a)):
         app = make_app("same", [{**client("192.168.1.20"), "name": "Tablet"}])
         app["host"].managed, app["host"].usage = True, SimpleNamespace(editing=lambda: False)
         first, second = [(await visit(app, "192.168.1.20"))[1] for _ in range(2)]
@@ -138,7 +139,7 @@ def test_rules():
 
 
 async def test_rename_reaches_the_server():
-    from dashhub.link_client import LinkClient
+    from dashhub.hosting.link_client import LinkClient
 
     sent = []
 
@@ -224,7 +225,7 @@ async def test_cast_moves():
     app = make_app("cast", casts=[{"ip": "192.168.1.50", "show": "", "name": "Nest"}, {"ip": "192.168.1.60", "show": "", "name": "TV"}])
     app["loop"] = asyncio.get_running_loop()
     app["known"].learn("192.168.1.50", "nest")
-    with patch("dashhub.paths.save_settings", lambda patch: patch), patch.object(cast.CastKeeper, "start", lambda *a, **k: None), \
+    with patch("dashhub.core.paths.save_settings", lambda patch: patch), patch.object(cast.CastKeeper, "start", lambda *a, **k: None), \
             patch.object(preferences, "hub_url", lambda *a: "http://pc/"), patch.object(preferences, "_retire", lambda k: (_ for _ in ()).throw(AssertionError)):
         app["casts"] = preferences._keepers(app)
         old = app["casts"]["192.168.1.50"]

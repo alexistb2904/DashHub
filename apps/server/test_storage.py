@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
-from dashhub import storage  # noqa: E402
+from dashhub.core import storage  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
 
 

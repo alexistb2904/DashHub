@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
-from dashhub import photos
+from dashhub.media import photos
 
 MAX_BYTES = 25 << 20
 MAX_LINE = 80 << 20

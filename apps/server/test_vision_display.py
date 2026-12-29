@@ -2,7 +2,7 @@ import unittest
 
 from mss.exception import ScreenShotError
 
-from dashhub.vision_display import DisplayCapture, enforce_expected_aspect, monitor_metadata
+from dashhub.screen_vision.display import DisplayCapture, enforce_expected_aspect, monitor_metadata
 
 
 def display(width, height=800, *, output=None, uid=None, left=0):

@@ -11,13 +11,18 @@ from urllib.parse import quote, urlsplit
 
 from aiohttp import web
 
-from .. import deck, devices, i18n, market, permissions, photos, pki, profiles, tiles
-from ..admin_auth import COOKIE, MIN_PASSWORD, SESSION_DAYS, network_allowed
-from ..deck import walk
-from ..link_client import parse_link
-from ..link_server import _name
-from ..mirror import filled
-from ..paths import raw_settings, save_settings
+from ..dashboard import deck, profiles, tiles
+from ..displays import devices
+from ..core import i18n
+from ..extensions import market
+from ..hosting import permissions, pki
+from ..media import photos
+from ..hosting.admin_auth import COOKIE, MIN_PASSWORD, SESSION_DAYS, network_allowed
+from ..dashboard.deck import walk
+from ..hosting.link_client import parse_link
+from ..hosting.link_server import _name
+from ..hosting.mirror import filled
+from ..core.paths import raw_settings, save_settings
 from .base import _announce, shared_address
 
 routes = web.RouteTableDef()

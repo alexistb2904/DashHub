@@ -7,8 +7,8 @@ from unittest import mock
 
 with tempfile.TemporaryDirectory(prefix="dashhub-contract-") as data:
     os.environ["DASHHUB_DATA"] = data
-    from dashhub.host import Host
-    from dashhub.macos import hardware as machardware
+    from dashhub.extensions.host import Host
+    from dashhub.platform.macos import hardware as machardware
     from dashhub.routes.base import guard
     from dashhub.routes.onboarding import mac_permission_action
     from aiohttp import web
@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix="dashhub-contract-") as data:
             else:
                 raise AssertionError("Permission prompt without same-origin request")
     asyncio.run(authorization())
-    from dashhub import heaps
+    from dashhub.core import heaps
 
     assert heaps.release() or sys.platform != "win32", "Windows takes back the memory DashHub freed"
 print("platform contracts: ok")

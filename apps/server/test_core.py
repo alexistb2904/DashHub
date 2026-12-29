@@ -17,15 +17,15 @@ import aiohttp  # noqa: E402
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import make_mocked_request  # noqa: E402
 
-from dashhub import deck, profiles, starters, tiles  # noqa: E402
+from dashhub.dashboard import deck, profiles, starters, tiles  # noqa: E402
 from dashhub.routes import editor as editor_routes, extensions, preferences  # noqa: E402
 from dashhub.api import Plugin, action, field  # noqa: E402
-from dashhub.host import Host  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.builtin.feeds import Feeds  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
 from dashhub.routes import base  # noqa: E402
-from dashhub.focus import app_name  # noqa: E402
-from dashhub.paths import write_json  # noqa: E402
+from dashhub.platform.focus import app_name  # noqa: E402
+from dashhub.core.paths import write_json  # noqa: E402
 from dashhub.routes.base import guard, lens  # noqa: E402
 
 assert base._sse("state", {"\udcd1": ["Привет\udcd1"]}) == 'event: state\ndata: {"?": ["Привет?"]}\n\n'.encode(), "a broken name must not cut the stream"
@@ -519,7 +519,7 @@ banner = {"title": "t", "body": "proj: DHCANARY_BANNER", "safe": "proj"}
 assert Host.notice(banner, True) == {"title": "t", "body": "proj: DHCANARY_BANNER"} and Host.notice(banner, False) == {"title": "t", "body": "proj"}
 assert Host.notice({"title": "t", "body": "b"}, False) == {"title": "t", "body": "b"} and "safe" in banner, "a banner is never changed in place"
 
-from dashhub.cast import APP_BACKDROP, DASHCAST_ID, CastKeeper, Unreachable, cast_url, shown  # noqa: E402
+from dashhub.displays.cast import APP_BACKDROP, DASHCAST_ID, CastKeeper, Unreachable, cast_url, shown  # noqa: E402
 
 assert shown({"profile": "p1"}) == "profile:p1" and shown({"pages": "a,b"}) == "pages:a,b" and shown({}) == ""
 
@@ -575,12 +575,12 @@ k.auto, there = False, k._device
 k._device = mock.Mock(side_effect=Unreachable("x"))
 assert not k.uncast() and k.leaving and k.phase == "idle" and k.last_error is None, "off or out of reach: stopped all the same"
 k._device, k.wake = there, mock.Mock(wait=lambda _: setattr(k, "stopped", True))
-with mock.patch("dashhub.cast.time.sleep"):
+with mock.patch("dashhub.displays.cast.time.sleep"):
     k._loop()
 assert there().quit_app.called and not k.leaving and not k._load.called, "the page left behind goes when the device is back"
 k = CastKeeper("192.168.1.20", "http://pc/", paused=True)
 k._device, k.wake = mock.Mock(), mock.Mock(wait=lambda _: setattr(k, "stopped", True))
-with mock.patch("dashhub.cast.time.sleep"):
+with mock.patch("dashhub.displays.cast.time.sleep"):
     k.force_first = True
     k._loop()
 assert not k._device.called and not k.snapshot()["auto"], "a stopped screen stays stopped after a restart, even when the address of DashHub changed"
@@ -661,8 +661,8 @@ assert status_of(RuntimeError("boom")) == {**no_status, "status": "boom", "statu
 asleep = SimpleNamespace(id="x", status=lambda: (_ for _ in ()).throw(AttributeError("problems")))
 assert Host._status(SimpleNamespace(enabled=lambda _: True, running=set()), asleep) == no_status, "an asleep extension that never started shows no error"
 
-from dashhub.host import Host as RealHost  # noqa: E402
-from dashhub.paths import raw_settings  # noqa: E402
+from dashhub.extensions.host import Host as RealHost  # noqa: E402
+from dashhub.core.paths import raw_settings  # noqa: E402
 
 real = RealHost({"disabled": ["weather"], "opted": []})
 real.discover()
@@ -1045,12 +1045,12 @@ media.notify("Tap", page="p2", actions=[{"do": "media.toggle"}])
 tapped = seen[-1]
 assert tapped["page"] == "p2" and tapped["tap"] and real.taps[tapped["id"]] == [{"do": "media.toggle"}] and "open" not in tapped
 
-from dashhub import i18n  # noqa: E402
+from dashhub.core import i18n  # noqa: E402
 
 assert i18n.t("shared.player_pause", media.folder / "locales") == "Pause" and i18n.t("shared.player_pause") == "shared.player_pause"
 assert "shared.player_pause" in i18n.catalog(i18n.SHARED)
 
-from dashhub.automations import Automations  # noqa: E402
+from dashhub.automation.automations import Automations  # noqa: E402
 
 
 class FakeHost:
@@ -1146,7 +1146,7 @@ asyncio.run(timer_trigger())
 
 
 async def pressed_trigger():
-    from dashhub import automations, hotkeys
+    from dashhub.automation import automations, hotkeys
     made = []
 
     class Listener:
@@ -1269,7 +1269,7 @@ asyncio.run(loops())
 
 
 async def until_loops():
-    from dashhub import automations as engine
+    from dashhub.automation import automations as engine
 
     real = RealHost({"disabled": [], "opted": []})
     real.discover()
@@ -1357,7 +1357,7 @@ assert "hold" not in kept[0]["trigger"] and kept[0]["also"] == [{"kind": "start"
 kept[0]["trigger"]["hold"] = 2
 assert deck.clean(held)["automations"][0]["trigger"]["hold"] == 2, "a long press set since then stays"
 
-from dashhub import logic as live  # noqa: E402
+from dashhub.core import logic as live  # noqa: E402
 
 mark = live.running.set({"run": lambda: {"seconds": 21, "minute": 600}})
 assert live.test({}, "run.seconds", ">=", "20") and live.test({"clock": {"minute": 620}}, "clock.minute", ">=", "{run.minute + 20}")
@@ -1386,8 +1386,8 @@ from dashhub.builtin.system import slug  # noqa: E402
 assert [slug(n) for n in ("C:", "/", "/mnt/data", "Wi-Fi", "Connexion réseau 2", "vEthernet (WSL)")] == \
     ["c", "root", "mnt_data", "wi_fi", "connexion_r_seau_2", "vethernet_wsl"]
 
-from dashhub.market import app_version  # noqa: E402
-from dashhub.updates import newest_server  # noqa: E402
+from dashhub.extensions.market import app_version  # noqa: E402
+from dashhub.core.updates import newest_server  # noqa: E402
 
 assert newest_server([{"tag_name": "v9.0.0"}, {"tag_name": "server-v1.9.0", "body": "a"}, {"tag_name": "server-v1.10.0", "body": "b"},
                       {"tag_name": "server-v2.0.0", "prerelease": True}, {"tag_name": "server-v3.0.0", "draft": True}]) == ("1.10.0", "b"), \

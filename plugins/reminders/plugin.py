@@ -8,7 +8,8 @@ import re
 import secrets
 import time
 
-from dashhub import i18n, keyart
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 
 REPEATS = ("none", "daily", "weekdays", "weekly", "monthly")

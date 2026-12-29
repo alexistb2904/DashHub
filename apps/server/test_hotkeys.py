@@ -10,7 +10,7 @@ import time
 from types import SimpleNamespace
 from unittest import mock
 
-from dashhub import hotkeys
+from dashhub.automation import hotkeys
 
 CTRL = frozenset({"ctrl"})
 NONE = frozenset()
@@ -150,7 +150,7 @@ asyncio.run(together())
 
 
 async def recording():
-    from dashhub import recorder
+    from dashhub.automation import recorder
 
     made = []
 
@@ -212,7 +212,7 @@ async def recording():
 asyncio.run(recording())
 
 if sys.platform == "win32":
-    from dashhub.windows import input as native
+    from dashhub.platform.windows import input as native
 
     seen = []
     watch = native.Watch.__new__(native.Watch)
@@ -290,7 +290,7 @@ if sys.platform == "win32":
     assert seen == ["a", "-a", "q"], seen
 
 elif sys.platform.startswith("linux"):
-    from dashhub.linux import input as native
+    from dashhub.platform.linux import input as native
 
     # Use a fixed QWERTY mapping, independent of the runner's desktop.
     with tempfile.TemporaryDirectory() as folder, mock.patch.object(native, "_x11_layout", return_value=None):
@@ -368,7 +368,7 @@ elif sys.platform.startswith("linux"):
             if out is not None:
                 os.close(out)
 
-from dashhub.macos import layout as maclayout
+from dashhub.platform.macos import layout as maclayout
 
 released = []
 api = SimpleNamespace(TISCopyCurrentKeyboardLayoutInputSource=mock.Mock(side_effect=[1, 1, 2, 1]), LMGetKbdType=lambda: 40)

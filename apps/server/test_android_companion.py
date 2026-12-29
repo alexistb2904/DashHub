@@ -10,10 +10,10 @@ from unittest.mock import patch
 
 from aiohttp import ClientSession, CookieJar, web
 
-from dashhub.android import AdbError, AndroidBridge, parse_devices, private_endpoint
-from dashhub.companion import Companions, digest
+from dashhub.mobile.android import AdbError, AndroidBridge, parse_devices, private_endpoint
+from dashhub.mobile.companion import Companions, digest
 from dashhub.routes.base import guard
-from dashhub.xdg import clean_env
+from dashhub.platform.xdg import clean_env
 
 
 async def test_http():
@@ -125,14 +125,14 @@ async def test_install():
         return "Performing Streamed Install\nSuccess"
 
     try:
-        with patch.object(bridge, "adb", adb), patch("dashhub.android.RELEASE", base + "/release"), \
-                patch("dashhub.android.DOWNLOADS", base + "/download/"):
+        with patch.object(bridge, "adb", adb), patch("dashhub.mobile.android.RELEASE", base + "/release"), \
+                patch("dashhub.mobile.android.DOWNLOADS", base + "/download/"):
             assert (await bridge.devices())[0]["installed"] is False
             bridge.begin_install("ABC123")
             await asyncio.wait_for(bridge.installer, 10)
             assert bridge.install == {"serial": "ABC123", "phase": "done", "progress": 1.0}
             assert pushed == [(("-s", "ABC123", "install", "-r"), apk)]
-        with patch.object(bridge, "adb", adb), patch("dashhub.android.RELEASE", base + "/release"):
+        with patch.object(bridge, "adb", adb), patch("dashhub.mobile.android.RELEASE", base + "/release"):
             bridge.begin_install("ABC123")
             await asyncio.wait_for(bridge.installer, 10)
             assert bridge.install["error"] == "download", "an APK outside the DashHub releases is never fetched"
@@ -256,7 +256,7 @@ async def test_adb_errors():
 
         log = io.StringIO()
         with patch.object(AndroidBridge, "adb_path", return_value="adb"), patch("subprocess.run", run), \
-                patch("dashhub.android.clean_env", return_value={"CLEAN": "1"}), contextlib.redirect_stdout(log):
+                patch("dashhub.mobile.android.clean_env", return_value={"CLEAN": "1"}), contextlib.redirect_stdout(log):
             try:
                 await bridge.adb(*args, **options)
             except AdbError as error:

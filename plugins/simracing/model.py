@@ -3,7 +3,7 @@ import math
 import time
 from pathlib import Path
 
-from dashhub import focus
+from dashhub.platform import focus
 
 LIGHTS = 15
 PROBLEM_SECONDS = 60

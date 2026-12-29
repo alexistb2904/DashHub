@@ -5,7 +5,7 @@ import time
 
 import psutil
 
-from ..focus import whole
+from ..platform.focus import whole
 
 MB = 2 ** 20
 KERNEL_THREAD = 0x00200000

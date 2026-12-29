@@ -7,14 +7,15 @@ import sys
 import time
 from collections import OrderedDict
 
-from dashhub import keyart, overlay
+from dashhub.stream_deck import keyart
+from dashhub.platform import overlay
 from dashhub.api import Plugin, action, field
 
 if sys.platform == "win32":
     STORE = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Notifications", name)
              for name in ("wpndatabase.db", "wpndatabase.db-wal")]
 else:
-    from dashhub import dbus
+    from dashhub.platform.linux import dbus
 
     if sys.platform == "darwin":
         from . import macos as mac

@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from dashhub import feedback
+from dashhub.core import feedback
 
 
 async def run():

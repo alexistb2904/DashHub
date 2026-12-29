@@ -32,9 +32,11 @@ import aiohttp
 import psutil
 from aiohttp import web
 
-from dashhub import keyart, photos, xdg
+from dashhub.stream_deck import keyart
+from dashhub.media import photos
+from dashhub.platform import xdg
 from dashhub.api import Plugin, action, button, field, preset, read_capped
-from dashhub.paths import read_json, write_json
+from dashhub.core.paths import read_json, write_json
 
 from . import details, launchers, overrides
 
@@ -1604,7 +1606,7 @@ class Games(_Images, Plugin):
         return await self._program_icon(how.get("icon"))
 
     async def _program_icon(self, program):
-        from dashhub.apps import app_icon
+        from dashhub.platform.apps import app_icon
 
         data = await asyncio.to_thread(app_icon, *program) if program else None
         if not data:

@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest import mock
 
-from dashhub import interfaces
+from dashhub.platform import interfaces
 
 AF_INET, AF_INET6 = SimpleNamespace(name="AF_INET"), SimpleNamespace(name="AF_INET6")
 

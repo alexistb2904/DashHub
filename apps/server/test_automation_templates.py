@@ -19,8 +19,8 @@ ROOT = HERE.parents[1]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
-from dashhub.host import Host  # noqa: E402
-from dashhub.logic import OPS  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.core.logic import OPS  # noqa: E402
 
 SOURCE = (ROOT / "apps/ui/src/edit/templates.ts").read_text(encoding="utf-8")
 LOCALES = {lang: json.loads((ROOT / f"apps/ui/src/i18n/{lang}/automate.json").read_text(encoding="utf-8")) for lang in ("en", "fr")}
@@ -34,8 +34,8 @@ FREE = {"vars": 1, "push": 1, "timer": 1, "homeassistant.state": 2, "homeassista
         "hue.on": 1, "hue.brightness": 1, "elgato.on": 1, "elgato.brightness": 1, "windows.running": 1, "windows.audio": 1,
         "obs.current": 1, "obs.muted": 1, "obs.volume": 1, "obs.visible": 2, "obs.filters": 2, "network.targets": 1}
 # The PC built-in is one class per OS under the same id: its keys may come from any of them.
-EXTRA_SOURCES = {"windows": ["dashhub/windows/builtin.py", "dashhub/macos/builtin.py", "dashhub/linux/builtin.py"],
-                 "system": ["dashhub/macos/hardware.py"]}
+EXTRA_SOURCES = {"windows": ["dashhub/platform/windows/builtin.py", "dashhub/platform/macos/builtin.py", "dashhub/platform/linux/builtin.py"],
+                 "system": ["dashhub/platform/macos/hardware.py"]}
 
 errors = []
 

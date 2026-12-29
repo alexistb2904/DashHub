@@ -11,9 +11,9 @@ from aiohttp import web
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from dashhub import permissions, relay  # noqa: E402
+from dashhub.hosting import permissions, relay  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
-from dashhub.link_server import LinkHub, RemotePC, _Forward, clean_extensions  # noqa: E402
+from dashhub.hosting.link_server import LinkHub, RemotePC, _Forward, clean_extensions  # noqa: E402
 
 A, B = "0a1b2c3d", "11112222"
 RIGHTS = {**permissions.PRESETS["recommended"], "extensions": True}
@@ -157,7 +157,7 @@ def test_old_pc(folder):
 
 
 def test_languages(folder):
-    from dashhub import i18n
+    from dashhub.core import i18n
 
     async def run():
         hub = make_hub(folder, {A: [ext("steam")]})

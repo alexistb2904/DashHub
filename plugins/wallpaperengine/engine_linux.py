@@ -5,8 +5,8 @@ import threading
 import time
 from pathlib import Path
 
-from dashhub import xdg
-from dashhub.linux import windowing
+from dashhub.platform import xdg
+from dashhub.platform.linux import windowing
 
 NAME = "linux-wallpaperengine"
 HOMES = (".steam/steam", ".local/share/Steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam", "snap/steam/common/.local/share/Steam")

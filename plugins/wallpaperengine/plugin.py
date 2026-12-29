@@ -12,7 +12,7 @@ from urllib.parse import quote
 from aiohttp import web
 from PIL import Image, ImageOps
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 
 if sys.platform == "win32":

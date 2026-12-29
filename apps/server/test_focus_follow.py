@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
 
-from dashhub import focus  # noqa: E402
+from dashhub.platform import focus  # noqa: E402
 from dashhub.builtin import system  # noqa: E402
 
 TICK = 0.01

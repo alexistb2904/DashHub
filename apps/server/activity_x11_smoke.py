@@ -6,8 +6,8 @@ import os
 import re
 import time
 
-from dashhub.activity_native import IdleProbe
-from dashhub.focus import foreground
+from dashhub.platform.activity_native import IdleProbe
+from dashhub.platform.focus import foreground
 
 
 def library(name, signatures):

@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dashhub.linux.deps import check, family, os_release  # noqa: E402
+from dashhub.platform.linux.deps import check, family, os_release  # noqa: E402
 
 UBUNTU = os_release('NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\nPRETTY_NAME="Ubuntu 24.04.1 LTS"\n')
 MINT = os_release("ID=linuxmint\nID_LIKE='ubuntu debian'\n")

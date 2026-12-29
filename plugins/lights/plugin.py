@@ -17,7 +17,7 @@ import time
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, control, field, slider
 
 from . import effects, lepro
@@ -28,7 +28,7 @@ from .follow import SOURCES, Follow, between
 from .lepro import Lepro
 
 try:
-    from dashhub import interfaces
+    from dashhub.platform import interfaces
 except ImportError:
     interfaces = None
 

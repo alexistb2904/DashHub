@@ -15,7 +15,7 @@ const POLL = 1000;
 const IDLE = 5000;
 const ask = (url: string, query: string) => `${url}${url.includes("?") ? "&" : "?"}${query}`;
 
-// A list the owner adds to, edits and removes from. The extension writes every text and every step, see apps/server/dashhub/manager.py.
+// A list the owner adds to, edits and removes from. The extension writes every text and every step, see apps/server/dashhub/toolkit/manager.py.
 export function ManagerField({ field: f }: { field: Field }) {
 	const head = `mg-${useId().replace(/[^a-z0-9]/gi, "")}`;
 	const url = f.url ?? "";

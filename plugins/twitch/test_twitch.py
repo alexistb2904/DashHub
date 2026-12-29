@@ -16,7 +16,7 @@ from aiohttp import web
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
-from dashhub import i18n  # noqa: E402
+from dashhub.core import i18n  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("twitch_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 tw = sys.modules["twitch_plugin"] = importlib.util.module_from_spec(spec)

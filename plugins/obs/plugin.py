@@ -15,7 +15,8 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, shots
+from dashhub.stream_deck import keyart
+from dashhub.toolkit import shots
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 
 LOCAL = {"127.0.0.1", "localhost", "::1"}

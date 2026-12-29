@@ -11,7 +11,9 @@ from zoneinfo import ZoneInfo
 import aiohttp
 from aiohttp import web
 
-from dashhub import i18n, keyart, xdg
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
+from dashhub.platform import xdg
 from dashhub.api import Plugin, action, field, preset, read_capped
 
 API = "https://api.todoist.com/api/v1"

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "server"))
-from dashhub.i18n import ALL_LANGUAGES  # noqa: E402
+from dashhub.core.i18n import ALL_LANGUAGES  # noqa: E402
 
 PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}")
 

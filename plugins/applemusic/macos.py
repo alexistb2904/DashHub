@@ -2,8 +2,8 @@
 import asyncio
 import subprocess
 
-from dashhub.macos.builtin import _script
-from dashhub.musicapp import AppError, card, processes
+from dashhub.platform.macos.builtin import _script
+from dashhub.toolkit.musicapp import AppError, card, processes
 
 LINE, CELL = chr(30), chr(31)
 REPEAT = ("off", "all", "one")

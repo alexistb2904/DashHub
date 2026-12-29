@@ -9,8 +9,8 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
 from dashhub.routes import vision as routes
-from dashhub import vision_studio as studio
-from dashhub.vision_packs import OCRPackRequired
+from dashhub.screen_vision import studio as studio
+from dashhub.screen_vision.packs import OCRPackRequired
 
 
 BODY = {"confirmed": True, "name": "HUD lights up", "monitor": 1, "aspect": "1920:1080", "hz": 5,
@@ -124,7 +124,7 @@ class StudioTest(unittest.IsolatedAsyncioTestCase):
         app[routes.PREVIEW_STATE] = routes.PreviewState()
         app.add_routes(routes.routes)
         path = "/api/admin/vision/pick-color"
-        with patch("dashhub.vision_picker.pick", return_value=(18, 54, 90)) as picker:
+        with patch("dashhub.screen_vision.picker.pick", return_value=(18, 54, 90)) as picker:
             async with TestClient(TestServer(app)) as client:
                 self.assertEqual((await client.get(path)).status, 405)
                 self.assertEqual((await client.post(path, json={"confirmed": False})).status, 400)
