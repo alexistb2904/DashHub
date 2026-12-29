@@ -253,7 +253,7 @@ class Server:
         result = []
         for proc in self.children():
             try:
-                if ("multiprocessing.spawn" in " ".join(proc.cmdline()) or "--multiprocessing-fork" in proc.cmdline()
+                if ("multiprocessing.spawn" in " ".join(proc.cmdline()) or "--multiprocessing-fork" in proc.cmdline() or "--vision-worker" in proc.cmdline()
                         or Path(proc.cmdline()[0]).stem == "dashhub-ocr"):
                     result.append(proc.pid)
             except psutil.Error:
