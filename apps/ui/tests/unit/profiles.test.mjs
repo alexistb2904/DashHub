@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { testAll } from "../src/core/logic.ts";
-import { activeProfile, dotsSide, eligible, follow, followAll, lingering, landingPage, navOf, pagesOf, pick, restoreChoice, START, switchProfile } from "../src/core/profiles.ts";
+import { testAll } from "../../src/core/logic.ts";
+import { activeProfile, dotsSide, eligible, follow, followAll, lingering, landingPage, navOf, pagesOf, pick, restoreChoice, START, switchProfile } from "../../src/core/profiles.ts";
 
 const profiles = [
   { id: "stream", name: "Stream", icon: "video", pages: ["p2"], apps: ["obs64.exe"] },

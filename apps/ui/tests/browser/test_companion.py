@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from playwright.sync_api import sync_playwright
-from test_ui import free_port, start
+from harness import free_port, start
 
 PHONE_IP = "192.168.10.42"
 PHONE_LABEL = f"{PHONE_IP} (Kitchen Panel)"

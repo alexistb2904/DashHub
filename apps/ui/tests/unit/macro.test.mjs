@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { render, test, testAll } from "../src/core/logic.ts";
-import { toActions, withPauses } from "../src/editor/logic/macro.ts";
+import { render, test, testAll } from "../../src/core/logic.ts";
+import { toActions, withPauses } from "../../src/editor/logic/macro.ts";
 
 const key = (key, at, more) => ({ key, at, held: [], hold: 0.05, ...more });
 const click = (at, more) => ({ button: "left", at, held: [], hold: 0.05, ...more });

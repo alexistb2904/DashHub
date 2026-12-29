@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { GAP, ringPlan } from "../src/widgets/ringPlan.ts";
+import { GAP, ringPlan } from "../../src/widgets/ringPlan.ts";
 
 const sizes = [[80, 60], [120, 90], [200, 90], [380, 90], [200, 200], [110, 400], [400, 260], [600, 400], [60, 60]];
 for (const card of [false, true]) {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { planCovers } from "../src/core/covers.ts";
+import { planCovers } from "../../src/core/covers.ts";
 
 const steam = { ratio: 1.5, min: 72, ideal: 120, scroll: "vertical" };
 

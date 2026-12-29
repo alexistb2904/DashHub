@@ -8,7 +8,7 @@ from pathlib import Path
 
 from playwright.sync_api import TimeoutError as Late, expect, sync_playwright
 
-from test_ui import free_port, start
+from harness import free_port, start
 
 SHOTS = os.environ.get("DASHHUB_TEST_SCREENSHOTS")
 ENGINE = os.environ.get("DASHHUB_TEST_BROWSER", "chromium")

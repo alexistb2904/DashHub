@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { keptAnswers, neededBy, newlyShared, readManifest, settingValues, sharedPaths, systemsOf, wrongSystem } from "../src/widgets/htmlManifest.ts";
+import { keptAnswers, neededBy, newlyShared, readManifest, settingValues, sharedPaths, systemsOf, wrongSystem } from "../../src/widgets/htmlManifest.ts";
 
 const block = (data, type = "application/json") => `<b>hi</b><script type="${type}" id="dashhub">${typeof data === "string" ? data : JSON.stringify(data)}</script><script>dashhub.on(s => s["media.title"])</script>`;
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from test_ui import free_port, start
+from harness import free_port, start
 
 BLANK = {"id": "blank", "name": "Page", "icon": "grid", "cols": 8, "rows": 5, "widgets": []}
 SCREENS, HERE, BOTH = range(3)

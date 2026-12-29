@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { backupOrigin, DisplayFailover, probeBackup } from "../src/core/displayFailover.ts";
+import { backupOrigin, DisplayFailover, probeBackup } from "../../src/core/displayFailover.ts";
 
 const primary = "http://192.168.1.10:8770", backup = "http://192.168.1.12:8770";
 assert.equal(backupOrigin(backup + "/", primary), backup);

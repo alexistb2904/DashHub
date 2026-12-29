@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { lookOf } from "../src/core/logic.ts";
+import { lookOf } from "../../src/core/logic.ts";
 
 const w = {
 	type: "button",

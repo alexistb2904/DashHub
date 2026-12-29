@@ -5,7 +5,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from test_ui import free_port, start
+from harness import free_port, start
 
 # What a preview may leave empty: a picture that only plays on the screens, and a search nobody typed yet.
 EMPTY = {"obs.monitor", "spotify.search"}

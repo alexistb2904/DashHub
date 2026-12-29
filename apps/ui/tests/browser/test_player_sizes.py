@@ -3,7 +3,7 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-from test_ui import free_port, start
+from harness import ROOT, free_port, start
 
 # Screens give tiles any size, also between two whole pixels: a rule that ends at 150px and one that starts at 151px both miss 150.4px.
 WIDTHS = [60, 74.5, 90, 120, 150, 150.5, 175, 200, 230, 260, 260.5, 280, 300, 300.5, 340, 380, 420, 420.5, 480, 520, 539, 560, 640, 800, 1000]
@@ -132,7 +132,7 @@ def run():
 if __name__ == "__main__":
     import sys
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "server"))
+    sys.path.insert(0, str(ROOT / "apps" / "server"))
     from dashhub.api import PLAYER_DESIGNS
 
     run()

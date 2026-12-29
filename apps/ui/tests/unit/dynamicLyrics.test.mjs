@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compositionAt, layoutPhrase, pickAccent, planLyrics, posterLayout, roundsOf, wordMotion } from "../../../plugins/_shared/dynamic-lyrics.js";
+import { compositionAt, layoutPhrase, pickAccent, planLyrics, posterLayout, roundsOf, wordMotion } from "../../../../plugins/_shared/dynamic-lyrics.js";
 
 test("a repeated chorus gets the same composition after a seek", () => {
   const plan = planLyrics({ lines: [

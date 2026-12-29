@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { keyLabels, storeLabels } from "../src/widgets/labels.ts";
+import { keyLabels, storeLabels } from "../../src/widgets/labels.ts";
 
 assert.deepEqual(keyLabels({ label: "Mute" }), [{ text: "Mute" }]);
 assert.deepEqual(keyLabels({}), [{ text: "" }]);

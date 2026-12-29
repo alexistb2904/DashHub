@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from test_ui import ROOT, VERSION, free_port
+from harness import ROOT, VERSION, free_port
 
 SCREEN = "127.0.0.2"
 FAILED = json.loads((ROOT / "plugins" / "activity" / "locales" / "en.json").read_text("utf-8"))["activity.operation_failed"]

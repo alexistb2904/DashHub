@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copied, isPhone, laid, layoutKey, layoutOf, phoneLayout, viewOf } from "../src/core/layout/screens.ts";
+import { copied, isPhone, laid, layoutKey, layoutOf, phoneLayout, viewOf } from "../../src/core/layout/screens.ts";
 
 const page = {
   id: "p", cols: 8, rows: 5,

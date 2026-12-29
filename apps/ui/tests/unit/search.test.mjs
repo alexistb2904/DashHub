@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fuzzy, rank } from "../src/editor/library/search.ts";
+import { fuzzy, rank } from "../../src/editor/library/search.ts";
 
 assert.equal(fuzzy("", "Language"), 0);
 assert.ok(fuzzy("lang", "Language") > fuzzy("gua", "Language"), "a word start beats a middle");

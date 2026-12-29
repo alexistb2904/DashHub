@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parseInline, parseMarkdown } from "../src/widgets/parseMarkdown.ts";
+import { parseInline, parseMarkdown } from "../../src/widgets/parseMarkdown.ts";
 
 const text = (nodes) => nodes.map((n) => (n.kind === "br" ? "\n" : (n.text ?? text(n.children)))).join("");
 const kinds = (s) => parseInline(s).map((n) => n.kind);

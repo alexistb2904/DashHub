@@ -1,0 +1,286 @@
+"""What single tiles and pages of the screens do. Run by test_ui.py."""
+import json
+import threading
+import urllib.request
+
+from playwright.sync_api import expect
+
+from harness import open_loaded
+
+
+def check_agent_conversation(page, data):
+    def message(role, text):
+        return json.dumps({"type": role, "message": {"role": role, "content": text}})
+
+    transcript = data / "demo.jsonl"
+    transcript.write_text("\n".join([
+        message("user", "Conversation fixture"),
+        message("user", "<ide_opened_file>Opened a.py.</ide_opened_file>"),
+        *(message("assistant", f"Update {i}\n- **Working** on `file.py`") for i in range(48)),
+        message("assistant", "## Done\n```py\nprint(42)\n```\n<b>literal</b>"),
+    ]), encoding="utf-8")
+    hook = page.request.post(page.url.rstrip("/") + "/p/agents/claude", data={
+        "session_id": "demo", "hook_event_name": "UserPromptSubmit", "transcript_path": str(transcript),
+        "prompt": "Conversation fixture", "cwd": str(data),
+    })
+    assert hook.ok
+    page.wait_for_function("""() => {
+      const { state, openNotification } = window.DashHub;
+      if (!state.value.agents?.sessions?.some(s => s.id === 'demo' && s.talk)) return false;
+      return openNotification({ open: { plugin: 'agents', params: { agent: 'claude', id: 'demo' } } });
+    }""")
+    page.get_by_role("tab", name="Conversation", exact=True).click()
+    history = page.locator(".as-talk-list")
+    rows = history.locator(":scope > li.assistant")
+    rows.last.wait_for()
+    assert rows.first.evaluate("el => getComputedStyle(el).position") == "static", "intermediate messages overlap"
+    assert rows.first.locator("ul li strong").inner_text() == "Working"
+    assert rows.first.locator("code").inner_text() == "file.py"
+    assert rows.last.locator("pre").inner_text() == "print(42)"
+    assert rows.last.locator("b").count() == 0 and "<b>literal</b>" in rows.last.inner_text()
+    assert "ide_opened_file" not in history.inner_text()
+    page.wait_for_function("""() => {
+      const el = document.querySelector('.as-talk-list');
+      return el.scrollTop > 0 && el.scrollHeight - el.scrollTop - el.clientHeight < 2;
+    }""")
+    history.hover(position={"x": 40, "y": 100})
+    page.mouse.wheel(0, -420)
+    page.wait_for_function("""() => {
+      const el = document.querySelector('.as-talk-list');
+      return el.scrollHeight - el.scrollTop - el.clientHeight > 40;
+    }""")
+    history.press("Home")
+    page.wait_for_function("document.querySelector('.as-talk-list').scrollTop === 0")
+    with transcript.open("a", encoding="utf-8") as file:
+        file.write("\n" + message("assistant", "A new message"))
+    history.get_by_text("A new message", exact=True).wait_for(state="attached")
+    assert history.evaluate("el => el.scrollHeight - el.scrollTop - el.clientHeight") > 40
+    page.get_by_role("button", name="Close", exact=True).click()
+    print("agents: message layout, Markdown and scrolling")
+
+
+def check_waiting_requests(page, base):
+    def post(path, sid, event, **more):
+        body = json.dumps({"session_id": sid, "cwd": f"C:/{sid}", "hook_event_name": event, "permission_mode": "auto", **more}).encode()
+        with urllib.request.urlopen(urllib.request.Request(f"{base}/p/agents/{path}", body, {"Content-Type": "application/json"}), timeout=60) as res:
+            return json.loads(res.read())
+
+    def blocked(sid):
+        post("claude", sid, "UserPromptSubmit", prompt="x")
+        post("claude", sid, "PermissionDenied", tool_name="Bash", tool_use_id="t", tool_input={"command": f"run {sid}"}, reason="[Rule]")
+        answer = threading.Thread(target=lambda: answers.update({sid: post("claude-reply", sid, "Stop")}), daemon=True)
+        answer.start()
+        return answer
+
+    # No request is allowed here: that would write in the real settings of Claude Code.
+    answers, card = {}, page.locator(".banner-approval")
+    first = blocked("first")
+    card.get_by_text("run first").wait_for()
+    second = blocked("second")
+    post("claude", "third", "UserPromptSubmit", prompt="x")
+    post("claude", "third", "Stop")
+    page.wait_for_function("Object.keys(window.DashHub.state.value.agents_approvals ?? {}).length === 2")
+    page.wait_for_timeout(700)
+    card.get_by_text("run first").wait_for()
+    card.get_by_role("button", name="Deny").click()
+    card.get_by_text("run second").wait_for()
+    card.get_by_role("button", name="Deny").click()
+    page.wait_for_timeout(700)
+    assert "second" not in answers, "a tap meant for the card before does not answer this one"
+    card.get_by_role("button", name="Deny").click()
+    page.locator(".banner.show:not(.banner-approval)").wait_for()
+    for thread in (first, second):
+        thread.join(10)
+    assert all("refused" in answers[sid]["reason"] for sid in ("first", "second")), answers
+    print("requests: one waits behind the other, and a finished session hides neither")
+
+
+def check_readouts(page):
+    seen = page.evaluate("""async () => {
+      const { guess, deck } = window.DashHub;
+      const now = Date.now() / 1000, before = deck.value;
+      const tile = (id, type, x, more) => ({ id, type, x, y: 0, w: 4, h: 4, ...more });
+      deck.value = { ...before, profiles: [], pages: [{ id: "readouts", name: "Readouts", icon: "cpu", cols: 4, rows: 2,
+        widgets: [tile("heat", "system.stats", 0, { metrics: ["cpu_temp"] }), tile("quota", "agents.usage", 4)] }] };
+      // A value the PC never reports here, so its own readings do not take the guess back.
+      guess(["system", "cpu_temp"], 71);
+      guess(["agents"], { claude: {
+        five_hour: { pct: 62, resets_at: now + 9000, pace: { elapsed: 0.5, state: "fast", full_at: now + 92 * 60 } },
+        seven_day: { pct: 31, resets_at: now + 4 * 86400 },
+      } });
+      await new Promise((r) => setTimeout(r, 400));
+      const text = (css) => [...document.querySelectorAll(css)].map((el) => el.textContent);
+      const out = { bars: text(".bar .bar-text .long"), notes: text(".au-note") };
+      deck.value = before;
+      return out;
+    }""")
+    assert seen["bars"] == ["71 °C"], f"a temperature the PC reports gets its own bar: {seen}"
+    assert seen["notes"] == ["runs out in 92 min", "resets in 4 d"], f"a quota that fills before its reset says when: {seen}"
+    print("readouts: temperature and quota forecast")
+
+
+def check_hold_slider(page, base):
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    widget = {"id": "hold-slider-test", "type": "button", "label": "Slider test", "icon": "lightbulb",
+              "x": 0, "y": 0, "w": 2, "h": 2,
+              "actions": [{"do": "homeassistant.light", "light": "light.test"}],
+              "holdSlider": {"control": "homeassistant.brightness", "light": "light.test", "design": "seg"}}
+    fixture = {**before, "profiles": [], "pages": [
+        {"id": "hold-slider-page", "name": "Slider test", "icon": "grid", "cols": 4, "rows": 2, "widgets": [widget]}
+    ]}
+    writes = f"{base}/api/admin/deck"
+    presses = "**/api/press/hold-slider-test?*"
+    gestures = []
+
+    def press(route):
+        gestures.append(route.request.url.rsplit("=", 1)[-1])
+        route.fulfill(json={"client": [], "errors": []})
+
+    page.route(presses, press)
+    try:
+        assert page.request.put(writes, data=fixture).ok
+        open_loaded(page, f"{base}/")
+        button = page.get_by_role("region", name="Slider test").get_by_role("button", name="Slider test", exact=True)
+        expect(button).to_have_attribute("aria-keyshortcuts", "Shift+Enter")
+        button.press("Shift+Enter")
+        popup = page.get_by_role("dialog", name="Brightness of a light")
+        expect(popup.get_by_role("slider")).to_be_focused()
+        page.keyboard.press("Escape")
+        page.locator("dialog.hold-slider").wait_for(state="detached")
+        expect(button).to_be_focused()
+        assert gestures == [], gestures
+        button.focus()
+        with page.expect_response(presses):
+            page.keyboard.down("Enter")
+            page.keyboard.down("Enter")
+            page.keyboard.up("Enter")
+        assert gestures == ["tap"], gestures
+
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Slider test,']").click()
+        page.get_by_role("tab", name="Long press").click()
+        page.get_by_role("button", name="Add an action", exact=True).click()
+        picker = page.get_by_role("dialog", name="Add an action")
+        picker.get_by_role("searchbox").fill("Level of a Home Assistant device")
+        picker.get_by_role("button", name="Level of a Home Assistant device", exact=True).click()
+        confirmation = page.get_by_role("dialog", name="Replace slider?")
+        expect(confirmation.get_by_text("This removes Brightness of a light and its settings. Level of a Home Assistant device starts with its default settings.")).to_be_visible()
+        confirmation.get_by_role("button", name="Cancel", exact=True).click()
+        expect(picker).to_be_visible()
+        picker.get_by_role("searchbox").fill("Level of a Home Assistant device")
+        picker.get_by_role("button", name="Level of a Home Assistant device", exact=True).click()
+        with page.expect_response(writes) as saved:
+            confirmation.get_by_role("button", name="Confirm", exact=True).click()
+        assert saved.value.ok
+        slider = saved.value.request.post_data_json["pages"][0]["widgets"][0]["holdSlider"]
+        assert slider["control"] == "homeassistant.level" and "light" not in slider and slider["design"] == "seg", slider
+    finally:
+        page.unroute(presses, press)
+        assert page.request.put(writes, data=before).ok
+        open_loaded(page, f"{base}/")
+    print("sliders: replacement names both sliders, and Shift+Enter opens and focuses the slider without a tap")
+
+
+SWIPE_WIDGETS = """() => {
+  const { deck, html, registerWidget } = window.DashHub;
+  window.taps = 0;
+  const list = (n, css) => () => html`<ul data-noswipe style=${`display:flex;height:100%;margin:0;padding:0;${css}`}>
+    ${Array.from({ length: n }, () => html`<li style="flex:none"><button type="button" style="width:200px;height:60px" onClick=${() => window.taps++}>row</button></li>`)}</ul>`;
+  registerWidget("swipe-short", list(1, "flex-direction:column;overflow-y:auto;touch-action:pan-y"));
+  registerWidget("swipe-long", list(30, "flex-direction:column;overflow-y:auto;touch-action:pan-y"));
+  registerWidget("swipe-wide", list(30, "overflow-x:auto;touch-action:pan-x"));
+  deck.value = { ...deck.value };
+}"""
+
+
+def check_page_swipe(browser, base):
+    context = browser.new_context(viewport={"width": 1200, "height": 900}, has_touch=True, service_workers="block")
+    page = context.new_page()
+    open_loaded(page, f"{base}/")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    frame = '<div style="height:100%;touch-action:{}">still</div>'
+    kinds = {
+        "button": {"type": "button", "label": "Key"},
+        "slider": {"type": "slider", "control": "audio.master", "direction": "h"},
+        "fader": {"type": "slider", "control": "audio.master", "direction": "v"},
+        "short": {"type": "swipe-short"}, "long": {"type": "swipe-long"}, "wide": {"type": "swipe-wide"},
+        "frame": {"type": "html", "html": frame.format("auto")}, "pad": {"type": "html", "html": frame.format("none")},
+    }
+    widgets = [{**w, "id": f"swipe-{k}", "x": i % 4 * 2, "y": i // 4 * 2, "w": 2, "h": 2} for i, (k, w) in enumerate(kinds.items())]
+    pages = [{"id": f"swipe-{i}", "name": f"Swipe {i}", "icon": "grid", "cols": 8, "rows": 4, "widgets": w} for i, w in enumerate((widgets, []))]
+    turned = "() => document.querySelector('.page[aria-hidden=false]').getAttribute('aria-label') === 'Swipe 1'"
+    touch = context.new_cdp_session(page)
+
+    def swipe(kind, dx, dy, mouse=False):
+        page.locator("nav.rail").get_by_role("button", name="Swipe 0").click()
+        page.wait_for_timeout(450)
+        box = page.locator(f".tile[data-id='swipe-{kind}']").bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + min(box["height"] / 2, 40)
+        if mouse:
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + dx, y + dy, steps=8)
+            page.mouse.up()
+        else:
+            touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+            for i in range(1, 9):
+                touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + dx * i / 8, "y": y + dy * i / 8}]})
+            touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        page.wait_for_timeout(250)
+        return page.evaluate(turned)
+
+    try:
+        for way, (dx, dy), stay in (("x", (-260, -10), {"slider", "wide", "pad"}), ("y", (-10, -260), {"slider", "fader", "long", "pad"})):
+            fixture = {**before, "profiles": [], "theme": {**before["theme"], "swipe": way}, "pages": pages}
+            assert page.request.put(f"{base}/api/admin/deck", data=fixture).ok
+            open_loaded(page, f"{base}/")
+            page.wait_for_selector(".tile[data-id='swipe-button']")
+            page.evaluate(SWIPE_WIDGETS)
+            page.wait_for_selector(".tile[data-id='swipe-wide'] li")
+            for kind in kinds:
+                assert swipe(kind, dx, dy) == (kind not in stay), f"a swipe along {way} from {kind}"
+            assert way == "y" or swipe("short", dx, dy, mouse=True) and page.evaluate("window.taps") == 0, "a drag that turns the page does not press the button under it"
+    finally:
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+        context.close()
+    print("page swipe: starts from buttons, still lists and frames, and leaves sliders and scrolling lists alone")
+
+
+def check_live_stream(browser, base):
+    page = browser.new_page(service_workers="block")
+    streams = []
+    page.on("request", lambda r: "/api/events" in r.url and streams.append(r.url))
+    try:
+        page.clock.install()
+        page.goto(f"{base}/")
+        page.wait_for_selector("nav.rail")
+        page.evaluate("window.kept = true")
+        page.clock.fast_forward(20_000)
+        page.wait_for_timeout(500)
+        assert len(streams) == 1, streams
+        with page.expect_request("**/api/events*", timeout=15000):
+            page.clock.fast_forward(90_000)
+        assert page.evaluate("window.kept") is True, "the page is not reloaded"
+    finally:
+        page.close()
+
+    page = browser.new_page(service_workers="block")
+    down = lambda route: route.fulfill(status=502, content_type="text/html", body="proxy error")
+    loads = []
+    try:
+        page.route("**/api/events*", down)
+        page.route("**/api/ping", down)
+        page.on("framenavigated", lambda f: f == page.main_frame and loads.append(f.url))
+        page.goto(f"{base}/", wait_until="commit")
+        page.wait_for_timeout(8000)
+        assert len(loads) == 1, "the Hub never reloads into the error page of a proxy"
+        page.unroute("**/api/events*")
+        page.unroute("**/api/ping")
+        page.wait_for_selector("nav.rail", timeout=15000)
+        assert len(loads) == 2, loads
+    finally:
+        page.close()
+    print("live stream: a silent one is opened again, an error page of a proxy is never loaded")
