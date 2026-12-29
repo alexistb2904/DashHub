@@ -81,6 +81,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<p>{t("legal.when_you_send_a_suggestion_from")}</p>
 				<h3>{t("legal.server_logs")}</h3>
 				<p>{t("legal.our_server_and_the_hosting_around")}</p>
+				<p>{t("legal.the_software_that_runs_our_server")}</p>
 				{d.analytics && (
 					<>
 						<h3>{t("legal.audience_measurement")}</h3>
@@ -137,6 +138,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 					<li>{t("legal.private_feedback_tickets_and_replies_90")}</li>
 					{d.analytics && <li>{t("legal.audience_measurement_as_long_as_its")}</li>}
 					<li>{t("legal.server_logs_30_days_at_most")}</li>
+					<li>{t("legal.traffic_statistics_365_days_at_most")}</li>
 					<li>{t("legal.database_backups_if_any_deleted_data")}</li>
 				</ul>
 
