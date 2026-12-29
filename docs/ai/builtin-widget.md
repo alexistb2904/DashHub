@@ -127,7 +127,7 @@ Plus: imports in `hub.tsx` and `edit.tsx`, `hub.meter` + `hub.meter_keywords` in
 
 - `pnpm --dir apps/ui check` (tsc).
 - `apps/server/.venv` python: `apps/server/tests/i18n/test_i18n.py`, `apps/server/tests/dashboard/test_catalogue.py` (template tiles must be core or extension types, core list = `registerWidget("...")` calls), `apps/server/tests/dashboard/test_widget_code.py`. Full: `python tools/checks/test_all.py`.
-- `apps/ui/test_ui.py` (Chromium + WebKit): hovers every Library item, asserts a preview and zero `.missing`. A widget that throws in the editor fails it. If you change editor DOM, labels or flows, MUST update its selectors in the same commit. In WebKit a click does not focus: assert focus only after a key press.
+- `apps/ui/tests/browser/test_ui.py` (Chromium + WebKit): hovers every Library item, asserts a preview and zero `.missing`. A widget that throws in the editor fails it. If you change editor DOM, labels or flows, MUST update its selectors in the same commit. In WebKit a click does not focus: assert focus only after a key press.
 - New pure logic (a parser, a plan like `ringPlan.ts`): export it and add a small assert test.
 
 ## Rules
@@ -145,4 +145,4 @@ Plus: imports in `hub.tsx` and `edit.tsx`, `hub.meter` + `hub.meter_keywords` in
 - [ ] theme vars, `--ts`, container units, accessible labels
 - [ ] keys in all 16 langs, `test_i18n.py` passes
 - [ ] `widget_code.py` CORE, `deck_tools.py` CORE, `HUB_CREATOR.md`, optional keyart/catalogue
-- [ ] `pnpm --dir apps/ui check`, server tests above, `apps/ui/test_ui.py` green
+- [ ] `pnpm --dir apps/ui check`, server tests above, `apps/ui/tests/browser/test_ui.py` green

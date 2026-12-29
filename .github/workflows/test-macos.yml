@@ -90,9 +90,9 @@ jobs:
               run: python plugins/notifications/test_notifications.py
             - name: Hub and editor in WebKit, while the Python server is bundled
               run: |
-                  python apps/ui/test_ui.py webkit > "$RUNNER_TEMP/webkit.log" 2>&1 & webkit=$!
+                  python apps/ui/tests/browser/test_ui.py webkit > "$RUNNER_TEMP/webkit.log" 2>&1 & webkit=$!
                   python tools/bundle/build.py --skip-web
-                  wait "$webkit" && cat "$RUNNER_TEMP/webkit.log" || { cat "$RUNNER_TEMP/webkit.log"; python apps/ui/test_ui.py webkit; }
+                  wait "$webkit" && cat "$RUNNER_TEMP/webkit.log" || { cat "$RUNNER_TEMP/webkit.log"; python apps/ui/tests/browser/test_ui.py webkit; }
             - name: Bundled server lifecycle
               run: python tools/checks/test_bundle.py
             - uses: dtolnay/rust-toolchain@stable
