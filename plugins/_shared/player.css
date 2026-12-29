@@ -1046,17 +1046,17 @@
 .dy-word[data-effect="stamp"]::before {
   content: "";
   position: absolute;
-  inset: 0.01em -0.08em -0.02em;
+  inset: 0.08em -0.08em -0.14em;
   background: var(--accent);
   transform: skewX(-9deg);
 }
 
 .dy-word[data-effect="cut"] .dy-label {
-  clip-path: inset(-15% -12% 48%);
+  clip-path: inset(-40% -12% 48%);
 }
 
 .dy-word[data-effect="cut"] .dy-echo {
-  clip-path: inset(52% -12% -15%);
+  clip-path: inset(52% -12% -40%);
   color: currentColor;
   -webkit-text-stroke: 0;
 }
@@ -1104,7 +1104,10 @@
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  /* The colors stop at the edge of the box, which is shorter than the letters. */
   .dy-word[data-effect="duotone"] .dy-label {
+    margin: -0.3em;
+    padding: 0.3em;
     background: linear-gradient(115deg, var(--dy-ink) 49%, var(--dy-accent) 51%);
     -webkit-background-clip: text;
     background-clip: text;

@@ -439,6 +439,9 @@ def run():
                       };
                     }""")
                     assert treatment[effect] and sum(treatment.values()) == 1, treatment
+                    if effect == "duotone":
+                        tail = word.evaluate("word => (word.querySelector('.dy-label').getBoundingClientRect().bottom - word.getBoundingClientRect().bottom) / parseFloat(getComputedStyle(word).fontSize)")
+                        assert tail > 0.2, f"the tail of the g is cut: {tail:.2f}em under the line"
                     media(page, end - .08, False, "Accents")
                     word.locator("xpath=self::*[@data-phase='2']").wait_for()
                     assert len(stage.locator(".dy-main .dy-label:visible").all_text_contents()) == 2
