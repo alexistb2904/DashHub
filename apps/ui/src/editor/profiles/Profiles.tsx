@@ -9,7 +9,6 @@ import { actionMeta, api, deck, deckRev, editingServer, hosting, pageIndex, plug
 import { Fields } from "../fields/Fields";
 import { IconField } from "../fields/IconField";
 import { DayChips, TimeSelect } from "../fields/time";
-import { CondList, condsText } from "../logic/Logic";
 import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, PagePreview, useAdding, useCatalogue } from "./Catalogue";
 import { autoLine } from "../machines";
 import { dialog, machineOptions, mutate, tilesOf, uid } from "../model";
@@ -19,6 +18,7 @@ import { walk } from "../automations/packAutomations";
 import { triggerIcon, type Automation } from "../automations/Triggers";
 import { Menu, Modal, PointMenu, Select, Switch } from "../ui";
 import { allWidgets } from "../../widgets/definitions";
+import { CondList, condsText } from "../logic/Conditions";
 
 type Preview = {
 	name: string;

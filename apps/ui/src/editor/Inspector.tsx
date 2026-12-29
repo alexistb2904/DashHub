@@ -10,7 +10,8 @@ import { units } from "./Stage";
 import { actionLabels, nameOf } from "./catalog";
 import { QuickSettings } from "./extensions/Extensions";
 import { Fields, visibleFields } from "./fields/Fields";
-import { condsText, Gestures, States } from "./logic/Logic";
+import { condsText } from "./logic/Conditions";
+import { Gestures, States } from "./logic/Logic";
 import { autoLine } from "./machines";
 import {
 	addToStack,
