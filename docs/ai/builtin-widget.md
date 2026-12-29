@@ -6,7 +6,7 @@ order: 30
 
 # Built-in (core) widget: reference for AI agents
 
-Covers adding a widget type that ships inside the web app (`apps/ui/src/widgets/`, no dot in its type, e.g. `gauge`). Use `docs/ai/extension.md` instead when the widget needs a Python backend, its own state or actions (type `<plugin>.<name>`). Use `docs/ai/custom-html-widget.md` when a user only wants a one-off tile (type `html`, no code change).
+Covers adding a widget type that ships inside the web app (`apps/ui/src/widgets/`, no dot in its type, e.g. `gauge`). Use [the extension reference](extension.md) instead when the widget needs a Python backend, its own state or actions (type `<plugin>.<name>`). Use [the Custom HTML widget reference](custom-html-widget.md) when a user only wants a one-off tile (type `html`, no code change).
 
 ## Touch list
 

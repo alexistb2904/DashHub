@@ -265,7 +265,7 @@
 	}
 }
 
-@media (max-width: 1160px) {
+@media (max-width: 1279px) {
 	.dev {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -297,6 +297,10 @@
 
 	.dev .doc-table :is(th, td):nth-child(-n + 2) {
 		min-width: 6em;
+	}
+
+	.dev .doc-table :is(th, td):first-child:nth-last-child(2) {
+		min-width: 8em;
 	}
 
 	.dev-main .btn {

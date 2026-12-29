@@ -31,6 +31,7 @@ test("a link goes to the page here, or to GitHub, and what it names exists", () 
 	assert.deepEqual(wrong, []);
 	const plugin = html(page("reference/plugin-class").blocks);
 	assert.ok(plugin.includes('href="/developers/extensions/first-extension"'));
+	assert.ok(plugin.includes('href="/developers/reference/vision#named-regions-for-extensions"'));
 	assert.ok(html(page("development/building-desktop").blocks).includes('href="https://github.com/alexistb2904/DashHub/blob/main/docs/getting-started/'));
 });
 
