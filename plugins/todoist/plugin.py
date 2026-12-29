@@ -1,8 +1,6 @@
 import asyncio
 import json
-import os
 import re
-import sys
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -13,7 +11,7 @@ from aiohttp import web
 
 from dashhub.core import i18n
 from dashhub.stream_deck import keyart
-from dashhub.platform import xdg
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, field, preset, read_capped
 
 API = "https://api.todoist.com/api/v1"
@@ -36,13 +34,6 @@ ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 LINK = re.compile(r"!?\[([^\[\]]*)\]\([^()\s]*\)")
 MARKS = re.compile(r"\*\*|__|`")
 COMMA = re.compile(r"(?<!\\),")
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def clock():

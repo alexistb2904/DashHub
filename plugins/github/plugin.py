@@ -26,6 +26,7 @@ from aiohttp import web
 
 from dashhub.stream_deck import keyart
 from dashhub.platform import xdg
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, button, field, preset
 
 API = "https://api.github.com"
@@ -90,13 +91,6 @@ PROBLEMS = {
     "gh_timeout": "github.status_gh_timeout", "bad_token": "github.status_bad_token", "refused": "github.status_refused",
     "rate": "github.status_rate_limited", "offline": "github.status_offline",
 }
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def today():

@@ -1,14 +1,14 @@
 import asyncio
 import functools
 import json
-import os
 import secrets
 import sys
 import time
 
 from aiohttp import web
 
-from dashhub.platform import apps, xdg
+from dashhub.platform import apps
+from dashhub.platform.xdg import open_url
 from dashhub.displays import devices
 from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, control, field, slider
@@ -475,12 +475,6 @@ class Discord(Plugin):
                                   for s in sounds])
 
 
-    def _open_url(self, url):
-        if sys.platform == "win32":
-            os.startfile(url)
-        else:
-            xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
-
     @action("mute", "discord.mute_or_unmute_the_mic", icon="mic", icon_on="mic-off", short="discord.mute_text", active="discord.mute", section=CALLS)
     async def mute(self):
         await self.rpc.set_mute()
@@ -613,7 +607,7 @@ class Discord(Plugin):
     async def open_call(self):
         if not self.rpc.channel_id:
             raise ValueError(self.t("discord.not_in_a_voice_channel"))
-        self._open_url(f"discord://-/channels/{self.rpc.guild_id or '@me'}/{self.rpc.channel_id}")
+        open_url(f"discord://-/channels/{self.rpc.guild_id or '@me'}/{self.rpc.channel_id}")
 
     @action("open_channel", "discord.open_a_channel_or_conversation", icon="chat", short="discord.open_a_conversation", section=TALKS, fields=[GUILD_OR_PRIVATE, TEXT])
     async def open_channel(self, guild="", channel=""):
@@ -625,7 +619,7 @@ class Discord(Plugin):
             guild = guild or (self.host.state.get("discord_chat") or {}).get(channel, {}).get("guild_id")
             if not snowflake(channel):
                 raise
-            self._open_url(f"discord://-/channels/{snowflake(guild) or PRIVATE}/{channel}")
+            open_url(f"discord://-/channels/{snowflake(guild) or PRIVATE}/{channel}")
 
     @action("open_message", "discord.open_a_message_in_discord", hidden=True, fields=[
         field("guild", "discord.server"), field("channel", "discord.channel_text_2"), field("message", "discord.message")])
@@ -635,7 +629,7 @@ class Discord(Plugin):
         try:
             await self.rpc.open_message(snowflake(guild), channel, message)
         except Exception:
-            self._open_url(f"discord://-/channels/{snowflake(guild) or PRIVATE}/{channel}/{message}")
+            open_url(f"discord://-/channels/{snowflake(guild) or PRIVATE}/{channel}/{message}")
 
     @action("peek", "discord.read_a_conversation", hidden=True, fields=[field("channel", "discord.channel_text_2")])
     async def peek(self, channel=""):

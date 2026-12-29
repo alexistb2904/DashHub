@@ -2,9 +2,7 @@ import asyncio
 import ipaddress
 import json
 import math
-import os
 import re
-import sys
 import time
 from datetime import datetime
 from urllib.parse import quote, urlsplit
@@ -13,7 +11,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
-from dashhub.platform import xdg
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 RUNNING_EVERY, SHOWN_EVERY, HIDDEN_EVERY = 30, 120, 300
@@ -62,13 +60,6 @@ class ForgeError(Exception):
     def __init__(self, kind, retry=0, text=""):
         super().__init__(kind)
         self.kind, self.retry, self.text = kind, retry, text
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def server_url(text):
