@@ -43,7 +43,7 @@ Branch `feat/dashboard-server`. Paths are relative to the repo root. Nothing her
 - Server to PC: `mirror` {deck, enabled, actions, controls} (link_server.py:578-591), the `actions` catalogue (593-617), `readings` deltas every 0.3 s through `_Forward` (148-186, 632-634).
 - PC: `Mirror.receive`, `readings`, `owned`, `shows`, `route` (mirror.py:44-86, 165-185). The PC manifest turns a plugin on when `mirror.shows(p)` (host.py:285), only for plugins the PC has loaded, and the JS is the PC's own copy (web.py:364).
 - `/p/` on the PC for a server extension: `mirror.fetch` (mirror.py:206-211), `{"t":"fetch"}`, `LinkHub._fetch` (link_server.py:834-862). GET only, mocked request with role view or control, JSON only (857-858). Images never pass.
-- Editing: `?deck=server` (store.ts:231,264), `_server_deck` (routes/editor.py:127-134), `mirror.save` renames PC-only actions to `pc-<me>.<do>` (mirror.py:151-161). Extensions dialog, server tab: link kind `plugins` with ops list, enable, config, fetch (link_server.py:785-832, routes/editor.py:239-283, apps/ui/src/edit/Extensions.tsx:21,318-348).
+- Editing: `?deck=server` (store.ts:231,264), `_server_deck` (routes/editor.py:127-134), `mirror.save` renames PC-only actions to `pc-<me>.<do>` (mirror.py:151-161). Extensions dialog, server tab: link kind `plugins` with ops list, enable, config, fetch (link_server.py:785-832, routes/editor.py:239-283, apps/ui/src/editor/extensions/Extensions.tsx).
 
 ## 2. Step 1: the union and the relay
 
@@ -186,7 +186,7 @@ Tests run with `apps/server/.venv/Scripts/python.exe apps/server/tests/hosting/t
 **Phase 2, front of step 1.** Two parts, in parallel with phase 1.
 
 - 2A Screens. Files: `apps/ui/src/core/store.ts`, `apps/ui/src/hub/PageGrid.tsx`. Goal: `machines` on `PluginInfo`, `machineFor`, overlay in `scoped()` and `show()`, new tile states.
-- 2B Editor (designer). Files: `apps/ui/src/editor/library/Library.tsx`, `model.ts`, `Editor.tsx`, `Fields.tsx`, `Extensions.tsx`, and `Hosting.tsx` for the new right (the PC rights list). Goal: "Steam · MRED" on relayed items, machine stamped on drop, select limited to machines that have it, siblings aligned, relayed entries out of the toggle list.
+- 2B Editor (designer). Files: `apps/ui/src/editor/library/Library.tsx`, `model.ts`, `Inspector.tsx`, `Fields.tsx`, `Extensions.tsx`, and `LinkPanel.tsx` for the new right (the PC rights list). Goal: "Steam · MRED" on relayed items, machine stamped on drop, select limited to machines that have it, siblings aligned, relayed entries out of the toggle list.
 - Sequential last: locale keys in every language (`apps/server/dashhub/locales/*.json`, `apps/ui/src/i18n/*/hub.json`, `editor.json`, `hosting.json`), `docs/SERVER.md`, then a manual check on a local server and PC pair on spare ports. Never port 42829, never 100.85.97.82.
 
 **Phase 3, step 2.** Three parts in parallel, after phases 1 and 2 are merged.
