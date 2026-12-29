@@ -8,7 +8,7 @@ import base from "./vite.config";
 const repo = resolve(import.meta.dirname, "../..");
 const venv = resolve(repo, "apps/server/.venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 const python = existsSync(venv) ? venv : "python";
-const out = resolve(import.meta.dirname, "node_modules/.dashhub-debug/manifest.json");
+const out = resolve(import.meta.dirname, "node_modules/.dashhub-debug/manifest.en.json");
 const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="148" height="148" viewBox="0 0 120 120"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#6d1f4e"/><stop offset="1" stop-color="#e0904f"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><circle cx="60" cy="52" r="22" fill="#ffd9a0"/></svg>`;
 
 export default defineConfig({
