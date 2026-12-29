@@ -4,8 +4,27 @@ name: test macOS
 on:
     push:
         branches: [main]
-        paths-ignore: ["docs/**", "apps/website/app/**", "apps/website/server/**", "README.md"]
+        paths-ignore: &unrelated
+            - "docs/**"
+            - "README.md"
+            - "CONTRIBUTING.md"
+            - "CODE_OF_CONDUCT.md"
+            - "SECURITY.md"
+            - "LICENSE"
+            - ".github/ISSUE_TEMPLATE/**"
+            - ".github/workflows/checks.yml"
+            - ".github/workflows/website.yml"
+            - "apps/website/app/**"
+            - "apps/website/server/**"
+            - "apps/website/tests/**"
+            - "apps/website/public/**"
+            - "apps/website/drizzle/**"
+            - "apps/android/**"
+            - "apps/android-legacy/**"
+            - "install.*"
+            - "uninstall.*"
     pull_request:
+        paths-ignore: *unrelated
     workflow_dispatch:
 
 permissions:
@@ -80,6 +99,14 @@ jobs:
               run: |
                   python plugins/media/mediaremote.py build "$RUNNER_TEMP/libDashHubMedia.dylib"
                   python plugins/media/mediaremote.py smoke "$RUNNER_TEMP/libDashHubMedia.dylib"
+            - uses: dtolnay/rust-toolchain@stable
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: |
+                      apps/desktop/src-tauri
+                      engines/clip
+                  key: test-dmg
+                  save-if: ${{ github.ref == 'refs/heads/main' }}
             - name: Clip engine builds, and records when the runner allows it
               run: |
                   cd engines/clip
@@ -95,12 +122,6 @@ jobs:
                   wait "$webkit" && cat "$RUNNER_TEMP/webkit.log" || { cat "$RUNNER_TEMP/webkit.log"; python apps/ui/test_ui.py webkit; }
             - name: Bundled server lifecycle
               run: python tools/checks/test_bundle.py
-            - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
-              with:
-                  workspaces: apps/desktop/src-tauri
-                  key: test-dmg
-                  save-if: ${{ github.ref == 'refs/heads/main' }}
             - name: Check native Tauri code
               working-directory: apps/desktop/src-tauri
               run: |

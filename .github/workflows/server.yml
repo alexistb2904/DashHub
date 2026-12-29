@@ -94,7 +94,7 @@ jobs:
                   load: true
                   tags: dashhub-server:ci
                   cache-from: type=gha
-                  cache-to: ${{ github.ref_type == 'branch' && 'type=gha,mode=max' || '' }}
+                  cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
             - name: Start without a screen, set up, restart
               run: bash deploy/docker/smoke.sh dashhub-server:ci
 

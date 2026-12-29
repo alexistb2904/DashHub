@@ -2,7 +2,7 @@ name: companion test
 
 on:
     push:
-        branches: [main, "feat/companion-*"]
+        branches: [main, "feat/**"]
         paths: ["apps/android/**", ".github/workflows/companion-test.yml"]
     pull_request:
         paths: ["apps/android/**", ".github/workflows/companion-test.yml"]

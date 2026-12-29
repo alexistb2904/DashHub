@@ -3,8 +3,6 @@
 name: Vision native installers
 
 on:
-    push:
-        branches: [feat/core-vision-ocr]
     workflow_dispatch:
 
 permissions:
