@@ -201,21 +201,21 @@ def test_folder():
 def test_folder_photo_type():
     from types import SimpleNamespace
 
-    from dashhub.routes import editor
+    from dashhub.routes import images
 
     root = Path(tempfile.mkdtemp()).resolve()
     (root / "IMG_1.JPG").write_bytes(b"\xff\xd8\xff\xe0" + b"j" * 40)
     cfg = {"pages": [{"widgets": [{"type": "gallery", "source": "folder", "folder": str(root)}]}]}
     name = next(iter(photos.scan(str(root))))
     req = SimpleNamespace(match_info={"name": name}, query={}, app={"host": SimpleNamespace(deck=cfg, mirror=None)})
-    assert asyncio.run(editor.photo(req)).headers["Content-Type"] == "image/jpeg", "a file named .JPG or .jpeg is sent as its checked type"
+    assert asyncio.run(images.photo(req)).headers["Content-Type"] == "image/jpeg", "a file named .JPG or .jpeg is sent as its checked type"
 
 
 def test_sized_copy():
     from io import BytesIO
     from types import SimpleNamespace
 
-    from dashhub.routes import editor
+    from dashhub.routes import images
     from PIL import Image, ImageCms
 
     profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
@@ -231,7 +231,7 @@ def test_sized_copy():
 
     def sent(name, **query):
         req = SimpleNamespace(match_info={"name": name}, query=query, app={"host": SimpleNamespace(deck={}, mirror=None)})
-        reply = asyncio.run(editor.photo(req))
+        reply = asyncio.run(images.photo(req))
         assert reply.headers["Content-Type"] == photos.TYPES[photos.kind(reply._path.read_bytes())], "the type is the one of the bytes sent"
         return reply._path
 

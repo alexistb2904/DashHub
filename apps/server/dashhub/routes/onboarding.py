@@ -15,7 +15,7 @@ from ..platform.apps import app_icon
 from ..hosting.mirror import filled
 from ..core.paths import PLUGINS, raw_settings
 from .base import NO_CACHE, _host, _installed
-from .editor import _save_program_icon
+from .images import _save_program_icon
 
 routes = web.RouteTableDef()
 

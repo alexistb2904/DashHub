@@ -31,8 +31,8 @@ from .mobile.phones import Phones
 from .routes import TABLES
 from .routes.base import LOCAL, RESTART, NO_CACHE, access, follow_names, guard, _host, _announce
 from .routes.companion import publish_phones
-from .routes.editor import sharpen_icons
 from .routes.extensions import _extension_updates
+from .routes.images import sharpen_icons
 from .routes.preferences import _keepers, follow_addresses, set_casting
 
 routes = web.RouteTableDef()
