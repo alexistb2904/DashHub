@@ -487,6 +487,18 @@ def run():
                         assert second["size"] > first["size"] and second["y"] > first["y"]
                 stage.evaluate("(stage) => stage.style.width = ''")
 
+                rail = page.locator("nav.rail > .rail-btn")
+                rail.nth(1).click()
+                page.wait_for_function("() => document.querySelector('[data-id=words]').closest('.page.away')")
+                for i in range(5):
+                    media(page, i * 5 + 1, True, "Splits")
+                    page.wait_for_timeout(150)
+                kept = page.evaluate("document.getAnimations().filter(a => a instanceof CSSTransition && a.effect.target.closest('.page.away')).length")
+                assert not kept, f"{kept} transitions wait on a page nobody sees"
+                rail.nth(0).click()
+                media(page, 27, True, "Splits")
+                stage.locator(".dy-main:not([hidden]) .dy-label", has_text="through").wait_for()
+
                 lyrics["data"] = WORDS
                 page.goto(base + "/edit")
                 page.wait_for_selector(".ed-inner")

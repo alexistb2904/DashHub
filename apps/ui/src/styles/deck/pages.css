@@ -51,6 +51,14 @@
 	content-visibility: hidden;
 }
 
+/* Animations never finish on a page that is not drawn: the browser would keep each of them, and ask for frames without end. */
+.page.away *,
+.page.away *::before,
+.page.away *::after {
+	transition: none !important;
+	animation-duration: 0s !important;
+}
+
 .grid {
 	display: grid;
 	height: 100%;
