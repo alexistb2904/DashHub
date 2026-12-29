@@ -17,7 +17,6 @@ Use `docs/ai/custom-html-widget.md` when a user only wants a one-off tile (type 
 | `apps/server/dashhub/ai/deck_tools.py` `CORE`                                                                   | `"<type>": (w, h, "field list with value sets")` so AI agents over MCP can build it                                                                           |
 | `HUB_CREATOR.md` section 5 table                                                                 | row: type, default size, main fields                                                                                                                          |
 | `apps/server/dashhub/stream_deck/keyart.py` `SUPPORT` (+ renderer dict ~l.922)                                    | optional: Stream Deck drawing. Absent means `static` card                                                                                                     |
-| `apps/ui/src/editor/profiles/Catalogue.tsx` `WIDGET_ICONS`                                                      | optional: preview icon override (falls back to meta `icon`)                                                                                                   |
 | `apps/server/dashhub/dashboard/catalogue.py`                                                                    | optional: `tile("<type>", x, y, w, h, **fields)` in starter templates                                                                                         |
 | `apps/ui/scripts/icons.mjs` `NAMES`                                                                  | only if the icon is new: `name: "<remixicon-file>-line"`, then `node apps/ui/scripts/icons.mjs` regenerates `apps/ui/src/core/remix.ts` (NEVER edit remix.ts by hand) |
 
@@ -36,7 +35,7 @@ type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/
 - Helpers (`core/logic`): `resolve(obj, path)` value at a path, `render(template, obj)` fills `{path}` placeholders, `test`/`testAll` conditions.
 - Strings: `t(key, values?)` from `core/i18n`. `locale()` for `Intl` and `toLocaleString`.
 - `Icon` (`core/icons`): `<Icon name={w.icon} size={18} />`, unknown names fall back to `grid`.
-- `useShown(ref)` (`widgets/Gallery`): false when off-page, tab hidden or screen asleep. MUST gate intervals, animations and fetches with it.
+- `useShown(ref)` (`widgets/useShown`): false when off-page, tab hidden or screen asleep. MUST gate intervals, animations and fetches with it.
 - `editing` signal (`core/store`): true in the editor preview. No side effects (sounds, sends) while editing.
 - Server actions: `send("/api/do/" + w.id, { do, ...params })` (store) only if a builtin plugin handles it (see `apps/server/dashhub/builtin/timers.py`).
 - Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
