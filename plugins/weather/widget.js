@@ -24,14 +24,6 @@ function useSize() {
   return [setEl, size, el];
 }
 
-function useTick(ms) {
-  const [, setTick] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
 function frame(widget, kind, label, body) {
   const inner = html`<div class="wv-in">${body}</div>`;
   if (widget.expand === false) return html`<div class=${`wv wv-${kind}`} role="group" aria-label=${label}>${inner}</div>`;
@@ -198,7 +190,6 @@ const duration = (s) => t("weather.h_min", { h: Math.floor(s / 3600), m: Math.ro
 
 function Sun({ w: widget }) {
   const w = weather();
-  useTick(60000);
   if (!ready(w) || !w.sky?.rise) return notSetUp();
   const { rise, set, next_rise: nextRise, daylight } = w.sky;
   const offset = w.place?.offset ?? 0;
@@ -240,7 +231,6 @@ function moonPath(p) {
 
 function Moon({ w: widget }) {
   const w = weather();
-  useTick(600000);
   const m = moonPhase(now());
   const south = (w.place?.lat ?? 0) < 0;
   const days = Math.round(m.full);
@@ -332,7 +322,6 @@ const degrees = (v, pos, neg) => `${fmt(Math.abs(v), 2)}° ${v >= 0 ? pos : neg}
 
 function Place({ w: widget }) {
   const w = weather();
-  useTick(20000);
   if (!ready(w) || !w.place) return notSetUp();
   const p = w.place;
   const local = clock(now(), p.offset ?? 0);

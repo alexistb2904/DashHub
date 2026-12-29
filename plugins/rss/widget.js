@@ -1,4 +1,4 @@
-const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, Icon, Empty, t, locale, now } = window.DashHub;
+const { html, live: state = window.DashHub.state, editing, registerWidget, run, Icon, Empty, t, locale, now } = window.DashHub;
 
 const UNITS = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
 
@@ -9,16 +9,7 @@ function ago(time) {
   return new Intl.RelativeTimeFormat(locale(), { numeric: "auto", style: "short" }).format(Math.round(gap / size), unit);
 }
 
-function useTick(ms) {
-  const [, set] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
 function Headlines({ w }) {
-  useTick(60000);
   const s = state.value.rss;
   if (!s) return html`<${Empty} icon="bookmark" title=${t("rss.headlines")} hint=${t("rss.turn_it_on")} />`;
   const rows = (w.feed ? s.by_feed?.[w.feed] : s.items) ?? [];
