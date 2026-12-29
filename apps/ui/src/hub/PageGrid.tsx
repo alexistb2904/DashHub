@@ -25,10 +25,9 @@ import {
 } from "../core/store";
 import { plainColor } from "../core/theme";
 import { PHOTO_DIM, TEXT_SIZES } from "../widgets/definitions";
+import type { Box } from "../core/layout/box";
 import { foldedView, laid, layoutKey, sideOf, viewOf } from "../core/layout/screens";
 import { PHONE_ROWS, stack, STACK_COLS } from "../core/layout/stack";
-
-type Box = { x: number; y: number; w: number; h: number };
 
 const upright = matchMedia("(max-width: 499px) and (orientation: portrait)");
 export const phone = signal(upright.matches);

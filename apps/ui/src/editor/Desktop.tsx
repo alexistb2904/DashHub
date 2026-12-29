@@ -6,6 +6,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
 import { api, deck, desktopChanged, desktopOptions, editingServer, pageIndex, say, type DesktopOptions, type Page, type Widget } from "../core/store";
+import { overlap, type Box } from "../core/layout/box";
 import { around, asBlock, gridOf, inPixels, inside, LEAST, scaled } from "../core/layout/desktop";
 import { nameOf } from "./catalog";
 import type { Template } from "./profiles/Catalogue";
@@ -16,7 +17,6 @@ import { reopen, settingsJump } from "./settings/Settings";
 import { AccentPicker, Group, Select, Setting, Switch } from "./ui";
 import { isShown, Missing, tileStyle } from "../hub/PageGrid";
 
-type Box = { x: number; y: number; w: number; h: number };
 const byId = (widgets: Widget[]): Record<string, Box> => Object.fromEntries(widgets.map(({ id, x, y, w, h }) => [id, { x, y, w, h }]));
 
 // Ctrl and a click is the right click of a Mac.
@@ -391,7 +391,7 @@ export function DesktopStage({ page }: { page: Page }) {
 				if (!ids && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
 				const [x1, y1] = at(ev);
 				const box = { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
-				ids = [...new Set([...had, ...page.widgets.filter((w) => w.x < box.x + box.w && w.x + w.w > box.x && w.y < box.y + box.h && w.y + w.h > box.y).map((w) => w.id)])];
+				ids = [...new Set([...had, ...page.widgets.filter((w) => overlap(w, box)).map((w) => w.id)])];
 				setBand({ box, ids });
 			},
 			(dropped) => {

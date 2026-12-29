@@ -1,4 +1,5 @@
-export type Box = { x: number; y: number; w: number; h: number };
+import type { Box } from "./box.ts";
+
 type Item = Box & { id: string };
 
 export const STACK_COLS = 8;

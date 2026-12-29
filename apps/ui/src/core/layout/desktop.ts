@@ -1,6 +1,7 @@
 // The computer's own desktop: places in CSS pixels of a monitor's work area, free to overlap, one page per monitor.
 
-type Box = { x: number; y: number; w: number; h: number };
+import { overlap, type Box } from "./box.ts";
+
 export type OwnMonitor = { id: string; name: string; w: number; h: number };
 type Placed = Box & { id: string };
 type Desk = { widgets: Placed[]; monitor?: OwnMonitor };
@@ -42,8 +43,6 @@ export function gridOf(room: number, step: number) {
 	return { from, start: near, end: (n: number) => (step ? near(n + GAP) - GAP : Math.round(n)) };
 }
 
-const over = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
 /** Where a new widget goes: the first free place next to the others, or a step away from the last one when there is none. */
 export function freePlace(widgets: Box[], w: number, h: number, wide: number, high: number, step = 0) {
 	const across = gridOf(wide, step),
@@ -51,7 +50,7 @@ export function freePlace(widgets: Box[], w: number, h: number, wide: number, hi
 	const xs = [across.from || GAP * 2, ...widgets.map((o) => o.x + o.w + GAP)].sort((a, b) => a - b);
 	const ys = [down.from || GAP * 2, ...widgets.flatMap((o) => [o.y, o.y + o.h + GAP])].sort((a, b) => a - b);
 	for (const y of ys)
-		for (const x of xs) if (x + w <= wide && y + h <= high && !widgets.some((o) => over(o, { x, y, w, h }))) return { x, y };
+		for (const x of xs) if (x + w <= wide && y + h <= high && !widgets.some((o) => overlap(o, { x, y, w, h }))) return { x, y };
 	const last = widgets[widgets.length - 1];
 	const { x, y } = inside({ x: (last?.x ?? 0) + (step || GAP * 3), y: (last?.y ?? 0) + (step || GAP * 3), w, h }, wide, high);
 	return { x, y };

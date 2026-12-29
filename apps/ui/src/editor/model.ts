@@ -21,6 +21,7 @@ import {
 import "./catalogues";
 import { moving, without } from "./logic/drag";
 import { navOf } from "../core/profiles";
+import { overlap, type Box } from "../core/layout/box";
 import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../core/layout/desktop";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../core/layout/screens";
 import { allWidgets } from "../widgets/definitions";
@@ -93,7 +94,6 @@ export const stepOf = (page?: Page | null) => (isKeys(page) ? 2 : isDesktop(page
 export const gridRows = (grid: { rows: number; dials?: number }) => grid.rows + (grid.dials ? 1 : 0);
 export const dialTop = (page?: Page | null) => (isKeys(page) && deck.value?.streamdeck?.dials ? deck.value.streamdeck.rows * 2 : Infinity);
 export const isDial = (w?: { type: string } | null) => w?.type === "dial";
-type Box = { x: number; y: number; w: number; h: number };
 // A box that reaches under the keys lies on the touch strip (half a row, above the dials), and one brought back up is a whole key again.
 export function seat(page: Page, box: Box): Box {
 	const top = dialTop(page),
@@ -446,8 +446,8 @@ export function patchWidget(id: string, patch: Record<string, unknown>) {
 	});
 }
 
-export function overlaps(page: Page, box: { x: number; y: number; w: number; h: number }, ignore?: string) {
-	return page.widgets.some((o) => o.id !== ignore && box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h);
+export function overlaps(page: Page, box: Box, ignore?: string) {
+	return page.widgets.some((o) => o.id !== ignore && overlap(box, o));
 }
 
 export function fits(page: Page, box: Box, ignore?: string) {

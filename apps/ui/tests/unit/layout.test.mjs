@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { overlap } from "../../src/core/layout/box.ts";
 import { copied, isPhone, laid, layoutKey, layoutOf, phoneLayout, viewOf } from "../../src/core/layout/screens.ts";
 
 const page = {
@@ -7,6 +8,10 @@ const page = {
 };
 const apart = (widgets) => widgets.forEach((a, i) => widgets.slice(i + 1).forEach((b) =>
   assert.ok(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h, `${a.id} overlaps ${b.id}`)));
+
+const box = { x: 2, y: 2, w: 2, h: 2 };
+assert.ok(!overlap(box, { x: 4, y: 2, w: 2, h: 2 }) && !overlap(box, { x: 2, y: 0, w: 2, h: 2 }), "side by side is not over each other");
+assert.ok(overlap(box, { x: 3, y: 3, w: 4, h: 4 }) && overlap(box, { x: 0, y: 0, w: 8, h: 8 }));
 
 const portrait = { cols: 5, rows: 8, at: { a: [0, 0, 10, 4], b: [0, 4, 10, 4] } };
 const shown = laid(page, portrait);

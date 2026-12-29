@@ -1,4 +1,5 @@
-import { PHONE_ROWS, stack, STACK_COLS, type Box } from "./stack.ts";
+import { overlap, type Box } from "./box.ts";
+import { PHONE_ROWS, stack, STACK_COLS } from "./stack.ts";
 
 type Placed = Box & { id: string };
 type Grid<W extends Placed> = { cols: number; rows: number; view?: number; widgets: W[] };
@@ -21,8 +22,6 @@ export function copied(layouts: Record<string, Layout>, from: string, to: string
 	const sides = (["p", "l"] as const).filter((side) => layouts[`${from}@${side}`] && !!layouts[`${from}@${side}`].scroll === phone[side]);
 	return sides.length ? { ...layouts, ...Object.fromEntries(sides.map((side) => [`${to}@${side}`, structuredClone(layouts[`${from}@${side}`])])) } : layouts;
 }
-
-const overlap = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** The page with the places of a layout. A widget the layout does not know takes the first free place, or is left out when none is left. */
 export function laid<W extends Placed, P extends Grid<W>>(page: P, layout: Layout): P & { left: W[] } {
