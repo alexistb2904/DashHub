@@ -75,7 +75,7 @@ A Python test is a plain script with asserts. It never calls a real service or a
 
 **A language**
 
-1. Declare it in `LANGUAGES`, in `apps/server/dashhub/core/i18n.py`.
+1. Declare it in `ALL_LANGUAGES`, in `apps/server/dashhub/core/i18n.py`.
 2. Add `apps/server/dashhub/locales/<language>.json` and an `apps/ui/src/i18n/<language>/` folder, with one file per area as in `en/`.
 3. Add a `locales/<language>.json` for every extension of `plugins/`.
 
@@ -101,7 +101,7 @@ A Python test is a plain script with asserts. It never calls a real service or a
 - **Code.** Keep the change small and follow the code around it. A comment says why, when the code can't show it. It never repeats what the code does. Names are in English.
 - **Text people read** (the interface, the docs, the site) is plain and short. Say what to do: "Enter a city to turn on the weather", not "No city".
 - **Settings with known values** are a select that also accepts a custom value, never a bare text field.
-- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. `python tools/translations.py status` shows what is missing. `test_i18n.py` checks that each language has the same keys as English, that every `t("…")` points to an existing key, and that no key is unused. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
+- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. `python tools/translations.py status` shows what is missing, except in the Android app. `test_i18n.py` checks that each language has the same keys as English and that every `t("…")` points to an existing key, and warns about unused keys. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
 - **The plugin API.** A breaking change is logged in [docs/plugin-api-breaks.json](docs/plugin-api-breaks.json), and `plugins/_template/dashhub.json` stays current.
 - **Privacy.** Data leaves the PC only when a feature needs it, and the setting's help text says so. Secrets go in `secret` fields, never in code or logs.
 

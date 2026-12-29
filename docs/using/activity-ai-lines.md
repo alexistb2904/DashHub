@@ -38,8 +38,8 @@ A command that does not show that it writes files, such as a script of your own,
 
 ## AI time
 
-**AI Activity** is the time at least one agent was working. Two agents working for the same minute count as one minute. A second report adds up the time of each agent. Time spent waiting for your answer or your permission is not work. When an agent goes silent, its time stops after two minutes, and the gap is filled in if it speaks again within ten minutes, for example after a long build.
+**AI activity** is the time at least one agent was working. Two agents working for the same minute count as one minute. A second report adds up the time of each agent. Time spent waiting for your answer or your permission is not work. When an agent goes silent, its time stops after two minutes, and the gap is filled in if it speaks again within ten minutes, for example after a long build.
 
-**AI Assistance** is the share of your coding time during which an agent was working. It is not the share of code written by AI.
+**AI assistance** is the share of your coding time during which an agent was working. It is not the share of code written by AI.
 
 Activity reads what the AI Agents extension already knows, so it needs that extension to be on. Tokens and costs are not shown here.

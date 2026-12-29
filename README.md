@@ -195,7 +195,7 @@ Drag keys and widgets on a page, and the phone changes while you edit. Ready-mad
 
 <img src="docs/media/readme/themes.webp" alt="Six screens, each in its own theme: green terminal text, purple with a game library, bright blue, candy pink, cream paper with a serif font, and deep ocean blue" width="100%">
 
-Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/themes) has more. Change the colors, the font and the corners to make your own, then share its code with anyone. A theme covers all your screens at once, in a light and a dark version. Set the hours for each, or let it follow the sun. It never moves your navigation bar without asking.
+Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/themes) has more. Change the colors, the font and the corners to make your own, then export it to a file to share it. A theme covers all your screens at once, in a light and a dark version. Set the hours for each, or let it follow the sun. It never moves your navigation bar without asking.
 
 <table>
   <tr>

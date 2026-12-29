@@ -6,7 +6,7 @@ order: 40
 
 # DashHub on Linux
 
-DashHub runs on Linux with the same features as on Windows. It was tested on Manjaro with KDE Plasma 6 on Wayland and PipeWire, and it is built to work on GNOME and X11 too.
+DashHub runs on Linux with almost all the features it has on Windows. [What each extension needs on Linux](linux-integrations.md) lists the limits. It was tested on Manjaro with KDE Plasma 6 on Wayland and PipeWire, and it is built to work on GNOME and X11 too.
 
 ## Install
 
@@ -43,14 +43,14 @@ The AppImage, `.deb` and `.rpm` update themselves: DashHub downloads a new versi
 
 ### One-time step for the AppImage
 
-DashHub needs two device permissions: `/dev/uinput`, to press keys and move the mouse, and your SteelSeries headset over hidraw, to read its battery and ChatMix. Download [`70-dashhub.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/70-dashhub.rules) and run:
+DashHub needs access to three kinds of devices: `/dev/uinput`, to press keys and move the mouse, your SteelSeries headset, to read its battery and ChatMix, and your Elgato Stream Deck. The install script and the first launch both offer to add this permission. To do it yourself, download [`70-dashhub.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/70-dashhub.rules) and run:
 
 ```sh
 sudo install -m 644 70-dashhub.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-The rule gives these devices to the user sitting at the computer, the way Steam's own rules do for controllers. Many systems already allow it because Steam, KDE Connect or Arctis Sound Manager is installed. If the Keyboard and Mouse actions already work, you can skip this.
+The rule gives these devices to the user sitting at the computer, the way Steam's own rules do for controllers. Many systems already allow some of them because Steam, KDE Connect or Arctis Sound Manager is installed. If the Keyboard and Mouse actions, your headset and your Stream Deck already work, you can skip this.
 
 ### Optional: keyboard and mouse triggers
 

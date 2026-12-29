@@ -6,12 +6,12 @@ order: 90
 
 # Connect your AI agents
 
-1. Open the **AI agents** step of the first run, or later **Editor → Extensions → AI agents**.
-2. On each agent's card, click **Install hooks**. Hooks are small entries in the agent's settings that tell DashHub what the agent is doing. The card shows whether they're installed, and lets you update or remove them later. DashHub keeps a copy of the agent's settings before it changes them, and **Remove DashHub hooks** puts them back as they were.
+1. Open **Editor → Extensions → AI Agents**. During the first run, it is in the **Settings** step.
+2. On each agent's card, click **Install hooks**. **Install all** does it for every agent found on this PC, and the ones it did not find are under **Other agents**. Hooks are small entries in the agent's settings that tell DashHub what the agent is doing. The card shows whether they're installed, and lets you update or remove them later. DashHub keeps a copy of the agent's settings before it changes them. **Remove DashHub hooks** takes out only what DashHub added.
 3. Finish on the agent's side:
    - **Claude Code:** open a new session.
    - **Codex:** approve DashHub once, and again after an update that adds a hook, with `/hooks` in the terminal version or **Settings → Hooks** in the desktop app. Codex asks before it lets another app follow it.
-   - **Hermes Agent:** run `hermes plugins enable dashhub` once in a terminal.
+   - **Hermes Agent:** run `hermes plugins enable dashhub` once in a terminal, then restart Hermes.
    - **Cline:** turn on hooks in **Settings → Features**, then switch on each DashHub hook in the **Hooks** tab.
    - **Pi:** run `/reload`, or start Pi again.
    - **The others:** restart the agent.
@@ -35,11 +35,11 @@ To see how much of your plans is left, see [AI agent quotas](ai-agents-quotas.md
 
 ## WSL
 
-On Windows, Claude Code and Codex running in WSL show up too. Open **Editor → Extensions → AI agents → Agents in WSL** while the distribution is running, and install the hooks there. They start DashHub on Windows to send each event, so they work whatever the WSL network mode. Sessions from WSL carry the name of their distribution.
+On Windows, Claude Code and Codex running in WSL show up too. Open **Editor → Extensions → AI Agents → Agents in WSL** while the distribution is running, and install the hooks there. They start DashHub on Windows to send each event, so they work whatever the WSL network mode. Sessions from WSL carry the name of their distribution.
 
 ## Claude Code on another PC
 
-Open **Claude Code on another PC**, name the PC and select **Add the PC**. Paste the settings it shows into `~/.claude/settings.json` on that PC, next to the hooks you already have, then start a new session there. Its sessions appear with the PC's name, and you can answer its permission requests and questions from the Hub.
+In **Editor → Extensions → AI Agents**, open **Claude Code on another PC**, name the PC and select **Add the PC**. Paste the settings it shows into `~/.claude/settings.json` on that PC, next to the hooks you already have, then start a new session there. Its sessions appear with the PC's name, and you can answer its permission requests and questions from the Hub.
 
 The settings use Claude Code's HTTP hooks with a key of their own. The key is shown once, works only from your local network or Tailscale, and travels unencrypted on it. Remove the PC to turn its key off. DashHub never reads files on the other PC, so its sessions show no conversation or git state.
 

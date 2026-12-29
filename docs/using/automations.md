@@ -19,14 +19,14 @@ order: 40
 
 An automation runs actions without a button. This example turns the lights off at 11 PM:
 
-1. Open **Editor → Automations and APIs** and click **New automation**.
+1. Open **Editor → Automations and APIs** and click **New automation**. With no automation yet, go straight to the next step.
 2. **What should start it?** Choose **At a set time**, set 23:00, then click **Continue**.
 3. **What should it do?** Add the action that turns off your lights, then click **Continue**.
 4. **Try it, then turn it on.** Click **Run now** to test it, then **Turn it on**.
 
-**See every setting** shows everything on one page. There you can limit it to some hours, some days or one app.
+**See every setting** shows everything on one page. There, conditions under **Only if** can limit it to some hours, some days or one app.
 
-An automation can also start when a condition is met, when a value changes, on a timer, when a timer ends, when an app comes to the front, when DashHub starts, or with a key or a mouse button. The **Templates** tab has ready-made ones.
+An automation can also start when a condition is met, when a value changes, on a timer, when a timer ends, when an app comes to the front, when DashHub starts, with a key or a mouse button, or when a part of your screen changes (**Screen reading (Vision)**). The **Templates** tab has ready-made ones.
 
 ## Keyboard and mouse shortcuts
 

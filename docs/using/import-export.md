@@ -11,7 +11,7 @@ order: 70
 1. Open **Editor → Profiles** and select the profile.
 2. Open **More options** (the three dots next to its name) and click **Export**. DashHub saves a JSON file with its pages, its automations and its sequences, plus the sequences and automations they use.
 
-**Export every page** saves the whole deck. Your own profile isn't changed, and the file isn't copied to your clipboard.
+**Export every page** saves all your pages. Your own pages and profiles don't change.
 
 The layout and the plain settings stay in the file. Everything that could hold a secret is left out, and shows up on import as a field to fill in again:
 
@@ -32,7 +32,7 @@ The names of your buttons and the messages your automations show stay in the fil
 These stay off until you approve them:
 
 - actions that run commands, open apps, act on windows, lock, sleep or shut down the PC, type text or press keyboard shortcuts
-- actions that call the network
+- API requests, and the action that wakes a device on the network
 - any action of Home Assistant, Google Home or MQTT
 - actions that post, moderate, restart or delete something in another service, such as a Twitch message, a Docker container or a torrent
 - actions from extensions you don't have

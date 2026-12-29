@@ -41,7 +41,7 @@ DashHub on a Mac runs the same program as on Windows and Linux. The parts writte
 
 ## Permissions
 
-On first launch, the assistant explains each permission and links to the right pane of System Settings. To see this guide again, open **Editor → Settings → Help** and look for **macOS permissions**. Your layout stays. Grant only what the features you use need:
+On first launch, the assistant explains the main permissions and links to the right pane of System Settings. To see this guide again, open **Editor → Settings → Help** and click **Review permissions** under **macOS permissions**. Your layout stays. Grant only what the features you use need:
 
 - Local Network: device discovery and Cast.
 - Accessibility: keyboard and mouse events, media keys, moving windows and restoring layouts, some other window actions and the keyboard and mouse triggers. If a trigger still reports that DashHub cannot listen, also allow DashHub under Input Monitoring.

@@ -14,9 +14,9 @@ Activity shows how long you use your apps, games and projects on the computer ru
 2. In the widget library, open **Activity** and add a widget. It shows your data right away.
 3. To show something else, pick another **Report** in the widget settings. Reports are grouped under General, Development and AI, and Gaming.
 
-You can also add a starter from **Profiles**: it adds a new profile and page and leaves your layout alone.
+The [catalogue](editor.md#ready-made-pages-and-profiles) also has ready-made pages with these widgets, such as the ones for screen time and coding.
 
-The Activity page in **Extensions** shows your time at the PC, the time away, the lines changed by AI and your top apps and projects. Trends compare calendar periods, so the current week or month is usually incomplete. There you can also:
+The Activity page in **Extensions** shows your time at the PC, the time away, the lines changed by AI and your top apps and projects. The current week, month or year is still going on, so its total is not final. There you can also:
 
 - stop the recording for a while with **Pause for an hour**. Pause and Resume also exist as actions for a key on your screens.
 - export or delete your history under **Export or erase history**.
@@ -38,12 +38,12 @@ Every minute of the day goes into one of these, and together they add up to the 
 | Shown as | Meaning |
 |---|---|
 | Time at the PC | You used the keyboard, the mouse or a controller recently, or a video or a call was playing. |
-| Time away | Nothing was touched for longer than **Count as idle after**, the PC was locked, the screen saver was on, another account was in use, or the PC was asleep. |
+| Time away | Nothing was touched for longer than **Count as idle after (seconds)** (five minutes at the start), the PC was locked, the screen saver was on, another account was in use, or the PC was asleep. |
 | Not tracked | DashHub was closed, Activity was off or paused, or the system could not tell. |
 
-- Once you count as away, the time goes back to your last key press or click. With the limit at five minutes, those five minutes are not counted as time at the PC.
+- Once you count as away, the time goes back to your last key press or click. Those minutes are not counted as time at the PC.
 - A film or a call keeps you at the PC for up to three hours without touching anything. A browser, a video player, a chat app or a game has to be in front, and Windows has to be keeping the screen on for it. You can turn this off with **Count films and calls as time at the PC**. It works on Windows only.
-- **First seen** and **left at** are the first and last moments you were at the PC that day. If you were already there at midnight, the day starts with **Since yesterday**.
+- **First seen at** and **left at** give the first and last moments you were at the PC that day. If you were already there at midnight, the day starts with **Since yesterday**.
 - A break is five minutes or more away between those two moments. A session is the time between two breaks, whatever apps you used.
 - When DashHub restarts, the minutes it was closed show as not tracked. They are never guessed.
 - In the year view, days older than your detailed history count each app change as a session, so that number is higher than it should be.
@@ -68,7 +68,7 @@ It recognizes VS Code and the editors built on it, JetBrains IDEs, Visual Studio
 
 ## Don't count
 
-**Don't count** in the Activity settings holds everything you want left out. Pick apps, games, projects, websites, categories or agents from the list, or type a name. `Work-*` covers every name that starts with Work-. You can also leave out a whole kind of activity: all work by AI agents, the lines changed by AI, the time away or the file names.
+**Don't count** in the Activity settings holds everything you want left out. Pick apps, games, projects, websites, categories or agents from the list, or type a name. `Work-*` covers every name that starts with Work-. You can also leave out a whole kind of activity: all games, all work by AI agents, the lines changed by AI, the time away or the file names.
 
 On the Activity page, each app and project has a **Don't count** button. You can undo it on the spot, and erase what was already recorded. Without that, the earlier history stays.
 
@@ -78,7 +78,7 @@ Websites are recognized from the window title while the browser is in front. If 
 
 ## Widgets and automations
 
-The library shows nine Activity items, and each widget can show any of the 55 reports with its **Report** setting. Filters, periods, goals and chart types are in the widget settings too. Previews in the editor say when they show example data.
+The library shows the most useful reports as ready-made items. There are 55 reports in all. In **Activity report**, the **Report** setting changes to any of them, except what is in front now, which is in **Current activity**, and the timeline of the day, which has its own widget. Filters, periods, goals and chart styles are in the widget settings too. Previews in the editor say when they show example data.
 
 Automations use DashHub's **A condition is met** and **A value changes** triggers. These variables are available in the editor:
 

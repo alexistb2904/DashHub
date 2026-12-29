@@ -27,7 +27,7 @@ order: 130
 
 **How long it is kept:**
 
-- in detail for about 90 days
+- in detail for 90 days, or for the number you set in **Keep detailed history (days)**
 - then by day, for about 400 days
 - then by month
 
