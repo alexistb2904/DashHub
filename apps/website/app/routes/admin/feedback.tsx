@@ -93,8 +93,8 @@ type Result = { ok?: string; error?: string };
 export async function action({ request }: Route.ActionArgs) {
 	await requireOwner(request);
 	const origin = request.headers.get("origin");
-	if (request.method !== "POST" || !origin || origin !== (env.production ? new URL(env.publicUrl).origin : new URL(request.url).origin))
-		throw new Response("Forbidden", { status: 403 });
+	const sites = env.production ? [env.publicUrl, env.oldPublicUrl].filter(Boolean) : [request.url];
+	if (request.method !== "POST" || !origin || !sites.some((url) => new URL(url).origin === origin)) throw new Response("Forbidden", { status: 403 });
 	const fail = (error: string, status = 400) => data<Result>({ error }, { status, headers: noStore });
 	const type = request.headers.get("content-type") ?? "";
 	if (!type.startsWith("multipart/form-data;")) return fail("Use the reply form.");
