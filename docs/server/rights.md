@@ -48,6 +48,7 @@ In DashHub on the PC, Settings, Linked server shows three presets with a summary
 | Everyday actions (media, volume, apps, links) | on | off | on |
 | Share the status (CPU, memory, volume, song) | on | off | on |
 | Share this PC's extensions (their widgets show on the server's pages, their settings stay on the PC) | on | off | on |
+| Share this PC's pages (the server's screens can show them while the PC is on, and their buttons also need Everyday actions) | off | off | on |
 | Sleep | on | off | on |
 | Keyboard, mouse and clipboard | off | off | on |
 | Shut down | off | off | on |
