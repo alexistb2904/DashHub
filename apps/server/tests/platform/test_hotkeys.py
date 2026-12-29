@@ -7,10 +7,9 @@ import struct
 import sys
 import tempfile
 import time
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
-
-from pathlib import Path
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

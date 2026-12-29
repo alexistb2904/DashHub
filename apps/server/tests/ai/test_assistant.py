@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import stat
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -19,14 +20,12 @@ from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import padding, rsa  # noqa: E402
 from cryptography.hazmat.primitives.hashes import SHA256  # noqa: E402
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.ai import chatgpt, dictation
-from dashhub.dashboard import deck  # noqa: E402
+from dashhub.ai import chatgpt, dictation  # noqa: E402
 from dashhub.ai.assistant import PROVIDERS, Assistant, address  # noqa: E402
+from dashhub.dashboard import deck  # noqa: E402
 from dashhub.routes.assistant import routes  # noqa: E402
 
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)

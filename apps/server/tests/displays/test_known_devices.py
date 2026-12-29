@@ -8,12 +8,11 @@ from unittest.mock import patch
 from aiohttp import web
 from aiohttp.test_utils import make_mocked_request
 
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.mobile import beacon
 from dashhub.displays import cast, devices
+from dashhub.mobile import beacon
 from dashhub.mobile.companion import Companions, digest
 from dashhub.routes import base, preferences
 

@@ -19,8 +19,8 @@ ROOT = SERVER.parents[1]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.core.logic import OPS  # noqa: E402
+from dashhub.extensions.host import Host  # noqa: E402
 
 SOURCE = (ROOT / "apps/ui/src/edit/templates.ts").read_text(encoding="utf-8")
 LOCALES = {lang: json.loads((ROOT / f"apps/ui/src/i18n/{lang}/automate.json").read_text(encoding="utf-8")) for lang in ("en", "fr")}

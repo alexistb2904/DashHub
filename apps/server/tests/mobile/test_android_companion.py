@@ -4,21 +4,20 @@ import io
 import os
 import platform
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
 from aiohttp import ClientSession, CookieJar, web
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
 from dashhub.mobile.android import AdbError, AndroidBridge, parse_devices, private_endpoint
 from dashhub.mobile.companion import Companions, digest
-from dashhub.routes.base import guard
 from dashhub.platform.xdg import clean_env
+from dashhub.routes.base import guard
 
 
 async def test_http():

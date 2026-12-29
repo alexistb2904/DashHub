@@ -4,6 +4,7 @@ import os
 import secrets
 import socket
 import struct
+import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -13,23 +14,21 @@ from unittest.mock import patch
 
 from aiohttp import web
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
+from dashhub.core.paths import offered
 from dashhub.mobile import tunnel
 from dashhub.mobile.android import AndroidBridge
 from dashhub.mobile.bluetooth import Bluetooth, RadioError, adapter_of
 from dashhub.mobile.companion import Companions, digest
 from dashhub.mobile.hotspot import Hotspot, HotspotError, wifi_cards
-from dashhub.core.paths import offered
 from dashhub.mobile.phones import Phones
+from dashhub.mobile.tunnel import CLOSE, CREDIT, DATA, HEAD, HELLO, OPEN, PING, PONG, WINDOW, Sealer, SocketChannel, derive
 from dashhub.routes import companion as companion_routes
 from dashhub.routes import direct
 from dashhub.routes.base import guard
 from dashhub.routes.device_names import known_names
-from dashhub.mobile.tunnel import CLOSE, CREDIT, DATA, HEAD, HELLO, OPEN, PING, PONG, WINDOW, Sealer, SocketChannel, derive
 
 MAC = "AA:BB:CC:DD:EE:FF"
 AUTHORITY = "127.0.0.1:47616"

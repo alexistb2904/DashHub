@@ -10,8 +10,8 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.core import storage  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
+from dashhub.core import storage  # noqa: E402
 
 
 class FakeHost:

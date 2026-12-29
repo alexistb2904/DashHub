@@ -1,8 +1,7 @@
-from types import SimpleNamespace
-from unittest import mock
-
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

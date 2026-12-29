@@ -10,13 +10,11 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 from contextlib import suppress
 
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-
-from dashhub.media.audio import AudioFeatures, Analyzer, RATE, FRAMES
 from dashhub.extensions.host import Host
+from dashhub.media.audio import AudioFeatures, Analyzer, RATE, FRAMES
 from dashhub.web import ScreenQueue, audio_events
 
 

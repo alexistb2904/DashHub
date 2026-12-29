@@ -1,4 +1,5 @@
 import asyncio
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,8 +8,6 @@ from unittest.mock import patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-
-import sys
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

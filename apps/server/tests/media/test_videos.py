@@ -11,8 +11,8 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.media import videos  # noqa: E402
 from dashhub.core.paths import DATA, read_json, write_json  # noqa: E402
+from dashhub.media import videos  # noqa: E402
 
 
 def report(codec="h264", width=1920, height=1080, rate="5000000", audio="aac", fmt="mov,mp4,m4a,3gp,3g2,mj2", pix="yuv420p"):

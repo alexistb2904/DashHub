@@ -2,23 +2,22 @@ import asyncio
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+import sys
 import unittest
 from unittest.mock import AsyncMock, patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
 from dashhub.api import Plugin
-from dashhub.screen_vision.service import validate_regions
+from dashhub.routes.base import guard
+from dashhub.routes.vision_profiles import routes
 from dashhub.screen_vision.aspect import aspect_matches
 from dashhub.screen_vision.profiles import VisionProfiles, aspect_key, profiles_for, slot_spec
-from dashhub.routes.vision_profiles import routes
-from dashhub.routes.base import guard
+from dashhub.screen_vision.service import validate_regions
 
 
 REGION = [.125, .25, .375, .25]

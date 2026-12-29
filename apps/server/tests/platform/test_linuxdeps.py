@@ -1,10 +1,8 @@
 import sys
 from pathlib import Path
 
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
-
 
 from dashhub.platform.linux.deps import check, family, os_release  # noqa: E402
 

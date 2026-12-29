@@ -1,13 +1,12 @@
 import asyncio
+import sys
 from contextlib import suppress
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-
-import sys
-from pathlib import Path
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

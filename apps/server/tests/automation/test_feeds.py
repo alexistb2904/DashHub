@@ -9,8 +9,8 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.dashboard import deck  # noqa: E402
 from dashhub.builtin.feeds import Feeds, extract, fill, script, shape  # noqa: E402
+from dashhub.dashboard import deck  # noqa: E402
 
 RELEASES = [
     {"tag_name": "v0.3.0", "assets": [{"name": "DashHub_0.3.0_x64-setup.exe", "download_count": 4},

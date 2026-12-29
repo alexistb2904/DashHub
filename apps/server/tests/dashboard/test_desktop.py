@@ -13,11 +13,11 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(SERVER))
 
-from dashhub.dashboard import deck, profiles, starters, tiles
-from dashhub.platform import desktop
+from dashhub.dashboard import deck, profiles, starters, tiles  # noqa: E402
 from dashhub.displays import devices, screens  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.hosting.link_client import LinkClient  # noqa: E402
+from dashhub.platform import desktop  # noqa: E402
 from dashhub.routes import base, onboarding  # noqa: E402
 from dashhub.web import _screen_deck, make_app  # noqa: E402
 

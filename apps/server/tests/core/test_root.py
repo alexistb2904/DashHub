@@ -1,11 +1,10 @@
 import asyncio
+import sys
 import tempfile
 from pathlib import Path
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-
-import sys
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

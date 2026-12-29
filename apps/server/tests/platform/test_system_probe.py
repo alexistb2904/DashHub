@@ -10,8 +10,8 @@ sys.path.insert(0, str(SERVER))
 
 import psutil  # noqa: E402
 
-from dashhub.platform import interfaces  # noqa: E402
 from dashhub.builtin import system  # noqa: E402
+from dashhub.platform import interfaces  # noqa: E402
 
 ours, theirs = system.nic_counters(), psutil.net_io_counters(pernic=True)
 assert set(system.up_nics()) & set(theirs) <= set(ours) <= set(theirs), (set(ours), set(theirs))

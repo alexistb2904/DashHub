@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -8,14 +9,12 @@ from unittest.mock import AsyncMock, Mock, patch
 from aiohttp import web
 from aiohttp.test_utils import make_mocked_request
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
 from dashhub.core import paths
-from dashhub.mobile.companion import clean_screen
 from dashhub.displays.display_failover import READY_MARKER, READY_PATH, origin
+from dashhub.mobile.companion import clean_screen
 from dashhub.routes.base import guard
 from dashhub.routes.preferences import _casts, put_settings
 from dashhub.web import display_ready, manifest

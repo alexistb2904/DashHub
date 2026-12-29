@@ -10,9 +10,9 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.extensions import usage as usage_module  # noqa: E402
 from dashhub.automation.automations import Automations  # noqa: E402
 from dashhub.core.paths import PLUGINS  # noqa: E402
+from dashhub.extensions import usage as usage_module  # noqa: E402
 from dashhub.extensions.usage import Usage  # noqa: E402
 
 

@@ -3,10 +3,9 @@ import io
 import mmap
 import os
 import sys
+from pathlib import Path
 
 from PIL import Image
-
-from pathlib import Path
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

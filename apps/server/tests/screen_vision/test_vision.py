@@ -9,12 +9,11 @@ from unittest.mock import AsyncMock, patch
 
 from PIL import Image, ImageDraw
 
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.screen_vision.service import PluginVision, VisionService, normalize_region, pixel_region, validate_regions
 from dashhub.screen_vision.packs import OCRPackRequired
+from dashhub.screen_vision.service import PluginVision, VisionService, normalize_region, pixel_region, validate_regions
 from dashhub.screen_vision.worker import VisionWorker
 
 BOX = [0, 0, .1, .1]

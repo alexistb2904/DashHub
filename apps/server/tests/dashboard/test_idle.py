@@ -8,8 +8,8 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(SERVER))
 
-from dashhub.mobile import companion
 from dashhub.dashboard import deck  # noqa: E402
+from dashhub.mobile import companion  # noqa: E402
 from dashhub.routes import preferences  # noqa: E402
 
 PHOTO = "0123456789abcdef01234567.jpg"

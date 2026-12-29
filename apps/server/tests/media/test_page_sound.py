@@ -5,21 +5,20 @@ import os
 import sys
 import tempfile
 import wave
+from pathlib import Path
 
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from pathlib import Path
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.dashboard import deck
-from dashhub.media import player
 from dashhub.builtin.sound import Sound
+from dashhub.dashboard import deck
 from dashhub.extensions.host import Host
+from dashhub.media import player
 from dashhub.routes.editor import builtin_sound
 from dashhub.web import page_sound
 

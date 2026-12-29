@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import stat
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -16,13 +17,11 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 from nacl.signing import SigningKey
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.screen_vision import packs
 from dashhub.routes import vision as routes
+from dashhub.screen_vision import packs
 
 
 def digest(b):
