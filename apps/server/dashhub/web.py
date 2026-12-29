@@ -109,6 +109,9 @@ async def app_entry(_):
 
 @routes.get("/edit")
 async def edit_page(req):
+    # An unfinished setup comes first. The query goes with it: it may name an extension asked for on the website.
+    if req.remote in LOCAL and not req.app["settings"].get("_server") and not raw_settings()["onboarded"]:
+        raise web.HTTPFound(req.rel_url.with_path("/setup", keep_query=True), headers=NO_CACHE)
     # A linked PC whose screens show the server's pages by default opens on them while the server answers. ?deck=pc keeps this PC's.
     mirror, client = _host(req).mirror, req.app.get("link_client")
     if ("deck" not in req.query and mirror and mirror.editable and client is not None and client.config["pages"] == "server"

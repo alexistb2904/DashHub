@@ -265,7 +265,7 @@ fn show(app: &AppHandle) {
     }
     let state = app.state::<State>();
     let page = state.page.lock().unwrap().clone();
-    let url = match page.clone() {
+    let url = match page.clone().map(|page| landing(app, page)) {
         Some(url) => WebviewUrl::External(url),
         None => WebviewUrl::App("index.html".into()),
     };
@@ -289,7 +289,7 @@ fn show(app: &AppHandle) {
         // go() finds no window while this one is being built, and would leave it on the splash screen.
         let now = state.page.lock().unwrap().clone();
         if let Some(url) = now.filter(|now| page.as_ref() != Some(now)) {
-            let _ = window.navigate(url);
+            let _ = window.navigate(landing(app, url));
         }
         let _ = window.set_focus();
     }
@@ -312,12 +312,20 @@ fn open_link(app: &AppHandle, link: &Url) {
         return;
     }
     let state = app.state::<State>();
-    let server = state.page.lock().unwrap().clone().filter(|p| p.host_str() == Some("127.0.0.1"));
-    match server {
-        Some(server) => go(app, install_page(&server, slug)),
-        None => *state.install.lock().unwrap() = Some(slug.to_string()),
+    *state.install.lock().unwrap() = Some(slug.to_string());
+    let page = state.page.lock().unwrap().clone().filter(|p| p.host_str() == Some("127.0.0.1"));
+    if let (Some(page), Some(window)) = (page, app.get_webview_window("main")) {
+        let _ = window.navigate(landing(app, page));
     }
     show(app);
+}
+// Where the window goes for a page: once to the extension asked for on the website, then to the page itself.
+fn landing(app: &AppHandle, page: Url) -> Url {
+    if page.host_str() != Some("127.0.0.1") {
+        return page;
+    }
+    let slug = app.state::<State>().install.lock().unwrap().take();
+    slug.map_or(page.clone(), |slug| install_page(&page, &slug))
 }
 fn open_feedback(app: &AppHandle) {
     let state = app.state::<State>();
@@ -336,7 +344,7 @@ fn open_feedback(app: &AppHandle) {
 fn go(app: &AppHandle, url: Url) {
     *app.state::<State>().page.lock().unwrap() = Some(url.clone());
     if let Some(window) = app.get_webview_window("main") {
-        let _ = window.navigate(url);
+        let _ = window.navigate(landing(app, url));
     }
 }
 fn local(url: &Url) -> bool {
@@ -606,8 +614,7 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
         let event = msg["event"].as_str().unwrap_or_default();
         if event == "ready" {
             if let Some(url) = msg["url"].as_str().and_then(|u| Url::parse(u).ok()) {
-                let pending = app.state::<State>().install.lock().unwrap().take();
-                go(app, pending.map_or(url.clone(), |slug| install_page(&url, &slug)));
+                go(app, url);
             }
         }
         if event == "ready" || event == "settings" {

@@ -1421,7 +1421,13 @@ export function Setup() {
 				await api("PUT", "/api/admin/deck", { ...parted(d), rev: null });
 				deck.value = d;
 			}
-			const query = [!screens ? "surface=desktop" : mode === "deck" && "surface=streamdeck", screens && !view.settings.onboarded && "tour=start"].filter(Boolean).join("&");
+			const wanted = new URLSearchParams(location.search).get("install");
+			const query = [
+				!screens ? "surface=desktop" : mode === "deck" && "surface=streamdeck",
+				wanted ? `install=${encodeURIComponent(wanted)}` : screens && !view.settings.onboarded && "tour=start",
+			]
+				.filter(Boolean)
+				.join("&");
 			const editor = `/edit${query && `?${query}`}`;
 			const v = await saveSettings({ onboarded: true });
 			finished.current = true;

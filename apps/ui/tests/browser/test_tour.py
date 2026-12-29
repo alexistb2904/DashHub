@@ -313,6 +313,12 @@ def main():
         def setup(browser):
             page = browser.new_page(**WIDE)
             assert page.request.put(f"{base}/api/admin/settings", data={"onboarded": False}).ok
+            page.goto(f"{base}/edit?install=weather-plus")
+            page.wait_for_url("**/setup?install=weather-plus")
+            page.locator(".su-skipall").click()
+            page.get_by_role("button", name="Open the editor").click()
+            page.wait_for_url("**/edit?install=weather-plus")
+            assert page.request.put(f"{base}/api/admin/settings", data={"onboarded": False}).ok
             page.goto(f"{base}/setup")
             page.locator(".su-skipall").click()
             page.get_by_role("button", name="Open the editor").click()
@@ -322,7 +328,7 @@ def main():
 
         try:
             before = alone(setup)
-            print("the first setup opens the tutorial")
+            print("the first setup comes before the editor, then opens the extension asked for or the tutorial")
             jobs = [
                 (chapters, base, "wide", WIDE, CHAPTERS[:1]),
                 (chapters, base, "wide", WIDE, CHAPTERS[1:4]),
