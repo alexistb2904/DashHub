@@ -12,7 +12,7 @@ User=dashhub
 Group=dashhub
 Environment=DASHHUB_MODE=server
 Environment=DASHHUB_DATA=/var/lib/dashhub
-WorkingDirectory=/opt/dashhub/server
+WorkingDirectory=/opt/dashhub/apps/server
 ExecStart=/opt/dashhub/.venv/bin/python -m dashhub --server
 Restart=on-failure
 RestartSec=5
