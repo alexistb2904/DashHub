@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { live as state } from "../core/store";
 import { Bar, Empty } from "./core";
+import { useSize } from "./useSize";
 
 export type Row = { label: string; value: number };
 
@@ -75,18 +75,6 @@ function noData(w: WidgetProps["w"]) {
 	const failed = w.path?.startsWith("api.") && state.value.api_status?.[w.path.split(".")[1]];
 	if (failed && !failed.ok) return <Empty icon="alert" title={t("hub.api_request_failed")} hint={failed.error} />;
 	return <Empty icon="chart" title={t("hub.no_data_yet")} hint={t("hub.choose_a_list_variable")} />;
-}
-
-function useWidth() {
-	const ref = useRef<HTMLSpanElement>(null);
-	const [width, setWidth] = useState(0);
-	useLayoutEffect(() => {
-		if (!ref.current) return;
-		const watch = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-		watch.observe(ref.current);
-		return () => watch.disconnect();
-	}, []);
-	return [ref, width] as const;
 }
 
 function line(values: number[], max: number, h = 40) {
@@ -181,7 +169,7 @@ function LineChart({ w, data }: WidgetProps) {
 }
 
 function BarChart({ w, data }: WidgetProps) {
-	const [box, width] = useWidth();
+	const [box, { width }] = useSize();
 	const rows = rowsOf(read(w.path, data), w.labelKey, w.valueKey).slice(-Math.min(Number(w.max) || 30, width ? Math.max(1, Math.floor((width + 2) / 5)) : 99));
 	if (!rows.length) return noData(w);
 	const step = Math.ceil(rows.length / Math.max(1, Math.floor(width / 52)));
@@ -297,7 +285,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 function Heatmap({ w, data }: WidgetProps) {
 	const rows = rowsOf(read(w.path, data), w.labelKey || "day", w.valueKey);
 	const byDay = new Map(rows.map((r) => [r.label.slice(0, 10), r.value]));
-	const [box, width] = useWidth();
+	const [box, { width }] = useSize();
 	const weeks = Math.min(53, Math.max(4, Number(w.weeks) || 16));
 	const today = typeof data?.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.today) ? new Date(`${data.today}T12:00:00`) : moveDays(new Date(), 0);
 	const start = moveDays(today, -((weeks - 1) * 7 + ((today.getDay() + 6) % 7)));

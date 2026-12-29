@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { live as state } from "../core/store";
 import { Bar, Empty } from "./core";
+import { useSize } from "./useSize";
 
 type App = { name: string; cpu: number; ram_mb: number; count: number };
 
@@ -11,22 +11,6 @@ const number = (n: number, digits = 0) => n.toLocaleString(locale(), { minimumFr
 export const megabytes = (n: number) => (n >= 1024 ? t("hub.n_gb", { n: number(n / 1024, 1) }) : t("hub.n_mb", { n: number(n) }));
 const percent = (n?: number) => t("hub.n", { n: n === undefined || n === null ? "…" : number(n, n < 10 && !Number.isInteger(n) ? 1 : 0) });
 const appName = (name: string) => name.replace(/\.exe$/i, "");
-
-function useSize() {
-	const ref = useRef<HTMLSpanElement>(null);
-	const [size, setSize] = useState({ width: 0, height: 0 });
-	useLayoutEffect(() => {
-		const el = ref.current;
-		if (!el) return;
-		const watch = new ResizeObserver(([entry]) => {
-			const { width, height } = entry.contentRect;
-			setSize((old) => (old.width === width && old.height === height ? old : { width, height }));
-		});
-		watch.observe(el);
-		return () => watch.disconnect();
-	}, []);
-	return [ref, size] as const;
-}
 
 function Head({ icon, title, value }: { icon: string; title: string; value?: string }) {
 	return (
