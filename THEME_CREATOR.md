@@ -95,11 +95,16 @@ Don't fall back on the same dark blue with a purple accent for everyone. The the
 | name | accent | dark ground, tile, text | shape |
 |---|---|---|---|
 | Minimal | `#0a84ff` | `#000000`, `#1c1c1e`, `#f5f5f7` | radius 22, slim bar, dots, badge buttons |
-| Ink | `#4f7fe0` | `#080b12`, `#121824`, `#dbe3ef` | radius 12 |
-| Moss | `#5f8f4a` | `#0a0d09`, `#151b13`, `#dfe6d6` | rounded font, radius 20 |
-| Paper | `#b4492f` | `#13100d`, `#1e1915`, `#ede4d6` | serif font, radius 6 |
-| Terminal | `#d99a2b` | `#050504`, `#100f0c`, `#ebdfc2` | mono font, radius 2 |
-| Glass | `#8273ea` | `#0c0b13`, `#1a1827`, `#e7e4f3` | rounded font, radius 22, blur 14, opacity 0.6 |
+| Graphite | `#2f6fe0` | `#0d0e10`, `#1c1e22`, `#f2f3f5` | radius 14 |
+| Midnight | `#6b96ff` | `#0a1026`, `#17213f`, `#e9eefb` | radius 18 |
+| Ocean | `#2caad8` | `#052932`, `#0c3a46`, `#e6f7f9` | rounded font, radius 20 |
+| Forest | `#4fc67c` | `#0b2016`, `#153325`, `#e8f5ec` | rounded font, radius 18 |
+| Grape | `#c084fc` | `#1b0f33`, `#2c1a4e`, `#f4ecff` | radius 22 |
+| Candy | `#ff6fb5` | `#35102a`, `#4d183c`, `#ffeaf5` | rounded font, radius 28 |
+| Coral | `#3a0f08` | `#ff917d`, `#ffb2a4`, `#1f0603` | radius 26 |
+| Cobalt | `#ffd84d` | `#0f2a8c`, `#17349a`, `#ffffff` | radius 12 |
+| Paper | `#c8583a` | `#17130f`, `#251f19`, `#f2e9db` | serif font, radius 8 |
+| Terminal | `#3ddc84` | `#050a07`, `#0e1912`, `#cdf8db` | mono font, radius 2 |
 
 Don't hand one of these back with a new name.
 

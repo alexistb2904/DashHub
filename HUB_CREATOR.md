@@ -87,7 +87,7 @@ Leave it out where it brings nothing. A button the user presses without looking 
 - At most 30 pages and 400 widgets in one file.
 - Ids can be any short text. Import gives every page, widget and sequence a new id, so only `flow.call` → sequence ids need to match inside the file.
 - `flow.page` with a page id and `flow.profile_on` with a profile id won't survive import. Use `"page": "next"` or `"page": "prev"`.
-- A profile file can't hold automations: import ignores them. Describe the ones you suggest (the trigger, the condition, the actions), and the user builds them in **Editor → Automations and APIs**.
+- A profile file can hold automations, in an `automations` list next to `sequences`. [Automations](https://github.com/alexistb2904/DashHub/blob/main/docs/reference/automations.md) describes their format. If you can't read that page, describe the ones you suggest (the trigger, the condition, the actions), and the user builds them in **Editor → Automations and APIs**. Imported automations stay off until the user turns them on.
 
 ### 4. The grid
 
