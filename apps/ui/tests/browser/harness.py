@@ -63,6 +63,10 @@ if '--companion-lan-fixture' in sys.argv:
 if '--desktop-fixture' in sys.argv:
     from types import SimpleNamespace
     from dashhub import desktop, web as dashweb
+    from dashhub.platform.linux import deps
+
+    # The setup adds a step for the tools this computer misses.
+    deps.status = lambda: {"linux": True, "missing": [], "script": ""}
 
     async def monitors():
         return [{"id": f"m{n}", "name": name, "primary": n == 1, "area": [n * 1920, 0, 1920, 1080], "work": [n * 1920, 0, 1920, 1032], "scale": 1,
