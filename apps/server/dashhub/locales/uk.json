@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Показати",
   "core.desktop_widget_hide": "Приховати",
   "core.desktop_widget_toggle": "Показувати й приховувати по черзі",
+  "core.desktop_widget_click": "Зробити клікабельним",
+  "core.desktop_widget_through": "Пропускати кліки",
   "core.desktop_widget_back": "Повернути до його налаштувань",
   "core.desktop_widget_layer": "Серед вікон",
   "core.desktop_widget_as_set": "Як у його налаштуваннях",

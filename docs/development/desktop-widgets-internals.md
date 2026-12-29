@@ -29,6 +29,8 @@ Desktop pages are left out of the profiles: changing profile changes the screens
 
 Widgets that stay on top (`front` in the deck) go in a second window on the same monitor, opened only when there is one, on `/desktop?page=…&front`. Its id is the one of the page followed by `-front`. It is the same window at another level: topmost on Windows, the floating level on macOS, `keep_above` on X11 and the top layer on Wayland. It never rests because of other windows.
 
+Clicks go through a widget of that window when it has `through`, or while its `clickWhen` is false. The page sends those rectangles apart, as `through`. macOS and Linux leave them out of what takes the mouse. On Windows, a window takes the mouse everywhere or nowhere, so it gets `WS_EX_TRANSPARENT`. When only some of its widgets are clickable, DashHub looks at the pointer every 30 ms to turn it on and off, with no mouse hook.
+
 What the action `flow.desktop_widget` changes is kept apart from the deck, under `moved` in `desktop.json`, and sent to the pages of this computer with the options. A widget that an action hides counts for nothing: a window with no other widget closes.
 
 Each system has one file in `apps/desktop/src-tauri/src/desktop/`:
@@ -63,6 +65,7 @@ GNOME on Wayland doesn't let an app put anything on the desktop. The editor says
 | A monitor that goes and comes back, new resolution | Automated test of the layout | The same | The same |
 | Widgets stay behind a file manager that opens | Ran, with a window like the one Explorer makes | Not tested | KDE VM |
 | Widgets always on top | Not tested | Not tested | Virtual KWin 6.8: over a maximized window, while the others rest |
+| Clicks go through a widget on top | Ran in a small test window with the same styles, checked with the window under the pointer | Not tested | Not tested |
 | Windows 10, Hyprland, Cinnamon, XFCE | Not tested |  | Not tested |
 
 ### Checklist for a real machine

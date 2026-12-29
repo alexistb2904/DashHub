@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Mostrar",
   "core.desktop_widget_hide": "Ocultar",
   "core.desktop_widget_toggle": "Mostrar ou ocultar alternadamente",
+  "core.desktop_widget_click": "Tornar clicável",
+  "core.desktop_widget_through": "Deixar os cliques passarem",
   "core.desktop_widget_back": "Voltar às configurações dele",
   "core.desktop_widget_layer": "Entre as janelas",
   "core.desktop_widget_as_set": "Como nas configurações dele",

@@ -27,6 +27,10 @@ async def _window(req):
     return desktop, window_id(body["page"], body.get("front") is True), body
 
 
+def _rects(value):
+    return isinstance(value, list) and all(isinstance(r, list) and len(r) == 4 and all(type(n) is int and abs(n) <= 40000 for n in r) for r in value)
+
+
 @routes.get("/api/admin/desktop")
 async def about(req):
     desktop = _desktop(req)
@@ -59,11 +63,10 @@ async def wallpaper(req):
 @routes.post("/api/desktop/shape")
 async def shape(req):
     desktop, window, body = await _window(req)
-    rects, ratio = body.get("rects"), body.get("ratio")
-    if (not isinstance(rects, list) or not isinstance(ratio, (int, float)) or not 0.1 <= ratio <= 10
-            or not all(isinstance(r, list) and len(r) == 4 and all(type(n) is int and abs(n) <= 40000 for n in r) for r in rects)):
+    rects, through, ratio = body.get("rects"), body.get("through", []), body.get("ratio")
+    if not _rects(rects) or not _rects(through) or not isinstance(ratio, (int, float)) or not 0.1 <= ratio <= 10:
         raise web.HTTPBadRequest()
-    desktop.shape(window, rects, ratio)
+    desktop.shape(window, rects, through, ratio)
     return web.json_response({"ok": True})
 
 

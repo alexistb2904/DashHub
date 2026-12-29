@@ -30,7 +30,7 @@ CFG = {"pages": [{"id": "home", "widgets": []}, KEYS], "streamdeck": {"model": "
            {"id": "left", "name": "LG", "monitor": LEFT, "widgets": [
                {"id": "clock", "type": "clock", "x": 40, "y": 41, "w": 250, "h": 131, "hours": "24"},
                {"id": "pile", "type": "stack", "x": 300, "y": 40, "w": 200, "h": 200, "children": [{"id": "kid", "type": "button", "x": 3, "actions": [{"do": "test.run"}]}]},
-               {"id": "odd", "type": "button", "x": -5, "y": "no", "w": 1, "h": 10 ** 9, "front": "yes"}, {"id": "knob", "type": "dial"}, "nonsense"]},
+               {"id": "odd", "type": "button", "x": -5, "y": "no", "w": 1, "h": 10 ** 9, "front": "yes", "through": 1, "clickWhen": "x"}, {"id": "knob", "type": "dial"}, "nonsense"]},
            {"id": "right", "monitor": RIGHT, "widgets": [{"id": "cpu", "type": "gauge", "x": 0, "y": 0, "w": 100, "h": 100, "path": "system.cpu"}]},
            {"id": "home", "monitor": {"id": "path-3"}, "widgets": []}, {"id": "lost", "widgets": []}, None]}}
 
@@ -42,7 +42,7 @@ pages = cfg["desktop"]["pages"]
 assert [p["id"] for p in pages[:2]] == ["left", "right"] and len(pages) == 3 and pages[2]["id"] != "home", "a page needs its monitor and an id of its own"
 clock, pile, odd = pages[0]["widgets"]
 assert (clock["x"], clock["y"], clock["w"], clock["h"]) == (40, 41, 250, 131) and "hours" not in clock, "places are free, and the old formats are updated here too"
-assert "x" not in pile["children"][0] and (odd["x"], odd["y"], odd["w"], odd["h"]) == (0, 0, 24, 32000) and "front" not in odd
+assert "x" not in pile["children"][0] and (odd["x"], odd["y"], odd["w"], odd["h"]) == (0, 0, 24, 32000) and not {"front", "through", "clickWhen"} & set(odd)
 deck.save(cfg)
 assert deck.load() == cfg and deck.clean(copy.deepcopy(cfg)) == cfg, "saved and loaded without a change"
 assert {"clock", "kid", "k"} <= {w["id"] for w in tiles.every(cfg)} and deck.find(cfg, "kid")
@@ -176,6 +176,19 @@ async def windows():
     changed["desktop"]["pages"][0]["widgets"][0]["x"] = 80
     host.set_deck(changed)
     assert windows()["left"][0] == [80, 41, 250, 131] and not mine.moved, "moved in the editor, it goes where the editor says"
+    act(op="through")
+    assert mine.moved["clock"]["through"] is True and "shown" not in mine.moved["clock"], "only its clicks change"
+    act(op="hide")
+    act(op="toggle")
+    assert mine.moved["clock"]["through"] and mine.moved["clock"]["shown"], "shown again, it keeps them"
+    act(op="click")
+    assert mine.moved["clock"]["through"] is False
+    clicks = copy.deepcopy(changed)
+    clicks["desktop"]["pages"][0]["widgets"][0]["through"] = True
+    host.set_deck(clicks)
+    assert not mine.moved, "changed in the editor, its settings count again"
+    host.set_deck(changed)
+    events.clear()
     act(op="hide")
     act(op="back")
     assert windows()["left"][0] == [80, 41, 250, 131] and not mine.moved

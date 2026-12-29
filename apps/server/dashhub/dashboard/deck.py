@@ -525,8 +525,11 @@ def _desktop(cfg):
             _widget(widget)
             if widget.get("type") == tiles.STACK:
                 _stack(widget)
-            if widget.get("front") is not True:
-                widget.pop("front", None)
+            for key in ("front", "through"):
+                if widget.get(key) is not True:
+                    widget.pop(key, None)
+            if not isinstance(widget.get("clickWhen"), dict):
+                widget.pop("clickWhen", None)
             widget.update({k: _whole(widget.get(k), 0, DESKTOP_SIDE, 0) for k in "xy"}, **{k: _whole(widget.get(k), DESKTOP_LEAST, DESKTOP_SIDE, 184) for k in "wh"})
             kept["widgets"].append(widget)
         pages.append(kept)

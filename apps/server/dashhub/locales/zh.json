@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "显示",
   "core.desktop_widget_hide": "隐藏",
   "core.desktop_widget_toggle": "轮流显示和隐藏",
+  "core.desktop_widget_click": "设为可点击",
+  "core.desktop_widget_through": "让点击穿过",
   "core.desktop_widget_back": "恢复到其设置",
   "core.desktop_widget_layer": "窗口层级",
   "core.desktop_widget_as_set": "按其设置",

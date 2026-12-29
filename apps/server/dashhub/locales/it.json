@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Mostralo",
   "core.desktop_widget_hide": "Nascondilo",
   "core.desktop_widget_toggle": "Mostralo o nascondilo a turno",
+  "core.desktop_widget_click": "Rendilo cliccabile",
+  "core.desktop_widget_through": "Lascia passare i clic",
   "core.desktop_widget_back": "Torna alle sue impostazioni",
   "core.desktop_widget_layer": "Tra le finestre",
   "core.desktop_widget_as_set": "Come nelle sue impostazioni",

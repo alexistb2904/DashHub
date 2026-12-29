@@ -172,11 +172,11 @@ class Flow(Plugin):
         state = self.host.state
         overlay.show(self.host.settings["port"], render(title, state), render(body, state), position, seconds)
 
-    @action("desktop_widget", "core.desktop_widget", icon="monitor", keywords=["overlay", "front", "game", "position", "show", "hide"], fields=[
+    @action("desktop_widget", "core.desktop_widget", icon="monitor", keywords=["overlay", "front", "game", "position", "show", "hide", "click"], fields=[
         field("widget", "core.desktop_widget_which", kind="desktop_widget"),
         field("op", "core.operation", kind="select", default="show",
               choices=[["show", "core.desktop_widget_show"], ["hide", "core.desktop_widget_hide"], ["toggle", "core.desktop_widget_toggle"],
-                       ["back", "core.desktop_widget_back"]]),
+                       ["click", "core.desktop_widget_click"], ["through", "core.desktop_widget_through"], ["back", "core.desktop_widget_back"]]),
         field("layer", "core.desktop_widget_layer", kind="select", default="", when="op=show|toggle",
               choices=[["", "core.desktop_widget_as_set"], ["front", "core.desktop_widget_front"], ["behind", "core.desktop_widget_behind"]]),
         field("x", "core.desktop_widget_x", kind="number", when="op=show|toggle"),

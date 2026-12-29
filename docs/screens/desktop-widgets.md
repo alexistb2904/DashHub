@@ -43,17 +43,38 @@ In the Appearance of a widget, pick the checkered swatch of the background color
 
 Turn on "Always on top" in the settings of a widget to keep it above your other windows. The other widgets stay behind them. A click on it doesn't take the keyboard from the app you are in.
 
+**Clicks**, right below, says what a click on that widget does:
+
+- **Clickable**: the widget takes it.
+- **Clickable at times**: it takes it only while a condition is true. The condition starts as "the desktop of this monitor is visible", and you can pick any other one.
+- **Not clickable**: the click goes to the window under it.
+
+The condition is checked as often as the widgets get new values, every second unless you change it in the settings.
+
 ### Only with a game or an app
 
 To show a widget only while a game runs, select it, open **Conditional display** and click **With an app in front**. Pick the game, then choose **is open**, which stays true while the game is in the background, or **is in front**.
 
 ### Show, hide or move a widget with an action
 
-**Show, hide or move a desktop widget** is an action for a button, a sequence or an automation. It can show the widget at another place, on top of the windows or behind them, hide it, do one then the other each time, or put it back to its settings. For example, one automation starts when a game is open and shows the timer on top, at 20 pixels from the left and the top. A second one starts when the game is not open and puts the timer back to its settings.
+**Show, hide or move a desktop widget** is an action for a button, a sequence or an automation. It can show the widget at another place, on top of the windows or behind them, hide it, do one then the other each time, make it clickable or let clicks go through it, or put it back to its settings. For example, one automation starts when a game is open and shows the timer on top, at 20 pixels from the left and the top. A second one starts when the game is not open and puts the timer back to its settings.
 
 The action doesn't change the settings of the widget, and the change stays after a restart. The panel of the widget says so, with a button to put it back. Moving the widget in the editor, or changing "Always on top", also puts it back.
 
 Over a game on Windows, choose borderless or windowed mode in the settings of the game: nothing shows over a game in exclusive full screen. "Hide while a full screen app is open" also hides these widgets. On Linux, a full screen app covers them. On a Mac, they stay above it.
+
+### Variables of each monitor
+
+They are in the **Monitors** group of the variable list. Use them in a condition, an automation or a text. They cover every monitor, even one without a widget. In a file, their name starts with `windows_desktops.` and the name of the monitor.
+
+| Variable | What it says |
+| --- | --- |
+| Desktop visible (`visible`) | Whether some of the desktop shows between the windows |
+| Open windows (`windows`) | How many windows are open there, minimized ones left out. 0 means you only see the desktop |
+| Active window is here (`focused`) | Whether the window you are using is on this monitor. After a click on the desktop, it is false on every monitor |
+| App in front (`app`) | The app of the window in front on this monitor |
+
+On a Mac, they need the Accessibility permission. On GNOME, they need the Window Calls extension.
 
 ### With the assistant
 

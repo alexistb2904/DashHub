@@ -151,6 +151,14 @@ export const SHOW_WHEN: Field = {
 	kind: "condition",
 };
 
+export const CLICK_WHEN: Field = {
+	key: "clickWhen",
+	get label() {
+		return t("desktop.clicks_if");
+	},
+	kind: "condition",
+};
+
 export const GIVE_TO = {
 	...choice(
 		"giveTo",

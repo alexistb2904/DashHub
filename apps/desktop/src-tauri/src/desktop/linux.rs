@@ -101,7 +101,7 @@ pub fn adopt(window: &WebviewWindow, area: Rect, front: bool) {
     }
     place(window, area);
     // Nothing takes the pointer until the page says where its widgets are.
-    cut(&gtk, &Region::create());
+    cut(&gtk, &Region::create(), &Region::create());
     gtk.show_all();
     if !wayland() {
         place(window, area);
@@ -129,15 +129,15 @@ pub fn place(window: &WebviewWindow, (x, y, w, h): Rect) {
     }
 }
 
-pub fn shape(window: &WebviewWindow, rects: &[Rect]) {
+pub fn shape(window: &WebviewWindow, rects: &[Rect], takes: &[Rect]) {
     let Ok(gtk) = window.gtk_window() else { return };
-    let rects: Vec<RectangleInt> = rects.iter().map(|&(x, y, w, h)| RectangleInt::new(x, y, w, h)).collect();
-    cut(&gtk, &Region::create_rectangles(&rects));
+    let region = |rects: &[Rect]| Region::create_rectangles(&rects.iter().map(|&(x, y, w, h)| RectangleInt::new(x, y, w, h)).collect::<Vec<_>>());
+    cut(&gtk, &region(rects), &region(takes));
     redraw(window);
 }
 
-fn cut(gtk: &gtk::ApplicationWindow, region: &Region) {
-    gtk.input_shape_combine_region(Some(region));
+fn cut(gtk: &gtk::ApplicationWindow, region: &Region, takes: &Region) {
+    gtk.input_shape_combine_region(Some(takes));
     // Without a compositor, X11 would draw everything around the widgets in black.
     if !wayland() {
         gtk.shape_combine_region(Some(region));

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..core import logic
 from ..core.paths import DATA, read_json, save_settings, write_json
+from .pc.windowing import monitor_keys
 
 FILE = DATA / "desktop.json"
 SETTLE = (0.4, 2.5)
@@ -60,7 +61,8 @@ def boxes(page, monitor, widgets):
 
 
 def spot(widget):
-    return [widget["x"], widget["y"], widget.get("front", False)]
+    clicks = widget.get("through") or widget.get("clickWhen")
+    return [widget["x"], widget["y"], widget.get("front", False), *([clicks] if clicks else [])]
 
 
 def window_id(page, front):
@@ -187,10 +189,14 @@ class Desktop:
         page, found = next(((p, w) for p in self.pages for w in p["widgets"] if w["id"] == widget), (None, None))
         if not found:
             return False
+        before = self.moved.get(widget, {})
         if op == "toggle":
-            now, rule = self.moved.get(widget), found.get("showWhen")
-            op = "hide" if (now["shown"] if now else not rule or logic.test_all(self.host.state, [rule])) else "show"
-        now = {"shown": op == "show", "was": spot(found)}
+            rule = found.get("showWhen")
+            op = "hide" if before.get("shown", not rule or logic.test_all(self.host.state, [rule])) else "show"
+        if op in ("click", "through"):
+            now = {"was": spot(found), **before, "through": op == "through"}
+        else:
+            now = {"shown": op == "show", "was": spot(found), **({"through": before["through"]} if "through" in before else {})}
         if op == "show":
             for key, at, side in (("x", x, "w"), ("y", y, "h")):
                 if at not in (None, ""):
@@ -206,7 +212,7 @@ class Desktop:
     def tidy(self):
         """A widget that is changed in the editor goes where the editor puts it."""
         here = {w["id"]: w for p in self.pages for w in p["widgets"]}
-        kept = {id: now for id, now in self.moved.items() if id in here and (not now["shown"] or now["was"] == spot(here[id]))}
+        kept = {id: now for id, now in self.moved.items() if id in here and (now.get("shown") is False or now["was"] == spot(here[id]))}
         if kept != self.moved:
             self.moved = kept
             self.keep()
@@ -214,7 +220,7 @@ class Desktop:
 
     def widgets_of(self, page):
         """The widgets of a page as actions left them."""
-        return [{**w, **{k: now[k] for k in ("x", "y", "front") if k in now}} for w in page["widgets"] if (now := self.moved.get(w["id"], {"shown": True}))["shown"]]
+        return [{**w, **{k: now[k] for k in ("x", "y", "front") if k in now}} for w in page["widgets"] if (now := self.moved.get(w["id"], {})).get("shown", True)]
 
     def seat(self, cfg):
         """Adds to a deck a page for each monitor that has none yet, always under the same id."""
@@ -275,10 +281,10 @@ class Desktop:
             if getattr(queue, "ip", None) in LOCAL:
                 queue.put_nowait(("desktop", self.shared()))
 
-    def shape(self, window, rects, ratio):
+    def shape(self, window, rects, through, ratio):
         from ..routes.base import _managed_event
 
-        _managed_event("desktop-shape", id=window, rects=rects[:MAX_RECTS], ratio=ratio)
+        _managed_event("desktop-shape", id=window, rects=rects[:MAX_RECTS], through=through[:MAX_RECTS], ratio=ratio)
 
     def keyboard(self, window):
         from ..routes.base import _managed_event
@@ -286,9 +292,9 @@ class Desktop:
         _managed_event("desktop-keyboard", id=window)
 
     def snapshot(self):
-        held = self.held() if self.monitors else {}
+        held, keys = self.held() if self.monitors else {}, monitor_keys(self.monitors)
         return {"problem": system().problem() or self.problem, "full_screen": getattr(system(), "FULL_SCREEN", False),
-                "monitors": [{**{k: m[k] for k in ("id", "name", "primary", "area", "work", "scale")}, "page": held.get(m["id"]),
+                "monitors": [{**{k: m[k] for k in ("id", "name", "primary", "area", "work", "scale")}, "key": keys[m["id"]], "page": held.get(m["id"]),
                               "wallpaper": {**{k: look[k] for k in ("position", "color")}, **self.picture(look["path"])}}
                              for m in self.monitors for look in [self.wallpaper_of(m)]]}
 

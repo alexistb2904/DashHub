@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Göster",
   "core.desktop_widget_hide": "Gizle",
   "core.desktop_widget_toggle": "Sırayla göster ve gizle",
+  "core.desktop_widget_click": "Tıklanabilir yap",
+  "core.desktop_widget_through": "Tıklamaları geçir",
   "core.desktop_widget_back": "Kendi ayarlarına döndür",
   "core.desktop_widget_layer": "Pencereler arasında",
   "core.desktop_widget_as_set": "Kendi ayarlarındaki gibi",

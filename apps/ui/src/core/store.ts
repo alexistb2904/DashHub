@@ -398,7 +398,7 @@ export type DesktopOptions = {
 	motion: boolean;
 	pictures: "sharp" | "light";
 	game: boolean;
-	/** What actions changed, by widget. */ moved?: Record<string, { shown: boolean; x?: number; y?: number; front?: boolean }>;
+	/** What actions changed, by widget. */ moved?: Record<string, { shown?: boolean; through?: boolean; x?: number; y?: number; front?: boolean }>;
 };
 /** null where there is no desktop to offer: only the desktop app has one, and only for pages of its own computer. */
 export const desktopOptions = signal<DesktopOptions | null>(null);

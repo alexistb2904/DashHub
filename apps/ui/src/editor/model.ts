@@ -58,6 +58,7 @@ export type Monitor = {
 	area: [number, number, number, number];
 	work: [number, number, number, number];
 	scale: number;
+	key: string;
 	page: string | null;
 	wallpaper: { position: string; color: string | null; url: string | null; size: [number, number] | null };
 };

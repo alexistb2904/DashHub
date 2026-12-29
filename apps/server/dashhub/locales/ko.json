@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "표시",
   "core.desktop_widget_hide": "숨기기",
   "core.desktop_widget_toggle": "번갈아 표시하고 숨기기",
+  "core.desktop_widget_click": "클릭할 수 있게 하기",
+  "core.desktop_widget_through": "클릭 통과시키기",
   "core.desktop_widget_back": "원래 설정으로 되돌리기",
   "core.desktop_widget_layer": "창과의 순서",
   "core.desktop_widget_as_set": "설정대로",

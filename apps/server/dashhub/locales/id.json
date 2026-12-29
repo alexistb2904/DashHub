@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Tampilkan",
   "core.desktop_widget_hide": "Sembunyikan",
   "core.desktop_widget_toggle": "Tampilkan dan sembunyikan bergantian",
+  "core.desktop_widget_click": "Buat bisa diklik",
+  "core.desktop_widget_through": "Teruskan klik ke bawahnya",
   "core.desktop_widget_back": "Kembalikan ke pengaturannya",
   "core.desktop_widget_layer": "Di antara jendela",
   "core.desktop_widget_as_set": "Seperti di pengaturannya",

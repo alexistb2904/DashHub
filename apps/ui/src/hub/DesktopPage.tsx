@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import { useTheme } from "../core/appearance";
 import { KeyboardLayer } from "../core/keyboard";
 import { NumpadLayer } from "../core/numpad";
-import { api, askKeyboard, deck, desktopFront, desktopOptions, desktopPage, toast, viewport } from "../core/store";
+import { testAll } from "../core/logic";
+import { api, askKeyboard, deck, desktopFront, desktopOptions, desktopPage, state, toast, viewport, type Widget } from "../core/store";
 import { fitted } from "../core/layout/desktop";
 import { SheetLayer, ToastLayer } from "./Deck";
 import { isShown, Tile } from "./PageGrid";
@@ -14,10 +15,15 @@ const SHRINK_MS = 350;
 
 let told = "";
 let shrink = 0;
-function tell(rects: Rect[]) {
+const letsThrough = (w: Widget): boolean => {
+	const rule = w.clickWhen;
+	return !!w.through || (!!(rule?.path || rule?.conds?.length) && !testAll(state.value, [rule]));
+};
+
+function tell(rects: Rect[], through: Rect[]) {
 	const ratio = devicePixelRatio;
 	const post = (list: Rect[]) => {
-		const body = JSON.stringify({ page: desktopPage, front: desktopFront, rects: list, ratio });
+		const body = JSON.stringify({ page: desktopPage, front: desktopFront, rects: list, through, ratio });
 		if (body === told) return;
 		told = body;
 		// The next change says it again.
@@ -44,9 +50,9 @@ export function DesktopPage() {
 	const page = useMemo(() => {
 		if (!saved) return;
 		const widgets = saved.widgets.flatMap((x) => {
-			const { shown = true, ...now } = moved?.[x.id] ?? {};
-			// An action that shows a widget goes before its own condition.
-			return shown ? [{ ...x, ...now, ...(moved?.[x.id] && { showWhen: undefined }) }] : [];
+			const { shown, ...now } = moved?.[x.id] ?? {};
+			// An action goes before the conditions of the widget.
+			return shown === false ? [] : [{ ...x, ...now, ...(shown && { showWhen: undefined }), ...(now.through !== undefined && { clickWhen: undefined }) }];
 		});
 		return fitted({ ...saved, widgets }, w, h);
 	}, [saved, moved, w, h]);
@@ -55,17 +61,20 @@ export function DesktopPage() {
 	const options = desktopOptions.value;
 	useTheme(d, undefined, options?.accent);
 
-	const tiles = widgets.filter(isShown).map((x): Rect => [x.x, x.y, x.w, x.h]);
+	const place = (x: Widget): Rect => [x.x, x.y, x.w, x.h];
+	const tiles = widgets.filter(isShown).map(place);
+	const passing = desktopFront ? widgets.filter(letsThrough) : [];
+	const through = passing.map(place);
 	// Only these parts of the window exist for the mouse: everywhere else is the real desktop.
 	const measure = () => {
 		const open = [...document.querySelectorAll<HTMLElement>(LAYERS)];
-		tell([...tiles, ...open.map((el): Rect => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight])]);
+		tell([...tiles, ...open.map((el): Rect => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight])], through);
 	};
 	const latest = useRef(measure);
 	latest.current = measure;
 	useEffect(() => {
 		if (d) measure();
-	}, [d && String(tiles), toast.value, devicePixelRatio]);
+	}, [d && String(tiles), String(through), toast.value, devicePixelRatio]);
 	useEffect(() => {
 		let typing = false;
 		const watch = new MutationObserver(() => {
@@ -95,7 +104,12 @@ export function DesktopPage() {
 	return (
 		<div class={`desk${options?.motion === false ? " still" : ""}`}>
 			{widgets.map((x) => (
-				<Tile key={x.id} w={x} machine={page!.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />
+				<Tile
+					key={x.id}
+					w={x}
+					machine={page!.machine}
+					at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px`, ...(passing.includes(x) && { pointerEvents: "none" }) }}
+				/>
 			))}
 			<div class="desk-layers" ref={layers}>
 				<SheetLayer />

@@ -45,7 +45,7 @@ define_class!(
 
 struct Surface {
     window: Retained<NSWindow>,
-    shape: Vec<Rect>,
+    takes: Vec<Rect>,
 }
 
 // The system calls below only work on the main thread, which is where every function of this file runs.
@@ -73,7 +73,7 @@ pub fn adopt(window: &WebviewWindow, area: Rect, front: bool) {
     ns.setHasShadow(false);
     ns.setHidesOnDeactivate(false);
     ns.setIgnoresMouseEvents(true);
-    SURFACES.with_borrow_mut(|all| all.insert(window.label().to_string(), Surface { window: ns.clone(), shape: Vec::new() }));
+    SURFACES.with_borrow_mut(|all| all.insert(window.label().to_string(), Surface { window: ns.clone(), takes: Vec::new() }));
     place(window, area);
     ns.orderFrontRegardless();
 }
@@ -86,10 +86,10 @@ pub fn place(window: &WebviewWindow, (x, y, w, h): Rect) {
     ns.setFrame_display(NSRect::new(NSPoint::new(x as f64, bottom), NSSize::new(w as f64, h as f64)), true);
 }
 
-pub fn shape(window: &WebviewWindow, rects: &[Rect]) {
+pub fn shape(window: &WebviewWindow, _: &[Rect], takes: &[Rect]) {
     SURFACES.with_borrow_mut(|all| {
         if let Some(s) = all.get_mut(window.label()) {
-            s.shape = rects.to_vec();
+            s.takes = takes.to_vec();
         }
     });
     follow();
@@ -124,7 +124,7 @@ fn follow() {
         for s in all.values() {
             let frame = s.window.frame();
             let (x, y) = (at.x - frame.origin.x, frame.origin.y + frame.size.height - at.y);
-            let over = s.shape.iter().any(|&(left, top, w, h)| x >= left as f64 && x < (left + w) as f64 && y >= top as f64 && y < (top + h) as f64);
+            let over = s.takes.iter().any(|&(left, top, w, h)| x >= left as f64 && x < (left + w) as f64 && y >= top as f64 && y < (top + h) as f64);
             if s.window.ignoresMouseEvents() == over {
                 s.window.setIgnoresMouseEvents(!over);
             }

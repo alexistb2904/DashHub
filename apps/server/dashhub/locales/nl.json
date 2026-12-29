@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Tonen",
   "core.desktop_widget_hide": "Verbergen",
   "core.desktop_widget_toggle": "Om de beurt tonen en verbergen",
+  "core.desktop_widget_click": "Klikbaar maken",
+  "core.desktop_widget_through": "Klikken doorlaten",
   "core.desktop_widget_back": "Terug naar zijn instellingen",
   "core.desktop_widget_layer": "Tussen de vensters",
   "core.desktop_widget_as_set": "Zoals in zijn instellingen",

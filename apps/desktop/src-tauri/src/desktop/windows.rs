@@ -7,11 +7,12 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 use webview2_com::Microsoft::Web::WebView2::Win32::{ICoreWebView2Controller, ICoreWebView2_3};
 use webview2_com::TrySuspendCompletedHandler;
 use windows_core::Interface;
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows_sys::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, DeleteObject, GetWindowRgn, OffsetRgn, SetWindowRgn, HRGN, NULLREGION, RGN_DIFF, RGN_ERROR, RGN_OR};
 use windows_sys::Win32::System::RemoteDesktop::{WTSRegisterSessionNotification, NOTIFY_FOR_THIS_SESSION};
 use windows_sys::Win32::UI::Accessibility::{SetWinEventHook, HWINEVENTHOOK};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, SHQueryUserNotificationState, SetWindowSubclass, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -19,6 +20,8 @@ use super::Rect;
 
 const SUBCLASS: usize = 0xDA5;
 const TICK: u32 = 1000;
+const POINTER: usize = 0xDA6;
+const POINTER_TICK: u32 = 30;
 // A surface stays drawn a moment after it is covered, so switching windows does not blink.
 const HIDE_AFTER: Duration = Duration::from_millis(2500);
 // Its page then has the time to say that it is hidden and to hang up.
@@ -37,6 +40,7 @@ struct Surface {
     front: bool,
     area: Rect,
     shape: Vec<Rect>,
+    takes: Vec<Rect>,
     boxes: Vec<Rect>,
     covered: Option<Instant>,
     rest: Rest,
@@ -76,7 +80,7 @@ pub fn adopt(window: &WebviewWindow, area: Rect, front: bool) {
         SetWindowSubclass(hwnd, Some(surface_proc), SUBCLASS, 0);
         SetWindowRgn(hwnd, CreateRectRgn(0, 0, 0, 0), 1);
     }
-    SURFACES.lock().unwrap().push(Surface { label: window.label().to_string(), hwnd: hwnd as isize, front, area, shape: Vec::new(), boxes: Vec::new(), covered: None, rest: Rest::Awake });
+    SURFACES.lock().unwrap().push(Surface { label: window.label().to_string(), hwnd: hwnd as isize, front, area, shape: Vec::new(), takes: Vec::new(), boxes: Vec::new(), covered: None, rest: Rest::Awake });
     place(window, area);
     unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
 }
@@ -92,13 +96,48 @@ pub fn place(window: &WebviewWindow, area: Rect) {
     }
 }
 
-pub fn shape(window: &WebviewWindow, rects: &[Rect]) {
+pub fn shape(window: &WebviewWindow, rects: &[Rect], takes: &[Rect]) {
     let Some(hwnd) = handle(window) else { return };
     if let Some(s) = SURFACES.lock().unwrap().iter_mut().find(|s| s.hwnd == hwnd as isize) {
-        s.shape = rects.to_vec();
+        (s.shape, s.takes) = (rects.to_vec(), takes.to_vec());
     }
-    // The window owns the region from here on.
-    unsafe { SetWindowRgn(hwnd, region(rects, (0, 0)), 1) };
+    unsafe {
+        // The window owns the region from here on.
+        SetWindowRgn(hwnd, region(rects, (0, 0)), 1);
+        if !takes.is_empty() && takes.len() < rects.len() {
+            SetTimer(hwnd, POINTER, POINTER_TICK, None);
+        } else {
+            KillTimer(hwnd, POINTER);
+        }
+        follow(hwnd);
+    }
+}
+
+/// A window takes the mouse everywhere or nowhere, so when only some of its widgets do, that follows the pointer.
+unsafe fn follow(hwnd: HWND) {
+    let mut at = POINT { x: 0, y: 0 };
+    GetCursorPos(&mut at);
+    let takes = {
+        let surfaces = SURFACES.lock().unwrap();
+        let Some(s) = surfaces.iter().find(|s| s.hwnd == hwnd as isize) else { return };
+        if s.takes.len() == s.shape.len() || s.takes.is_empty() {
+            !s.takes.is_empty() || s.shape.is_empty()
+        } else if GetAsyncKeyState(VK_LBUTTON as i32) < 0 || GetAsyncKeyState(VK_RBUTTON as i32) < 0 {
+            return;
+        } else {
+            let (x, y) = (at.x - s.area.0, at.y - s.area.1);
+            s.takes.iter().any(|&(left, top, w, h)| x >= left && x < left + w && y >= top && y < top + h)
+        }
+    };
+    let was = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
+    // Windows only looks under a transparent window when it is a layered one.
+    let style = if takes { was & !WS_EX_TRANSPARENT } else { was | WS_EX_TRANSPARENT | WS_EX_LAYERED };
+    if style != was {
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style as isize);
+        if style & !was & WS_EX_LAYERED != 0 {
+            SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+        }
+    }
 }
 
 unsafe fn full_screen() -> bool {
@@ -152,6 +191,10 @@ unsafe extern "system" fn surface_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPA
             let pos = &mut *(lp as *mut WINDOWPOS);
             pos.hwndInsertAfter = above_desktop(hwnd);
             pos.flags &= !SWP_NOZORDER;
+        }
+        WM_TIMER if wp == POINTER => {
+            follow(hwnd);
+            return 0;
         }
         WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
         // Windows paints a title bar when the focus comes or goes, even on a window without one. -1 asks it not to.
@@ -418,6 +461,28 @@ mod tests {
             DestroyWindow(folder);
             assert!(!child.is_null() && found == child);
             assert!(!desktop);
+        }
+    }
+
+    #[test]
+    fn a_window_takes_the_mouse_over_its_clickable_widgets_only() {
+        unsafe {
+            let hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, w!("STATIC"), null(), WS_POPUP, 0, 0, 0, 0, null_mut(), null_mut(), null_mut(), null());
+            let (here, away) = ((0, 0, 200_000, 200_000), (-10, -10, 1, 1));
+            let through = |shape: &[Rect], takes: &[Rect]| {
+                SURFACES.lock().unwrap().retain(|s| s.hwnd != hwnd as isize);
+                let (shape, takes) = (shape.to_vec(), takes.to_vec());
+                SURFACES.lock().unwrap().push(Surface { label: "test".into(), hwnd: hwnd as isize, front: true, area: (-100_000, -100_000, 0, 0), shape, takes, boxes: Vec::new(), covered: None, rest: Rest::Awake });
+                follow(hwnd);
+                GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TRANSPARENT != 0
+            };
+            assert!(!through(&[here], &[here]));
+            assert!(through(&[here], &[]));
+            assert!(!through(&[here, away], &[here]));
+            assert!(through(&[here, away], &[away]));
+            assert!(!through(&[], &[]));
+            SURFACES.lock().unwrap().retain(|s| s.hwnd != hwnd as isize);
+            DestroyWindow(hwnd);
         }
     }
 }

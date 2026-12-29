@@ -207,6 +207,62 @@ def check_front(browser, base, read):
         window.close()
     print("a widget kept on top: its option, and a window of its own")
 
+    page = browser.new_page(viewport={"width": 1600, "height": 950})
+    page.goto(f"{base}/edit?surface=desktop")
+    page.locator("[data-widget=a]").click()
+    clicks = page.locator(".ed-right .select-btn[aria-label=Clicks]")
+    kept = lambda: next(w for p in read("deck")["desktop"]["pages"] for w in p["widgets"] if w["id"] == "a")
+
+    def choose(name, done):
+        clicks.click()
+        page.locator(".select-pop:popover-open .select-opt").get_by_text(name, exact=True).click()
+        for _ in range(50):
+            if done(kept()):
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError((name, kept()))
+
+    def sent():
+        window = browser.new_page(viewport={"width": 1920, "height": 1032})
+        with window.expect_request("**/api/desktop/shape") as told:
+            window.goto(f"{base}/desktop?page=right&front")
+        assert told.value.response().ok
+        body = told.value.post_data_json
+        events = window.locator(".desk > .tile[data-id=a]").evaluate("e => getComputedStyle(e).pointerEvents")
+        window.close()
+        return len(body["rects"]), len(body["through"]), events
+
+    assert sent() == (1, 0, "auto")
+    choose("Not clickable", lambda w: w.get("through") is True)
+    assert sent() == (1, 1, "none"), "still drawn, but clicks go through it"
+    choose("Clickable at times", lambda w: "clickWhen" in w)
+    assert "through" not in kept() and kept()["clickWhen"]["path"].endswith(".visible"), kept()
+    page.locator(".ed-right .cond .select-btn").first.click()
+    picker = page.locator(".select-pop:popover-open")
+    heads = picker.locator(".select-fold")
+    expect(picker.locator(".select-fold[aria-expanded=true]")).to_have_count(1)
+    assert heads.count() > 3, "only the group of the current variable is open"
+    order = [name for name in heads.locator(".select-text").all_inner_texts() if name != "Typed"]
+    assert order.index("Clock") < order.index("Activity"), f"what the widget is about comes first: {order[:6]}"
+    before = picker.locator(".select-opt.folded").count()
+    picker.locator(".select-fold[aria-expanded=false]").first.click()
+    assert picker.locator(".select-opt.folded").count() > before
+    window = browser.new_page(viewport={"width": 1920, "height": 1032})
+    with window.expect_response("**/api/screen") as reported:
+        window.goto(f"{base}/desktop?page=right")
+    assert reported.value.ok
+    picker.locator(".select-search").fill("page_name")
+    page.wait_for_timeout(500)
+    expect(picker.locator(".select-sub", has_text="screens.desktop_")).to_have_count(0)
+    window.close()
+    picker.locator(".select-search").fill("weekday")
+    expect(heads).to_have_count(0)
+    expect(picker.get_by_text("clock.weekday", exact=True)).to_be_visible()
+    page.keyboard.press("Escape")
+    choose("Clickable", lambda w: "clickWhen" not in w)
+    page.close()
+    print("a widget kept on top: clickable, at times or never, and the folded list of variables")
+
     window = browser.new_page(viewport={"width": 1920, "height": 1032})
     window.goto(f"{base}/desktop?page=right")
     tile = window.locator(".desk > .tile[data-id=b]")

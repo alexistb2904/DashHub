@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Zeigen",
   "core.desktop_widget_hide": "Ausblenden",
   "core.desktop_widget_toggle": "Abwechselnd zeigen und ausblenden",
+  "core.desktop_widget_click": "Anklickbar machen",
+  "core.desktop_widget_through": "Klicks durchlassen",
   "core.desktop_widget_back": "Auf seine Einstellungen zurücksetzen",
   "core.desktop_widget_layer": "Zwischen den Fenstern",
   "core.desktop_widget_as_set": "Wie in seinen Einstellungen",

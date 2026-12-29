@@ -50,6 +50,8 @@
   "core.desktop_widget_show": "Vis den",
   "core.desktop_widget_hide": "Skjul den",
   "core.desktop_widget_toggle": "Vis og skjul den annenhver gang",
+  "core.desktop_widget_click": "Gjør den klikkbar",
+  "core.desktop_widget_through": "Slipp klikk gjennom",
   "core.desktop_widget_back": "Tilbake til innstillingene",
   "core.desktop_widget_layer": "Blant vinduene",
   "core.desktop_widget_as_set": "Som i innstillingene",

@@ -5,7 +5,7 @@ import { Icon } from "../core/icons";
 import { actionMeta, api, deck, desktopOptions, editingServer, machineFor, pageIndex, platformOf, plugins, say, type Field, type Page, type Widget } from "../core/store";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
-import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
+import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, CLICK_WHEN, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
 import { actionLabels, nameOf } from "./catalog";
 import { Fields, visibleFields } from "./fields/Fields";
 import { units } from "./format";
@@ -25,6 +25,7 @@ import {
 	isKeys,
 	makeStack,
 	moveInStack,
+	monitorOf,
 	mutate,
 	patchWidget,
 	placeWidget,
@@ -524,6 +525,27 @@ export function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 						<span>{t("desktop.front")}</span>
 					</label>
 					<span class="hint">{t("desktop.front_help")}</span>
+					{w.front && (
+						<>
+							<div class="field">
+								<span class="label">{t("desktop.clicks")}</span>
+								<Select
+									label={t("desktop.clicks")}
+									value={w.through ? "never" : w.clickWhen ? "when" : "always"}
+									options={["always", "when", "never"].map((value) => ({ value, label: t(`desktop.clicks_${value}`) }))}
+									onChange={(clicks) =>
+										patchWidget(w.id, {
+											through: clicks === "never" || undefined,
+											clickWhen:
+												clicks === "when" ? { path: monitorOf(page) ? `windows_desktops.${monitorOf(page)!.key}.visible` : "", op: "true" } : undefined,
+										})
+									}
+								/>
+								<span class="hint">{t("desktop.clicks_help")}</span>
+							</div>
+							{w.clickWhen && !w.through && <Fields fields={[CLICK_WHEN]} values={w} onChange={(patch) => patchWidget(w.id, patch)} />}
+						</>
+					)}
 					{desktopOptions.value?.moved?.[w.id] && (
 						<>
 							<p class="hint warn" role="status">

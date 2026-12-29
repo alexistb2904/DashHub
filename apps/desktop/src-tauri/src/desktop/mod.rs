@@ -57,9 +57,10 @@ pub fn on_event(app: &AppHandle, event: &str, msg: &Value) {
             let Some(window) = window() else { return };
             // The page counts in CSS pixels. Only Windows places its windows in the monitor's own.
             let ratio = if cfg!(windows) { msg["ratio"].as_f64().unwrap_or(1.0) } else { 1.0 };
-            let rects = msg["rects"].as_array().map(Vec::as_slice).unwrap_or_default();
-            let rects: Vec<Rect> = rects.iter().filter_map(rect).map(|r| scaled(r, ratio)).collect();
-            on_main(app, move || system::shape(&window, &rects));
+            let rects = |key: &str| -> Vec<Rect> { msg[key].as_array().map(Vec::as_slice).unwrap_or_default().iter().filter_map(rect).map(|r| scaled(r, ratio)).collect() };
+            let (rects, through) = (rects("rects"), rects("through"));
+            let takes = clickable(&rects, &through);
+            on_main(app, move || system::shape(&window, &rects, &takes));
         }
         "desktop-rest" => {
             if let Some(window) = window() {
@@ -103,6 +104,10 @@ fn surface(row: &Value) -> Option<(String, Surface)> {
 fn rect(row: &Value) -> Option<Rect> {
     let side = |i: usize| row[i].as_i64().and_then(|n| i32::try_from(n).ok());
     Some((side(0)?, side(1)?, side(2)?, side(3)?))
+}
+
+fn clickable(rects: &[Rect], through: &[Rect]) -> Vec<Rect> {
+    rects.iter().filter(|r| !through.contains(r)).copied().collect()
 }
 
 /// Rounded outwards, so a widget never loses its last row of pixels.
@@ -219,6 +224,13 @@ mod tests {
         assert!(surface(&row("a1", "https://example.com/desktop")).is_none());
         assert!(surface(&row("../main", "http://127.0.0.1:1/")).is_none());
         assert!(surface(&json!({"id": "a1", "url": "http://127.0.0.1:1/"})).is_none());
+    }
+
+    #[test]
+    fn clicks_go_through_the_widgets_that_let_them() {
+        let (one, two) = ((0, 0, 10, 10), (20, 0, 10, 10));
+        assert_eq!(clickable(&[one, two], &[two]), [one]);
+        assert_eq!(clickable(&[one, two], &[]), [one, two]);
     }
 
     #[test]
