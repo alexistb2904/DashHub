@@ -1,9 +1,9 @@
-import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, say } from "../../core/store";
 import { Modal } from "../ui";
+import { StoreEmpty, StoreSearch } from "./storeParts";
 
 type Sound = { name: string; label: string; size: number };
 type Found = { path: string; title: string; url: string };
@@ -40,19 +40,6 @@ function Key({ on, label, onClick }: { on: boolean; label: string; onClick: () =
 		<button type="button" class={`sm-key${on ? " on" : ""}`} aria-pressed={on} title={action} aria-label={`${action} ${label}`} onClick={onClick}>
 			<Icon name={on ? "stop" : "play"} size={18} />
 		</button>
-	);
-}
-
-function Empty({ icon, title, hint, children }: { icon: string; title: string; hint?: string; children?: ComponentChildren }) {
-	return (
-		<div class="mk-empty" role="status">
-			<span class="mk-empty-disc">
-				<Icon name={icon} size={26} />
-			</span>
-			<p class="mk-empty-title">{title}</p>
-			{hint && <p class="mk-empty-hint">{hint}</p>}
-			{children}
-		</div>
 	);
 }
 
@@ -145,18 +132,7 @@ function Mine({ sounds, reload, go }: { sounds: Sound[] | null; reload: () => Pr
 			<Head title={t("sounds.mine")} hint={t("sounds.mine_hint")} />
 			{sounds && !!sounds.length && (
 				<>
-					<form class="mk-search" role="search" onSubmit={(e) => e.preventDefault()}>
-						<Icon name="search" size={18} />
-						<input
-							type="search"
-							value={needle}
-							spellcheck={false}
-							autoComplete="off"
-							aria-label={t("sounds.filter")}
-							placeholder={t("sounds.filter")}
-							onInput={(e) => setNeedle(e.currentTarget.value)}
-						/>
-					</form>
+					<StoreSearch value={needle} label={t("sounds.filter")} onInput={setNeedle} />
 					<div class={`sm-bulk${chosen.length ? " on" : ""}`} role="toolbar" aria-label={t("sounds.selection")}>
 						<label class="sm-all">
 							<input
@@ -209,14 +185,14 @@ function Mine({ sounds, reload, go }: { sounds: Sound[] | null; reload: () => Pr
 				{!sounds ? (
 					<Ghosts />
 				) : !sounds.length ? (
-					<Empty icon="music" title={t("sounds.empty_title")} hint={t("sounds.empty_hint")}>
+					<StoreEmpty icon="music" title={t("sounds.empty_title")} hint={t("sounds.empty_hint")}>
 						<button type="button" class="btn primary" onClick={() => go("get")}>
 							<Icon name="download" size={16} />
 							{t("sounds.get_some")}
 						</button>
-					</Empty>
+					</StoreEmpty>
 				) : !shown.length ? (
-					<Empty icon="search" title={t("sounds.no_match")} />
+					<StoreEmpty icon="search" title={t("sounds.no_match")} />
 				) : (
 					<ul class="sm-list">
 						{shown.map((s, i) => (
@@ -316,24 +292,7 @@ function Get({ reload, have }: { reload: () => Promise<void>; have: Sound[] | nu
 	return (
 		<>
 			<Head title={t("sounds.get")} hint={t("sounds.get_hint")} />
-			<form
-				class="mk-search"
-				role="search"
-				onSubmit={(e) => {
-					e.preventDefault();
-					go(query.trim());
-				}}>
-				<Icon name="search" size={18} />
-				<input
-					type="search"
-					value={query}
-					spellcheck={false}
-					autoComplete="off"
-					aria-label={t("sounds.search")}
-					placeholder={t("sounds.search")}
-					onInput={(e) => setQuery(e.currentTarget.value)}
-				/>
-			</form>
+			<StoreSearch value={query} label={t("sounds.search")} onInput={setQuery} onSubmit={() => go(query.trim())} />
 			<div class="chips sm-ideas" role="group" aria-label={t("sounds.ideas")}>
 				{IDEAS.map((idea) => (
 					<button type="button" key={idea} class={`chip${asked === idea ? " on" : ""}`} onClick={() => go(idea)}>
@@ -347,16 +306,16 @@ function Get({ reload, have }: { reload: () => Promise<void>; have: Sound[] | nu
 			</div>
 			<div class="sm-scroll" aria-busy={loading}>
 				{error ? (
-					<Empty icon="wifi-off" title={error}>
+					<StoreEmpty icon="wifi-off" title={error}>
 						<button type="button" class="btn" onClick={() => look(asked, 1)}>
 							<Icon name="refresh" size={16} />
 							{t("editor.market_retry")}
 						</button>
-					</Empty>
+					</StoreEmpty>
 				) : !found ? (
 					<Ghosts />
 				) : !found.length ? (
-					<Empty icon="search" title={t("sounds.nothing_found")} hint={t("sounds.nothing_found_hint")} />
+					<StoreEmpty icon="search" title={t("sounds.nothing_found")} hint={t("sounds.nothing_found_hint")} />
 				) : (
 					<>
 						<ul class="sm-list">

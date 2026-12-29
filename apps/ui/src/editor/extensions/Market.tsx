@@ -1,10 +1,10 @@
-import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { restartAndOpen } from "../../core/server";
 import { say } from "../../core/store";
 import { rank } from "../search";
+import { StoreEmpty, StoreSearch } from "./storeParts";
 import { count, Downloads, Tags } from "../library/Shelf";
 import { WidgetStore } from "../library/WidgetStore";
 import { ThemeStore } from "../themes/Themes";
@@ -82,19 +82,6 @@ export function Logo({ src, name, icon }: { src?: string | null; name: string; i
 				<span>{name.trim()[0]?.toUpperCase()}</span>
 			)}
 		</span>
-	);
-}
-
-function Empty({ icon, title, hint, children }: { icon: string; title: string; hint?: string; children?: ComponentChildren }) {
-	return (
-		<div class="mk-empty" role="status">
-			<span class="mk-empty-disc">
-				<Icon name={icon} size={26} />
-			</span>
-			<p class="mk-empty-title">{title}</p>
-			{hint && <p class="mk-empty-hint">{hint}</p>}
-			{children}
-		</div>
 	);
 }
 
@@ -290,24 +277,14 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 				{shelfBar}
 			</header>
 
-			<form
-				class="mk-search"
-				role="search"
-				onSubmit={(e) => {
-					e.preventDefault();
+			<StoreSearch
+				value={query}
+				label={t("editor.market_find_label")}
+				onInput={setQuery}
+				onSubmit={() => {
 					if (needle && !shown.length) look(query);
-				}}>
-				<Icon name="search" size={18} />
-				<input
-					type="search"
-					value={query}
-					spellcheck={false}
-					autoComplete="off"
-					aria-label={t("editor.market_find_label")}
-					placeholder={t("editor.market_find_label")}
-					onInput={(e) => setQuery(e.currentTarget.value)}
-				/>
-			</form>
+				}}
+			/>
 			{error && !info && !manual && (
 				<p class="hint warn" role="alert">
 					{error}
@@ -320,12 +297,12 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 					{!!shown.length && <span class="count">{shown.length}</span>}
 				</div>
 				{listFailed ? (
-					<Empty icon="wifi-off" title={t("editor.market_offline_title")} hint={t("editor.market_offline_hint")}>
+					<StoreEmpty icon="wifi-off" title={t("editor.market_offline_title")} hint={t("editor.market_offline_hint")}>
 						<button type="button" class="btn" onClick={load}>
 							<Icon name="refresh" size={16} />
 							{t("editor.market_retry")}
 						</button>
-					</Empty>
+					</StoreEmpty>
 				) : !list ? (
 					<ul class="mk-list" aria-hidden="true">
 						{[0, 1, 2].map((i) => (
@@ -340,13 +317,13 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 					</ul>
 				) : !shown.length ? (
 					needle ? (
-						<Empty icon="search" title={t("editor.market_no_match_title", { q: query.trim() })} hint={t("editor.market_no_match_hint")}>
+						<StoreEmpty icon="search" title={t("editor.market_no_match_title", { q: query.trim() })} hint={t("editor.market_no_match_hint")}>
 							<button type="button" class="btn" disabled={busy} onClick={() => look(query)}>
 								{state === "loading" ? t("editor.market_loading") : t("editor.market_look_up", { q: slugFrom(query) })}
 							</button>
-						</Empty>
+						</StoreEmpty>
 					) : (
-						<Empty icon="puzzle" title={t("editor.market_empty_title")} hint={t("editor.market_empty_hint")} />
+						<StoreEmpty icon="puzzle" title={t("editor.market_empty_title")} hint={t("editor.market_empty_hint")} />
 					)
 				) : (
 					<ul class="mk-list">
