@@ -10,13 +10,14 @@ import { editorColor, getSettings, restartAndOpen, saveSettings, type SettingsVi
 import { asLook } from "../core/theme";
 import { api, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
 import { AgentHooks } from "../editor/extensions/AgentHooks";
-import { addFromCatalogue, CatalogueState, forYou, PageStage, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../editor/profiles/Catalogue";
+import { addFromCatalogue, CatalogueState, forYou, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../editor/profiles/Catalogue";
 import { DeskPreview, MonitorMap, problem, useDesktop } from "../editor/Desktop";
 import { linked, QuickSettings } from "../editor/extensions/Extensions";
 import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../editor/model";
 import { attachAutomations, usable } from "../editor/automations/packAutomations";
 import { NavField, putNav } from "../editor/themes/NavField";
 import { EditorAccent, ScreenAccent } from "../editor/settings/Settings";
+import { PageStage } from "../editor/profiles/PagePreview";
 import { AiProfile } from "../editor/profiles/Profiles";
 import { QuickLook, ThemeEditor } from "../editor/themes/ThemeEditor";
 import { AiLook, LookThumb } from "../editor/themes/Themes";
