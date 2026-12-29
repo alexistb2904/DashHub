@@ -1,0 +1,261 @@
+.detect {
+	gap: 8px;
+}
+
+.detect-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	min-width: 0;
+}
+
+.detect-status {
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	color: var(--text-2);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.detect-head .btn {
+	margin-left: auto;
+}
+
+.detect-head .btn[aria-disabled="true"] {
+	cursor: default;
+	opacity: 0.55;
+}
+
+.detect-spin {
+	display: grid;
+}
+
+.detect-spin .icon {
+	animation: detect-turn 900ms linear infinite;
+}
+
+@keyframes detect-turn {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.detect-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	list-style: none;
+}
+
+.detect-row {
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr);
+	align-items: center;
+	gap: 10px;
+	min-height: 52px;
+	padding: 8px 12px 8px 10px;
+}
+
+.detect-row:has(> .mini) {
+	grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
+.detect-rename {
+	flex: 1;
+	min-width: 0;
+}
+
+.detect-row + .detect-row {
+	border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+}
+
+.detect-icon {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: calc(9px * var(--round));
+	background: var(--raise);
+	color: var(--text);
+}
+
+.detect-main {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.detect-name {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	color: var(--text);
+	font-size: 14px;
+}
+
+.detect-name > span:not(.dot):not(.sr),
+.detect-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.detect-sub {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.detect-text {
+	min-width: 0;
+}
+
+.detect-addr {
+	font-variant-numeric: tabular-nums;
+}
+
+.detect-row.off .detect-icon,
+.detect-row.off .detect-name {
+	color: var(--text-2);
+}
+
+.detect-via {
+	flex: none;
+	max-width: 14ch;
+	padding: 2px 8px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: calc(999px * var(--round));
+	color: var(--text-2);
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.detect-empty {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border: 1px dashed var(--line);
+	border-radius: calc(12px * var(--round));
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.detect-empty .icon {
+	flex: none;
+	margin-top: 1px;
+}
+
+.detect-empty p {
+	margin: 0;
+}
+
+.detect-empty strong {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.detect-nets {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+
+.detect-net {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 8px;
+	border-radius: calc(999px * var(--round));
+	background: var(--raise);
+	color: var(--text);
+}
+
+.detect-net .detect-addr {
+	color: var(--text-2);
+}
+
+.detect-head .btn.manager-add {
+	margin-left: 0;
+}
+
+.detect-head .detect-status + .manager-add {
+	margin-left: auto;
+}
+
+.detect-row.manager-row {
+	grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
+.manager-sub {
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.manager-sub.warn {
+	color: var(--warn);
+}
+
+.manager-keys {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.manager-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.manager-wait {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 72px;
+	margin: 0;
+	line-height: 1.5;
+}
+
+.manager-text {
+	max-width: 65ch;
+	margin: 0;
+	line-height: 1.5;
+	white-space: pre-line;
+}
+
+@media (max-width: 560px) {
+	.detect-row.manager-row {
+		grid-template-columns: 32px minmax(0, 1fr);
+	}
+
+	.manager-keys {
+		grid-column: 2;
+		flex-wrap: wrap;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.detect-spin .icon {
+		animation: none;
+	}
+}
+

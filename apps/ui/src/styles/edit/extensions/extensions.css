@@ -1,0 +1,173 @@
+.ext {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	gap: 18px;
+	height: min(790px, calc(100vh - 140px));
+	height: min(790px, calc(100dvh - 140px));
+}
+
+.ext-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 0 12px 0 0;
+	overflow-y: auto;
+	list-style: none;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.ext-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	height: 40px;
+	padding: 0 10px;
+	border-radius: calc(10px * var(--round));
+	color: var(--text-2);
+	text-align: left;
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.ext-row:hover {
+	background: var(--field);
+	color: var(--text);
+}
+
+.ext-row.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.ext-row.on .tag {
+	color: var(--on-accent);
+}
+
+.ext-row.off .ext-name {
+	opacity: 0.6;
+}
+
+.ext-name {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ext-experimental {
+	display: block;
+	width: fit-content;
+	margin: 3px 0;
+	padding: 0 7px;
+	border: 1px solid color-mix(in oklab, currentColor 45%, transparent);
+	border-radius: calc(8px * var(--round));
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+.ext-row:has(.ext-experimental) {
+	height: 52px;
+}
+
+.ext-detail {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+	padding: 6px 16px 12px 6px;
+	overflow-y: auto;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.ext-head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.ext-title {
+	flex: 1;
+	min-width: 0;
+}
+
+.ext-title h3 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.ext-title p {
+	margin: 2px 0 0;
+	color: var(--text-2);
+}
+
+.ext-version {
+	margin-left: 8px;
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+}
+
+.ext-update {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px 12px;
+}
+
+.ext-update p {
+	margin: 0;
+	flex: 1;
+}
+
+.plugin-off {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 10px 10px 14px;
+	border: 1px dashed var(--line);
+	border-radius: calc(10px * var(--round));
+	font-size: 13px;
+}
+
+.plugin-off p {
+	flex: 1;
+	margin: 0;
+	color: var(--text-2);
+}
+
+.ext-detail section.ext-off .chips {
+	opacity: 0.55;
+}
+
+.ext-detail section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.ext-detail h4 {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ext-member > .ext-detail {
+	padding: 0;
+	overflow: visible;
+}
+
+.ext-member + .ext-member {
+	padding-top: 20px;
+	border-top: 1px solid var(--line);
+}
+

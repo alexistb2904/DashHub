@@ -37,8 +37,6 @@
 	"android.about": "将 Android 屏幕与这台电脑配对，并管理它的显示和声音设置。",
 	"android.about_server": "将 Android 屏幕与此服务器配对，并管理其显示和声音设置。",
 	"android.android": "Android",
-	"android.screen_settings": "Companion 设置",
-	"android.all_apps": "所有应用",
 	"android.pair_device": "配对 Android 设备",
 	"android.pair_instructions": "打开 DashHub Companion，点按“扫描二维码”，然后将相机对准此二维码。",
 	"android.preparing": "正在准备配对二维码…",

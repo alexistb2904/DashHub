@@ -1,0 +1,531 @@
+.assist-open {
+	grid-area: stage;
+	place-self: end;
+	z-index: 20;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	margin: 16px;
+	border: 1px solid var(--line);
+	border-radius: calc(20px * var(--round));
+	background: var(--panel);
+	color: var(--text-2);
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.assist-open:hover,
+.assist-open.waits {
+	background: var(--raise);
+	color: var(--text);
+}
+
+.assist {
+	position: absolute;
+	top: 56px;
+	right: 0;
+	bottom: 0;
+	z-index: 35;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	width: min(var(--right-width, 388px), (100vw - 280px) / 2);
+	background: var(--panel);
+	animation: assist-in 200ms var(--ease);
+}
+
+@keyframes assist-in {
+	from {
+		opacity: 0;
+		transform: translateX(16px);
+	}
+}
+
+.assist > header {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 14px 12px 14px 16px;
+	border-bottom: 1px solid var(--line);
+}
+
+.assist > header h2 {
+	flex: 1;
+	margin: 0 0 0 6px;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.assist > header h2 {
+	min-width: 0;
+}
+
+.assist > header .hint {
+	display: block;
+	overflow: hidden;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.assist-log {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 16px;
+	overflow-y: auto;
+	overflow-wrap: anywhere;
+	line-height: 1.5;
+	scrollbar-width: thin;
+}
+
+.assist-log > * {
+	flex: none;
+}
+
+.assist-log p {
+	margin: 0;
+}
+
+.assist-start {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.assist-me {
+	align-self: flex-end;
+	max-width: 88%;
+	margin-top: 8px !important;
+	padding: 8px 12px;
+	border-radius: calc(12px * var(--round));
+	background: var(--raise);
+	white-space: pre-wrap;
+}
+
+.assist-step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.assist-step > .icon,
+.assist-step > .dot {
+	flex: none;
+}
+
+.assist-step > .dot {
+	margin: 0 3px;
+}
+
+.assist-step > .btn {
+	margin-left: auto;
+}
+
+.assist-step.error > .icon {
+	color: var(--bad);
+}
+
+.assist-card,
+.assist-error {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px;
+	border-radius: calc(12px * var(--round));
+	background: var(--raise);
+}
+
+.assist-error {
+	gap: 8px;
+}
+
+.assist-card.asks {
+	scroll-margin-top: 16px;
+}
+
+.assist-card.asks > .row {
+	position: sticky;
+	bottom: -16px;
+	width: 100%;
+	margin: -4px 0 -14px;
+	padding: 10px 0 14px;
+	background: var(--raise);
+}
+
+.assist-card > * {
+	max-width: 100%;
+}
+
+.assist-card-title,
+.assist-card-title strong {
+	font-weight: 600;
+}
+
+.assist-line {
+	display: flex;
+	gap: 8px;
+}
+
+.assist-line > .icon,
+.assist-actions .icon {
+	flex: none;
+	margin-top: 3px;
+	color: var(--text-2);
+}
+
+.assist-part {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+}
+
+.assist-part-name {
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.assist-actions,
+.assist-widgets {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.assist-actions > li {
+	display: flex;
+	gap: 8px;
+}
+
+.assist-actions > li > div {
+	min-width: 0;
+}
+
+.assist-inside {
+	margin-top: 6px;
+}
+
+.assist-widgets .assist-inside {
+	padding-left: 14px;
+}
+
+.assist-live {
+	margin: 6px 0;
+}
+
+.assist-widgets .rule-swatch {
+	width: 12px;
+	height: 12px;
+	margin-top: 3px;
+}
+
+.assist-widgets {
+	gap: 10px;
+}
+
+.assist-widgets strong {
+	font-weight: 500;
+}
+
+.assist-widgets .assist-actions {
+	margin-top: 2px;
+	font-size: 13px;
+}
+
+.assist-pages {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+	gap: 10px;
+}
+
+.assist-pages figure {
+	margin: 0;
+}
+
+.assist-pages figcaption {
+	margin-top: 4px;
+	font-size: 12px;
+}
+
+.assist-card details {
+	width: 100%;
+	font-size: 12px;
+}
+
+.assist-card summary {
+	color: var(--text-2);
+	cursor: pointer;
+}
+
+.assist-card pre {
+	max-height: 220px;
+	margin: 6px 0 0;
+	padding: 8px 10px;
+	overflow: auto;
+	border-radius: calc(8px * var(--round));
+	background: var(--field);
+	white-space: pre-wrap;
+}
+
+.assist-card .btn:not(.primary),
+.assist-error .btn:not(.primary) {
+	background: var(--field);
+}
+
+.assist-form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 16px;
+	border-top: 1px solid var(--line);
+}
+
+.assist-form .chip {
+	height: auto;
+	min-height: 30px;
+	padding-block: 5px;
+	text-align: left;
+}
+
+.assist-form > p,
+.assist-form dialog p {
+	margin: 0;
+}
+
+.assist-form dialog .hint {
+	margin-top: 10px;
+}
+
+.assist-box {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid transparent;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+}
+
+.assist-box:focus-within {
+	border-color: var(--accent-hi);
+}
+
+.assist-box textarea {
+	flex: 1;
+	min-height: 34px;
+	padding: 6px 8px;
+	border: 0;
+	outline: 0;
+	background: none;
+	resize: none;
+}
+
+.assist-box .mini {
+	width: 34px;
+	height: 34px;
+}
+
+.assist-about {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 -8px;
+}
+
+.assist-about .select {
+	flex: 0 1 auto;
+}
+
+.assist-about .select-btn {
+	gap: 6px;
+	min-height: 30px;
+	padding: 0 8px;
+	background: none;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.assist-about .select-btn:hover {
+	border-color: transparent;
+	background: var(--raise);
+	color: var(--text);
+}
+
+.assist-about .assist-error {
+	width: 100%;
+}
+
+.hover-info {
+	display: contents;
+}
+
+.assist .info-pop {
+	right: 12px;
+	left: auto;
+	width: min(280px, calc(100vw - 24px));
+}
+
+.assist header .info-pop .hint {
+	margin: 0;
+	white-space: normal;
+}
+
+.assist-tokens {
+	display: grid;
+	gap: 4px;
+	margin: 8px 0;
+}
+
+.assist-tokens > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.assist-tokens dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.assist-limits {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.assist-limits li {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 4px 8px;
+}
+
+.assist-limits progress,
+.assist-limits .hint {
+	grid-column: 1 / -1;
+}
+
+.assist-percent {
+	font-variant-numeric: tabular-nums;
+}
+
+.assist-limits.compact {
+	flex-direction: row;
+	gap: 16px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.assist-limits.compact progress {
+	height: 4px;
+}
+
+.assist-load {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 6px 10px;
+}
+
+.assist-load progress {
+	grid-column: 1 / -1;
+}
+
+:is(.assist-load, .assist-limits) progress {
+	appearance: none;
+	width: 100%;
+	height: 6px;
+	overflow: hidden;
+	border: 0;
+	border-radius: calc(3px * var(--round));
+	background: var(--field);
+	color: var(--accent-hi);
+}
+
+:is(.assist-load, .assist-limits) progress::-webkit-progress-bar {
+	background: none;
+}
+
+:is(.assist-load, .assist-limits) progress::-webkit-progress-value {
+	background: currentColor;
+}
+
+:is(.assist-load, .assist-limits) progress::-moz-progress-bar {
+	background: currentColor;
+}
+
+.assist-limits .near progress {
+	color: var(--warn);
+}
+
+.assist-limits .full progress {
+	color: var(--bad);
+}
+
+.assist-typed {
+	display: flex;
+	gap: 8px;
+}
+
+.assist-typed input {
+	flex: 1;
+}
+
+/* OpenAI asks for this button to be black, whatever the theme. */
+.btn.assist-chatgpt,
+.btn.assist-chatgpt:hover:not(:disabled) {
+	border: 1px solid oklch(0.45 0 0);
+	background: #000;
+	color: #fff;
+}
+
+.btn.assist-chatgpt:hover:not(:disabled) {
+	background: #222;
+}
+
+.assist-plan {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+}
+
+.assist-plan .hint {
+	display: block;
+}
+
+.settings .assist-error {
+	background: var(--field);
+}
+
+.settings .assist-error p {
+	margin: 0;
+}
+
+@media (max-width: 1179px) {
+	.assist {
+		width: min(var(--right-width, 380px), 100vw - 40px);
+		box-shadow:
+			0 0 0 1px var(--line),
+			0 20px 50px rgb(0 0 0 / calc(0.5 * var(--depth)));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.assist {
+		animation: none;
+	}
+}
+

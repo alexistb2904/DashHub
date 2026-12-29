@@ -1,0 +1,112 @@
+.ai-card {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	padding: 14px 16px;
+	border-radius: calc(14px * var(--round));
+	background: var(--field);
+	color: var(--text);
+	text-align: start;
+	cursor: pointer;
+}
+
+.ai-card:hover {
+	background: var(--hover);
+}
+
+.ai-card > .icon {
+	flex: none;
+}
+
+.ai-card > .icon:last-child {
+	color: var(--text-2);
+}
+
+.ai-card-text {
+	display: grid;
+	flex: 1;
+	gap: 2px;
+	min-width: 0;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.ai-card-text strong {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.ai-card-text span {
+	color: var(--text-2);
+	text-wrap: pretty;
+}
+
+.auto-side .ai-card {
+	justify-content: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 6px 12px;
+	border-radius: calc(10px * var(--round));
+}
+
+.auto-side .ai-card > .icon {
+	width: 14px;
+	height: 14px;
+}
+
+.auto-side .ai-card-text {
+	flex: none;
+}
+
+.auto-side .ai-card-text strong {
+	font-weight: 500;
+}
+
+.auto-side .ai-card-text span,
+.auto-side .ai-card > .icon:last-child {
+	display: none;
+}
+
+.modal.ai-dialog {
+	width: min(620px, calc(100vw - 32px));
+}
+
+.ai-path .ai-row {
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	margin-top: 10px;
+}
+
+.ai-whole {
+	margin-top: 10px;
+}
+
+.ai-whole > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.ai-whole > pre {
+	max-height: 240px;
+	margin: 8px 0 0;
+	padding: 12px;
+	overflow: auto;
+	border-radius: calc(10px * var(--round));
+	background: var(--field);
+	font: 12px/1.5 ui-monospace, Consolas, monospace;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.ai-answer {
+	width: 100%;
+	margin-top: 8px;
+	font: 12px/1.5 ui-monospace, Consolas, monospace;
+}
+

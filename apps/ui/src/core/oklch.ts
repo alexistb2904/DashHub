@@ -2,6 +2,9 @@
 // are worked out here and handed to CSS as hex.
 export const RELATIVE = typeof CSS === "undefined" || CSS.supports("color", "oklch(from red l c h)");
 
+/** A channel of an sRGB colour, 0 to 255, as linear light. */
+export const linear = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+
 let pen: CanvasRenderingContext2D | undefined;
 
 function lch(css: string) {
@@ -9,7 +12,7 @@ function lch(css: string) {
 	pen.fillStyle = "#000";
 	pen.fillStyle = css;
 	pen.fillRect(0, 0, 1, 1);
-	const [r, g, b] = Array.from(pen.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+	const [r, g, b] = Array.from(pen.getImageData(0, 0, 1, 1).data.slice(0, 3), linear);
 	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b),
 		m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
 		s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);

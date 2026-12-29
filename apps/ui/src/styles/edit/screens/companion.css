@@ -1,0 +1,226 @@
+.companion-list {
+	display: grid;
+	padding: 0;
+	margin-block: 4px 0;
+	list-style: none;
+}
+
+.companion-list > li {
+	padding: 14px 0 16px;
+	border-top: 1px solid var(--line);
+}
+
+.companion-device-head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.companion-device-name {
+	display: grid;
+	gap: 2px;
+	overflow-wrap: anywhere;
+}
+
+.companion-device-head > .icon,
+.companion-status {
+	color: var(--text-2);
+}
+
+.companion-status {
+	font-size: 12px;
+}
+
+.companion-status.on {
+	color: var(--accent-hi);
+}
+
+.companion-telemetry {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 20px;
+	margin: 10px 0 0;
+}
+
+.companion-telemetry > div {
+	display: grid;
+	gap: 2px;
+}
+
+.companion-telemetry dt {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.companion-telemetry dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.companion-qr-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 18px;
+}
+
+.companion-qr {
+	display: block;
+	width: min(228px, 100%);
+	height: auto;
+	border-radius: calc(12px * var(--round));
+	background: #fff;
+}
+
+.companion-qr-alt {
+	display: flex;
+	flex: 1 1 180px;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	gap: 8px;
+}
+
+.companion-qr-alt input {
+	width: 100%;
+}
+
+.companion-modal .modal-body {
+	display: grid;
+	align-content: start;
+	gap: 14px;
+}
+
+.companion-modal p {
+	margin: 0;
+}
+
+.companion-device-body {
+	display: grid;
+	gap: 18px;
+}
+
+.companion-device .set {
+	grid-template-columns: minmax(0, 1fr) minmax(110px, 210px);
+	gap: 10px 16px;
+}
+
+.companion-device .set.stack {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.companion-number input {
+	width: 90px;
+	max-width: 100%;
+	min-width: 0;
+}
+
+@media (max-width: 520px) {
+	.companion-device-head {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.companion-device-head > .btn {
+		grid-column: 2 / -1;
+		justify-self: start;
+	}
+
+	.companion-device .set {
+		grid-template-columns: minmax(0, 1fr) minmax(96px, 130px);
+	}
+
+	.companion-qr {
+		width: min(168px, 100%);
+	}
+}
+
+.companion-address {
+	padding: 5px 8px;
+	border-radius: calc(6px * var(--round));
+	background: var(--field);
+	color: var(--text-2);
+}
+
+.companion-device-actions {
+	width: 100%;
+	justify-content: flex-end;
+}
+
+.companion-phone-actions {
+	flex-wrap: wrap;
+	margin-bottom: 8px;
+}
+
+.companion-diagnostics {
+	margin-bottom: 4px;
+}
+
+.companion-diagnostics dd {
+	overflow-wrap: anywhere;
+}
+
+.screen-modal .modal-body {
+	display: grid;
+	align-content: start;
+	gap: 14px;
+}
+
+.modal.screen-modal {
+	width: min(680px, calc(100vw - 24px));
+	max-height: min(820px, calc(100vh - 48px));
+}
+
+.screen-modal .set-group > .segmented,
+.screen-modal .set-group > .cast-choices,
+.screen-modal .set-group > .chips {
+	margin-top: 4px;
+}
+
+.screen-modal .set-group > .cast-choices + .hint,
+.screen-modal .set-group > .segmented + .cast-choices,
+.screen-modal .set-group > .segmented + .chips {
+	margin-top: 10px;
+}
+
+.screen-name input {
+	flex: 1;
+	max-width: none;
+	min-width: 160px;
+}
+
+@media (max-width: 520px) {
+	.screen-modal .modal-foot {
+		flex-wrap: wrap;
+	}
+}
+
+.screen-remove-ask {
+	margin-right: auto;
+}
+
+.companion-status-card .cast-status-head .label {
+	margin-right: auto;
+}
+
+.companion-status-card .companion-telemetry {
+	margin: 0;
+}
+
+.companion-level {
+	flex-wrap: nowrap;
+	gap: 12px;
+}
+
+.companion-level .ed-track {
+	flex: 1;
+	min-width: 96px;
+}
+
+.companion-level output {
+	min-width: 4.5ch;
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+

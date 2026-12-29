@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { live as state } from "../core/store";
-import { Bar, Empty } from "./core";
+import { Bar, ChartHead, Empty, ValueHead } from "./core";
+import { useSize } from "./useSize";
 
 export type Row = { label: string; value: number };
 
@@ -59,34 +59,10 @@ const keysOf = (text?: string) =>
 		.map((k) => k.trim())
 		.filter(Boolean);
 
-function Head({ w, value }: { w: WidgetProps["w"]; value?: string }) {
-	return (
-		<span class="chart-head">
-			<span class="value-head">
-				{w.icon && <Icon name={w.icon} size={18} />}
-				<span>{w.label}</span>
-			</span>
-			{value && <span class="chart-now">{value}</span>}
-		</span>
-	);
-}
-
 function noData(w: WidgetProps["w"]) {
 	const failed = w.path?.startsWith("api.") && state.value.api_status?.[w.path.split(".")[1]];
 	if (failed && !failed.ok) return <Empty icon="alert" title={t("hub.api_request_failed")} hint={failed.error} />;
 	return <Empty icon="chart" title={t("hub.no_data_yet")} hint={t("hub.choose_a_list_variable")} />;
-}
-
-function useWidth() {
-	const ref = useRef<HTMLSpanElement>(null);
-	const [width, setWidth] = useState(0);
-	useLayoutEffect(() => {
-		if (!ref.current) return;
-		const watch = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-		watch.observe(ref.current);
-		return () => watch.disconnect();
-	}, []);
-	return [ref, width] as const;
 }
 
 function line(values: number[], max: number, h = 40) {
@@ -114,10 +90,7 @@ function Stat({ w, data }: WidgetProps) {
 	const trend = w.trend ? rowsOf(read(w.trend, data), "", w.trendKey).map((r) => r.value) : [];
 	return (
 		<div class="stat">
-			<span class="value-head">
-				{w.icon && <Icon name={w.icon} size={18} />}
-				<span>{w.label}</span>
-			</span>
+			<ValueHead icon={w.icon}>{w.label}</ValueHead>
 			<span class="stat-line">
 				<span class="stat-value" data-fit>
 					{text}
@@ -145,7 +118,7 @@ function LineChart({ w, data }: WidgetProps) {
 	const last = rows[rows.length - 1].value;
 	return (
 		<div class="chart">
-			<Head w={w} value={format(last, w.format, w.unit)} />
+			<ChartHead icon={w.icon} label={w.label} value={format(last, w.format, w.unit)} />
 			{series.length > 1 && (
 				<span class="chart-legend">
 					{series.map((_, i) => (
@@ -181,7 +154,7 @@ function LineChart({ w, data }: WidgetProps) {
 }
 
 function BarChart({ w, data }: WidgetProps) {
-	const [box, width] = useWidth();
+	const [box, { width }] = useSize();
 	const rows = rowsOf(read(w.path, data), w.labelKey, w.valueKey).slice(-Math.min(Number(w.max) || 30, width ? Math.max(1, Math.floor((width + 2) / 5)) : 99));
 	if (!rows.length) return noData(w);
 	const step = Math.ceil(rows.length / Math.max(1, Math.floor(width / 52)));
@@ -189,7 +162,7 @@ function BarChart({ w, data }: WidgetProps) {
 	const total = rows.reduce((n, r) => n + r.value, 0);
 	return (
 		<div class="chart">
-			<Head w={w} value={w.hideTotal ? undefined : format(total, w.format, w.unit)} />
+			<ChartHead icon={w.icon} label={w.label} value={w.hideTotal ? undefined : format(total, w.format, w.unit)} />
 			<span class={`chart-bars${step === 1 ? " dense" : ""}`} ref={box} role="list" aria-label={w.label || w.path}>
 				{rows.map((r, i) => (
 					<span key={i} class="chart-col" role="listitem" aria-label={`${nice(r.label)}: ${format(r.value, w.format, w.unit)}`}>
@@ -226,7 +199,7 @@ function PieChart({ w, data }: WidgetProps) {
 	let at = 0;
 	return (
 		<div class="pie">
-			{w.label && <Head w={w} />}
+			{w.label && <ChartHead icon={w.icon} label={w.label} />}
 			<span class="pie-body">
 				<span class="pie-dial">
 					<svg viewBox="0 0 100 100" role="img" aria-label={rows.map((x) => `${x.label} ${format((x.value / total) * 100, "percent")}`).join(", ")}>
@@ -274,7 +247,7 @@ function Ranks({ w, data, funnel }: WidgetProps & { funnel?: boolean }) {
 	const share = (v: number) => format((funnel ? v / (base || 1) : v / (total || 1)) * 100, "percent");
 	return (
 		<div class="ranks">
-			{w.label && <Head w={w} />}
+			{w.label && <ChartHead icon={w.icon} label={w.label} />}
 			<div class="bars">
 				{rows.map((r, i) => (
 					<Bar
@@ -297,7 +270,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 function Heatmap({ w, data }: WidgetProps) {
 	const rows = rowsOf(read(w.path, data), w.labelKey || "day", w.valueKey);
 	const byDay = new Map(rows.map((r) => [r.label.slice(0, 10), r.value]));
-	const [box, width] = useWidth();
+	const [box, { width }] = useSize();
 	const weeks = Math.min(53, Math.max(4, Number(w.weeks) || 16));
 	const today = typeof data?.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.today) ? new Date(`${data.today}T12:00:00`) : moveDays(new Date(), 0);
 	const start = moveDays(today, -((weeks - 1) * 7 + ((today.getDay() + 6) % 7)));
@@ -310,7 +283,7 @@ function Heatmap({ w, data }: WidgetProps) {
 	const shown = width ? Math.min(weeks, Math.max(1, Math.floor((width + 3) / 9))) : weeks;
 	return (
 		<div class="heat">
-			<Head w={w} value={format(total, w.format, w.unit)} />
+			<ChartHead icon={w.icon} label={w.label} value={format(total, w.format, w.unit)} />
 			<span class="heat-grid" ref={box} style={{ "--weeks": shown }} role="img" aria-label={t("hub.name_over_time", { name: w.label || w.path })}>
 				{cells.slice((weeks - shown) * 7).map((c) => (
 					<span
@@ -342,10 +315,7 @@ function Goal({ w, data }: WidgetProps) {
 				</span>
 			</span>
 			<span class="goal-text" aria-hidden="true">
-				<span class="value-head">
-					{w.icon && <Icon name={w.icon} size={18} />}
-					<span>{w.label}</span>
-				</span>
+				<ValueHead icon={w.icon}>{w.label}</ValueHead>
 				<span class="goal-value" data-fit>
 					{format(value, w.format, w.unit)}
 				</span>

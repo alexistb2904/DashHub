@@ -113,7 +113,7 @@ Don't hand one of these back with a new name.
 The fields above cover most wishes, and they keep working when DashHub changes. Write `css` only for something they can't do, such as a thin border around the tiles, and keep it short. It applies to the screens, never to the editor.
 
 - Use the theme's variables so both modes work: `--ground`, `--tile`, `--raise`, `--line`, `--text`, `--text-2`, `--accent`, `--accent-hi`, `--on-accent`, `--r` (the corners).
-- The main names: `.deck` (the whole screen), `.page`, `.tile` (one widget), `.tile[data-type="clock"]` (one kind of widget), `.rail` (the navigation bar), `.rail-btn`, `.rail-btn.on`, `.nav-dots`. The rest is in [the screens' stylesheet](https://github.com/alexistb2904/DashHub/blob/main/apps/ui/src/styles/deck.css).
+- The main names: `.deck` (the whole screen), `.page`, `.tile` (one widget), `.tile[data-type="clock"]` (one kind of widget), `.rail` (the navigation bar), `.rail-btn`, `.rail-btn.on`, `.nav-dots`. The rest is in [the screens' stylesheet](https://github.com/alexistb2904/DashHub/tree/main/apps/ui/src/styles/deck).
 - Links to other websites, `@import` and backslashes are removed. So are images, unless they are written as `data:`.
 - Avoid changing sizes and positions: the widgets measure their tile to lay themselves out.
 - Avoid endless animations and large shadows. They drain a phone and stutter on a Nest Hub.

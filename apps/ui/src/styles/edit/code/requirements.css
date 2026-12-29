@@ -1,0 +1,67 @@
+.code-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.insp-needs {
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.insp-needs > p {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+}
+
+.insp-needs > p > .icon {
+	margin-block-start: 1px;
+	color: var(--accent-hi);
+}
+
+.insp-needs .import-review li {
+	min-height: 36px;
+	padding: 0;
+	background: none;
+}
+
+.insp-needs > .field.inline {
+	padding-block-start: 10px;
+	border-block-start: 1px solid var(--line);
+}
+
+.insp-needs > .field.inline .label {
+	font-size: 13px;
+}
+
+.insp-cpu-source {
+	color: var(--text);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.insp-cpu-source > .icon {
+	margin-block-start: 1px;
+}
+
+.insp-cpu-source p {
+	margin: 3px 0 0;
+	color: var(--text-2);
+}
+
+.sd-badge {
+	padding: 1px 7px;
+	border-radius: calc(6px * var(--round));
+	background: var(--field);
+	color: var(--text);
+}
+
+.sd-peek {
+	margin-bottom: 8px;
+	border-radius: calc(10px * var(--round));
+}
+

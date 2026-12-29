@@ -1,0 +1,136 @@
+.screens-pick {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 16px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+}
+
+.screens-map {
+	position: relative;
+	width: 100%;
+	margin-inline: auto;
+}
+
+.screens-one {
+	position: absolute;
+	padding: 2px;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	cursor: pointer;
+}
+
+.screens-one > span {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	border: 1.5px solid var(--line);
+	border-radius: calc(8px * var(--round));
+	background: var(--raise);
+	font-size: 22px;
+	font-weight: 600;
+	transition:
+		border-color 140ms var(--ease),
+		background 140ms var(--ease);
+}
+
+.screens-one:hover > span {
+	border-color: var(--text-2);
+}
+
+.screens-one.on {
+	color: var(--text);
+}
+
+.screens-one.on > span {
+	border-color: var(--accent-hi);
+	background: color-mix(in oklab, var(--tint) 40%, var(--raise));
+}
+
+.screens-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.screens-list > li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	color: var(--text-2);
+}
+
+.screens-list > li.on {
+	color: var(--text);
+}
+
+.screens-list .picker-text > span {
+	white-space: normal;
+}
+
+.fields-section {
+	margin: 14px 0 -4px;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.installs-row {
+	flex-wrap: wrap;
+	padding: 8px 8px 8px 12px;
+}
+
+.installs-row > .picker-text {
+	flex: 1 1 200px;
+	white-space: normal;
+}
+
+.installs-row .picker-text > span {
+	white-space: normal;
+}
+
+.installs-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.installs-keys {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.entries-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+	gap: 6px;
+	align-items: center;
+}
+
+.pal-badge,
+.pal-where {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	padding: 1px 7px;
+	border-radius: calc(999px * var(--round));
+	background: var(--field);
+	color: var(--text-2);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.pal-where + .pal-count {
+	margin-left: 6px;
+}
+
+.pal-head .pal-where {
+	margin-left: 8px;
+}
+

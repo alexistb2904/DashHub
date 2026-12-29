@@ -1,0 +1,50 @@
+/* The slim bar: thin, without a background. */
+.slim-nav:not(.immersive) > .rail {
+	--shell: var(--ground);
+	padding: 12px 2px;
+}
+
+.slim-nav:not(.immersive):is([data-side="top"], [data-side="bottom"]) > .rail {
+	padding: 2px 12px;
+}
+
+.slim-nav.photo:not(.immersive) > .rail {
+	--shell: transparent;
+}
+
+.slim-nav.photo:not(.immersive) > .rail > .rail-end {
+	position: static;
+}
+
+.slim-nav > .rail .rail-btn {
+	width: calc(var(--rail, 48px) - 4px);
+	height: calc(var(--rail, 48px) - 4px);
+}
+
+.slim-nav > .rail .rail-btn.rail-profile {
+	background: none;
+}
+
+.slim-nav > .rail .rail-btn.on {
+	background: color-mix(in srgb, var(--text) 10%, transparent);
+	color: var(--text);
+}
+
+/* A dot under the icon of the page on screen. */
+.dot-nav > .rail .rail-btn.on {
+	position: relative;
+	background: none;
+	color: var(--text);
+}
+
+.dot-nav > .rail .rail-btn.on::before {
+	content: "";
+	position: absolute;
+	bottom: max(3px, 8%);
+	left: calc(50% - 2.5px);
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--accent-hi);
+}
+

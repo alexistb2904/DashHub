@@ -166,7 +166,7 @@ export function NumpadLayer() {
 				<div class="np-side">
 					<div class="np-top">
 						<span class="np-label">{ask.label}</span>
-						<button type="button" class="kb-close" aria-label={t("editor.close")} onClick={() => finish(null)}>
+						<button type="button" class="kb-close" aria-label={t("hub.close")} onClick={() => finish(null)}>
 							<Icon name="x" size={22} />
 						</button>
 					</div>

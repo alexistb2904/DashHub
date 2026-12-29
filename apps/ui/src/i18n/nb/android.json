@@ -37,8 +37,6 @@
 	"android.about": "Koble en Android-skjerm til denne PC-en og administrer skjerm- og lydinnstillingene.",
 	"android.about_server": "Koble en Android-skjerm til denne serveren og administrer innstillingene for visning og lyd.",
 	"android.android": "Android",
-	"android.screen_settings": "Companion-innstillinger",
-	"android.all_apps": "Alle apper",
 	"android.pair_device": "Koble til en Android-enhet",
 	"android.pair_instructions": "Åpne DashHub Companion og trykk på Skann koden. Rett kameraet mot denne koden.",
 	"android.preparing": "Gjør klar tilkoblingskoden …",

@@ -1,0 +1,66 @@
+.hooks-page {
+	display: grid;
+	gap: 16px;
+}
+
+.hooks-card {
+	display: grid;
+	gap: 10px;
+	padding: 16px;
+	border: 1px solid var(--line);
+	border-radius: calc(12px * var(--round));
+}
+
+.hooks-card h3,
+.hooks-card h4 {
+	margin: 0;
+}
+
+.hooks-key {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.hooks-url {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.hooks-url code {
+	flex: 1;
+	min-width: 0;
+	padding: 8px 10px;
+	border-radius: calc(8px * var(--round));
+	background: var(--field);
+	color: var(--text);
+	font:
+		12px ui-monospace,
+		"Cascadia Mono",
+		Consolas,
+		monospace;
+	overflow-wrap: anywhere;
+}
+
+.hooks-list {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hooks-list li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+	gap: 10px;
+	align-items: center;
+}
+
+.hooks-now {
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+}
+

@@ -5,7 +5,7 @@ import "./font.css";
 import "./stage.css";
 import { dropApproval, pause, requestApproval, run, setPath, setTheme, stage, watchState } from "./mock";
 import { closeSheet, goToPage, now, pageIndex, shownPages } from "../../ui/src/core/store";
-import "../../ui/src/hub.tsx";
+import "../../ui/src/entries/hub.tsx";
 
 const SHARED = ["media", "discord", "sonar", "windows", "agents_approvals", "obs", "obs_time", "homeassistant_entities", "system", "pc"];
 
@@ -28,7 +28,7 @@ if (stage && parent !== window) {
     if (typeof accent === "string") setTheme({ accent });
     if (typeof mode === "string") setTheme({ mode });
     if (typeof action?.do === "string") run([action]);
-    if (Array.isArray(set)) setPath(set[0], set[1]);
+    if (Array.isArray(set)) setPath(set[0].split("."), set[1]);
     if (typeof paused === "boolean") pause(paused);
   });
   for (const type of ["pointerdown", "pointermove", "keydown"]) addEventListener(type, (e) => (type !== "pointermove" || (e as PointerEvent).buttons) && tell({ touch: true }), true);

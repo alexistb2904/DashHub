@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { photoUrl } from "../core/appearance";
 import { t } from "../core/i18n";
+import { calm } from "../core/motion";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { api, editing, editingServer, photoUrl } from "../core/store";
+import { api, editing, editingServer } from "../core/store";
 import { Empty } from "./core";
+import { useShown } from "./useShown";
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ORIGINS = ["30% 35%", "70% 60%", "45% 70%", "60% 30%"];
 
 const ready = (url?: string) => {
@@ -13,28 +15,6 @@ const ready = (url?: string) => {
 	img.src = url;
 	return img.decode().catch(() => {});
 };
-
-// Timers only run while the tile is on screen: another page, a hidden tab or a screen gone to sleep costs nothing.
-export function useShown(el: { current: HTMLElement | null }) {
-	const [shown, setShown] = useState(true);
-	useEffect(() => {
-		const node = el.current;
-		if (!node) return;
-		let seen = true;
-		const sync = () => setShown(seen && !document.hidden);
-		const io = new IntersectionObserver(([e]) => {
-			seen = e.isIntersecting;
-			sync();
-		});
-		io.observe(node);
-		document.addEventListener("visibilitychange", sync);
-		return () => {
-			io.disconnect();
-			document.removeEventListener("visibilitychange", sync);
-		};
-	}, []);
-	return shown;
-}
 
 // The addresses of photos that fill a part of a box. The box only grows here, so a screen turned back and forth keeps the photos it has.
 function useSized(el: { current: HTMLElement | null }, across = 1, down = across) {

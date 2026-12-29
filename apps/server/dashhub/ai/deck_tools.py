@@ -24,7 +24,7 @@ REFUSED = (LookupError, ValueError, TypeError, AttributeError, PermissionError, 
 SAVED = {"sequence": "sequences", "automation": "automations", "profile": "profiles"}
 TRIGGERS = ("time", "interval", "when", "change", "timer", "keys", "click", "start")
 
-# The widgets the web app draws itself (apps/ui/src/core/registry.ts): default width, default height, fields.
+# The widgets the web app draws itself (apps/ui/src/widgets/definitions.ts): default width, default height, fields.
 CORE = {
     "button": (2, 2, "label, labels (up to 4 live texts [{text, pos auto|top|middle|bottom|top-left|top-right|bottom-left|bottom-right, size s|m|l|xl, color}], the first one is the label), showLabel, "
                      "icon, iconOn, iconSize s|m|l|fill, iconFit cover|contain, bgOn, textColorOn, iconColorOn, actions, holdActions, holdTime (0.3 to 3 seconds), doubleActions, "

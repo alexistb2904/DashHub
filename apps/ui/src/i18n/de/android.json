@@ -37,8 +37,6 @@
 	"android.about": "Kopple einen Android-Bildschirm mit diesem PC und verwalte seine Anzeige- und Toneinstellungen.",
 	"android.about_server": "Koppel einen Android-Bildschirm mit diesem Server und verwalte seine Anzeige- und Toneinstellungen.",
 	"android.android": "Android",
-	"android.screen_settings": "Companion-Einstellungen",
-	"android.all_apps": "Alle Apps",
 	"android.pair_device": "Android-Gerät koppeln",
 	"android.pair_instructions": "Öffne DashHub Companion und tippe auf „Code scannen“. Richte die Kamera auf diesen Code.",
 	"android.preparing": "Kopplungscode wird vorbereitet…",

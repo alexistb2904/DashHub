@@ -1,0 +1,173 @@
+.widget-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.widget-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border-radius: calc(12px * var(--round));
+	background: var(--tile);
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.widget-card:empty {
+	min-height: 340px;
+}
+
+.shelf-find {
+	display: flex;
+	gap: 8px;
+}
+
+.shelf-find > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+.shelf-refresh {
+	flex: none;
+	align-self: stretch;
+	width: 44px;
+	height: auto;
+	padding: 0;
+}
+
+.shelf-refresh[aria-busy="true"] .icon {
+	animation: detect-turn 900ms linear infinite;
+}
+
+.shelf-more {
+	display: grid;
+	place-items: center;
+	min-height: 40px;
+}
+
+.widget-card-stage {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 16 / 9;
+	container-type: size;
+}
+
+.widget-card-stage > .widget-card-preview {
+	width: min(100cqw, 100cqh * var(--ratio));
+	aspect-ratio: var(--ratio);
+}
+
+.widget-card-labels {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.widget-card-labels:empty {
+	display: none;
+}
+
+.widget-card > .share-meta {
+	margin-block-start: auto;
+}
+
+.widget-card-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.widget-card-text > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.widget-card-flags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.widget-card-flags.warn .badge {
+	background: color-mix(in srgb, var(--accent-hi) 35%, transparent);
+}
+
+.widget-card-preview {
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+}
+
+.widget-card-stub {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	border-radius: calc(10px * var(--round));
+	background: color-mix(in srgb, var(--text) 4%, transparent);
+	color: var(--text-2);
+}
+
+.widget-card-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.widget-card-tools .primary {
+	margin-inline-start: auto;
+}
+
+.widget-code-probe {
+	position: fixed;
+	left: -10000px;
+	top: 0;
+	width: 320px;
+	height: 200px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.widget-code-probe > * {
+	width: 100%;
+	height: 100%;
+}
+
+.widget-origins {
+	flex-wrap: wrap;
+}
+
+.widget-origins > ul {
+	flex-basis: 100%;
+}
+
+.widget-rtc {
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.widget-rtc > span {
+	flex: 1 1 14em;
+}
+
+.widget-html-warning {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+}
+
+.widget-html-warning > svg {
+	flex: none;
+	margin-top: 2px;
+}
+

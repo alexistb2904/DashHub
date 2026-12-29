@@ -50,7 +50,6 @@
 	"setup.discord_intro": "Discord, DashHub bağlanmadan önce kendine ait küçük bir uygulama oluşturmanı ister. Teknik görünebilir ama yalnızca tıklayıp yapıştırırsın: kod yok, ücret yok, yaklaşık iki dakika. Önce bu PC'de Discord'u aç, sonra adımları izle.",
 	"setup.discord_new_application": "Sağ üstteki New Application'a tıkla. Ad olarak DashHub yaz, koşulları kabul etmek için kutuyu işaretle, ardından Create'e tıkla.",
 	"setup.discord_open_oauth2": "Soldaki menüde OAuth2'ye tıkla.",
-	"setup.open_the_editor": "Düzenleyiciyi aç",
 	"setup.open_the_portal": "Portalı aç",
 	"setup.no_screen": "Ekran yok",
 	"setup.skip": "Atla",

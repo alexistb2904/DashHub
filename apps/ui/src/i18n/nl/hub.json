@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "Lezen {r} · schrijven {w} MB/s",
 	"hub.n_mb_s": "{n} MB/s",
 	"hub.battery_of_this_pc": "Accu van deze pc",
-	"hub.n_plugged_in": "{n}%, aangesloten"
+	"hub.n_plugged_in": "{n}%, aangesloten",
+	"hub.all_apps": "Alle apps",
+	"hub.screen_settings": "Companion-instellingen",
+	"hub.close": "Sluiten",
+	"hub.extension_turned_off": "Extensie uitgeschakeld",
+	"hub.widget_failed": "Er ging iets mis in deze widget",
+	"hub.pages": "Pagina's",
+	"hub.short_server": "Server",
+	"hub.open_the_editor": "Editor openen"
 }

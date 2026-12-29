@@ -41,7 +41,7 @@ type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/
 - Helpers (`core/logic`): `resolve(obj, path)` value at a path, `render(template, obj)` fills `{path}` placeholders, `test`/`testAll` conditions.
 - Strings: `t(key, values?)` from `core/i18n`. `locale()` for `Intl` and `toLocaleString`.
 - `Icon` (`core/icons`): `<Icon name={w.icon} size={18} />`, unknown names fall back to `grid`.
-- `useShown(ref)` (`widgets/Gallery`): false when off-page, tab hidden or screen asleep. MUST gate intervals, animations and fetches with it.
+- `useShown(ref)` (`widgets/useShown`): false when off-page, tab hidden or screen asleep. MUST gate intervals, animations and fetches with it.
 - `editing` signal (`core/store`): true in the editor preview. No side effects (sounds, sends) while editing.
 - Server actions: `send("/api/do/" + w.id, { do, ...params })` (store) only if a builtin plugin handles it (see `apps/server/dashhub/builtin/timers.py`).
 - Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
@@ -73,7 +73,7 @@ Helpers in `widgets/definitions.ts`: `text(key, label, extra)`, `bool(key, label
 
 ## i18n
 
-- Web keys live in `apps/ui/src/i18n/<lang>/<ns>.json`, key prefix = file name (`hub.foo` in `hub.json`). en and fr are bundled, others lazy.
+- Web keys live in `apps/ui/src/i18n/<lang>/<ns>.json`, key prefix = file name (`hub.foo` in `hub.json`). en and fr are bundled, others lazy. A screen only loads `hub.*` and `windows.*`; `apps/ui/tests/unit/screenTexts.test.mjs` fails on any other web key in the code of a widget or of an extension.
 - `apps/server/tests/i18n/test_i18n.py` fails on: a key missing in any of the 16 langs, a key not in English, `t("a.b")` with an unknown key, literal text inside `t()`. Write real translations, not English copies.
 
 ## Minimal complete example (`meter`)

@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "読み込み {r} · 書き込み {w} MB/s",
 	"hub.n_mb_s": "{n} MB/s",
 	"hub.battery_of_this_pc": "この PC のバッテリー",
-	"hub.n_plugged_in": "{n}%、電源接続中"
+	"hub.n_plugged_in": "{n}%、電源接続中",
+	"hub.all_apps": "すべてのアプリ",
+	"hub.screen_settings": "Companion の設定",
+	"hub.close": "閉じる",
+	"hub.extension_turned_off": "拡張機能がオフです",
+	"hub.widget_failed": "このウィジェットでエラーが発生しました",
+	"hub.pages": "ページ",
+	"hub.short_server": "サーバー",
+	"hub.open_the_editor": "エディターを開く"
 }

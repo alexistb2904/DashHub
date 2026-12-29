@@ -7,16 +7,18 @@ import { render } from "preact";
 import "../../ui/src/styles/deck.css";
 import "../../ui/src/core/fit";
 import "../../ui/src/widgets/core";
+import "../../ui/src/widgets/CustomHtml";
 import "../../ui/src/widgets/Gallery";
 import "../../ui/src/widgets/Mixer";
 import "../../ui/src/widgets/Video";
 import "../../ui/src/widgets/Stack";
 import "../../ui/src/widgets/charts";
 import "../../ui/src/widgets/pc";
+import { useTheme } from "../../ui/src/core/appearance";
 import { widgetFor } from "../../ui/src/core/registry";
 import { connect, deck, loadPlugins, type Widget } from "../../ui/src/core/store";
-import { tileStyle, useTheme } from "../../ui/src/deck/Deck";
 import { untrusted } from "./untrusted";
+import { tileStyle } from "../../ui/src/hub/PageGrid";
 
 // WebKit can name the parent itself as the source of a message sent later, so each message carries the name the parent gave this frame.
 const tell = (msg: Record<string, unknown>) => parent.postMessage({ dashhub: "preview", frame: decodeURIComponent(location.hash.slice(1)), ...msg }, location.origin);

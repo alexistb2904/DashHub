@@ -50,7 +50,6 @@
 	"setup.discord_intro": "Discord vuole che tu crei una piccola app tua prima che DashHub possa connettersi. Sembra tecnico, ma basta fare clic e incollare: niente codice, niente da pagare, circa due minuti. Apri prima Discord su questo PC, poi segui i passaggi.",
 	"setup.discord_new_application": "Fai clic su New Application in alto a destra. Scrivi DashHub come nome, spunta la casella per accettare i termini, poi fai clic su Create.",
 	"setup.discord_open_oauth2": "Nel menu a sinistra, fai clic su OAuth2.",
-	"setup.open_the_editor": "Apri l'editor",
 	"setup.open_the_portal": "Apri il portale",
 	"setup.no_screen": "Nessuno schermo",
 	"setup.skip": "Salta",

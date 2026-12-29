@@ -121,7 +121,7 @@ export function KeyboardLayer() {
 		<div class="kb" role="dialog" aria-modal="true" aria-label={ask.label || t("hub.keyboard")} data-noswipe onPointerDown={(e) => e.stopPropagation()}>
 			<div class="kb-panel">
 				<div class="kb-head">
-					<button type="button" class="kb-close" aria-label={t("editor.close")} onClick={() => finish(null)}>
+					<button type="button" class="kb-close" aria-label={t("hub.close")} onClick={() => finish(null)}>
 						<Icon name="x" size={22} />
 					</button>
 					<div class="kb-field">

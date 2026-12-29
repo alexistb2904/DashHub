@@ -164,7 +164,6 @@
 	"hosting.pair_choose": "选择下一台电脑可以对服务器做什么。之后可在它的权限中更改。",
 	"hosting.pair_create": "创建链接",
 	"hosting.more_rights": "逐项设置权限",
-	"hosting.short_server": "服务器",
 	"hosting.edit_this_pc": "此电脑",
 	"hosting.pages_default": "默认",
 	"hosting.pages_default_hint": "用于每个没有单独选择的屏幕，以及此电脑上的 DashHub 窗口。",

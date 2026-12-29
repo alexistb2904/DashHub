@@ -1,8 +1,10 @@
 // Every widget on mock data, at several sizes, laid out like a page of the real deck. Query: only, skip, variant (full|long|empty), sizes, theme=light, ts=s|l|xl, editing=1.
 import { render } from "preact";
 import "../src/styles/deck.css";
+import "../src/editor/texts";
 import "../src/core/fit";
 import "../src/widgets/core";
+import "../src/widgets/CustomHtml";
 import "../src/widgets/Gallery";
 import "../src/widgets/Mixer";
 import "../src/widgets/OpenWindows";
@@ -10,13 +12,14 @@ import "../src/widgets/Video";
 import "../src/widgets/Stack";
 import "../src/widgets/charts";
 import "../src/widgets/pc";
-import { PageGrid } from "../src/deck/Deck";
+import { applyAccent } from "../src/core/appearance";
 import { Icon } from "../src/core/icons";
-import { allWidgets } from "../src/core/registry";
-import { applyAccent, closeSheet, connect, editing, loadPlugins, sheet, type Page, type Widget, type WidgetMeta } from "../src/core/store";
+import { closeSheet, connect, editing, loadPlugins, sheet, type Page, type Widget, type WidgetMeta } from "../src/core/store";
 import { check, summary } from "./checks";
 import type { Fixture, MakeFixture } from "./fixture";
 import "./debug.css";
+import { allWidgets } from "../src/widgets/definitions";
+import { PageGrid } from "../src/hub/PageGrid";
 
 const q = new URLSearchParams(location.search);
 const list = (key: string) => (q.get(key) ?? "").split(",").filter(Boolean);

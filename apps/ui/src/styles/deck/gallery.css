@@ -1,0 +1,148 @@
+.gallery {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.gl-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	-webkit-user-drag: none;
+}
+
+.gallery.fit-contain .gl-img {
+	object-fit: contain;
+}
+
+.gl-show,
+.gl-frame,
+.gl-wall-box,
+.gl-carousel,
+.gl-track,
+.gl-slide {
+	position: absolute;
+	inset: 0;
+}
+
+.gl-show,
+.gl-wall-box,
+.gl-carousel {
+	overflow: hidden;
+}
+
+.gl-frame {
+	animation: gl-in 1200ms var(--ease) both;
+}
+
+.fx-slide .gl-frame {
+	animation: gl-slide-in 900ms var(--ease) both;
+}
+
+.fx-slide .gl-frame.out {
+	animation: gl-slide-out 900ms var(--ease) both;
+}
+
+.fx-zoom .gl-img {
+	transform-origin: var(--o, 50% 50%);
+	animation: gl-zoom var(--every, 10s) linear both;
+}
+
+@keyframes gl-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes gl-slide-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes gl-slide-out {
+	to {
+		transform: translateX(-35%);
+		opacity: 0.4;
+	}
+}
+
+@keyframes gl-zoom {
+	from {
+		transform: scale(1);
+	}
+	to {
+		transform: scale(1.1);
+	}
+}
+
+.gl-wall {
+	display: grid;
+	height: 100%;
+	grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+	grid-auto-rows: calc((100% - (var(--r) - 1) * 3px) / var(--r));
+	gap: 3px;
+}
+
+.gl-wall.moving {
+	transform: translateY(calc((-100% - 3px) / var(--r)));
+	transition: transform 1100ms var(--ease);
+}
+
+.gl-cell {
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.gl-carousel {
+	touch-action: pan-y;
+	cursor: grab;
+}
+
+.gl-carousel:focus-visible {
+	outline-offset: -3px;
+}
+
+.gl-track {
+	transition: transform 320ms var(--ease);
+}
+
+.gl-dots,
+.gl-count {
+	position: absolute;
+	bottom: 8px;
+	left: 50%;
+	display: flex;
+	gap: 6px;
+	padding: 5px 8px;
+	border-radius: calc(999px * var(--round));
+	background: rgb(0 0 0 / 0.42);
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.gl-dots i {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.5);
+	transition:
+		width 180ms var(--ease),
+		background 180ms var(--ease);
+}
+
+.gl-dots i.on {
+	width: 16px;
+	border-radius: calc(3px * var(--round));
+	background: #fff;
+}
+
+.gl-count {
+	padding: 2px 9px;
+	color: #fff;
+	font-size: 12px;
+}
+

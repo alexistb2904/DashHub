@@ -5,9 +5,9 @@ import { T0, cover, initialState } from "./capture/data.mjs";
 import { lyricsUrl, readLrc, SONGS, track } from "./songs";
 import { HOUSE, LAMP, REEL_PAGES, STAGE_PAGES, WIDE_PAGES } from "./stage";
 import { lang, words } from "./words";
-import { lookup } from "../../ui/src/core/logic";
+import { lookup, pathOf } from "../../ui/src/core/logic";
 import qr from "./qr.svg";
-import { actionMeta, controlMeta, now, type Deck, type Widget } from "../../ui/src/core/store";
+import { actionMeta, controlMeta, now, setIn, type Deck, type Widget } from "../../ui/src/core/store";
 
 // Each language is a file of its own, so a visitor only loads theirs.
 const manifests = import.meta.glob<{ default: any }>("./capture/manifest.*.json");
@@ -311,15 +311,7 @@ function setEntity(id: string, patch: Record<string, any>) {
   setState({ homeassistant_entities: [{ ...all, [id]: next }], homeassistant: { on: { [kind]: { [name]: next.on } } } });
 }
 
-const fill = (template: string, params: Record<string, any>) =>
-  template.replace(/\{(\w+)(?:\|(\w+))?\}/g, (_, key, filter) => (filter === "lower" ? String(params[key] ?? "").toLowerCase() : String(params[key] ?? "")));
-
-export function setPath(path: string, value: unknown) {
-  const parts = path.split(".");
-  const patch: Record<string, any> = {};
-  parts.reduce((node, part, i) => (node[part] = i === parts.length - 1 ? value : {}), patch);
-  setState(patch);
-}
+export const setPath = (parts: string[], value: unknown) => setState(setIn({}, parts, value));
 
 const media = (patch: Record<string, any>) => {
   setState({ media: { ...patch, at: now() } });
@@ -433,8 +425,7 @@ export function run(actions: Record<string, any>[], w: Record<string, any> = {})
       setState({ discord: { members: state.discord.members.map((m: any) => (m.id === a.user ? { ...m, ...patch } : m)) } });
     } else if (a.do === "discord.set_volume") setState({ discord: { [a.side]: a.value, [`${a.side}_ratio`]: a.value / 100 } });
     else if (meta?.active && typeof (lookup(state, meta.active, params) ?? false) === "boolean") {
-      const path = fill(meta.active, params);
-      setPath(path, !lookup(state, meta.active, params));
+      setPath(pathOf(meta.active, params), !lookup(state, meta.active, params));
     } else out.errors.push(`Demo: on your PC, this would run “${meta?.label ?? a.do}”.`);
   }
   return out;
@@ -661,8 +652,8 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
     const meta = controlMeta.value.get(w?.control);
     if (stage && w?.control === "homeassistant.brightness") setEntity(w.light, { on: body.value > 0, level: body.value });
     else if (meta?.value) {
-      setPath(fill(meta.value, w!), body.value);
-      if (stage && meta.muted) setPath(fill(meta.muted, w!), false);
+      setPath(pathOf(meta.value, w!), body.value);
+      if (stage && meta.muted) setPath(pathOf(meta.muted, w!), false);
     }
     return {};
   }

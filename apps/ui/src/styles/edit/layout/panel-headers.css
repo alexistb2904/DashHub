@@ -1,0 +1,95 @@
+@media (max-width: 480px) {
+	.lib-body {
+		grid-template-columns: 56px minmax(0, 1fr);
+	}
+
+	.lib-cats {
+		padding: 10px 6px 16px;
+	}
+
+	.lib-cat {
+		justify-content: center;
+		padding: 6px;
+	}
+
+	.lib-cat span {
+		display: none;
+	}
+}
+
+.lib-head {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 18px 16px 14px;
+}
+
+.lib-head h2,
+.modal-head h2 {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.modal-sub {
+	margin: 14px 0 6px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.insp-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.lib-icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 38px;
+	height: 38px;
+	border-radius: calc(10px * var(--round));
+	background: var(--tile);
+	color: var(--text);
+}
+
+.lib-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.lib-text > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lib-text > span:first-child {
+	color: var(--text);
+}
+
+.lib-hint,
+.picker-sub {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.lib-cpu-source {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.lib-text > .lib-cpu-hint {
+	white-space: normal;
+}
+
+.lib-cpu-source .icon {
+	flex: none;
+}
+

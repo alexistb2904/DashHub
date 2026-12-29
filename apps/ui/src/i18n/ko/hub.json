@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "읽기 {r} · 쓰기 {w} MB/s",
 	"hub.n_mb_s": "{n} MB/s",
 	"hub.battery_of_this_pc": "이 PC의 배터리",
-	"hub.n_plugged_in": "{n}%, 전원 연결됨"
+	"hub.n_plugged_in": "{n}%, 전원 연결됨",
+	"hub.all_apps": "모든 앱",
+	"hub.screen_settings": "Companion 설정",
+	"hub.close": "닫기",
+	"hub.extension_turned_off": "확장 프로그램 꺼짐",
+	"hub.widget_failed": "이 위젯에서 오류가 발생했어요",
+	"hub.pages": "페이지",
+	"hub.short_server": "서버",
+	"hub.open_the_editor": "편집기 열기"
 }

@@ -1,3 +1,5 @@
+// Reads paths, tests conditions and fills templates on the screens, as apps/server/dashhub/core/logic.py does on the PC.
+
 export type State = Record<string, any>;
 
 export function resolve(state: any, path: string): any {

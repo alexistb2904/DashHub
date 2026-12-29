@@ -1,0 +1,82 @@
+.timer {
+	gap: clamp(2px, 3cqh, 12px);
+	padding: 0 min(6cqw, 18px);
+}
+
+.timer .value-head {
+	order: 0;
+	position: relative;
+	max-width: 100%;
+}
+
+.timer.on .value-head {
+	color: inherit;
+}
+
+.timer-time {
+	position: relative;
+	max-width: 100%;
+	font-size: 24px;
+	font-size: min(54cqh, calc(clamp(12px, min(40cqh, 27cqw), 104px) * var(--ts, 1)));
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.15;
+	white-space: nowrap;
+}
+
+.timer-rest {
+	position: relative;
+	color: var(--text-2);
+	font-size: calc(clamp(12px, 12cqh, 18px) * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.timer.on .timer-rest {
+	color: inherit;
+}
+
+@container (max-width: 74px) or (max-height: 60px) {
+	.timer-rest {
+		display: none;
+	}
+
+	.timer .value-head > span {
+		display: none;
+	}
+}
+
+@container ((min-aspect-ratio: 5 / 2) and (max-height: 130px)) or (max-height: 60px) {
+	.timer {
+		gap: 10px;
+	}
+}
+
+@container (max-height: 60px) {
+	.timer {
+		flex-direction: row;
+	}
+
+	.timer-time {
+		font-size: min(72cqh, calc(min(66cqh, 27cqw, 40px) * var(--ts, 1)));
+	}
+}
+
+@container (max-height: 30px) or (max-width: 34px) {
+	.timer .value-head {
+		display: none;
+	}
+}
+
+@container (max-width: 64px) and (height > 60px) {
+	.timer-time {
+		display: flex;
+		flex-direction: column;
+		font-size: min(19cqh, calc(min(19cqh, 61cqw, 36px) * var(--ts, 1)));
+	}
+
+	.timer-colon {
+		display: none;
+	}
+}
+

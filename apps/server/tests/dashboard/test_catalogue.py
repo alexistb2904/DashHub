@@ -24,10 +24,11 @@ from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.routes import onboarding  # noqa: E402
 
 ROOT = SERVER.parents[1]
-registry = (ROOT / "apps/ui/src/core/registry.ts").read_text("utf-8")
-core = registry[registry.index("export const CORE_WIDGETS"):registry.index("const translateField")]
+definitions = (ROOT / "apps/ui/src/widgets/definitions.ts").read_text("utf-8")
+core = definitions[definitions.index("export const CORE_WIDGETS"):definitions.index("const translateField")]
 CORE = set(re.findall(r'^\t\ttype: "([\w.]+)"', core, re.M))
-CORE |= set(re.findall(r'registerWidget\("([\w.]+)"', (ROOT / "apps/ui/src/widgets/core.tsx").read_text("utf-8")))
+for name in ("core.tsx", "CustomHtml.tsx"):
+    CORE |= set(re.findall(r'registerWidget\("([\w.]+)"', (ROOT / "apps/ui/src/widgets" / name).read_text("utf-8")))
 assert {"button", "slider", "clock", "rings", "pomodoro", "worldclock", "stack", "stat"} <= CORE, CORE
 ICONS = set(re.findall(r'^\t"?([a-z][a-z0-9-]*)"?:', (ROOT / "apps/ui/src/core/remix.ts").read_text("utf-8"), re.M))
 
@@ -197,7 +198,7 @@ for pack in catalogue.PACKS:
     assert len(set(pack.pages) | set(pack.more)) >= 4, pack.id
     assert not set(pack.pages) & set(pack.more), pack.id
     assert all(t in catalogue.BY_ID for t in pack.pages + pack.more), pack.id
-templates_ts = (ROOT / "apps/ui/src/edit/templates.ts").read_text("utf-8")
+templates_ts = (ROOT / "apps/ui/src/editor/automations/templates.ts").read_text("utf-8")
 known = set(re.findall(r'\b(?:automation|sequence)\("(\w+)"', templates_ts))
 assert all(set(p.autos) <= known for p in catalogue.PACKS), [set(p.autos) - known for p in catalogue.PACKS if set(p.autos) - known]
 programs = {p.id: p for p in catalogue.PACKS if p.program}

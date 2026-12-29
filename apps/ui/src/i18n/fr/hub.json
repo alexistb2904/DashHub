@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "Lecture {r} · écriture {w} Mo/s",
 	"hub.n_mb_s": "{n} Mo/s",
 	"hub.battery_of_this_pc": "Batterie de ce PC",
-	"hub.n_plugged_in": "{n} %, branché"
+	"hub.n_plugged_in": "{n} %, branché",
+	"hub.all_apps": "Toutes les applications",
+	"hub.screen_settings": "Réglages du compagnon",
+	"hub.close": "Fermer",
+	"hub.extension_turned_off": "Extension désactivée",
+	"hub.widget_failed": "Ce widget a rencontré une erreur",
+	"hub.pages": "Pages",
+	"hub.short_server": "Serveur",
+	"hub.open_the_editor": "Ouvrir l'éditeur"
 }

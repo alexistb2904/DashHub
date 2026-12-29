@@ -37,8 +37,6 @@
 	"android.about": "Associa uno schermo Android a questo PC e gestisci le sue impostazioni di schermo e audio.",
 	"android.about_server": "Associa uno schermo Android a questo server e gestisci le sue impostazioni di schermo e audio.",
 	"android.android": "Android",
-	"android.screen_settings": "Impostazioni di Companion",
-	"android.all_apps": "Tutte le app",
 	"android.pair_device": "Associa un dispositivo Android",
 	"android.pair_instructions": "Apri DashHub Companion e tocca Scansiona il codice. Inquadra questo codice con la fotocamera.",
 	"android.preparing": "Preparazione del codice di associazione…",

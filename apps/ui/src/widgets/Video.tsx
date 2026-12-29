@@ -1,35 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { api, editing, editingServer } from "../core/store";
 import { Empty } from "./core";
+import { shuffled } from "./Gallery";
+import { useShown } from "./useShown";
 
 export const FFMPEG_URL = "https://ffmpeg.org/download.html";
 
 export const videoUrl = (name: unknown) => (typeof name === "string" && /^([0-9a-f]{24}|[0-9a-f]{32})\.(mp4|m4v|mov|webm|mkv|avi)$/.test(name) ? `/videos/${name}` : undefined);
-
-// Plays only while the tile is on screen: another page, a hidden tab or a screen gone to sleep costs nothing.
-function useShown(el: { current: HTMLElement | null }) {
-	const [shown, setShown] = useState(true);
-	useEffect(() => {
-		const node = el.current;
-		if (!node) return;
-		let seen = true;
-		const sync = () => setShown(seen && !document.hidden);
-		const io = new IntersectionObserver(([e]) => {
-			seen = e.isIntersecting;
-			sync();
-		});
-		io.observe(node);
-		document.addEventListener("visibilitychange", sync);
-		return () => {
-			io.disconnect();
-			document.removeEventListener("visibilitychange", sync);
-		};
-	}, []);
-	return shown;
-}
 
 type Info = { ffmpeg: boolean; remote: boolean; videos: string[] };
 const REFRESH = 10 * 60 * 1000;
@@ -54,23 +33,6 @@ function useInfo(w: WidgetProps["w"], shown: boolean) {
 	return info;
 }
 
-export function NoFfmpeg({ hint }: { hint: string }) {
-	return (
-		<div class="empty-state">
-			<span class="es-icon">
-				<Icon name="alert" size={26} />
-			</span>
-			<span class="es-title">{t("hub.video_no_ffmpeg")}</span>
-			<span class="es-hint">
-				{hint}{" "}
-				<a href={FFMPEG_URL} target="_blank" rel="noopener noreferrer">
-					{t("hub.video_get_ffmpeg")}
-				</a>
-			</span>
-		</div>
-	);
-}
-
 // The first video that can play from `at` on. A video still being converted is asked again a little later.
 const LOOK_AHEAD = 5;
 
@@ -82,15 +44,7 @@ function Video({ w }: WidgetProps) {
 	const fromFolder = w.source === "folder";
 	const names: string[] = (fromFolder ? (info?.videos ?? []) : Array.isArray(w.videos) ? w.videos : []).filter((v: unknown) => videoUrl(v));
 	const key = names.join("|");
-	const list = useMemo(() => {
-		const out = [...names];
-		if (w.shuffle)
-			for (let i = out.length - 1; i > 0; i--) {
-				const j = Math.floor(Math.random() * (i + 1));
-				[out[i], out[j]] = [out[j], out[i]];
-			}
-		return out;
-	}, [key, w.shuffle]);
+	const list = useMemo(() => (w.shuffle ? shuffled(names) : names), [key, w.shuffle]);
 	const playlist = w.design === "playlist";
 	const [at, setAt] = useState(0);
 	const [pick, setPick] = useState<{ at: number; url: string } | null>(null);
@@ -145,7 +99,21 @@ function Video({ w }: WidgetProps) {
 	let body;
 	if (!info) body = null;
 	else if (info.remote) body = <Empty icon="video" title={t("hub.video_remote")} hint={t("hub.video_remote_hint")} />;
-	else if (!info.ffmpeg) body = <NoFfmpeg hint={t("hub.video_no_ffmpeg_hint")} />;
+	else if (!info.ffmpeg)
+		body = (
+			<Empty
+				icon="alert"
+				title={t("hub.video_no_ffmpeg")}
+				hint={
+					<>
+						{t("hub.video_no_ffmpeg_hint")}{" "}
+						<a href={FFMPEG_URL} target="_blank" rel="noopener noreferrer">
+							{t("hub.video_get_ffmpeg")}
+						</a>
+					</>
+				}
+			/>
+		);
 	else if (!list.length)
 		body =
 			fromFolder && w.folder ? (

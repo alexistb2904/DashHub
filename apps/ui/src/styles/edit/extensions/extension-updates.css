@@ -1,0 +1,70 @@
+.upd-row {
+	align-items: start;
+}
+
+.upd-row .mk-acts {
+	min-height: 52px;
+}
+
+.upd-row .mk-meta {
+	flex-wrap: wrap;
+	gap: 4px 14px;
+}
+
+.upd-row .mk-meta a,
+.upd-more .md a {
+	color: inherit;
+}
+
+.upd-row .mk-meta a:hover {
+	color: var(--text);
+}
+
+.upd-versions {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.upd-done {
+	font-size: 13px;
+}
+
+.upd-more {
+	display: grid;
+	grid-column: 2 / -1;
+	gap: 8px;
+}
+
+.upd-more > p {
+	margin: 0;
+}
+
+.upd-more summary {
+	width: fit-content;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.upd-more summary:hover {
+	color: var(--text);
+}
+
+.upd-more .md {
+	max-width: 70ch;
+	max-height: none;
+	padding-top: 8px;
+	overflow-wrap: anywhere;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.upd-modal {
+	display: grid;
+}
+
+.upd-modal > p {
+	margin: 0;
+}
+

@@ -1,0 +1,86 @@
+.ed-pages-profile .select-btn {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 168px;
+	padding: 0 10px;
+	color: var(--text-2);
+	font-weight: 500;
+}
+.ed-pages-profile .select-text:empty {
+	display: none;
+}
+.ed-pages-profile.on .select-btn {
+	background: color-mix(in oklab, var(--accent) 30%, var(--field));
+	color: var(--text);
+}
+.ed-pages-all {
+	display: flex;
+	flex: none;
+}
+.ed-pages-all .select-btn {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: auto;
+	padding: 0 10px;
+	background: none;
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.ed-pages-all .select-btn:hover {
+	color: var(--text);
+}
+.ed-pages .ed-new-page {
+	width: 36px;
+	padding: 0;
+}
+.ed-pages {
+	gap: 6px;
+}
+.ed-pages .pagetabs + .ed-pages-all,
+.ed-pages .pagetabs + .ed-new-page {
+	margin-left: 4px;
+}
+@media (max-width: 600px) {
+	.ed-pages:has(.ed-pages-all) :is(.ed-pages-profile, .pagetabs) {
+		display: none;
+	}
+}
+
+.stage-mirror.lost {
+	flex-wrap: wrap;
+	border: 1px solid color-mix(in oklab, var(--accent-hi) 40%, transparent);
+	color: var(--text);
+}
+.stage-mirror.lost > span {
+	flex: 1 1 220px;
+}
+.stage-mirror.lost .btn {
+	height: 32px;
+	padding: 0 12px;
+	background: var(--line);
+}
+
+.access-ask {
+	max-width: min(360px, calc(100vw - 32px));
+	padding-right: 44px;
+}
+.access-ask .row {
+	flex-wrap: wrap;
+}
+.access-ask .btn {
+	white-space: normal;
+	height: auto;
+	min-height: 36px;
+	padding-block: 6px;
+	text-align: left;
+}
+.access-ask .mini {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	margin: 0;
+}
+

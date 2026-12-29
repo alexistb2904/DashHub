@@ -37,8 +37,6 @@
 	"android.about": "Koppel een Android-scherm aan deze pc en beheer de weergave- en geluidsinstellingen.",
 	"android.about_server": "Koppel een Android-scherm aan deze server en beheer de scherm- en geluidsinstellingen ervan.",
 	"android.android": "Android",
-	"android.screen_settings": "Companion-instellingen",
-	"android.all_apps": "Alle apps",
 	"android.pair_device": "Android-apparaat koppelen",
 	"android.pair_instructions": "Open DashHub Companion en tik op Code scannen. Richt de camera op deze code.",
 	"android.preparing": "Koppelingscode voorbereiden…",

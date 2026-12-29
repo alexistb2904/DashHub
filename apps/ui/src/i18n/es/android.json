@@ -37,8 +37,6 @@
 	"android.about": "Vincula una pantalla Android con este PC y gestiona sus ajustes de pantalla y sonido.",
 	"android.about_server": "Vincula una pantalla Android con este servidor y gestiona sus ajustes de pantalla y sonido.",
 	"android.android": "Android",
-	"android.screen_settings": "Ajustes de Companion",
-	"android.all_apps": "Todas las aplicaciones",
 	"android.pair_device": "Vincular un dispositivo Android",
 	"android.pair_instructions": "Abre DashHub Companion y toca Escanear el código. Apunta la cámara a este código.",
 	"android.preparing": "Preparando el código de vinculación…",

@@ -37,8 +37,6 @@
 	"android.about": "Pareie uma tela Android com este PC e gerencie as configurações de tela e som dela.",
 	"android.about_server": "Pareie uma tela Android com este servidor e gerencie as configurações de exibição e som dela.",
 	"android.android": "Android",
-	"android.screen_settings": "Configurações do Companion",
-	"android.all_apps": "Todos os apps",
 	"android.pair_device": "Parear um dispositivo Android",
 	"android.pair_instructions": "Abra o DashHub Companion e toque em Escanear o código. Aponte a câmera para este código.",
 	"android.preparing": "Preparando o código de pareamento…",

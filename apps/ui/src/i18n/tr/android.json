@@ -37,8 +37,6 @@
 	"android.about": "Bir Android ekranı bu PC ile eşle, görüntü ve ses ayarlarını buradan yönet.",
 	"android.about_server": "Bir Android ekranı bu sunucuyla eşleştir ve ekran ile ses ayarlarını yönet.",
 	"android.android": "Android",
-	"android.screen_settings": "Companion ayarları",
-	"android.all_apps": "Tüm uygulamalar",
 	"android.pair_device": "Android cihaz eşle",
 	"android.pair_instructions": "DashHub Companion'ı aç ve Kodu tara'ya dokun. Kamerayı bu koda tut.",
 	"android.preparing": "Eşleme kodu hazırlanıyor…",

@@ -37,8 +37,6 @@
 	"android.about": "Pasangkan layar Android dengan PC ini dan kelola pengaturan layar serta suaranya.",
 	"android.about_server": "Pasangkan layar Android dengan server ini dan atur pengaturan tampilan dan suaranya.",
 	"android.android": "Android",
-	"android.screen_settings": "Pengaturan Companion",
-	"android.all_apps": "Semua aplikasi",
 	"android.pair_device": "Pasangkan perangkat Android",
 	"android.pair_instructions": "Buka DashHub Companion dan ketuk Pindai kode. Arahkan kamera ke kode ini.",
 	"android.preparing": "Menyiapkan kode penyambungan…",

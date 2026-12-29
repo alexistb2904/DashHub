@@ -1,5 +1,5 @@
 # Runs the same server, extension and Chromium tests natively on Windows, Linux and both Mac architectures.
-# with every built-in extension on (apps/ui/test_ui.py). Runs on every push to main and on pull requests.
+# with every built-in extension on (apps/ui/tests/browser/test_ui.py). Runs on every push to main and on pull requests.
 # release.yml calls it first, so a version tag never builds installers from code that fails here.
 name: test
 
@@ -104,8 +104,8 @@ jobs:
               # PowerShell would only report the last command of the list.
               shell: bash
               run: |
-                  node --test "apps/ui/tests/*.test.mjs"
-                  python tools/checks/test_all.py apps/ui/test_ui.py apps/ui/test_tour.py apps/ui/test_layouts.py apps/ui/test_dynamic_lyrics.py apps/ui/test_player_sizes.py apps/ui/test_catalogue.py apps/ui/test_widget_setup.py
+                  node --test "apps/ui/tests/unit/*.test.mjs"
+                  python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_widget_setup.py
 
             - uses: dtolnay/rust-toolchain@stable
               if: runner.os != 'macOS'
