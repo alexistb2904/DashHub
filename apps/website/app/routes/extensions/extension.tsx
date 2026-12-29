@@ -1,12 +1,12 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { useEffect } from "react";
 import { data, useFetcher, useLocation, useNavigate } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
+import { commentProblem, deletable, logDeleted } from "../../../server/comments";
 import { getExtension, hasLiked, listComments, listReleases, publishedTitles, visible } from "../../../server/extensions/catalog";
 import { categoryName } from "../../categories";
 import { dashhub } from "../../../server/releases/dashhub";
-import { log } from "../../../server/admin/audit";
-import { comments, db, extensions, likes, users } from "../../../server/db";
+import { comments, db, extensions, likes } from "../../../server/db";
 import { env } from "../../../server/env";
 import { plainText, renderMarkdown } from "../../../server/markdown";
 import { syncExtension } from "../../../server/extensions/sync";
@@ -71,27 +71,18 @@ export async function action({ params, request }: Route.ActionArgs) {
 
 	if (intent === "comment") {
 		const body = String(form.get("body") ?? "").trim();
-		if (body.length < 2 || body.length > 2000) return data({ error: t("store.a_comment_is_2_to_2") }, { status: 400 });
-		const [{ recent }] = await db
-			.select({ recent: sql<number>`count(*)::int` })
-			.from(comments)
-			.where(and(eq(comments.userId, user.id), gt(comments.createdAt, new Date(Date.now() - 10 * 60_000))));
-		if (recent >= 5) return data({ error: t("store.thats_a_lot_of_comments_in") }, { status: 429 });
+		const problem = await commentProblem(comments, user.id, body);
+		if (problem) return data({ error: problem.error }, { status: problem.status });
 		await db.insert(comments).values({ extensionId: ext.id, userId: user.id, body });
 		return { ok: true, posted: true };
 	}
 
 	if (intent === "delete-comment") {
-		const id = Number(form.get("id"));
-		const where = canModerate(user) ? eq(comments.id, id) : and(eq(comments.id, id), eq(comments.userId, user.id));
 		const [gone] = await db
 			.delete(comments)
-			.where(and(where, eq(comments.extensionId, ext.id)))
+			.where(and(deletable(comments, Number(form.get("id")), user), eq(comments.extensionId, ext.id)))
 			.returning();
-		if (gone && gone.userId !== user.id) {
-			const by = await db.query.users.findFirst({ where: eq(users.id, gone.userId), columns: { username: true } });
-			await log(user.id, "delete-comment", { type: "user", id: gone.userId, label: by?.username ?? "someone" }, `On ${ext.slug}: ${gone.body.slice(0, 300)}`);
-		}
+		if (gone && gone.userId !== user.id) await logDeleted(user, ext.slug, gone);
 		return { ok: true };
 	}
 

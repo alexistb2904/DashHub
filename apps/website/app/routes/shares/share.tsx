@@ -1,9 +1,9 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { useRef, useState } from "react";
 import { data, useFetcher } from "react-router";
-import { log } from "../../../server/admin/audit";
 import { canModerate, getUser } from "../../../server/auth";
-import { db, shareComments, shareRatings, users } from "../../../server/db";
+import { commentProblem, deletable, logDeleted } from "../../../server/comments";
+import { db, shareComments, shareRatings } from "../../../server/db";
 import { env } from "../../../server/env";
 import { renderMarkdown } from "../../../server/markdown";
 import { listShareComments, readableShare, shareRating } from "../../../server/shares/share-store";
@@ -72,27 +72,18 @@ export async function action({ params, request }: Route.ActionArgs) {
 
 	if (intent === "comment") {
 		const body = String(form.get("body") ?? "").trim();
-		if (body.length < 2 || body.length > 2000) return data({ error: t("store.a_comment_is_2_to_2") }, { status: 400 });
-		const [{ recent }] = await db
-			.select({ recent: sql<number>`count(*)::int` })
-			.from(shareComments)
-			.where(and(eq(shareComments.userId, user.id), gt(shareComments.createdAt, new Date(Date.now() - 10 * 60_000))));
-		if (recent >= 5) return data({ error: t("store.thats_a_lot_of_comments_in") }, { status: 429 });
+		const problem = await commentProblem(shareComments, user.id, body);
+		if (problem) return data({ error: problem.error }, { status: problem.status });
 		await db.insert(shareComments).values({ shareId: share.id, userId: user.id, body });
 		return { ok: true, posted: true };
 	}
 
 	if (intent === "delete-comment") {
-		const id = Number(form.get("id"));
-		const where = canModerate(user) ? eq(shareComments.id, id) : and(eq(shareComments.id, id), eq(shareComments.userId, user.id));
 		const [gone] = await db
 			.delete(shareComments)
-			.where(and(where, eq(shareComments.shareId, share.id)))
+			.where(and(deletable(shareComments, Number(form.get("id")), user), eq(shareComments.shareId, share.id)))
 			.returning();
-		if (gone && gone.userId !== user.id) {
-			const by = await db.query.users.findFirst({ where: eq(users.id, gone.userId), columns: { username: true } });
-			await log(user.id, "delete-comment", { type: "user", id: gone.userId, label: by?.username ?? "someone" }, `On ${share.slug}: ${gone.body.slice(0, 300)}`);
-		}
+		if (gone && gone.userId !== user.id) await logDeleted(user, share.slug, gone);
 		return { ok: true };
 	}
 	return data({ error: t("store.unknown_action") }, { status: 400 });
