@@ -81,5 +81,6 @@
 	"common.ask_on_discord": "Ask on Discord",
 	"common.corrected": "Nothing for “{0}”. These are the results for “{1}”.",
 	"common.results": "Results",
-	"common.good_places_to_start": "Good places to start"
+	"common.good_places_to_start": "Good places to start",
+	"common.developer_docs": "Developer docs"
 }

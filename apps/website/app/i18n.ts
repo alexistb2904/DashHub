@@ -59,7 +59,7 @@ export function filesFor(path: string) {
 	if (first === "guides" || first === "compare") return ["common", "docs", "discover", "versus"];
 	if (first === "terms" || first === "privacy") return ["common", "legal"];
 	if (first === "download" || first === "publishing") return ["common", "docs", first];
-	if (first === "search") return ["common"];
+	if (first === "search" || first === "developers") return ["common"];
 	return ["common", "store", "account"];
 }
 

@@ -6,7 +6,7 @@ order: 10
 
 # The Plugin class
 
-Everything a plugin can use, on the Python side (`dashhub.api`) and in `widget.js` (`window.DashHub`). For a walkthrough, read [Write your first extension](../extensions/first-extension.md) first.
+Everything a plugin can use on the Python side (`dashhub.api`). For `widget.js`, see [the widget API](widget-api.md#the-widget-api). For a walkthrough, read [Write your first extension](../extensions/first-extension.md) first.
 
 ## `Plugin`
 
@@ -14,7 +14,7 @@ Everything a plugin can use, on the Python side (`dashhub.api`) and in `widget.j
 from dashhub.api import Plugin, action, control, field, button, preset, slider
 ```
 
-Subclass `Plugin` in `plugin.py`. Every subclass defined in that file is loaded as a separate plugin.
+Subclass `Plugin` in `plugin.py`. In `plugins/`, every subclass defined in that file is loaded as a separate plugin. In `extensions/`, only the one whose `id` is the name of the folder is.
 
 ### Class attributes
 

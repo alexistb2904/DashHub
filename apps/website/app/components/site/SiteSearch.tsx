@@ -16,6 +16,7 @@ export const GROUPS: Record<Results[number]["id"], { icon: IconName; label: stri
 	profiles: { icon: "dashboard", label: "common.profiles" },
 	themes: { icon: "sparkle", label: "common.themes" },
 	widgets: { icon: "apps", label: "common.widgets" },
+	developers: { icon: "terminal", label: "common.developer_docs" },
 };
 
 export function HitIcon({ group, hit, size }: { group: Results[number]["id"]; hit: Results[number]["hits"][number]; size: number }) {

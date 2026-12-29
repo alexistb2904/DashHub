@@ -94,7 +94,7 @@ html {
 	background: var(--tile);
 }
 
-.top-nav a[aria-current="page"],
+.top-nav a[aria-current],
 .top-menu summary[aria-current="page"] {
 	color: var(--on-accent);
 	background: color-mix(in oklab, var(--accent) 55%, transparent);
