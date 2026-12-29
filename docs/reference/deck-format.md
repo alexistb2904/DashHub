@@ -92,7 +92,7 @@ The Hub sends `POST /api/press/<widget>?gesture=tap|hold|double` (`?hold=1` is s
 
 - `none`: nothing (the default).
 - `tap`: a Run or Cancel dialog on the screen. On a Stream Deck, the key becomes "Press again" for four seconds, and a second press runs it.
-- `pin`: the deck's PIN code, typed on a keypad. A Stream Deck key can't type a code, so its PIN gestures don't run.
+- `pin`: the deck's PIN code, typed on a keypad. On a Stream Deck, the setting **Buttons that ask for a PIN** picks the way: the keys turn into a number pad (the device needs a screen and at least 6 keys), or the key is held for 3 seconds.
 
 A gesture with no actions of its own runs the tap's, and asks what the tap asks. Automations never ask for the PIN code.
 
@@ -163,7 +163,7 @@ A button shows up to 4 texts at once. Each one has its own variables, position, 
 
 `showWhen` (a condition, or several with `conds` and `join`, see [Conditions](#conditions)) hides the item on the Hub while it's false. Its space doesn't stay empty: a visible neighbour that shares a whole edge with it takes it over. DashHub looks left then right first (same row, same height), then above then below (same column, same width). `giveTo` (`left`, `right`, `above` or `below`) tries that side first, and the editor offers it as "Its space goes to". A stack whose widgets are all hidden counts as hidden too. With no such neighbour, the space stays empty. The saved deck doesn't change: only the display adapts.
 
-An example from the default pages: the Leave key only shows during a voice call (`discord.channel` is true). Outside a call, the Headset key on its left widens.
+For example, a Leave key with `"showWhen": { "path": "discord.channel", "op": "true" }` only shows during a voice call. Outside a call, the Headset key on its left widens.
 
 ## Sequences
 

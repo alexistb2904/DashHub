@@ -6,7 +6,7 @@ order: 110
 
 # Direct connection
 
-On the Wi-Fi of a school, a hotel or an office, a phone and a PC often can't reach each other, even on the same network. **Direct connection** links them without it. Choose it in the setup, on the step that connects your screen, or later in **Settings → Devices**. There are three ways:
+On the Wi-Fi of a school, a hotel or an office, a phone and a PC often can't reach each other, even on the same network. **Direct connection** links them without it. Choose it in the setup, on the step that connects your screen, or later in **Settings → Devices**, under **Connect a screen**. A DashHub server doesn't offer it. There are three ways:
 
 | Way | Works with | What happens |
 | --- | --- | --- |

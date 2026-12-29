@@ -6,7 +6,7 @@ order: 110
 
 # Desktop widgets internals
 
-### One window per monitor
+## One window per monitor
 
 Two ways of drawing the widgets were measured on Windows 11, with a test page that changes every second and nothing covering it. The monitors were 2560 × 1440 and 1920 × 1080. Memory is the private memory of all the processes, the processor is in percent of one core.
 
@@ -42,7 +42,7 @@ GNOME on Wayland doesn't let an app put anything on the desktop. The editor says
 
 | Area | Windows 11 | macOS | Linux |
 | --- | --- | --- | --- |
-| Compiles | Yes | Types checked only, never built or run on a Mac | Yes |
+| Compiles | Yes | Yes, in the workflows. The widgets were never run on a Mac | Yes |
 | Widgets on two monitors, transparent background | Ran, both at 100 % | Not tested | Test desktop, X11 and sway |
 | Clicks go to Explorer outside of the widgets | Ran, checked with the window under the pointer | Not tested | Not tested |
 | Covered widgets rest, then come back whole | Ran | Not tested | KDE VM, Wayland and X11. Test desktop, X11 and sway |

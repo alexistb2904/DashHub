@@ -10,26 +10,27 @@ Use a cable or ADB for a screen that stays plugged into the PC, or when Wi-Fi do
 
 ## Before you start
 
-1. Install DashHub Companion on the device.
-2. Install Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) on the PC. DashHub looks for ADB on the PATH and in the usual Android SDK folders.
-3. Give the PC access to the device:
+1. Install Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) on the PC. **Settings → Companion Apps → With a USB cable** gives the command for your system. DashHub looks for ADB on the PATH and in the usual Android SDK folders. If you added ADB to the PATH yourself and DashHub doesn't find it, restart DashHub.
+2. Give the PC access to the device:
    - **Windows** may need the phone's USB driver.
    - **Linux** may need the Android udev rules: `android-sdk-platform-tools-common` on Debian and Ubuntu, `android-udev` on Arch. Fedora already has them in systemd. Then plug the phone in again. `adb devices -l` must list it as `device` without `sudo`, not as **no permissions**.
-4. Restart DashHub.
+
+DashHub Companion doesn't have to be on the device yet: DashHub can install it over the cable or over ADB.
 
 ## USB cable
 
-1. Turn on USB debugging on the phone.
-2. Connect it with a data cable, and accept this computer on the phone.
-3. On the PC, open **Settings → Companion apps**, find the device and choose a profile.
-4. Click **Open DashHub**, then confirm the pairing on the phone.
+1. On the PC, open **Settings → Companion Apps** and choose **With a USB cable**. The steps show there too.
+2. Turn on USB debugging on the phone.
+3. Connect it with a data cable, and accept this computer on the phone. The device appears on the PC.
+4. If the app is missing, click **Install**. If you have profiles, pick one under **Profile to open**.
+5. Click **Open DashHub**. When the phone asks **Open DashHub from this computer?**, tap **Open dashboard**.
 
 ## ADB over Wi-Fi (Android 11+)
 
 1. On the phone, turn on **Wireless debugging** and open the pairing-code dialog.
-2. On the PC, in **Settings → Companion apps**, enter the address and the six-digit code of that dialog.
-3. Connect with the address on the main Wireless debugging screen, which may have a different port.
-4. Select the connected device and open DashHub.
+2. On the PC, in **Settings → Companion Apps**, open **ADB over Wi-Fi**. Enter the address and the six-digit code of that dialog, and click **Pair**.
+3. Enter the address on the main Wireless debugging screen, which may have a different port, and click **Connect**.
+4. Click **Open DashHub** next to the device. **Find devices** refreshes the list.
 
 ## Good to know
 
@@ -41,7 +42,7 @@ Use a cable or ADB for a screen that stays plugged into the PC, or when Wi-Fi do
 
 ## Wake a USB tablet when DashHub starts
 
-Open the tablet under **Settings → Companion apps** and turn on **Wake over USB when DashHub starts**. The switch only appears for a tablet paired over a USB cable, and it is off by default. Tablets without it behave as before.
+Open the tablet under **Settings → Companion Apps**, turn on **Wake over USB when DashHub starts** and click **Save**. The switch only appears for a tablet paired over a USB cable, and it is off by default. Tablets without it behave as before.
 
 Each time DashHub starts, it looks for that tablet among the ADB devices for about three minutes. It only takes a device that is plugged in by cable, already authorized for USB debugging on this PC and has the same serial number as the one that was paired. It then rebuilds the USB tunnel, sends `KEYCODE_WAKEUP` to turn the screen on and opens the dashboard with the profile chosen the last time the tunnel was opened from the PC.
 

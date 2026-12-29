@@ -21,7 +21,7 @@ You get three widgets:
 - **Twitch chat:** the chat as it comes in, with bits highlighted. Tap **Write a message** to answer. Tap a line to delete it, time its author out for 10 minutes or ban them. Scroll up to read back: the chat waits for you, then returns to the latest messages after a minute.
 - **Twitch events:** follows, subscriptions, gifted subs, bits, raids, channel point redemptions, hype trains, polls, predictions and the start and end of the stream. The kinds you tick in the settings also show as a banner on every screen.
 
-The actions: a stream marker, a clip, an ad, pushing the next ad back 5 minutes, a chat message, an announcement, the chat modes (slow, emote only, followers only, subscribers only), shield mode, the stream title and category, a shoutout, a raid and a poll.
+The actions: a stream marker, a clip, an ad, pushing the next ad back 5 minutes, a chat message, an announcement, the chat modes (slow, emote only, followers only, subscribers only), shield mode, the stream title and category, a shoutout, a raid (start or cancel), a poll (start or end) and a test event.
 
 - No ready-made key posts in chat, runs an ad, starts a raid or a poll, or changes the title. Those are actions you add yourself.
 - Ads, polls, subscriptions and channel points need an affiliate or partner channel. Twitch refuses them otherwise.

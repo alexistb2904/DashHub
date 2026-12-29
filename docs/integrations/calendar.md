@@ -30,4 +30,4 @@ A link needs no account, and it's the way to go for Outlook.
 2. In **Editor → Extensions → Calendar**, turn it on and add one row per calendar: a name if you like, and the link.
 3. Add the **Agenda**, **Next up** or **Month** widget from the library.
 
-DashHub checks each calendar every 15 minutes (you can change this). Anyone with one of these links can read that calendar, so keep them to yourself. If one leaks, make a new one in the calendar's settings. The links stay on the PC and never reach the screens. A banner shows 10 minutes before an event (set 0 to turn it off). `calendar.now`, `calendar.minutes_to_next` and `calendar.today_count` can drive buttons and automations.
+DashHub checks each calendar every 15 minutes (change it with **Download every (minutes)** under **Advanced options**). Anyone with one of these links can read that calendar, so keep them to yourself. If one leaks, make a new one in the calendar's settings. The links stay on the PC and never reach the screens. A banner shows 10 minutes before an event (set 0 to turn it off). `calendar.now`, `calendar.minutes_to_next` and `calendar.today_count` can drive buttons and automations.

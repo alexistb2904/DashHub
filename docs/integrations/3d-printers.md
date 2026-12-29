@@ -19,6 +19,6 @@ To pause, resume or cancel a print, tap the widget, then tap the button twice. *
 
 Bambu Lab printers stay read only. They accept commands from other apps only in developer mode, which disconnects the printer from Bambu's cloud.
 
-DashHub only talks to your printers on your home network, and nothing goes to the internet. Keys and access codes stay on this PC, and screens only get the printer's name and job. Bambu Lab printers can't prove who they are, so DashHub only connects to one at an address on your home network.
+DashHub talks straight to your printers at the addresses you enter, and nothing goes to a cloud service. Keys and access codes stay on this PC, and screens only get the printer's name and job. Bambu Lab printers can't prove who they are, so DashHub only connects to one at an address on your home network.
 
 A banner shows when a print finishes or fails (switch **Tell me when a print ends** off to stop it). For buttons and automations: `printers.printing`, `printers.any_printing`, `printers.list.0.state`, `printers.list.0.progress`…

@@ -16,7 +16,7 @@ Both sides have their rights from the first second, and both can change them lat
 
 ## Choose what the PC's screens show
 
-In DashHub on the PC, Settings, Linked server, "Pages on this PC's screens" chooses what its screens show: once for every screen ("By default", which also applies to DashHub's own window on the PC), then for each screen on its own, so a tablet can show the server's pages while the Stream Deck keeps the PC's.
+In DashHub on the PC, Settings, Linked server, "Pages on this PC's screens" chooses what its screens show, "Server" or "This PC": "By default" applies to every screen without a choice of its own and to DashHub's window on the PC. The "Pages" column of Settings, Devices sets one screen apart, so a tablet can show the server's pages while the Stream Deck keeps the PC's.
 
 - **The server's pages.** The PC stands between its screens and the server: it shows the pages, and passes the presses on (it is their "relay"). A press runs on the server, except what only this PC can do (its media keys, volume, apps, its own extensions), which runs on the PC. Going to a page, notifications on the screens, pauses and the logic of a sequence stay on the screen as usual. The server sends its readings, so the widgets show the server's lights, timers and linked PCs. The PC keeps the server's pages while it is away from it and shows them again at the next start.
 - **This PC's pages.** The pages made on the PC, as before linking it. They are kept untouched while the server's pages show, and come back as they were.

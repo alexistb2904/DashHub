@@ -21,14 +21,14 @@ async def say(self, text="", loud=False):
 
 - The fields become the form in the editor, and their values arrive as keyword arguments. Give every argument a default.
 - The method can be plain or `async`. Prefer `async`, or `await asyncio.to_thread(...)` for blocking work: a slow plain method holds up every other screen.
-- If the method raises, the message appears on the screen that ran it, after the action's label. Write it for someone who can't see the code: `"No device connected"`, not `"NoneType has no attribute"`.
+- If the method raises, the message appears on the screen that ran it, after the action's label. Write it for someone who can't see the code: `"No device connected"`, not `"NoneType has no attribute"`. Raise a `RuntimeError` or a `ValueError`: the message of a system or network error (`OSError`, `TimeoutError`…) goes to the log, and the screen shows a general sentence instead.
 
 ### Buttons that light up
 
 `active` is a state path. The button shows as on while that state is true. It can use the action's own fields in braces:
 
 ```python
-@action("mute", "sonar.mute_a_channel", fields=[CHANNEL], active="sonar.{channel}.muted",
+@action("mute", "sonar.mute_or_unmute_a_channel", fields=[CHANNEL, MIX], active="sonar.{mix}.{channel}.muted",
         icon="volume", icon_on="volume-off")
 ```
 
@@ -39,7 +39,7 @@ async def say(self, text="", loud=False):
 `short` gives the action a ready-made button in the editor's library, with that label and the action's default values:
 
 ```python
-@action("toggle", "media.play_or_pause", icon="play", icon_on="pause", short="media.play", active="media.playing")
+@action("toggle", "shared.player_play_or_pause", icon="play", icon_on="pause", short="shared.player_play_or_pause", active="media.playing")
 ```
 
 For more control, list ready-made items in `presets`:
@@ -65,8 +65,8 @@ presets = [
 A control drives a slider. The method gets `value`, between 0 and 1:
 
 ```python
-@control("volume", "discord.mic_volume", icon="mic", value="discord.input_ratio", muted="discord.mute", tap="discord.mute")
-async def volume(self, value):
+@control("input", "discord.discord_mic_volume", icon="mic", value="discord.input_ratio", muted="discord.mute", tap="discord.mute")
+async def input(self, value):
     await self.rpc.set_volume("input", value * 100)
 ```
 

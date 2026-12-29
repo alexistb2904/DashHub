@@ -9,7 +9,7 @@ order: 150
 ## Who can connect
 
 - By default, only the PC itself and the Cast device you picked can connect. Every other device on the network is refused.
-- You can allow more devices by IP address, each one either **view** (it sees the pages, its taps do nothing) or **control** (it can press your keys). A device that was refused shows up in the settings, so you can allow it in one click. A phone paired with a code from DashHub Companion gets **control** from the start, because the code only shows on your PC. You can change it to **view** at the end of the pairing or in **Settings → Devices**.
+- You can allow more devices by IP address, each one either **Display only** (it sees the pages, its taps do nothing) or **Display and control** (it can press your keys). A device that was refused shows up in the settings, so you can allow it in one click. A phone paired with a code from DashHub Companion gets **Display and control** from the start, because the code only shows on your PC. You can change it to **Display only** at the end of the pairing or in **Settings → Devices**.
 - Each allowed browser gets a random secret in a cookie, so the device keeps its access when your router gives it a new address. The old address then loses that access. If another browser is still using the old address, DashHub asks you on the PC whether it's the same device before it changes anything. DashHub stores only a digest of the secret. Removing the device from the list cancels it.
 - While an Android device is paired over Wi-Fi, DashHub announces its addresses and port on your local network (mDNS), so the phone can find the PC again. The announcement holds neither the PC's name nor anything about your setup.
 - The Bluetooth connection is off until you turn it on. The phone and the PC then prove to each other that they know the pairing key, and everything between them is encrypted with AES-256-GCM. A phone linked that way has the rights you gave it, and can't open the editor.
@@ -18,7 +18,7 @@ order: 150
 - Screens you added show what each agent is running by default. In **Settings → Devices**, or in a cast screen's settings, turn off **Show agent commands** to hide it on that screen. The activity, the time and the result stay, and the setting never gives the right to approve anything. A device you didn't add never receives a command, even when you open the pages to the local network.
 - You can also open the pages to the whole local network, view only or with control. Both are off by default, and full control asks you to confirm first, because a key can start apps and run commands on your PC. This option only covers local addresses.
 - Out of the box, DashHub only answers on your local network. To use it from elsewhere, see [Use DashHub away from home](#use-dashhub-away-from-home).
-- The editor and anything that changes your setup answer only on `127.0.0.1`, whatever you allow.
+- The editor and anything that changes your setup answer only on the PC itself (`127.0.0.1`), whatever you allow. [DashHub Server](../server/security.md) has its own rules.
 - A screen can only run the actions of widgets you set up. It can't send arbitrary commands.
 - The server checks the `Host` header and the origin of each request, so a web page open on your PC can't drive it.
 
@@ -60,9 +60,9 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 | --- | --- | --- |
 | Weather | Open-Meteo | Your city name, then its coordinates. While the PC is off, the screen asks Open-Meteo itself |
 | Media, for lyrics | LRCLIB, Unison, lrc.red, lrcmux, ReccoBeats and iTunes | The track title, artist and length |
-| Games | Steam, GOG, Epic Games, Microsoft and Wikipedia, plus SteamGridDB if you add a key | The games you have, to find covers, descriptions and ratings. Turn off **Get missing covers and game details online** to stop it |
-| AI agents, for quotas | The provider of each agent you use, such as Anthropic, OpenAI, GitHub, Google, xAI or Mistral | A usage request made with the sign-in that agent already keeps on your PC. Turn off **Read quotas from your agent accounts** to stop it |
-| Discord, Twitch, YouTube, Spotify, Kick, Slack, Trello, GitHub, Forgejo, Gitea, Tailscale | That service | What the widget or key needs, with the account or token you gave |
+| Games | Steam, GOG, Epic Games, Microsoft and Wikipedia, plus SteamGridDB if you add a key | The games you have, to find covers, descriptions and ratings. Turn off **Get missing covers and game details online** to stop it. If you add a Steam key, Steam also gets that key and your account, to list your friends |
+| AI Agents, for quotas | The provider of each agent you use, such as Anthropic, OpenAI, GitHub, Google, xAI or Mistral | A usage request made with the sign-in that agent already keeps on your PC. Turn off **Read quotas from your agent accounts** to stop it |
+| Discord, Twitch, YouTube, Spotify, Kick, Slack, Trello, Todoist, Jira, Linear, GitHub, GitLab, Forgejo, Gitea, Tailscale | That service | What the widget or key needs, with the account or token you gave |
 | Deezer | Deezer, through its app on your computer | Your searches, likes and the lists a screen opens, with the account signed in to the app. Covers load from Deezer |
 | Apple Music | Apple, through Cider, Apple Music or Music on your computer | Your searches, likes and the lists a screen opens, with the account signed in to the app. With Cider, covers load from Apple |
 | YouTube Music | YouTube Music, directly and through Pear Desktop or YouTube Music Desktop App | Your searches and the lists a screen opens, sent without your account. Likes and what you play go through the app, with the account signed in to it. Covers load from Google |
@@ -79,10 +79,6 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 | Home Assistant, Jellyfin, Plex, Kodi, Docker, Proxmox, Grafana, your MQTT broker and other services you host | The address you enter | Your commands and the sign-in you typed. If you turn on **Show this PC in Home Assistant**, the sensors you pick go to your own MQTT broker |
 
 Any service you contact sees your IP address. HTML and web page widgets, and extensions made by other people, can contact any address they contain, so read what they do before you add them.
-
-## Resources
-
-The server uses about 50 MB of memory and less than 0.2% of the CPU.
 
 ## Android Companion battery data and suggestions
 

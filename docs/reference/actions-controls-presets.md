@@ -7,7 +7,7 @@ order: 30
 # Actions, controls and presets
 
 ```python
-@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, guess=True, keywords=(), section=None)
+@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, keywords=(), section=None, guess=True)
 ```
 
 Turns a method into an action, run as `<plugin id>.<id>`.
@@ -29,12 +29,12 @@ The method may be plain or `async`. It may return `None`, or a dictionary with:
 - `"errors"`: a list of messages to show on the screen,
 - `"client"`: a list of actions for the screen itself, such as `{"do": "flow.page", "page": "next"}`. `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the function the plugin gave `registerOpener`, for example to ask something in a sheet. A press that comes from another machine does not get it.
 
-An exception shows `"<label>: <message>"` on the screen that ran the action.
+An exception shows `"<label>: <message>"` on the screen that ran the action. Raise a `RuntimeError` or a `ValueError` for a message you wrote. The message of an `OSError` (a missing file, a refused connection, a timeout) goes to the log, and the screen shows a general sentence instead, such as "no answer".
 
 ## `@control`
 
 ```python
-@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)
+@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None, section=None)
 ```
 
 Turns a method into a slider control, run as `<plugin id>.<id>`. The method is called as `method(value=<0..1>, **fields)`.
@@ -65,6 +65,6 @@ preset(label, icon, type, /, w=2, h=2, keywords=(), section=None, **props)
 | `slider` | A slider tied to control `control`, with `params` as its field values. |
 | `preset` | Any widget of `type`, with `props` as its settings.                    |
 
-`label` is a translation key. A preset with `hidden` set to `True` stays out of the library, which is useful when a widget setting already reaches it.
+`label` is a translation key. A preset whose dictionary has `"hidden": True`, as in `{**button(...), "hidden": True}`, stays out of the library, which is useful when a widget setting already reaches it.
 
 `section` groups items under a heading inside the plugin's category, for example `section="OpenRGB"` in the Lights extension. It is a plain name or a translation key, and `@action`, `@control` and widget declarations take it too. `keywords` adds words that find this item in the searches. `section` is new after 0.4.8.

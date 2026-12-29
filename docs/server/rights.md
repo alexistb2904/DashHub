@@ -31,13 +31,13 @@ A PC that may not edit the server's pages gets them without the URL, headers and
 | Control from its screens | on | A press on a screen of this PC can run the server's actions and those of the other PCs. |
 | See every device | on | The PC lists the devices of the server and of the other PCs. |
 | Manage the devices | off | The PC can change what the server's own screens may do and which PCs each of them may control. |
-| Manage the linked PCs | off | The PC can rename or remove the other PCs and change their rights. Never its own. |
+| Manage the linked PCs | off | With "Edit the server's pages", the PC can also change the server's extensions. The right covers renaming and removing the other PCs and changing their rights, never its own, but the editor on a PC has no button for that: use the server's editor. |
 
 ### Link a PC again
 
-A reinstalled PC, or one whose certificate changed, keeps its place with "Link again" on its row in Settings, Server. On the PC, unlink it if it is still linked, choose "DashHub server" and paste the new link. It comes back under the same id, so the pages aimed at it keep working, and it keeps its rights, its rules and the screens paired with it. Each row also shows the PC's DashHub version and flags a PC older than the server.
+A reinstalled PC, or one whose certificate changed, keeps its place with "Link again" on its row in Settings, Server. On the PC, unlink it if it is still linked, choose "DashHub server" and paste the new link. It comes back under the same id, so the pages aimed at it keep working, and it keeps the rights the server gave it, its rules and the screens paired with it. What the server may do on the PC is chosen again when you paste the link. Each row also shows the PC's DashHub version and flags a PC older than the server.
 
-A PC always decides which PCs its own screens may control. The server's editor shows those rules read-only ("May control, set by Office PC"), and neither the server nor another PC can change them.
+A PC always decides which PCs its own screens may control. The server's editor shows those rules read-only ("Set by Office PC" in the "PCs it can control" column), and neither the server nor another PC can change them.
 
 ## Rights on each PC
 
@@ -57,4 +57,4 @@ In DashHub on the PC, Settings, Linked server shows three presets with a summary
 
 Each right can also be changed on its own, under "Set each right". "Allow everything" asks for confirmation and lists what it allows.
 
-Shutdown and restart are never forced. The PC waits for the delay set on it (60 seconds by default, up to 10 minutes), shows a notification, and can cancel from Settings, Linked server. An automation can also cancel with "Cancel shutdown".
+Shutdown and restart are never forced. The PC waits for the delay set on it (60 seconds by default, up to 10 minutes), shows a notification, and can cancel from Settings, Linked server. With no delay, there is no notification and nothing to cancel. An automation can also cancel with "Cancel shutdown".

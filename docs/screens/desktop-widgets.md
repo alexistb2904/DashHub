@@ -8,11 +8,11 @@ order: 170
 
 DashHub can put its widgets on the desktop of the computer it runs on, above the wallpaper and behind every window. They are the widgets of your screens, live and clickable, and you place them with the same editor. Each monitor has its own layout.
 
-It works on Windows, macOS and Linux with the desktop app. A DashHub server (Docker, NAS) has no desktop to draw on, so the editor doesn't offer it there. [Desktop widgets internals](../development/desktop-widgets-internals.md) says what was tested on each system.
+It works on Windows, macOS and Linux with the desktop app. On Linux, it needs an X11 session, or KDE Plasma, Sway or Hyprland on Wayland with the gtk-layer-shell library. GNOME on Wayland doesn't let an app do it. A DashHub server (Docker, NAS) has no desktop to draw on, so the editor doesn't offer it there. [Desktop widgets internals](../development/desktop-widgets-internals.md) says what was tested on each system.
 
 ## Set it up
 
-1. Open the settings, pick Desktop widgets, and turn on "Show the widgets on the desktop". The button in the Desktop section of the editor does the same.
+1. Open the settings, pick Desktop widgets, and turn on "Show the widgets on the desktop". "Turn on", in the Desktop section of the editor, does the same.
 2. Pick Desktop in the switch at the top of the editor, next to Screens.
 3. Choose a monitor. The preview shows its real wallpaper, its size, and the area taken by the taskbar, the Dock, the menu bar or the panels.
 4. Drag widgets from the library. Drag an item to move it, and pull an edge or a corner to resize it.
@@ -29,7 +29,7 @@ Widgets line up on a grid of 64 pixels, half a button of your screens. The setti
 
 ### Several widgets at once
 
-Drag over an empty area of the preview to select every widget the frame touches. Drag one of them to move them all, or pull a corner of the frame to resize them all. Shift or Ctrl and a click adds or removes a widget, and Ctrl+A takes them all. Duplicate, Delete and the arrow keys act on the whole selection. The panel on the right shows the appearance settings they have in common: a new background, text size or color goes to every selected widget at once.
+Drag over an empty area of the preview to select every widget the frame touches. Drag one of them to move them all, or pull a corner of the frame to resize them all. Shift or Ctrl (Cmd on a Mac) and a click adds or removes a widget, and Ctrl+A (Cmd+A) takes them all. Duplicate, Delete and the arrow keys act on the whole selection. The panel on the right shows the appearance settings they have in common: a new background, text size or color goes to every selected widget at once.
 
 ### Ready-made pages
 
@@ -53,7 +53,7 @@ A widget covers the desktop icons under it, as Rainmeter does. Everywhere else y
 
 ### Monitors
 
-A monitor that is unplugged keeps its layout and gets it back when it returns. DashHub knows it by its own identity, not by its number. A monitor plugged in through another port, with the same model name, takes the layout of the one that is gone. When the size of a monitor changes, the widgets move and shrink to stay on it.
+A monitor that is unplugged keeps its layout and gets it back when it returns. DashHub knows it by its own identity, not by its number. A monitor plugged in through another port, with the same model name, takes the layout of the one that is gone. When the size of a monitor changes, the widgets move and change size with it.
 
 ## What it costs
 

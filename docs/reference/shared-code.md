@@ -15,12 +15,12 @@ A shared script attaches what it offers to `window.DashHub`. It must not use `im
 `plugins/_shared/player.js` draws the player and the lyrics for any source of music.
 
 ```python
-from dashhub.api import LYRICS_COLORS, LYRICS_STYLE, player
+from dashhub.api import player
 
 widgets = [player("radio.player", "radio.player")]
 ```
 
-`player(type, label, icon="music", fields=(), may=(), designs=None)` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style, colors behind the dynamic lyrics). `designs` limits the layouts offered, for example `["ambient", "classic", "minimal", "bar", "art"]` for a service whose artwork must not be cropped. The layouts are `ambient`, `vinyl`, `classic`, `cover`, `minimal`, `bar`, `art`, `sleeve`, `ring`, `cassette`, `polaroid`, `poster` and `ticket`, the last six new after 0.4.8. New after 0.3.6.
+`player(type, label, icon="music", fields=(), may=(), designs=None, keywords=())` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style, colors behind the dynamic lyrics). `designs` limits the layouts offered, for example `["ambient", "classic", "minimal", "bar", "art"]` for a service whose artwork must not be cropped. The layouts are `ambient`, `vinyl`, `classic`, `cover`, `minimal`, `bar`, `art`, `sleeve`, `ring`, `cassette`, `polaroid`, `poster` and `ticket`, the last six new after 0.4.8. New after 0.3.6.
 
 ```js
 const { player, state, t } = window.DashHub;
@@ -65,13 +65,13 @@ player.register("radio.player", {
 const { studio, t } = window.DashHub;
 
 studio.register("obs", {
-	monitor: true,
+	monitor: () => null,
 	off: (s) => ({ title: t("obs.not_connected"), hint: t("obs.not_connected_hint") }),
 	feed: (s) => ({ icon: "list", title: t("obs.nothing_yet") }),
 });
 ```
 
-It registers `<id>.scenes`, `<id>.status`, `<id>.mixer` and `<id>.events`, plus `<id>.monitor` when `monitor` is true. The plugin declares those widgets itself. `off(s)` gives the empty state shown while the app isn't connected, `feed(s)` the one of an empty history.
+It registers `<id>.scenes`, `<id>.status`, `<id>.mixer` and `<id>.events`, plus `<id>.monitor` when `monitor` is given. The plugin declares those widgets itself. `off(s)` gives the empty state shown while the app isn't connected, `feed(s)` the one of an empty history. `monitor(s)` returns `null` when there is a picture to show, or the `title` and `hint` to show instead.
 
 The widgets read the plugin's state: `<id>` (`connected`, `scenes`, `scene`, `streaming`, `recording`, `paused`, `mixer`, `volume`, `muted`), `<id>_stats`, `<id>_time` (`stream` and `record` as text) and `<id>_feed`. They run the plugin's `scene`, `mute` and `set_volume` actions. The monitor fetches a picture from the plugin's `shot` route, and the mixer reads `levels` when the state has `meters`.
 

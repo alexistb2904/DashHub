@@ -197,8 +197,9 @@ With `curl`, use `-f`. Without it, `curl` saves the text of the 404 page in your
 
 | Old | New |
 | --- | --- |
-| `packaging/build.py`, `packaging/licenses.py` | `tools/bundle/` |
-| `packaging/test_all.py`, `packaging/test_bundle.py`, `packaging/test_vision_native.py` | `tools/checks/` |
+| `packaging/build.py`, `packaging/licenses.py`, `packaging/dashhub-server.spec` | `tools/bundle/` |
+| `packaging/test_all.py`, `packaging/test_bundle.py`, `packaging/test_vision_native.py`, `packaging/verify_vision_bundle.py` | `tools/checks/` |
+| `packaging/make-macos-signing-cert.sh` | `tools/release/` |
 | `packaging/translations.py` | `tools/translations.py` |
 | `packaging/install-linux.sh`, `packaging/build-install-linux.sh`, and the same for Windows | `tools/local-install/` |
 | `packaging/docker/smoke.sh` | `deploy/docker/smoke.sh` |

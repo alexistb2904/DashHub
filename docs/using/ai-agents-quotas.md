@@ -8,7 +8,7 @@ order: 100
 
 The usage tile shows how much of each plan you have used and when it resets. It warns you when you are on pace to hit a limit.
 
-Two sources fill it: the agents themselves, for Claude and Codex, and **Read quotas from your agent accounts** in the settings of the AI agents extension. That option is on by default. It reads quotas with the sign-in each agent saved on the PC, even when no session is open. These services don't officially allow this, so it may stop working one day. Turn it off if you don't want it.
+Two sources fill it: the agents themselves, for Claude and Codex, and **Read quotas from your agent accounts** in the advanced settings of the AI Agents extension. That option is on by default. It reads quotas with the sign-in each agent saved on the PC, even when no session is open. These services don't officially allow this, so it may stop working one day. Turn it off if you don't want it.
 
 ## Claude and Codex
 
@@ -19,10 +19,11 @@ Two sources fill it: the agents themselves, for Claude and Codex, and **Read quo
 
 With **Read quotas from your agent accounts** on, the Hub also reads:
 
+- Gemini CLI, from the sign-in in `~/.gemini/oauth_creds.json` (or `$GEMINI_CLI_HOME`)
 - Grok, from the sign-in in `~/.grok/auth.json` (or `$GROK_HOME`)
 - Mistral Vibe, with `MISTRAL_API_KEY` or `~/.vibe/.env`
 - Z.ai, with `ZAI_API_KEY`
-- Ollama, with `OLLAMA_API_KEY`
+- Ollama Cloud, with `OLLAMA_API_KEY`
 - GitHub Copilot premium requests, with the sign-in of the Copilot editor plugins or the GitHub CLI
 - Kimi Code, with `KIMI_CODE_API_KEY` or the sign-in in `~/.kimi-code/credentials`
 - MiniMax, with a plan key in `MINIMAX_CODING_API_KEY` or `MINIMAX_API_KEY`
@@ -35,7 +36,7 @@ Each is read every 3 minutes (every 10 for GitHub Copilot and Kiro, every 15 for
 
 ## Claude's sign-in on a Mac
 
-On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read Claude's sign-in from the Mac keychain** to read quotas from there too. macOS may ask once.
+On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read Claude's sign-in from the Mac keychain**, in the same settings, to read quotas from there too. macOS may ask once.
 
 ## When a quota is missing
 

@@ -12,13 +12,13 @@ order: 40
 2. Push a tag: `git tag v0.2.0 && git push origin v0.2.0`. You can also run the `release` workflow by hand from the Actions tab.
 3. `.github/workflows/release.yml` builds on Windows, macOS and Linux, signs the updates, and attaches the installers and `latest.json` to a draft release `v<version>`. Review the draft and publish it: installed apps only see the version once it's published.
 
-macOS builds are only signed ad hoc (`bundle.macOS.signingIdentity` is `-`) until you add the Apple secrets listed at the top of the workflow. Without that ad hoc signature, an Apple silicon Mac calls a downloaded app "damaged" and only offers to move it to the Trash. With it, macOS blocks the first launch and System Settings → Privacy and Security shows **Open Anyway** (right click, Open no longer works since macOS 15). An ad hoc signature changes with every build, so macOS asks again for its permissions (local network, Accessibility) after each update. The release workflow then runs a smoke test on the macOS build: signature check, Gatekeeper verdict, the bundled server reaching `ready`, and the app starting and stopping its server.
+macOS builds are signed with DashHub's own certificate when the `MACOS_SIGNING_P12_BASE64` and `MACOS_SIGNING_P12_PASSWORD` secrets are set, and ad hoc without them. [macOS internals](macos-internals.md#signing-and-accessibility-across-updates) explains both. An Apple Developer ID needs the Apple secrets listed at the top of the workflow, and their lines uncommented in it. Without any signature, an Apple silicon Mac calls a downloaded app "damaged" and only offers to move it to the Trash. With one of the first two, macOS blocks the first launch and System Settings → Privacy and Security shows **Open Anyway** (right click, Open no longer works since macOS 15). An ad hoc signature changes with every build, so macOS asks again for Accessibility after each update. The release workflow then runs a smoke test on the macOS build: signature check, Gatekeeper verdict, the bundled server reaching `ready`, and the app starting and stopping its server.
 
 The Windows installer isn't signed, and SmartScreen may warn on first launch.
 
 ## Updates
 
-The app updates itself with the [Tauri updater plugin](https://v2.tauri.app/plugin/updater/). At startup and then every 6 hours, it reads the `latest.json` of the latest published release, downloads the package that matches its install, and checks its signature. It installs it when the user clicks **Restart to update**, in Settings or in the tray menu. **Settings → Updates** can also turn automatic checks off. The tray menu's **Force update** downloads the latest release even when it's the installed version, then restarts into it, which repairs a broken install.
+The app updates itself with the [Tauri updater plugin](https://v2.tauri.app/plugin/updater/). At startup and then every 6 hours, it reads the `latest.json` of the latest published release, downloads the package that matches its install, and checks its signature. It installs it when the user clicks **Restart to update**, in Settings or in the tray menu. In **Settings → Updates**, the **Update automatically** switch turns the automatic checks off. The tray menu's **Force update** downloads the latest release even when it's the installed version, then restarts into it, which repairs a broken install.
 
 What updates itself:
 
@@ -26,7 +26,7 @@ What updates itself:
 - Linux: the AppImage, replaced in place. The `.deb` and `.rpm` too, with an administrator password prompt (pkexec).
 - macOS: the `.app`.
 
-An install made with `tools/local-install/install-linux.sh`, or run from the repository, doesn't update itself: Settings says so, and `git pull` updates it.
+An install made with `tools/local-install/install-linux.sh`, or run from the repository, doesn't update itself: Settings says so. To update it, run `git pull`, then build and install again, on Linux with `tools/local-install/build-install-linux.sh`.
 
 DashHub Server has its own version and releases (`apps/server/VERSION`, tags `server-v*`): see [Update the server](../server/update.md).
 
@@ -38,6 +38,9 @@ In the GitHub repository settings, under Secrets and variables → Actions:
 
 - secret `TAURI_SIGNING_PRIVATE_KEY`: the content of the private key file.
 - secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password, empty if the key has none.
+- secrets `DASHHUB_ANDROID_KEYSTORE_BASE64` and `DASHHUB_ANDROID_KEYSTORE_PASSWORD`: the keystore of the Companion APK, in base64, and its password. The release fails without them when the Companion's `versionCode` is new.
+- secrets `MACOS_SIGNING_P12_BASE64` and `MACOS_SIGNING_P12_PASSWORD`, optional: see [macOS internals](macos-internals.md#signing-and-accessibility-across-updates).
+- the key of the OCR pack, optional: see [OCR pack](ocr-pack.md#release-setup).
 
 To create a new pair: `npx @tauri-apps/cli@2 signer generate -w ~/.tauri/dashhub.key`, then replace `pubkey` in `tauri.conf.json`.
 

@@ -6,7 +6,7 @@ order: 500
 
 # A custom HTML racing dash
 
-Paste this in an **HTML** widget. It shows the gear, the speed, the delta and the track with every car on it, takes the colour of your car or class, and flashes blue at the shift point. `dashhub.on` runs again each time one of the values you name changes, up to 60 times a second, and nothing is drawn twice. Write each name in full and between quotes, since that's how DashHub knows which values to send.
+Paste this in a **Custom HTML** widget. It shows the gear, the speed, the delta and the track with every car on it, takes the colour of your car or class, and turns the gear blue at the shift point. `dashhub.on` runs again each time one of the values you name changes, up to 60 times a second, and nothing is drawn twice. Write each name in full and between quotes, since that's how DashHub knows which values to send.
 
 ```html
 <style>

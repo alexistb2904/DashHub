@@ -31,7 +31,7 @@ Good to know:
 - While a widget is shown, DashHub reads the disks every minute, which can keep them from going to sleep. Leave the widget off a page that stays on all night if you want your disks to rest.
 - Unraid has no way to let another app restart it or shut it down, so it has no power buttons.
 - Apps and containers are listed for TrueNAS and Unraid, not for Synology.
-- A NAS that refuses the password is asked again after half an hour, so that it doesn't block your PC. Save the settings to try at once.
+- A NAS that refuses the password is asked again after half an hour, so that it doesn't block your PC. Change the password or another setting to try at once.
 - If a Synology did block it, open **Control Panel → Security → Protection** in DSM and remove your PC from the block list.
 
 The password and the keys stay on this PC and only go to your NAS. DashHub signs out of DSM two minutes after the last look. Nothing goes to an online service, and the serial numbers never reach your screens.

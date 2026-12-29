@@ -21,7 +21,7 @@ Only the latest release gets security fixes: the latest DashHub, the latest Comp
 ## In scope
 
 - A device that wasn't paired or allowed reaching the pages, the editor or any action
-- A screen with View rights that can control the PC, or a linked PC that goes past the rights it was given
+- A screen set to **Display only** that can control the PC, or a linked PC that goes past the rights it was given
 - Pairing codes, tokens or certificates that can be guessed, reused or stolen
 - Reading or writing files outside what DashHub should touch
 - Code execution through a page, a profile import, a webhook or a Companion link

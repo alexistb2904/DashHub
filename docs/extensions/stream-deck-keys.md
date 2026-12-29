@@ -38,7 +38,7 @@ The faces, by `t`:
 | `cover` | A picture | `src` (from `keyart.image(url)`), `icon` until it's there, `over` (an icon over the picture), `round` (a round picture, for people), `foot`, `live` (a green edge), `badge` (a small red icon) |
 | `donut` | Shares of a whole | `shares` (they add up to 1), `hole`, `text` |
 
-Any face also takes `off` (greyed out), `alert` (red), `fill` (`"on"` for the accent colour, or a colour), `color` (a series number for its bar or ring) and `do`, the list of actions a press runs, as in a button: `[{"do": "counter.add", "step": 1}]`. For an action that is hard to undo, add `"confirm": "stop"`: the first press turns the key into a question with that icon, and a second press within four seconds runs `do`.
+Any face also takes `off` (greyed out), `alert` (turns a `bar`, a `ring` or a `big` text red), `fill` (`"on"` for the accent colour, or a colour), `color` (a series number for its bar or ring) and `do`, the list of actions a press runs, as in a button: `[{"do": "counter.add", "step": 1}]`. For an action that is hard to undo, add `"confirm": "stop"`: the first press turns the key into a question with that icon, and a second press within four seconds runs `do`.
 
 A key has no menu and no slider, so a face can give its other jobs to the way it is pressed:
 

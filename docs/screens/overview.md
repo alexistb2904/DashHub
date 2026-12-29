@@ -27,4 +27,4 @@ Many devices can't reach the PC on the Wi-Fi of a school, a hotel or an office. 
 
 ## When the PC is off
 
-When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.
+When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. The weather needs the Weather extension. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.

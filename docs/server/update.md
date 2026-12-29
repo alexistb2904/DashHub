@@ -19,13 +19,15 @@ docker compose up -d
 
 ## Built from a checkout
 
-This is for the root `docker-compose.yaml` and Coolify. Check out the new version and build again:
+For the root `docker-compose.yaml`, check out the new version and build again:
 
 ```sh
 git fetch --tags
 git checkout 'server-v<version>'
 docker compose up -d --build
 ```
+
+If you started it with `docker-compose-coolify.yaml`, name the file again: `docker compose -f docker-compose-coolify.yaml up -d --build`. In Coolify, deploy the resource again: it builds the branch or the tag set there.
 
 ## Without Docker
 

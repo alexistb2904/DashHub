@@ -11,10 +11,10 @@ Every app and device is an extension that you turn on or off in the editor.
 ## Connect an extension
 
 1. Open **Editor → Extensions** and turn on the extension.
-2. Read its card: it says what's missing, such as a token or an address, until it's connected.
+2. Read its card: it says what's missing, such as a token or an address, until it's connected. DashHub saves each setting as you change it, so there is no save button.
 3. Add its widget or its buttons to a page.
 
-DashHub's own extensions (sound, hardware, keyboard, mouse, computer...) are on from the start and turn off the same way. Many services name their buttons only in English, so the button names in these guides stay in English.
+DashHub's own extensions (sound, hardware, keyboard, mouse, computer...) are on from the start and turn off the same way. These guides give the button names in English, for DashHub and for each service.
 
 ## What the pages show
 
@@ -28,7 +28,7 @@ The apps and devices of the [next section](#guides) each have a page. These have
 - **Weather:** current conditions and an hourly forecast.
 - **Stream alerts:** a follow, a sub, bits, a raid or a tip shows as a banner on every screen, and a widget keeps the list. They come from Twitch, Kick or your Streamlabs account, and you pick which kinds get a banner.
 - **Presentations:** next and previous slide, a black screen and a talk timer for PowerPoint, Keynote, Google Slides and PDFs, with the slide number and the speaker notes of a PowerPoint slide show on Windows or a Mac and of a Keynote slide show.
-- **Video calls:** mute, camera, raised hand and leave in Microsoft Teams, Zoom and Google Meet, sent as each app's own keyboard shortcut to its window, and whether you're in a call, read from the apps using the microphone and the camera. Teams removed its local API for outside controls in June 2026, so DashHub can't read whether you're muted.
+- **Video calls:** mute, camera, raised hand and leave in Microsoft Teams, Zoom and Google Meet (which has no shortcut to leave), sent as each app's own keyboard shortcut to its window, and whether you're in a call, read from the apps using the microphone and the camera. Teams removed its local API for outside controls in June 2026, so DashHub can't read whether you're muted.
 
 ## Guides
 

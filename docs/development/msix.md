@@ -14,7 +14,7 @@ The Store build is the same Tauri app and the same bundled Python server as the 
 powershell -ExecutionPolicy Bypass -File deploy/msix/build-msix.ps1
 ```
 
-This builds `apps/ui/`, the server (PyInstaller) and the app (`cargo build --release`), then packs `deploy/msix/out\DashHub_<version>_x64.msix`. It needs what [Build the desktop app](building-desktop.md) lists, plus the Windows SDK for `makeappx.exe` and `signtool.exe`. The Tauri CLI is not needed.
+This builds `apps/ui/`, the server (PyInstaller) and the app (`cargo build --release`), then packs `deploy\msix\out\DashHub_<version>_x64.msix`. It needs what [Build the desktop app](building-desktop.md) lists, plus the Windows SDK for `makeappx.exe` and `signtool.exe`. The Tauri CLI is not needed.
 
 - `-SkipBuild` packs the last build without rebuilding it.
 - `-TestSign` also writes a signed copy for local installs (see below).
@@ -26,7 +26,7 @@ The Store refuses a version whose first number is 0 and keeps the fourth number 
 
 ### Identity
 
-The package identity must match Partner Center exactly. Copy `deploy/msix/identity.example.json` to `deploy/msix/identity.json` and paste the values from Partner Center, under Product management, Product identity:
+The package identity must match Partner Center exactly. `deploy/msix/identity.json` holds the one of DashHub. For a fork, copy `deploy/msix/identity.example.json` over it and paste your values from Partner Center, under Product management, Product identity:
 
 | Key | Partner Center value |
 | --- | --- |
@@ -45,11 +45,11 @@ Without `identity.json` the script uses a test identity (`DashHub.LocalTest`, `C
 To install the test package, trust the certificate once in a PowerShell run as administrator, then install:
 
 ```powershell
-Import-Certificate -FilePath deploy/msix/out\DashHub-local-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
-Add-AppxPackage -Path deploy/msix/out\DashHub_1.3.9.0_x64_test-identity_test-signed.msix
+Import-Certificate -FilePath deploy\msix\out\DashHub-local-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+Add-AppxPackage -Path deploy\msix\out\DashHub_<version>_x64_test-signed.msix
 ```
 
-Quit the installer build first: both builds share the single-instance lock and the port saved in the settings. To clean up, `Get-AppxPackage DashHub.LocalTest | Remove-AppxPackage`, then remove the certificate from `Cert:\LocalMachine\TrustedPeople`.
+Quit the installer build first: both builds share the single-instance lock and the port saved in the settings. To clean up, `Get-AppxPackage alexistb.DashHub | Remove-AppxPackage` (`DashHub.LocalTest` with the test identity), then remove the certificate from `Cert:\LocalMachine\TrustedPeople`.
 
 ## What the Store build does differently
 
@@ -60,7 +60,7 @@ The app knows it runs from a package because Windows gives it a package family n
 - Import: on its first start, if that folder does not exist and `%APPDATA%\com.dashhub.desktop\settings.json` does, the Store build copies the whole data folder of the installer build (settings, profiles, extensions, plugin data). The installer's data is left as it is.
 - Start at sign-in: the logon task runs the execution alias `%LOCALAPPDATA%\Microsoft\WindowsApps\dashhub.exe`, because the package folder changes with every update.
 - `dashhub://` links: declared in the manifest.
-- Firewall: the manifest opens inbound TCP 40000 to 48999 (the range the server picks its port from) for `server\dashhub-server.exe`, on every network profile. Windows removes the rule on uninstall.
+- Firewall: the manifest opens inbound TCP 40000 to 48999 (the range the server picks its port from) and inbound UDP 5353 (mDNS, how a paired phone finds the PC again after its address changed) for `server\dashhub-server.exe`, on every network profile. Windows removes the rules on uninstall.
 
 ## Tests run
 
@@ -91,7 +91,7 @@ Nothing was removed from the Store build. These are the places where a reviewer 
 - Firewall rule on every profile. Limiting it to Private and Domain was tried first: on a network filed under Public (the Windows default) no device could connect. The server refuses any device that is not allowed in the settings.
 - Start at sign-in uses a scheduled task and not a manifest `StartupTask`, so it does not show under Settings, Apps, Startup, and the task stays after an uninstall (it then points to an alias that no longer exists and does nothing). Moving to `StartupTask` is the fix if a reviewer asks.
 - Agent hooks (Claude Code and others) hold the full path of `dashhub-server.exe`, which includes the package version. DashHub rewrites them at each start, so they are stale only between a Store update and the next start. They stay in the agents' settings after an uninstall, like with the installer.
-- WebView2. An MSIX cannot run the WebView2 installer the `.exe` ships. Windows 11 always has the runtime, Windows 10 has it on updated PCs. The manifest asks for Windows 10 2004 (19041) or later.
+- WebView2. An MSIX cannot run the WebView2 installer that the `.exe` runs. Windows 11 always has the runtime, Windows 10 has it on updated PCs. The manifest asks for Windows 10 2004 (19041) or later.
 - Installer and Store build side by side. They share the single-instance lock, the logon task name and the saved port, so only one runs at a time and the last one started owns the task. Their data folders are separate after the import.
 - Icons come from `apps/desktop/src-tauri/icons` at one size each (44, 50 and 150 px), without a `resources.pri`. The Start menu scales them, so they can look soft on a high-density screen.
 - Languages: the manifest lists the 16 languages of the interface.

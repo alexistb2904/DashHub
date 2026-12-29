@@ -9,7 +9,7 @@ order: 120
 1. In DashHub, turn on **Home Assistant** in **Editor → Extensions**.
 2. Click the address field. DashHub looks for Home Assistant on your network for about two seconds, then lists what it found. Pick yours. If the list stays empty, type the address you open Home Assistant at, like `http://homeassistant.local:8123`.
 3. In Home Assistant, click your name at the bottom left, open the **Security** tab and scroll to **Long-lived access tokens**. Click **Create token**, name it DashHub and copy it. Home Assistant shows it only once.
-4. Paste it in DashHub and save. After a few seconds the message at the top of the extension goes away. Add a **Device or sensor** widget: its list shows your lights, plugs and sensors.
+4. Paste it in DashHub, which saves it by itself. After a few seconds the message at the top of the extension goes away. Add a **Device or sensor** widget: its list shows your lights, plugs and sensors.
 
 Widgets:
 
@@ -30,12 +30,12 @@ Actions:
 
 - **Lights:** on, off, a brightness slider, a color, or a white from warm to cool.
 - **Scenes and scripts.**
-- **Any device:** switches, fans, locks, covers, alarms, media players and so on, with one action that turns it on or off (lock or unlock, open or close, arm or disarm). If your alarm needs a code, enter it in the extension's advanced settings.
-- **Send a command:** open, close or stop a cover or a valve, tilt the slats of a blind, lock or unlock, arm an alarm in a given mode, start or dock a vacuum or a mower, play, pause or skip on a speaker, trigger an automation, press a button, start a timer.
-- **Set a level:** brightness, cover position, fan speed, volume, thermostat target or a number, as an action or as a slider.
-- **Set a thermostat**, **Pick an option** (a select, an input source, the mode, fan or swing of an air conditioner, the suction of a vacuum) and **Turn an area on or off**, which also takes a whole floor.
-- **Send a notification** to a phone, **Say a text** on a speaker, **Ask Assist** a sentence, **Add to a to-do list** and **Fire an event** that an automation can start from.
-- **Call a service:** any Home Assistant service, for what the actions above don't cover.
+- **Turn a Home Assistant device on or off:** one action for switches, fans, locks, covers, alarms, media players and so on (lock or unlock, open or close, arm or disarm). If your alarm needs a code, enter it in **Alarm code** under **Advanced options** in the extension's settings.
+- **Send a command to a Home Assistant device:** open, close or stop a cover or a valve, tilt the slats of a blind, lock or unlock, arm an alarm in a given mode, start or dock a vacuum or a mower, play, pause or skip on a speaker, trigger an automation, press a button, start a timer.
+- **Set a level on a Home Assistant device:** brightness, cover position, fan speed, volume, thermostat target or a number, as an action or as a slider.
+- **Set a thermostat**, **Pick an option on a Home Assistant device** (a select, an input source, the mode, fan or swing of an air conditioner, the suction of a vacuum) and **Turn an area on or off**, which also takes a whole floor.
+- **Send a Home Assistant notification** to a phone, **Say a text on a speaker**, **Ask Assist** a sentence, **Add to a to-do list** and **Fire a Home Assistant event** that an automation can start from.
+- **Call a Home Assistant service:** any Home Assistant service, for what the actions above don't cover.
 
 **Banners from Home Assistant.** An automation can show a banner on your screens, for a doorbell or a finished wash. In the automation editor, click the three dots, then **Edit in YAML**, and add this action:
 
@@ -49,7 +49,7 @@ Actions:
 
 The `camera` line is optional. With it, a tap on the banner opens that camera live. Replace `camera.front_door` with the name of yours, which you find in Home Assistant in **Settings → Devices & services → Entities**.
 
-Banners only work when the token comes from an administrator account. You can change the event name in the extension's settings. DashHub can also show the notifications Home Assistant adds to its own panel.
+Banners only work when the token comes from an administrator account. You can change the event name under **Advanced options** in the extension's settings. Turn on **Show Home Assistant notifications** to also see the ones Home Assistant adds to its own panel.
 
 **If it doesn't connect,** the extension says why:
 
@@ -68,4 +68,4 @@ Banners only work when the token comes from an administrator account. You can ch
 - Four live cameras can be open at the same time. On a screen that reaches your PC through a DashHub server, a camera shows pictures instead of live video.
 - The weather tile shows the current weather, without the forecast. **Power use** shows what is drawn now, without the totals of the day.
 
-Locks, alarms, doors and gates work like the rest: what goes on your screens is your call. Keep in mind that anyone who can touch a screen with control access can press the key. When you import a profile from someone else, keys that act on any device, send a command, set a level or call a service arrive switched off until you check them.
+Locks, alarms, doors and gates work like the rest: what goes on your screens is your call. Keep in mind that anyone who can touch a screen with control access can press the key. When you import a profile from someone else, every Home Assistant key arrives switched off until you check it.

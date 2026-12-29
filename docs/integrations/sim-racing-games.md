@@ -8,6 +8,8 @@ order: 480
 
 ## Games and their setup
 
+On Windows, **Turn on** under **Games on this PC** does the setup below for you in Competizione, F1, DiRT Rally 2.0 and BeamNG.drive. Close the game first.
+
 | Game                                         | What to do                                                                                                                                                                                                                                                        |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Assetto Corsa                                | Nothing for your own car. To see the other cars, press **Install** under **Games on this PC**, then restart the game.                                                                                                                                             |
@@ -29,7 +31,7 @@ F1, Forza, DiRT Rally 2.0 and BeamNG.drive send their data to an address, so the
 
 **You also use SimHub?** The games that need no address can feed both programs at once. The others (F1, Forza, DiRT Rally 2.0 and BeamNG.drive) send to one port, which only one program can listen on. For F1, DiRT Rally 2.0 and BeamNG.drive, press **Share** under **Games on this PC**: the game then sends to DashHub, which passes everything on to the port SimHub listens on, even with no screen on. If both used the same port, DashHub moves to another one by itself, and a game you set by hand must then send to that new port. Keep DashHub running while you play, and decline if SimHub offers to change the game's settings. **Stop sharing** sends the game back to SimHub.
 
-For Forza, or if you prefer SimHub to receive the data first, add DashHub's **Telemetry port** as a target in [SimHub's UDP forwarding](https://github.com/SHWotever/SimHub/wiki/Sharing-UDP-data-with-other-applications). The two programs need different ports. You can also let DashHub listen and enter SimHub's port in **Also send it to port**.
+For Forza, or if you prefer SimHub to receive the data first, add DashHub's **Telemetry port** as a target in [SimHub's UDP forwarding](https://github.com/SHWotever/SimHub/wiki/Sharing-UDP-data-with-other-applications). The two programs need different ports. You can also let DashHub listen and enter SimHub's port in **Also send it to port**, under **Advanced options**.
 
 ## What DashHub changes in your games
 
@@ -46,15 +48,15 @@ DashHub leaves out what a game doesn't send, and it clears the live values when 
 
 | Game                            | Car                                | Track                                                | Other cars                  | Tyres                                                                     |
 | ------------------------------- | ---------------------------------- | ---------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- |
-| Assetto Corsa                   | name, class                        | name, map from the game's files                      | yes, with the DashHub app   | temperatures in three places, pressures, wear                             |
+| Assetto Corsa                   | name, class                        | name, layout, map from the game's files              | yes, with the DashHub app   | temperatures in three places, pressures, wear                             |
 | Assetto Corsa Competizione      | name, class                        | name                                                 | yes, with the setting above | temperature, pressures, brakes                                            |
-| Assetto Corsa EVO               | name                               | name, layout                                         | positions on track only     | temperatures in three places, pressures, brakes                           |
+| Assetto Corsa EVO               | name, class                        | name, layout                                         | positions on track only     | temperatures in three places, pressures, brakes                           |
 | Assetto Corsa Rally             | name                               | name                                                 | no                          | temperature, pressures, brakes                                            |
 | iRacing                         | name, class                        | name, layout                                         | yes                         | only as they were at your last stop                                       |
 | Le Mans Ultimate                | name, class                        | name                                                 | yes                         | temperatures in three places, pressures, wear, brakes                     |
 | RaceRoom                        | a number                           | name, layout                                         | yes                         | temperatures in three places, pressures, wear, brakes                     |
 | Automobilista 2, Project CARS 2 | name, class                        | name, layout                                         | yes                         | temperature, pressures, wear, brakes, and three places in Automobilista 2 |
-| F1 23 to F1 25                  | team                               | name                                                 | yes                         | core and surface temperatures, pressures, wear, brakes                    |
+| F1 23 to F1 25                  | team, class                        | name                                                 | yes                         | core and surface temperatures, pressures, wear, brakes                    |
 | Forza                           | a number, and the class in Horizon | a number in Motorsport                               | no                          | temperature, and wear in Motorsport                                       |
 | DiRT Rally 2.0                  | a mark made of its revs and gears  | a mark made of the length and the start of the stage | no                          | brakes                                                                    |
 | BeamNG.drive                    | no                                 | no                                                   | no                          | no                                                                        |

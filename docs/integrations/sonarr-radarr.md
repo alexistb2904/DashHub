@@ -10,7 +10,7 @@ Follows your library of series (Sonarr) and films (Radarr): what comes out soon,
 
 1. In Sonarr, open **Settings → General** and copy the **API Key**. Anyone with this key can control the app, so keep it like a password.
 2. In **Editor → Extensions → Sonarr and Radarr**, turn it on and pick the address in the list. The list shows the app if DashHub finds it on this PC or on the server you already entered for the other app. Otherwise, type the address you open in your browser, like `http://192.168.1.10:8989`, or `http://192.168.1.10/sonarr` if it has something after the port.
-3. Paste the key and save. Do the same for Radarr, which usually answers on port 7878.
+3. Paste the key in **Sonarr API key**. Do the same for Radarr, which usually answers on port 7878.
 4. Add a widget:
     - **Coming up** shows the episodes of the next two weeks and the films of the next two months, as posters, a list or a week calendar. A check mark means it's already in your library.
     - **On the way** shows each download with its progress and time left. Stuck ones come first, with the reason. Tap the widget to check again, or to remove a stuck download and let the app look for another one.
@@ -26,6 +26,6 @@ A few things to know:
 - DashHub reads the queue every 30 seconds and the other lists every 10 minutes, or as soon as something is added.
 - Radarr counts films that aren't out yet as missing. They come last in the list, marked **Not out yet**.
 - After you remove a stuck download, the app only searches for another one if **Redownload Failed** is on in its **Settings → Download Clients**.
-- If your server uses a certificate you made yourself, turn on **Accept a self-signed certificate** in the advanced settings.
+- If your server uses a certificate you made yourself, turn on **Accept a self-signed certificate** under **Advanced options**.
 
 DashHub only talks to your own Sonarr and Radarr, and the keys stay on this PC. Posters go through DashHub, so screens never see the address or the keys. View-only screens don't see the reasons and warnings, which can name folders.

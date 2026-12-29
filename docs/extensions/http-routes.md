@@ -23,7 +23,7 @@ The handler gets an [aiohttp](https://docs.aiohttp.org/) request and returns a r
 A `remote` field fills a dropdown from such a route. A field name in braces in the URL is replaced by that field's current value:
 
 ```python
-field("channel", "discord.channel", kind="remote", url="/p/discord/channels?guild={guild}")
+field("channel", "discord.channel_or_conversation", kind="remote", url="/p/discord/channels?kind=text&guild={guild}")
 ```
 
 For a list too long to send whole (every city of the world, every track of a catalog), put `{query}` in the URL. The editor then asks the route as the user types, instead of loading everything once and filtering it in the list:

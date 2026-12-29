@@ -9,7 +9,7 @@ order: 170
 Drives LED strips and panels that run [WLED](https://kno.wled.ge), over your local network and without an account.
 
 1. Set up the light with the WLED app first, so it's on the same network as the PC.
-2. In **Editor → Extensions → WLED**, turn the extension on. Your lights show up under **Detected lights** after a few seconds.
+2. In **Editor → Extensions**, open **Lights** and turn on **WLED** inside it. Your lights show up under **Detected lights** after a few seconds.
 3. If one is missing, enter its IP address under **Light addresses**. WLED shows it on its own page, under **Info**. A name like `wled-desk.local` works too.
 4. Add a widget:
     - **WLED strip** shows one light with its real colors. Slide a finger along the strip to change the brightness, and tap a preset to play it. Tap the name of the light to open the colors, the effects, the palettes, the speed and intensity, the night light, sync and the segments. A light with a single segment doesn't show that last part.

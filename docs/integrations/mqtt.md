@@ -10,13 +10,13 @@ Shows and controls anything that talks to your own MQTT broker (such as the Mosq
 
 1. Turn on **MQTT** in **Editor → Extensions** and enter the **Broker address**, like `192.168.1.10`. Add the user name and password if your broker asks for them.
 2. For an encrypted broker, turn on **Encrypted connection (TLS)**. If its certificate is one you made yourself, also turn on **Accept a self-signed certificate**, for a broker on your home network only.
-3. Save. The extension's page says **Connected** and how many devices it found.
+3. After a few seconds, the extension's page says **Connected** and how many devices it found.
 
 **Devices that announce themselves** show up on their own: sensors, switches, lights with their brightness, buttons, numbers, lists and blinds. In Zigbee2MQTT, turn on the **Home Assistant** integration in its settings for this, even without Home Assistant. Add the **MQTT device list** widget for all of them, or one room or device, and **MQTT device** for a single key. A tap switches it, and a long press opens its controls. Light colors aren't supported, and neither are lights announced with their own templates. DashHub follows up to 2,000 of these entities, and the extension's page says when there are more.
 
 **Anything else** you can follow by its topic. Add the **MQTT value** widget and pick the topic in **What to show**. The list holds the topics your broker has kept or that arrive while you look, and you can also type one. If the message is JSON, **Value in the JSON** picks one part of it.
 
-**Named values** are for conditions and automations. In the extension's settings, pick a topic under **Value 1**, give it a name and, if you like, a unit. The next one appears once the first is filled in, up to 16. `+` in a topic stands for one level and `#` for everything after it: the value is then the last message that matched.
+**Named values** are for conditions and automations. In the extension's settings, pick a topic under **Value 1: topic**, give it a name and, if you like, a unit. The next one appears once the first is filled in, up to 16. `+` in a topic stands for one level and `#` for everything after it: the value is then the last message that matched.
 
 Actions for buttons, sliders and automations:
 

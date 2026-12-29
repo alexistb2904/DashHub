@@ -12,7 +12,7 @@ order: 30
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `start()`     | When DashHub starts, or when the user turns the plugin on. Set up your state and connections here, not in `__init__`. |
 | `poll()`      | Every `interval` seconds, while at least one screen is connected (always, with `always = True`).                      |
-| `configure()` | After the user saves the plugin's settings. `self.config` already holds the new values.                               |
+| `configure()` | After the user changes the plugin's settings, which save by themselves. `self.config` already holds the new values.   |
 | `stop()`      | When DashHub stops, or when the user turns the plugin off. Close connections, cancel tasks.                           |
 | `status()`    | When the editor lists the plugin. Return a short sentence, or `None` when all is well.                                |
 

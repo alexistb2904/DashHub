@@ -36,25 +36,25 @@ The screen is on **Display only**. On the PC, open **Settings → Devices** and 
 
 ## The Nest Hub or Cast screen
 
-**Settings → Devices** shows where the cast is stuck.
+In **Settings → Devices**, click the screen under **Your screens**. **Cast status**, in the window that opens, shows where the cast is stuck.
 
 | What happens | What to do |
 | --- | --- |
-| Another app is playing | Stop Spotify, YouTube or the other cast. DashHub also comes back by itself when it's done |
+| Another app is playing | Stop Spotify, YouTube or the other cast. With **Don't interrupt what's playing** on (in **More options**), DashHub waits and comes back by itself when it's done. With it off, DashHub takes the screen back |
 | The device does not answer | Check that it is on and on the same network. A router can change its address: the Google Home app shows the current one under **Device information** |
 | The device answers but refuses the page | Check that nothing else plays on it and that it has internet access, which it needs to open the page. Then unplug it for ten seconds |
 | The page shows but is not connected | The screen can't reach the PC. Follow [The page does not open](#the-page-does-not-open), from step 3 |
 
-Then open the screen's settings in **Settings → Devices** and click the button next to the line that failed, such as **Show DashHub** or **Check again**.
+Then, in the same window, click the button next to the line that failed: **Check again**, **Show DashHub**, **Connect it** or **Reload the page**.
 
-When something is wrong, DashHub also shows a QR code of the page address, to open the page in a browser instead. The code holds only the address: the device still has to be allowed in **Settings → Devices**, and DashHub never opens access by itself.
+Under **Open it in a browser instead**, the window also has a QR code of the page address. The code holds only the address: the device still has to be allowed in **Settings → Devices**, and DashHub never opens access by itself.
 
 ## The Android app
 
-- **The app says the PC can no longer manage it:** the pairing is lost. Tap **Scan the code** and scan a new code from **Settings → Companion apps**.
-- **The app doesn't find the PC after its address changed:** your network blocks the announcements DashHub uses (mDNS). Pair again, or update the saved address.
+- **The app says the PC can no longer manage it:** the pairing is lost. Tap **Scan the code** and scan a new code from **Settings → Companion Apps**.
+- **The app doesn't find the PC after its address changed:** your network blocks the announcements DashHub uses (mDNS). Pair again, or change the saved address in the app: **Settings → Connection → Enter a link or address**.
 - **The app asks for an update of Android System WebView:** update it from the Play Store.
 
 ## The browser is too old
 
-An older browser shows a message saying so after a few seconds. Update it, or see the [minimum versions](../getting-started/platforms.md#minimum-versions).
+An older browser shows a message saying so after about eight seconds. Update it, or see the [minimum versions](../getting-started/platforms.md#minimum-versions).

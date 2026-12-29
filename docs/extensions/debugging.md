@@ -25,7 +25,7 @@ if sys.platform != "win32":
     raise ImportError("Windows only")
 ```
 
-For a plugin that works everywhere with a different backend per system, pick the backend in `start()`. `plugins/media/` (GSMTC on Windows, MPRIS on Linux) is an example.
+For a plugin that works everywhere with a different backend per system, pick the backend from `sys.platform` the first time you need it. `make_backend` in `plugins/media/plugin.py` is an example (GSMTC on Windows, MPRIS on Linux, a backend of its own on macOS).
 
 ## Good practices
 
@@ -34,4 +34,4 @@ For a plugin that works everywhere with a different backend per system, pick the
 - Keep secrets in `secret` fields, never in the code.
 - Have `status()` say what to do, not only what's wrong: "Enter a city to turn on the weather", not "No city".
 - Don't name a method `settings`, `presets` or `widgets`: those names are the plugin's attributes.
-- Send data off the PC only when the feature needs it, and say so in the setting's help text, as the weather plugin does for the city name.
+- Send data off the PC only when the feature needs it, and say so in the setting's help text, as the Markets extension does for the stocks it asks Twelve Data about.

@@ -20,7 +20,7 @@ An exported profile is a JSON file:
 ```
 
 - `automations` and `sequences` hold what is attached to the profile (`profile.automations` and `profile.sequences` list their ids), plus the sequences the pages and automations call, followed through calls inside them. **Export every page** takes them all.
-- `requires` lists the extensions its actions use.
+- `requires` lists the extensions its widgets, sliders, actions and automation conditions use, and the ones its Custom HTML widgets declare. Built-in ones are left out.
 
 The export is strict and doesn't rely on a list of names:
 
@@ -39,4 +39,6 @@ Anything dropped is listed in the item's `todo` array, for example `"todo": ["ur
 - every action of the extensions in `SENSITIVE_PLUGINS` (same file: `homeassistant`, `googlehome` and `mqtt`), since a lock or an alarm can hide behind them
 - actions from extensions this PC doesn't have
 
-Imported API requests arrive with `"enabled": false, "review": true`, and so do automations. With `?automations=1`, `POST /api/admin/import` turns on the automations that only show messages, change page or profile, set variables, play a sound, or act on timers, the brightness, the volume and the music. Any other action holds the automation until it is approved, even inside a sequence or an automation it starts. Turning one on in the editor clears `review`. An action or API request that has a `todo` list is always marked for review, and the editor asks for the missing values before it can be turned on.
+A widget that holds one of these actions or controls is marked `"review": true` too. A file can hold at most 30 pages, 400 widgets, 100 automations and 50 API requests.
+
+Imported API requests arrive with `"enabled": false, "review": true`, and so do automations. With `?automations=1`, `POST /api/admin/import` turns on the automations that only show messages, change page or profile, set variables, play a sound, set a timer, the brightness or the volume, or play, pause and skip the music. Any other action holds the automation until it is approved, even inside a sequence or an automation it starts. So do a sound from a web address and a `flow.stop_automation` that names no automation. One that the file has with `"enabled": false` stays off. Turning one on in the editor clears `review`. An action or API request that has a `todo` list is always marked for review, and the editor asks for the missing values before it can be turned on.

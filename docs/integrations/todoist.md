@@ -9,7 +9,7 @@ order: 430
 Your Todoist tasks on your screens. Tick them off with a tap, add new ones in plain words, and see what comes next.
 
 1. Open Todoist in a browser or on your computer. Click your picture, then **Settings → Integrations → Developer**, and click **Copy API token**. The phone app doesn't show the token.
-2. In DashHub, under **Editor → Extensions → Todoist**, turn it on, paste the token and save.
+2. In DashHub, under **Editor → Extensions → Todoist**, turn it on and paste the token in **API token**.
 3. Add the **Todoist tasks** widget to a page. Choose what it shows: today and overdue, the next 7 days, one project, or a filter. The projects and the filters you saved in Todoist are in the lists. You can also type a filter yourself, like `p1 & today`.
 4. For one big key, add **Next Todoist task**. For a number, add the value tiles: today, overdue, done today.
 

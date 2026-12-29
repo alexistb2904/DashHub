@@ -32,7 +32,7 @@ DashHub checks GitLab every 2 minutes, every 30 seconds while a pipeline runs, a
 **If something is missing**
 
 - GitLab tokens expire, after a year at most by default. The extension warns you two weeks before.
-- "The certificate of this server isn't trusted": if it's your own server, turn on **Accept a self-signed certificate** under Advanced.
+- "The certificate of this server isn't trusted": if it's your own server, turn on **Accept a self-signed certificate** under **Advanced options**.
 - An address in plain `http` only works on your own network.
 - GitLab 17.6 or newer is best. Before that, reviews you have already done stay in the list. Before GitLab 16, the extension may not work.
 

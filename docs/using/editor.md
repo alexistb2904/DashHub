@@ -18,8 +18,9 @@ Widgets go anywhere on a free grid in half-button steps, from 0.5 Ã— 2 up to 4 Ã
 
 ## Ready-made pages and profiles
 
-The **Catalogue** has more than a hundred ready-made pages, and profiles that group them. Open it with **Add pages from the catalogue** in the editor, or with **New profile from the catalogue** in **Profiles**.
+The **Catalogue** has more than a hundred ready-made pages, and profiles that group them. Open it with **+** after the page tabs, then **Add pages from the catalogue**, or with **New profile from the catalogue** in **Profiles**.
 
+- **For you** comes first when some profiles match the apps on your PC.
 - **Activities** has profiles for gaming, Discord, streaming, sim racing, office work, calls, music, the smart home and more. Some open by themselves: Gamer while a game runs, Calls and presentations during a call, Bedside and desk clock from 9 PM to 7 AM.
 - **Programs** has a profile for Photoshop, Premiere Pro, After Effects, Illustrator, DaVinci Resolve, Blender, Figma, Audacity, VS Code, IntelliJ IDEA, Excel, PowerPoint, web browsers, Minecraft, BeamNG.drive and rally games, with the shortcuts of each program on big keys. It opens when the program comes to the front. If you changed a shortcut in the program, edit its key.
 

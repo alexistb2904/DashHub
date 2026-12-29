@@ -49,7 +49,7 @@ Optional fields, for every trigger:
 - `held`: they repeat while the keys or the button stay down. The round in progress always finishes, so a quick press runs the actions once.
 - `until`: they repeat until the conditions are true, or until the trigger fires again. The conditions are checked after each round.
 
-`pause` is the time between two rounds in seconds, 0.05 at least. A loop also ends when an action fails, when you change or turn off the automation, and with the Stop button in the editor.
+`pause` is the time between two rounds in seconds, from 0.05 to 3600. A loop also ends when an action fails, when you change or turn off the automation, and with the Stop button in the editor.
 
 ## Values of a run
 
@@ -66,7 +66,7 @@ Inside an automation, conditions and texts can read these. The sequences it call
 
 The PC's own values are in [Processor, memory, disk and battery readings](../integrations/computer.md#processor-memory-disk-and-battery-readings).
 
-An automation that is still running is never started a second time. Triggers are checked once a second, so a `change` that flips back within that second is missed. `keys` and `click` are not polled: they run as soon as the press arrives.
+An automation that is still running is never started a second time. Triggers are checked every half second by default (the speed is in **Settings → Performance**), so a `change` that flips back between two checks is missed. `keys` and `click` are not polled: they run as soon as the press arrives.
 
 ## Keyboard and mouse triggers
 
@@ -85,7 +85,7 @@ With `keys` and `click`, DashHub works as a macro tool: three clicks on the whee
 - Windows reports five mouse buttons. A mouse with more (DPI or thumb buttons) handles the others itself or through its own software: give them a key there, F13 to F24 are free on most keyboards, and use a `keys` trigger.
 - DashHub compares each press with the ones your automations wait for and keeps nothing else. No key is stored or sent anywhere, except during a recording you start yourself (see [Keys and clicks](deck-format.md#keys-and-clicks)).
 
-The listener only runs while an enabled automation has one of these triggers, and the mouse is only listened to while one of them is a `click`.
+The listener only runs while an enabled automation has one of these triggers or an extension has a shortcut of its own, and the mouse is only listened to while one of them is a `click`.
 
 | System  | How it listens                                              | Cost                                                                                                                        |
 | ------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -95,7 +95,7 @@ The listener only runs while an enabled automation has one of these triggers, an
 
 `python apps/server/benchmarks/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [DashHub on Linux](../getting-started/linux.md#optional-keyboard-and-mouse-triggers). macOS needs Accessibility, see [DashHub on macOS](../getting-started/macos.md#permissions). When DashHub cannot listen, the automation shows it as a failed run.
 
-`POST /api/admin/automation/<id>/run` runs an automation right away (the editor's Run button). It skips `only` and `cooldown`. `GET /api/admin/automations/activity` returns the last 60 runs since startup (`id`, `name`, `at`, `ms`, `source` as `trigger` or `manual`, `errors`) and the ids of the ones running now.
+`POST /api/admin/automation/<id>/run` runs an automation right away (the editor's Run button). It skips `cooldown` and the conditions of `only`, except the Vision ones. `GET /api/admin/automations/activity` returns the last 60 runs since startup (`id`, `name`, `at`, `ms`, `source` as `trigger` or `manual`, `errors`) and the ids of the ones running now.
 
 `flow.notify` shows a banner on the hub. Its `title` and `body` accept values in braces, like `{system.cpu}`.
 

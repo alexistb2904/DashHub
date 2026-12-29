@@ -8,17 +8,17 @@ order: 470
 
 Turns a phone or tablet into a racing dash: gear, revs, shift lights, the gap to your best lap, tyres, fuel, flags, a track map and the cars around you. DashHub finds the running game by itself.
 
-1. Turn on **Sim racing** in **Editor → Extensions**.
-2. Under **Games on this PC**, press the button next to your game. DashHub finds Assetto Corsa, Competizione, F1 23 to F1 25, DiRT Rally 2.0 and BeamNG.drive by itself and sets them up. For the other games, follow [the list of games](sim-racing-games.md), or tap an empty dash to read the same steps on the screen.
+1. Open **Sim racing** in **Editor → Extensions**. It's on from the start.
+2. Under **Games on this PC**, press the button next to your game. On Windows, DashHub finds Assetto Corsa, Competizione, F1 23 to F1 25, DiRT Rally 2.0 and BeamNG.drive by itself, and the button sets them up. For the other games, follow [the list of games](sim-racing-games.md), or tap an empty dash to read the same steps on the screen.
 3. Add the **Racing dash** widget. For a phone on a wheel stand, give it a page of its own and make it fill the page. It works upright and on its side.
 4. No game at hand? Set **Demo drive** to a GT race, a formula race or a rally stage, and place your widgets while it runs. A real game takes over as soon as it starts.
 
 ## Widgets
 
-- **Racing dash:** four designs. **Digital** and **Race car** have up to nine values to pick, **Analog** has a rev counter and a speedometer, and **Rev arc** fits a small tile. The rev counter takes its range from the car, the speedometer starts at 320 km/h or 200 mph and grows for a faster car, and the shift lights follow its own shift point when the game gives it. A change to the traction control, the ABS, the engine map or the brake bias shows large for a moment.
+- **Racing dash:** four designs. **Digital** and **Race car** have up to nine values to pick. **Analog** has a rev counter, a speedometer and up to four values. **Rev arc** fits a small tile, with up to two values. The rev counter takes its range from the car, the speedometer starts at 320 km/h or 200 mph and grows for a faster car, and the shift lights follow its own shift point when the game gives it. A change to the traction control, the ABS, the engine map or the brake bias shows large for a moment.
 - **Track map:** the **Full track**, a close view that can **Follow my car**, a **Ring**, a **Line** and a bare **Outline**. Colour the track by sector times, by your speed or by the time you win and lose. A rally stage shows as your way to the finish.
 - **Opponents:** the cars around you on track with their gap in seconds, or the race order.
-- **Radar:** the cars beside you.
+- **Radar:** the cars close to you, up to the **Distance** you choose.
 - **Flags and pit limiter:** fills its tile with the colour of the flag.
 - **Tyres**, **Fuel and battery**, **Timing and sectors**, **Lap times** and **Stints**.
 
@@ -34,11 +34,11 @@ Turns a phone or tablet into a racing dash: gear, revs, shift lights, the gap to
 
 **Updates** sets how often the needles, the speed and the rev lights move: 10, 20, 30 or 60 times a second. 20 is the default and moves smoothly, because the screen fills in between two updates. 60 is quicker to react and uses more battery. Tyres, fuel and times keep their own slower pace, and a screen only receives what its page shows.
 
-DashHub listens to the game only while a screen shows one of these widgets, or while an automation or another part of your setup uses its values. If you filled in **Also send it to port**, it keeps listening so the other program gets everything. Nothing leaves this PC, except to your own screens.
+DashHub listens to the game only while a screen shows one of these widgets, or while an automation or another part of your setup uses its values. If you filled in **Also send it to port** (under **Advanced options**) or share a game with another program, it keeps listening so the other program gets everything. Nothing leaves this PC, except to your own screens.
 
 ## Pages that follow the car or the track
 
-Every value below works in the **Value**, **Gauge** and **Stat** widgets as `{simracing.car}`, in the rules of a button and in automations. In **Automations and APIs**, use one as the condition that opens a page or a profile. For example:
+Every value in [the list of values](sim-racing-values.md) works in the **Value**, **Gauge** and **Key figure** widgets as `{simracing.car}`, in the rules of a button and in automations. In **Automations and APIs**, use one as the condition that opens a page or a profile. For example:
 
 - `simracing.on` is true: open your racing page when a race starts.
 - `simracing.game` is `acc`: the page made for Competizione.
