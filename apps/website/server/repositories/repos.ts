@@ -1,6 +1,6 @@
-import { type Repo, SHA, archiveUrl, bounded } from "./archive";
-import { VERSION } from "../extensions/compat";
-import { env } from "../env";
+import { type Repo, SHA, archiveUrl, bounded } from "./archive.ts";
+import { VERSION } from "../extensions/compat.ts";
+import { env } from "../env.ts";
 import { t } from "../../app/i18n.ts";
 
 export { type Repo, archiveUrl, bounded };

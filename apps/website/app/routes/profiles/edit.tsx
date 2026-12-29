@@ -5,12 +5,13 @@ import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
 import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";
-import { freeSlug } from "../../../server/listing";
-import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";
-import { imageAllowed, rawImage } from "../../../server/markdown";
+import { freeSlug, readListing } from "../../../server/listing";
+import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { readPack } from "../../../server/profiles/packs";
 import { DependencyField } from "../../components/forms/DependencyField";
 import { Icon } from "../../components/ui/Icon";
+import { DeleteListing } from "../../components/forms/DeleteListing";
+import { FieldError, fieldProps } from "../../components/forms/Field";
 import { ImageField } from "../../components/forms/ImageField";
 import { useRequired } from "../../components/forms/required";
 import type { Route } from "./+types/edit";
@@ -46,29 +47,15 @@ export async function action({ params, request }: Route.ActionArgs) {
 		return redirect("/account");
 	}
 
-	const errors: Errors = {};
-	const title = s("title");
-	const summary = s("summary").replace(/\s+/g, " ");
+	const listing = readListing(s, 8, t("store.up_to_8_pictures"));
+	const { title, summary, tags } = listing;
+	let { images } = listing;
+	const errors: Errors = listing.errors;
 	const description = s("description");
-	const tags = [
-		...new Set(
-			s("tags")
-				.toLowerCase()
-				.split(",")
-				.map((t) => t.trim())
-				.filter(Boolean)
-		),
-	];
-	let images = [...new Set(s("images").split(/\s+/).filter(Boolean).map(rawImage))];
 	const repoUrl = s("repo");
 
-	if (title.length < 2 || title.length > 60) errors.title = t("store.a_title_is_2_to_60");
-	if (summary.length < 10 || summary.length > 200) errors.summary = t("store.write_one_sentence_of_10_to");
 	if (description.length > 20_000) errors.description = t("store.the_description_is_limited_to_20");
 	if (!images.length) errors.images = t("store.add_at_least_one_picture_of");
-	else if (images.length > 8) errors.images = t("store.up_to_8_pictures");
-	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = t("store.each_picture_must_be_an_https");
-	if (tags.length > 8 || tags.some((t) => t.length > 24)) errors.tags = t("store.up_to_8_tags_of_24");
 	const dependencies = await readDependencies(s("dependencies"));
 	if (typeof dependencies === "string") errors.dependencies = dependencies;
 	if (!repoUrl) errors.repo = t("store.paste_the_link_of_the_repository");
@@ -131,13 +118,6 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 	const e: Errors = a?.errors ?? {};
 	const busy = useNavigation().state === "submitting";
 	const { missing, onSubmit } = useRequired();
-	const field = (name: keyof Errors) => ({ name, "aria-invalid": !!e[name], "aria-describedby": e[name] ? `${name}-error` : `${name}-hint` });
-	const Err = ({ name }: { name: keyof Errors }) =>
-		e[name] ? (
-			<span id={`${name}-error`} className="error-text" role="alert">
-				{e[name]}
-			</span>
-		) : null;
 
 	return (
 		<main id="main" className="page">
@@ -153,33 +133,33 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 							<span>{t("store.title")}</span>
 							<input
 								type="text"
-								{...field("title")}
+								{...fieldProps(e, "title")}
 								required
 								maxLength={60}
 								defaultValue={pack?.title}
 								placeholder={t("store.streaming_setup_with_obs_and_spotify")}
 							/>
 							<small id="title-hint">{t("store.what_people_see_in_the_list")}</small>
-							<Err name="title" />
+							<FieldError errors={e} name="title" />
 						</label>
 						<label className="field">
 							<span>{t("store.one_line_summary")}</span>
 							<input
 								type="text"
-								{...field("summary")}
+								{...fieldProps(e, "summary")}
 								required
 								maxLength={200}
 								defaultValue={pack?.summary}
 								placeholder={t("store.scenes_mic_mute_alerts_and_music")}
 							/>
 							<small id="summary-hint">{t("store.say_what_its_for_in_one")}</small>
-							<Err name="summary" />
+							<FieldError errors={e} name="summary" />
 						</label>
 						<label className="field">
 							<span>{t("store.tags")}</span>
-							<input type="text" {...field("tags")} defaultValue={pack?.tags.join(", ")} placeholder={t("store.streaming_obs_music")} />
+							<input type="text" {...fieldProps(e, "tags")} defaultValue={pack?.tags.join(", ")} placeholder={t("store.streaming_obs_music")} />
 							<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>
-							<Err name="tags" />
+							<FieldError errors={e} name="tags" />
 						</label>
 					</fieldset>
 
@@ -189,7 +169,7 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 							<span>{t("store.repository")}</span>
 							<input
 								type="url"
-								{...field("repo")}
+								{...fieldProps(e, "repo")}
 								required
 								defaultValue={pack?.repoUrl}
 								placeholder={"https://github.com/you/my-dashhub-profiles"}
@@ -201,7 +181,7 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 									pack ? ` ${t(pack.files === 1 ? "store.one_profile_found" : "store.n_profiles_found", pack.files)}` : ""
 								)}
 							</small>
-							<Err name="repo" />
+							<FieldError errors={e} name="repo" />
 						</label>
 					</fieldset>
 
@@ -218,7 +198,7 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 								invalid={!!e.images}
 							/>
 							<small id="images-hint">{t("store.at_least_one_a_screenshot_of")}</small>
-							<Err name="images" />
+							<FieldError errors={e} name="images" />
 						</div>
 					</fieldset>
 
@@ -232,7 +212,7 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 								invalid={!!e.dependencies}
 							/>
 							<small id="dependencies-hint">{t("store.optional_extensions_and_apps_the_profiles")}</small>
-							<Err name="dependencies" />
+							<FieldError errors={e} name="dependencies" />
 						</div>
 					</fieldset>
 
@@ -240,9 +220,9 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 						<legend>{t("store.description")}</legend>
 						<label className="field">
 							<span>{t("store.full_description")}</span>
-							<textarea {...field("description")} rows={10} maxLength={20000} defaultValue={pack?.description} placeholder={t("store.whats_in_it_a_page_for")} />
+							<textarea {...fieldProps(e, "description")} rows={10} maxLength={20000} defaultValue={pack?.description} placeholder={t("store.whats_in_it_a_page_for")} />
 							<small id="description-hint">{t("store.markdown_pictures_must_come_from_github")}</small>
-							<Err name="description" />
+							<FieldError errors={e} name="description" />
 						</label>
 					</fieldset>
 
@@ -277,27 +257,7 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 				</aside>
 			</div>
 
-			{pack && (
-				<section className="danger-zone" style={{ marginTop: 48, maxWidth: 720 }} aria-labelledby="delete-title">
-					<h2 id="delete-title">{t("store.delete_this_listing")}</h2>
-					<p>{t("store.this_removes_the_listing_and_its_2")}</p>
-					<Form method="post">
-						<label className="sr" htmlFor="confirm">
-							{t("store.type_the_listing_name_to_confirm")}
-						</label>
-						<input id="confirm" type="text" name="confirm" placeholder={t("store.type_to_confirm_2", pack.slug)} autoComplete="off" aria-invalid={!!a?.remove} />
-						<button className="btn danger" name="intent" value="delete">
-							<Icon name="trash" size={18} />
-							{t("store.delete")}
-						</button>
-					</Form>
-					{a?.remove && (
-						<p className="error-text" role="alert">
-							{a.remove}
-						</p>
-					)}
-				</section>
-			)}
+			{pack && <DeleteListing title={t("store.delete_this_listing")} text={t("store.this_removes_the_listing_and_its_2")} label={t("store.type_the_listing_name_to_confirm")} slug={pack.slug} error={a?.remove} />}
 		</main>
 	);
 }

@@ -1,6 +1,44 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { freeSlug } from "../server/listing.ts";
+import { useLocaleFrom } from "../app/i18n.ts";
+import english from "../app/locales/en/store.json" with { type: "json" };
+
+process.env.DATABASE_URL ??= "postgres://localhost/unused";
+const { freeSlug, readListing } = await import("../server/listing.ts");
+
+useLocaleFrom(() => ({ lang: "en", strings: english }));
+
+const picture = (n: number) => `https://i.imgur.com/${n}.png`;
+const ok = { title: "ab", summary: "1234567890", tags: "", images: "" };
+const read = (fields: Partial<typeof ok>, max = 2) => readListing((name) => ({ ...ok, ...fields })[name as keyof typeof ok], max, "too many");
+
+test("the shared fields of a listing are cleaned", () => {
+	assert.deepEqual(read({ summary: "one  line\nof text", tags: "OBS, obs ,Music,,", images: `${picture(1)} ${picture(1)}\nhttps://github.com/you/repo/blob/main/a.png` }), {
+		title: "ab",
+		summary: "one line of text",
+		tags: ["obs", "music"],
+		images: [picture(1), "https://github.com/you/repo/raw/main/a.png"],
+		errors: {},
+	});
+});
+
+test("each shared field of a listing has its limits", () => {
+	const wrong = (fields: Partial<typeof ok>) => Object.keys(read(fields).errors);
+	const tags = (n: number) => Array.from({ length: n }, (_, i) => `t${i}`).join();
+	assert.deepEqual(wrong({ title: "a" }), ["title"]);
+	assert.deepEqual(wrong({ title: "a".repeat(60) }), []);
+	assert.deepEqual(wrong({ title: "a".repeat(61) }), ["title"]);
+	assert.deepEqual(wrong({ summary: "123456789" }), ["summary"]);
+	assert.deepEqual(wrong({ summary: "a".repeat(200) }), []);
+	assert.deepEqual(wrong({ summary: "a".repeat(201) }), ["summary"]);
+	assert.deepEqual(wrong({ tags: tags(8) }), []);
+	assert.deepEqual(wrong({ tags: tags(9) }), ["tags"]);
+	assert.deepEqual(wrong({ tags: "a".repeat(24) }), []);
+	assert.deepEqual(wrong({ tags: "a".repeat(25) }), ["tags"]);
+	assert.deepEqual(wrong({ images: `${picture(1)} ${picture(2)}` }), []);
+	assert.equal(read({ images: `${picture(1)} ${picture(2)} ${picture(3)}` }).errors.images, "too many");
+	assert.deepEqual(wrong({ images: "https://elsewhere.example/a.png" }), ["images"]);
+});
 
 test("the address of a listing comes from its title, numbered when it is taken", async () => {
 	const free = (title: string, ...taken: string[]) => freeSlug(title, "theme", async (slug) => taken.includes(slug));
