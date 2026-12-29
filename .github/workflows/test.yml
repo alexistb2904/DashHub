@@ -1,5 +1,5 @@
-# Runs the same server, extension and Chromium tests natively on Windows, Linux and both Mac architectures.
-# with every built-in extension on (apps/ui/tests/browser/test_ui.py). Runs on every push to main and on pull requests.
+# Runs the server and extension tests natively on Windows, Linux and both Mac architectures, and the interface in Chromium
+# with every built-in extension on. Runs on every push to main and on pull requests.
 # release.yml calls it first, so a version tag never builds installers from code that fails here.
 name: test
 
@@ -100,12 +100,15 @@ jobs:
             - name: All server and extension regression tests
               run: python tools/checks/test_all.py
 
+            - name: Interface unit tests
+              run: node --test "apps/ui/tests/unit/*.test.mjs"
             - name: Hub and editor in a browser
-              # PowerShell would only report the last command of the list.
-              shell: bash
-              run: |
-                  node --test "apps/ui/tests/unit/*.test.mjs"
-                  python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_widget_setup.py
+              # The Intel Mac runs it in WebKit, in test-macos.yml.
+              if: matrix.os != 'macos-15-intel'
+              run: python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py apps/ui/tests/browser/test_widget_setup.py
+            - name: Layouts, players, tutorials and desktop widgets, the same on every system (Linux)
+              if: runner.os == 'Linux'
+              run: python tools/checks/test_all.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_desktop.py
 
             - uses: dtolnay/rust-toolchain@stable
               if: runner.os != 'macOS'
