@@ -57,6 +57,9 @@ jobs:
                   path: ${{ runner.temp }}/pip
                   key: ${{ steps.pip.outputs.key }}
 
+            - name: Documentation links
+              run: python tools/checks/test_docs.py
+
             - uses: pnpm/action-setup@v5
               with:
                   version: 10
