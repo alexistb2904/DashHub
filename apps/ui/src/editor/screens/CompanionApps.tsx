@@ -4,7 +4,7 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { deviceLabel, saveSettings } from "../../core/server";
 import { api, hosting } from "../../core/store";
-import { UsbGuide, WirelessDebug } from "./AndroidCompanion";
+import { UsbGuide, WirelessDebug } from "./AdbGuide";
 import { DeviceDialog, ENDPOINT, endpointFor, label, nameOf, percent, type Device } from "./CompanionDialog";
 import { DirectConnection } from "./DirectConnection";
 import { ReportProblem } from "../help/ReportProblem";
