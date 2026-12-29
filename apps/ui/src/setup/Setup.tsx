@@ -16,7 +16,6 @@ import { linked, QuickSettings } from "../editor/extensions/Extensions";
 import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../editor/model";
 import { attachAutomations, usable } from "../editor/automations/packAutomations";
 import { NavField, putNav } from "../editor/themes/NavField";
-import { EditorAccent, ScreenAccent } from "../editor/settings/Settings";
 import { PageStage } from "../editor/profiles/PagePreview";
 import { AiProfile } from "../editor/profiles/Profiles";
 import { QuickLook, ThemeEditor } from "../editor/themes/ThemeEditor";
@@ -24,11 +23,12 @@ import { AiLook, LookThumb } from "../editor/themes/Themes";
 import { applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, savedLooks, unasked } from "../editor/themes/themeState";
 import { DiscordGuide, Link } from "../editor/extensions/DiscordGuide";
 import { type Grid } from "../editor/StreamDeck";
-import { ACCENTS, Modal, Switch, ThemeField, Toast } from "../editor/ui";
+import { ACCENTS, Modal, Switch, Toast } from "../editor/ui";
 import { ember } from "../widgets/core";
 import { Autostart, Connect, DeviceStep } from "./ScreenSteps";
 import { LinuxStep, MacStep, type LinuxDeps, type MacPermissions } from "./SystemSteps";
 import { Choice, PLACES, save, type Ctx, type Mode, type Place, type Ready } from "./parts";
+import { EditorAccent, ScreenAccent, ThemeField } from "../editor/settings/Appearance";
 
 // The setup is where a theme gets chosen: trying one never opens a question here.
 Object.assign(unasked, { css: "mine", nav: "theirs" });

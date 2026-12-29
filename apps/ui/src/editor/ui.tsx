@@ -2,11 +2,9 @@ import type { ComponentChildren } from "preact";
 import { createPortal } from "preact/compat";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ANCHORS, POPOVERS } from "../core/engine";
-import { clockTime, t } from "../core/i18n";
+import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { hush, practicing, toast, toastActions } from "../core/store";
-import type { Theme } from "../core/theme";
-import { TimeSelect } from "./fields/time";
 
 export function Toast() {
 	const said = toast.value;
@@ -657,65 +655,6 @@ export function AccentPicker({ value, onChange, autos = [] }: { value: string; o
 			))}
 			<ColorPop value={custom ? value : ""} active={custom} label={t("editor.other_accent_color")} onChange={(c) => c && onChange(c)} />
 		</span>
-	);
-}
-
-const MODES = ["dark", "light", "auto"] as const;
-
-export function ThemeField({ theme, set }: { theme: Theme; set: (next: Theme) => void }) {
-	const shown = !theme.mode ? "dark" : theme.mode === "light" ? "light" : "auto";
-	const pick = (m: (typeof MODES)[number]) => {
-		const { mode: _, ...rest } = theme;
-		set(m === "dark" ? rest : { ...rest, mode: m === "auto" ? "hours" : m });
-	};
-	return (
-		<>
-			<div class="modes" role="radiogroup" aria-label={t("editor.theme")}>
-				{MODES.map((m) => (
-					<button type="button" key={m} role="radio" aria-checked={shown === m} class={`mode${shown === m ? " on" : ""}`} onClick={() => pick(m)}>
-						<span class={`mode-view ${m}`} aria-hidden="true">
-							<i />
-							<i />
-							<i />
-							<i />
-							<i />
-						</span>
-						<span class="mode-name">
-							{t(`editor.theme_${m}`)}
-							{shown === m && <Icon name="check" size={16} />}
-						</span>
-					</button>
-				))}
-			</div>
-			{shown === "auto" && (
-				<>
-					<div class="segmented" role="radiogroup" aria-label={t("editor.theme_auto")}>
-						{(["hours", "sun", "system"] as const).map((by) => (
-							<button
-								type="button"
-								key={by}
-								role="radio"
-								aria-checked={theme.mode === by}
-								class={theme.mode === by ? "on" : ""}
-								onClick={() => set({ ...theme, mode: by })}>
-								<Icon name={{ hours: "timer", sun: "sun", system: "monitor" }[by]} size={16} />
-								{t(`editor.theme_by_${by}`)}
-							</button>
-						))}
-					</div>
-					{theme.mode === "hours" ? (
-						<div class="row mode-hours">
-							<label for="light-from">{t("editor.theme_light_from")}</label>
-							<TimeSelect id="light-from" label={t("editor.theme_light_from")} value={theme.from ?? "09:00"} onChange={(from) => set({ ...theme, from })} />
-							<label for="light-to">{t("editor.theme_light_to")}</label>
-							<TimeSelect id="light-to" label={t("editor.theme_light_to")} value={theme.to ?? "18:00"} onChange={(to) => set({ ...theme, to })} />
-						</div>
-					) : (
-						theme.mode === "sun" && <span class="hint">{t("editor.theme_sun_hint", { from: clockTime(theme.from ?? "09:00"), to: clockTime(theme.to ?? "18:00") })}</span>
-					)}
-				</>
-			)}
-		</>
 	);
 }
 
