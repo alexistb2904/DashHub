@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Du lot ikke DashHub bruke ChatGPT-kontoen din.",
   "core.assistant_signed_in": "Du er logget på med ChatGPT",
   "core.assistant_too_long": "AI-en brukte for mange trinn uten å bli ferdig. Be om noe mindre, eller be den fortsette.",
-  "core.assistant_unreadable": "AI-en sendte et svar DashHub ikke kunne lese. Prøv igjen, eller velg en annen modell."
+  "core.assistant_unreadable": "AI-en sendte et svar DashHub ikke kunne lese. Prøv igjen, eller velg en annen modell.",
+  "core.run_a_shortcut": "Kjør en Apple-snarvei",
+  "core.apple_shortcut": "Snarvei",
+  "core.apple_shortcut_help": "Snarveiene i Snarveier-appen på denne Mac-en. En snarvei kan for eksempel styre HomeKit-hjemmet ditt eller slå på en fokusmodus.",
+  "core.pick_a_shortcut": "Velg en snarvei.",
+  "core.shortcut_failed": "Snarveien stoppet med en feil.",
+  "core.shortcuts_not_answering": "Snarveier-appen svarte ikke."
 }

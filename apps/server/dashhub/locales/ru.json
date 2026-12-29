@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Вы не разрешили DashHub использовать ваш аккаунт ChatGPT.",
   "core.assistant_signed_in": "Вы вошли через ChatGPT",
   "core.assistant_too_long": "ИИ сделал слишком много шагов и не закончил. Попросите что-нибудь попроще или скажите ему продолжить.",
-  "core.assistant_unreadable": "DashHub не удалось прочитать ответ ИИ. Повторите попытку или выберите другую модель."
+  "core.assistant_unreadable": "DashHub не удалось прочитать ответ ИИ. Повторите попытку или выберите другую модель.",
+  "core.run_a_shortcut": "Запустить быструю команду Apple",
+  "core.apple_shortcut": "Быстрая команда",
+  "core.apple_shortcut_help": "Команды из приложения «Быстрые команды» на этом Mac. Например, команда может управлять домом HomeKit или включать фокусирование.",
+  "core.pick_a_shortcut": "Выберите быструю команду.",
+  "core.shortcut_failed": "Быстрая команда остановилась с ошибкой.",
+  "core.shortcuts_not_answering": "Приложение «Быстрые команды» не ответило."
 }

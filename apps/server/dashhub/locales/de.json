@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Du hast DashHub nicht erlaubt, dein ChatGPT-Konto zu nutzen.",
   "core.assistant_signed_in": "Du bist mit ChatGPT angemeldet",
   "core.assistant_too_long": "Die KI hat zu viele Schritte gebraucht, ohne fertig zu werden. Bitte um etwas Kleineres oder sag ihr, dass sie weitermachen soll.",
-  "core.assistant_unreadable": "Die KI hat eine Antwort gesendet, die DashHub nicht lesen konnte. Versuch es noch einmal oder wähle ein anderes Modell."
+  "core.assistant_unreadable": "Die KI hat eine Antwort gesendet, die DashHub nicht lesen konnte. Versuch es noch einmal oder wähle ein anderes Modell.",
+  "core.run_a_shortcut": "Apple-Kurzbefehl ausführen",
+  "core.apple_shortcut": "Kurzbefehl",
+  "core.apple_shortcut_help": "Die Kurzbefehle aus der App „Kurzbefehle“ auf diesem Mac. Ein Kurzbefehl kann zum Beispiel dein HomeKit-Zuhause steuern oder einen Fokus einschalten.",
+  "core.pick_a_shortcut": "Wähle einen Kurzbefehl.",
+  "core.shortcut_failed": "Der Kurzbefehl wurde mit einem Fehler beendet.",
+  "core.shortcuts_not_answering": "Die App „Kurzbefehle“ hat nicht geantwortet."
 }

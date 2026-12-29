@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "DashHub による ChatGPT アカウントの使用が許可されませんでした。",
   "core.assistant_signed_in": "ChatGPT でサインインしました",
   "core.assistant_too_long": "手順が多すぎて、AI が最後まで完了できませんでした。もっと小さな内容を頼むか、続けるよう伝えてください。",
-  "core.assistant_unreadable": "DashHub が AI の回答を読み取れませんでした。もう一度試すか、別のモデルを選んでください。"
+  "core.assistant_unreadable": "DashHub が AI の回答を読み取れませんでした。もう一度試すか、別のモデルを選んでください。",
+  "core.run_a_shortcut": "Apple のショートカットを実行",
+  "core.apple_shortcut": "ショートカット",
+  "core.apple_shortcut_help": "この Mac のショートカットアプリにあるものです。たとえば HomeKit の家を操作したり、集中モードをオンにしたりできます。",
+  "core.pick_a_shortcut": "ショートカットを選んでください。",
+  "core.shortcut_failed": "ショートカットがエラーで停止しました。",
+  "core.shortcuts_not_answering": "ショートカットアプリが応答しませんでした。"
 }

@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "DashHub'ın ChatGPT hesabını kullanmasına izin vermedin.",
   "core.assistant_signed_in": "ChatGPT ile oturum açtın",
   "core.assistant_too_long": "Yapay zekâ çok fazla adım attı ama işi bitiremedi. Daha küçük bir şey iste veya devam etmesini söyle.",
-  "core.assistant_unreadable": "Yapay zekâ, DashHub'ın okuyamadığı bir yanıt gönderdi. Tekrar dene veya başka bir model seç."
+  "core.assistant_unreadable": "Yapay zekâ, DashHub'ın okuyamadığı bir yanıt gönderdi. Tekrar dene veya başka bir model seç.",
+  "core.run_a_shortcut": "Apple kestirmesi çalıştır",
+  "core.apple_shortcut": "Kestirme",
+  "core.apple_shortcut_help": "Bu Mac'teki Kestirmeler uygulamasında bulunanlar. Bir kestirme örneğin HomeKit evini denetleyebilir veya bir Odak açabilir.",
+  "core.pick_a_shortcut": "Bir kestirme seç.",
+  "core.shortcut_failed": "Kestirme bir hatayla durdu.",
+  "core.shortcuts_not_answering": "Kestirmeler uygulaması yanıt vermedi."
 }

@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "你没有允许 DashHub 使用你的 ChatGPT 账户。",
   "core.assistant_signed_in": "已用 ChatGPT 登录",
   "core.assistant_too_long": "AI 执行了太多步骤仍未完成。请提出更小的请求，或让它继续。",
-  "core.assistant_unreadable": "DashHub 无法读取 AI 的回答。请重试或选择其他模型。"
+  "core.assistant_unreadable": "DashHub 无法读取 AI 的回答。请重试或选择其他模型。",
+  "core.run_a_shortcut": "运行 Apple 快捷指令",
+  "core.apple_shortcut": "快捷指令",
+  "core.apple_shortcut_help": "这台 Mac 的“快捷指令”App 中的快捷指令。例如，它可以控制你的 HomeKit 家庭，或打开专注模式。",
+  "core.pick_a_shortcut": "请选择一个快捷指令。",
+  "core.shortcut_failed": "快捷指令因错误而停止。",
+  "core.shortcuts_not_answering": "“快捷指令”App 没有响应。"
 }

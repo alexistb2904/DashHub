@@ -2,6 +2,7 @@
 import asyncio
 import ctypes
 import plistlib
+import re
 import shlex
 import subprocess
 import threading
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import psutil
 import objc
+from aiohttp import web
 from AppKit import NSWorkspace, NSBitmapImageRep, NSPNGFileType
 
 from ...core import i18n
@@ -289,6 +291,33 @@ def run_as_admin(cmd):
     return xdg.spawn([*args, "--", cmd], cwd=str(Path.home()))
 
 
+SHORTCUTS = "/usr/bin/shortcuts"
+SHORTCUT = re.compile(r"(.*) \(([0-9A-Fa-f-]{36})\)")
+
+
+def shortcuts():
+    try:
+        lines = _run(SHORTCUTS, "list", "--show-identifiers", timeout=20)
+    except RuntimeError:  # before macOS 13, a shortcut only has its name
+        lines = _run(SHORTCUTS, "list", timeout=20)
+    found = [(m[2], m[1]) if (m := SHORTCUT.fullmatch(line)) else (line, line) for line in lines.splitlines() if line.strip()]
+    return sorted(found, key=lambda s: s[1].casefold())
+
+
+def run_shortcut(name):
+    # `--` keeps a shortcut whose name starts with a dash from being read as an option.
+    job = subprocess.Popen([SHORTCUTS, "run", "--", name], env=xdg.clean_env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                           text=True, errors="replace", start_new_session=True)
+    try:
+        said = job.communicate(timeout=5)[1]
+    except subprocess.TimeoutExpired:
+        # A long one, or one that waits for an answer on the Mac, goes on by itself.
+        threading.Thread(target=job.communicate, daemon=True).start()
+        return
+    if job.returncode:
+        raise RuntimeError(said.strip() or i18n.t("core.shortcut_failed"))
+
+
 def audio_defaults():
     found = coreaudio.devices()
     out_id, in_id = coreaudio.default_device(False), coreaudio.default_device(True)
@@ -326,6 +355,24 @@ class MacOS(Computer):
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
                 pass
         return await self.pc_poll(out)
+
+    def routes(self):
+        return [*super().routes(), ("GET", "shortcuts", self._shortcuts)]
+
+    async def _shortcuts(self, req):
+        if req["role"] == "view":
+            raise web.HTTPForbidden()
+        try:
+            return web.json_response([{"value": value, "label": name, "icon": "bolt"} for value, name in await asyncio.to_thread(shortcuts)])
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            raise web.HTTPServiceUnavailable(text=i18n.t("core.shortcuts_not_answering")) from None
+
+    @action("shortcut", "core.run_a_shortcut", icon="bolt", keywords=["Siri", "HomeKit", "Apple Shortcuts", "Raccourcis"], fields=[
+        field("shortcut", "core.apple_shortcut", kind="remote", url="/p/windows/shortcuts", custom=True, help="core.apple_shortcut_help")])
+    async def shortcut(self, shortcut=""):
+        if not shortcut.strip():
+            raise ValueError(i18n.t("core.pick_a_shortcut"))
+        await asyncio.to_thread(run_shortcut, shortcut.strip())
 
     async def audio_defaults(self):
         return await asyncio.to_thread(audio_defaults)

@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "No has permitido que DashHub use tu cuenta de ChatGPT.",
   "core.assistant_signed_in": "Has iniciado sesión con ChatGPT",
   "core.assistant_too_long": "La IA ha dado demasiados pasos sin terminar. Pide algo más pequeño o dile que continúe.",
-  "core.assistant_unreadable": "La IA ha enviado una respuesta que DashHub no ha podido leer. Inténtalo de nuevo o elige otro modelo."
+  "core.assistant_unreadable": "La IA ha enviado una respuesta que DashHub no ha podido leer. Inténtalo de nuevo o elige otro modelo.",
+  "core.run_a_shortcut": "Ejecutar un atajo de Apple",
+  "core.apple_shortcut": "Atajo",
+  "core.apple_shortcut_help": "Los de la app Atajos de este Mac. Un atajo puede, por ejemplo, controlar tu casa HomeKit o activar un modo de concentración.",
+  "core.pick_a_shortcut": "Elige un atajo.",
+  "core.shortcut_failed": "El atajo se detuvo con un error.",
+  "core.shortcuts_not_answering": "La app Atajos no respondió."
 }

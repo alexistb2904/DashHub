@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Anda tidak mengizinkan DashHub memakai akun ChatGPT Anda.",
   "core.assistant_signed_in": "Anda sudah masuk dengan ChatGPT",
   "core.assistant_too_long": "AI menjalankan terlalu banyak langkah tanpa selesai. Minta sesuatu yang lebih kecil, atau minta AI melanjutkan.",
-  "core.assistant_unreadable": "AI mengirim jawaban yang tidak dapat dibaca DashHub. Coba lagi atau pilih model lain."
+  "core.assistant_unreadable": "AI mengirim jawaban yang tidak dapat dibaca DashHub. Coba lagi atau pilih model lain.",
+  "core.run_a_shortcut": "Jalankan pintasan Apple",
+  "core.apple_shortcut": "Pintasan",
+  "core.apple_shortcut_help": "Pintasan dari aplikasi Pintasan di Mac ini. Pintasan bisa, misalnya, mengontrol rumah HomeKit Anda atau menyalakan Fokus.",
+  "core.pick_a_shortcut": "Pilih pintasan.",
+  "core.shortcut_failed": "Pintasan berhenti karena kesalahan.",
+  "core.shortcuts_not_answering": "Aplikasi Pintasan tidak menjawab."
 }

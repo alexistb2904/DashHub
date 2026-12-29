@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Je hebt DashHub geen toestemming gegeven om je ChatGPT-account te gebruiken.",
   "core.assistant_signed_in": "Je bent ingelogd met ChatGPT",
   "core.assistant_too_long": "De AI heeft te veel stappen gezet zonder klaar te zijn. Vraag om iets kleiners of laat de AI verdergaan.",
-  "core.assistant_unreadable": "De AI stuurde een antwoord dat DashHub niet kon lezen. Probeer het opnieuw of kies een ander model."
+  "core.assistant_unreadable": "De AI stuurde een antwoord dat DashHub niet kon lezen. Probeer het opnieuw of kies een ander model.",
+  "core.run_a_shortcut": "Een Apple-opdracht uitvoeren",
+  "core.apple_shortcut": "Opdracht",
+  "core.apple_shortcut_help": "De opdrachten uit de app Opdrachten op deze Mac. Een opdracht kan bijvoorbeeld je HomeKit-woning bedienen of een focus inschakelen.",
+  "core.pick_a_shortcut": "Kies een opdracht.",
+  "core.shortcut_failed": "De opdracht is met een fout gestopt.",
+  "core.shortcuts_not_answering": "De app Opdrachten gaf geen antwoord."
 }

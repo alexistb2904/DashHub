@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Nie udzielono DashHub zgody na korzystanie z twojego konta ChatGPT.",
   "core.assistant_signed_in": "Zalogowano przez ChatGPT",
   "core.assistant_too_long": "AI wykonała zbyt wiele kroków i nie skończyła. Poproś o coś mniejszego albo każ jej kontynuować.",
-  "core.assistant_unreadable": "AI wysłała odpowiedź, której DashHub nie mógł odczytać. Spróbuj ponownie lub wybierz inny model."
+  "core.assistant_unreadable": "AI wysłała odpowiedź, której DashHub nie mógł odczytać. Spróbuj ponownie lub wybierz inny model.",
+  "core.run_a_shortcut": "Uruchom skrót Apple",
+  "core.apple_shortcut": "Skrót",
+  "core.apple_shortcut_help": "Skróty z aplikacji Skróty na tym Macu. Skrót może na przykład sterować domem HomeKit albo włączyć tryb skupienia.",
+  "core.pick_a_shortcut": "Wybierz skrót.",
+  "core.shortcut_failed": "Skrót zakończył się błędem.",
+  "core.shortcuts_not_answering": "Aplikacja Skróty nie odpowiedziała."
 }

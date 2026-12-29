@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Non hai consentito a DashHub di usare il tuo account ChatGPT.",
   "core.assistant_signed_in": "Accesso con ChatGPT riuscito",
   "core.assistant_too_long": "L'IA ha fatto troppi passaggi senza finire. Chiedi qualcosa di più piccolo o dille di continuare.",
-  "core.assistant_unreadable": "L'IA ha inviato una risposta che DashHub non è riuscito a leggere. Riprova o scegli un altro modello."
+  "core.assistant_unreadable": "L'IA ha inviato una risposta che DashHub non è riuscito a leggere. Riprova o scegli un altro modello.",
+  "core.run_a_shortcut": "Esegui un comando rapido Apple",
+  "core.apple_shortcut": "Comando rapido",
+  "core.apple_shortcut_help": "Quelli dell'app Comandi Rapidi di questo Mac. Un comando rapido può, per esempio, controllare la tua casa HomeKit o attivare una full immersion.",
+  "core.pick_a_shortcut": "Scegli un comando rapido.",
+  "core.shortcut_failed": "Il comando rapido si è interrotto con un errore.",
+  "core.shortcuts_not_answering": "L'app Comandi Rapidi non ha risposto."
 }

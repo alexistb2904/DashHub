@@ -303,6 +303,27 @@ def test_system_apis():
     asyncio.run(sounds())
 
 
+def test_apple_apps():
+    from EventKit import EKEventStore
+
+    from dashhub.platform.macos import eventkit
+
+    assert isinstance(eventkit.allowed(eventkit.EVENTS), bool) and isinstance(eventkit.allowed(eventkit.REMINDERS), bool)
+    for name in ("requestAccessToEntityType_completion_", "calendarsForEntityType_", "fetchRemindersMatchingPredicate_completion_", "saveReminder_commit_error_",
+                 "predicateForEventsWithStartDate_endDate_calendars_", "predicateForIncompleteRemindersWithDueDateStarting_ending_calendars_"):
+        assert hasattr(EKEventStore, name), name
+    ident = "8A2B3C4D-0000-4000-8000-1234567890AB"
+    with mock.patch.object(macos, "_run", return_value=f"Movie (night) ({ident})\nold one"):
+        assert macos.shortcuts() == [(ident, "Movie (night)"), ("old one", "old one")]
+    with tempfile.TemporaryDirectory() as temp:
+        fake = Path(temp) / "shortcuts"
+        fake.write_text('#!/bin/sh\n[ "$3" = good ] || { echo "no such shortcut" >&2; exit 1; }\n')
+        fake.chmod(0o755)
+        with mock.patch.object(macos, "SHORTCUTS", str(fake)):
+            macos.run_shortcut("good")
+            raises(RuntimeError, macos.run_shortcut, "bad")
+
+
 test_input()
 test_permissions()
 test_system_apis()
@@ -311,4 +332,5 @@ test_apps()
 test_audio()
 test_clipboard()
 test_media()
+test_apple_apps()
 print("macOS native tests: ok")

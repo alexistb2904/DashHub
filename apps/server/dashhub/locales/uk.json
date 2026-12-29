@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Ви не дозволили DashHub використовувати ваш обліковий запис ChatGPT.",
   "core.assistant_signed_in": "Ви ввійшли через ChatGPT",
   "core.assistant_too_long": "ШІ зробив забагато кроків і не закінчив. Попросіть щось простіше або скажіть йому продовжити.",
-  "core.assistant_unreadable": "DashHub не вдалося прочитати відповідь ШІ. Спробуйте ще раз або виберіть іншу модель."
+  "core.assistant_unreadable": "DashHub не вдалося прочитати відповідь ШІ. Спробуйте ще раз або виберіть іншу модель.",
+  "core.run_a_shortcut": "Запустити швидку команду Apple",
+  "core.apple_shortcut": "Швидка команда",
+  "core.apple_shortcut_help": "Команди з програми «Швидкі команди» на цьому Mac. Наприклад, команда може керувати домом HomeKit або вмикати фокусування.",
+  "core.pick_a_shortcut": "Виберіть швидку команду.",
+  "core.shortcut_failed": "Швидка команда зупинилася з помилкою.",
+  "core.shortcuts_not_answering": "Програма «Швидкі команди» не відповіла."
 }

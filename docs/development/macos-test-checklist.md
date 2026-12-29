@@ -30,6 +30,10 @@ Before a release, on a real Mac:
 - [ ] A command run as administrator, with the password typed and with the prompt cancelled.
 - [ ] Show the Mac's notifications with Full Disk Access granted and denied; a tap opens Mail or Slack.
 - [ ] Keynote and PowerPoint slide shows show the slide number and notes. GOG Galaxy games start.
+- [ ] Use this Mac's calendars from the DMG build: macOS asks, the calendars of iCloud and Google are listed, an all-day event and a repeating one land on the right day. Refuse once, and check the message and that System Settings opens. A change in Calendar reaches the screen within a minute.
+- [ ] Apple reminders: macOS asks when the settings of Reminders open, a tap marks one done on the iPhone, a repeating one comes back.
+- [ ] An Apple note shows its text, follows an edit within a minute, and Notes doesn't open again after it is quit.
+- [ ] Run an Apple shortcut from a button: one that controls HomeKit, one that asks a question, one that fails.
 - [ ] Internal notifications, agent hooks/approvals/timeouts, Logitech and DualSense batteries.
 - [ ] Updater from the previous release: Accessibility is kept when both releases carry the DashHub certificate. Gatekeeper with the real distribution signature.
 

@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "DashHub가 ChatGPT 계정을 사용하도록 허용하지 않았어요.",
   "core.assistant_signed_in": "ChatGPT로 로그인했어요",
   "core.assistant_too_long": "단계가 너무 많아 AI가 끝내지 못했어요. 더 작은 일을 요청하거나 계속하라고 하세요.",
-  "core.assistant_unreadable": "DashHub가 AI의 답변을 읽지 못했어요. 다시 시도하거나 다른 모델을 선택하세요."
+  "core.assistant_unreadable": "DashHub가 AI의 답변을 읽지 못했어요. 다시 시도하거나 다른 모델을 선택하세요.",
+  "core.run_a_shortcut": "Apple 단축어 실행",
+  "core.apple_shortcut": "단축어",
+  "core.apple_shortcut_help": "이 Mac의 단축어 앱에 있는 단축어입니다. 예를 들어 HomeKit 집을 제어하거나 집중 모드를 켤 수 있습니다.",
+  "core.pick_a_shortcut": "단축어를 선택하세요.",
+  "core.shortcut_failed": "단축어가 오류로 중단되었습니다.",
+  "core.shortcuts_not_answering": "단축어 앱이 응답하지 않았습니다."
 }

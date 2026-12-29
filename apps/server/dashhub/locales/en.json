@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "You didn't allow DashHub to use your ChatGPT account.",
   "core.assistant_signed_in": "You're signed in with ChatGPT",
   "core.assistant_too_long": "The AI took too many steps without finishing. Ask for something smaller, or ask it to continue.",
-  "core.assistant_unreadable": "The AI sent an answer DashHub couldn't read. Try again or choose another model."
+  "core.assistant_unreadable": "The AI sent an answer DashHub couldn't read. Try again or choose another model.",
+  "core.run_a_shortcut": "Run an Apple shortcut",
+  "core.apple_shortcut": "Shortcut",
+  "core.apple_shortcut_help": "The ones in the Shortcuts app on this Mac. A shortcut can control your HomeKit home or turn on a Focus, for example.",
+  "core.pick_a_shortcut": "Pick a shortcut.",
+  "core.shortcut_failed": "The shortcut stopped with an error.",
+  "core.shortcuts_not_answering": "The Shortcuts app didn't answer."
 }

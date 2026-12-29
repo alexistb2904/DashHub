@@ -1277,5 +1277,11 @@
   "core.assistant_sign_in_refused": "Tu n'as pas autorisé DashHub à utiliser ton compte ChatGPT.",
   "core.assistant_signed_in": "Connexion avec ChatGPT réussie",
   "core.assistant_too_long": "L'IA a fait trop d'étapes sans finir. Demande quelque chose de plus petit ou dis-lui de continuer.",
-  "core.assistant_unreadable": "L'IA a envoyé une réponse que DashHub n'a pas pu lire. Réessaie ou choisis un autre modèle."
+  "core.assistant_unreadable": "L'IA a envoyé une réponse que DashHub n'a pas pu lire. Réessaie ou choisis un autre modèle.",
+  "core.run_a_shortcut": "Lancer un raccourci Apple",
+  "core.apple_shortcut": "Raccourci",
+  "core.apple_shortcut_help": "Ceux de l'app Raccourcis de ce Mac. Un raccourci peut par exemple piloter ta maison HomeKit ou activer un mode de concentration.",
+  "core.pick_a_shortcut": "Choisis un raccourci.",
+  "core.shortcut_failed": "Le raccourci s'est arrêté sur une erreur.",
+  "core.shortcuts_not_answering": "L'app Raccourcis n'a pas répondu."
 }
