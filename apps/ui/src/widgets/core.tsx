@@ -653,6 +653,19 @@ function useRun(w: WidgetProps["w"], was: string) {
 
 const askMinutes = (label: string, value: number) => numpad({ value, label, unit: "min", min: 1, max: 999 });
 
+function Digits({ time }: { time: string }) {
+	return (
+		<>
+			{time.split(":").map((part, i) => (
+				<span key={i}>
+					{i > 0 && <span class="timer-colon">:</span>}
+					{part}
+				</span>
+			))}
+		</>
+	);
+}
+
 function Timer({ w }: WidgetProps) {
 	const down = w.mode !== "up";
 	const { clock, now, setNow, keep, set } = useRun(w, String(w.minutes));
@@ -692,14 +705,7 @@ function Timer({ w }: WidgetProps) {
 				<span>{name}</span>
 			</span>
 			<span class="timer-time" data-fit>
-				{over
-					? time
-					: time.split(":").map((part, i) => (
-							<span key={i}>
-								{i > 0 && <span class="timer-colon">:</span>}
-								{part}
-							</span>
-						))}
+				{over ? time : <Digits time={time} />}
 			</span>
 		</Key>
 	);
@@ -727,14 +733,7 @@ function Until({ w }: WidgetProps) {
 				<span>{name}</span>
 			</span>
 			<span class="timer-time" data-fit>
-				{over || days
-					? time
-					: time.split(":").map((part, i) => (
-							<span key={i}>
-								{i > 0 && <span class="timer-colon">:</span>}
-								{part}
-							</span>
-						))}
+				{over || days ? time : <Digits time={time} />}
 			</span>
 			{rest && <span class="timer-rest">{rest}</span>}
 		</div>
@@ -813,12 +812,7 @@ function Pomodoro({ w }: WidgetProps) {
 				<span>{what}</span>
 			</span>
 			<span class="timer-time" data-fit>
-				{time.split(":").map((part, i) => (
-					<span key={i}>
-						{i > 0 && <span class="timer-colon">:</span>}
-						{part}
-					</span>
-				))}
+				<Digits time={time} />
 			</span>
 		</Key>
 	);
