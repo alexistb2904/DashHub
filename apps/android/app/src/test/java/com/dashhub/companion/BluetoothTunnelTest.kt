@@ -85,7 +85,9 @@ class BluetoothTunnelTest {
         assertTrue(link.open)
         link.close()
         assertFalse(link.open)
-        assertThrows(java.io.IOException::class.java) { Socket("127.0.0.1", port).close() }
+        // The port answers until the thread that waits on it has left.
+        val refused = (1..100).any { runCatching { Socket("127.0.0.1", port).close() }.isFailure || run { Thread.sleep(20); false } }
+        assertTrue("the port still answers", refused)
     }
 
     @Test
