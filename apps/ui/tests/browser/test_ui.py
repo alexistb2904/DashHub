@@ -132,7 +132,7 @@ def check_vision(page, base):
 
 def main():
     port = free_port()
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         server = start(Path(tmp), port)
         errors = []
         try:
@@ -147,7 +147,7 @@ def main():
                 page.on("pageerror", lambda e: note(str(e)))
                 # The server sees the games of this PC, and one without a cover is normal: the page shows its name instead.
                 # The cover check plays a track without a picture on purpose.
-                page.on("console", lambda m: m.type == "error" and not any(x in (m.location or {}).get("url", "") for x in ("/p/games/cover", "/p/media/art?t=Bare")) and note(m.text))
+                page.on("console", lambda m: m.type == "error" and not any(x in (m.location or {}).get("url", "") for x in ("/p/games/cover", "/p/media/art?t=Bare")) and note(f"{m.text} {(m.location or {}).get('url', '')}"))
                 base = f"http://127.0.0.1:{port}"
 
                 page.goto(f"{base}/")

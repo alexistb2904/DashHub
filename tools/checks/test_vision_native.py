@@ -79,9 +79,14 @@ def request(base, path, *, data=None):
 @contextmanager
 def server(executable, data, port):
     log = data / "launcher.log"
+    home = data / "home"
+    home.mkdir(exist_ok=True)
+    env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
+    for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
+        env.pop(name, None)
     with log.open("wb") as output:
         child = subprocess.Popen([str(executable), "--managed", "--data", str(data)],
-                                 stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT)
+                                 stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT, env=env)
         try:
             base = f"http://127.0.0.1:{port}"
             deadline = time.monotonic() + 40

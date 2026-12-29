@@ -68,7 +68,7 @@ def check_casts(page, base):
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix="dashhub-widget-setup-") as directory, sync_playwright() as pw:
+    with tempfile.TemporaryDirectory(prefix="dashhub-widget-setup-", ignore_cleanup_errors=True) as directory, sync_playwright() as pw:
         port = free_port()
         base = f"http://127.0.0.1:{port}"
         server = start(Path(directory), port)

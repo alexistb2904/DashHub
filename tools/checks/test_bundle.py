@@ -47,10 +47,15 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
         extension = folder / "extensions" / slug
         extension.mkdir(parents=True)
         (extension / "plugin.py").write_text(source, encoding="utf-8")
+    home = folder / "home"
+    home.mkdir()
+    env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
+    for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
+        env.pop(name, None)
     base = f"http://127.0.0.1:{port}"
     with (folder / "stdout.txt").open("w+", encoding="utf-8") as output:
         server = subprocess.Popen([str(exe), "--managed", "--data", data], stdin=subprocess.PIPE,
-                                  stdout=output, stderr=subprocess.STDOUT, text=True)
+                                  stdout=output, stderr=subprocess.STDOUT, text=True, env=env)
         try:
             for _ in range(90):
                 if server.poll() is not None:

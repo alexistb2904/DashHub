@@ -7,7 +7,7 @@ import socket
 import time
 
 from PIL import Image
-from playwright.sync_api import expect
+from playwright.sync_api import Error, expect
 
 from harness import MENU_AT, open_loaded
 
@@ -381,7 +381,10 @@ def check_html_colours(page, base):
     seen = {}
 
     def themes():
-        found = [f.evaluate("() => window.dashhub?.theme?.text ? [dashhub.theme.mode, dashhub.theme.text, dashhub.theme.accent] : null") for f in page.frames[1:] if not f.child_frames]
+        try:
+            found = [f.evaluate("() => window.dashhub?.theme?.text ? [dashhub.theme.mode, dashhub.theme.text, dashhub.theme.accent] : null") for f in page.frames[1:] if not f.child_frames]
+        except Error:
+            return []  # a frame still loading its page is read again at the next turn
         return [t for t in found if t]
 
     try:

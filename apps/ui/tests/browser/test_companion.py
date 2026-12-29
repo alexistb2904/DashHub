@@ -374,7 +374,7 @@ def main():
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)
     port = free_port()
-    with tempfile.TemporaryDirectory() as temp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         server = start(Path(temp), port, companion_lan=True)
         try:
             with sync_playwright() as playwright:

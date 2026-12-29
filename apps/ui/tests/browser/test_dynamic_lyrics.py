@@ -72,7 +72,7 @@ def assert_centered(stage):
 
 def run():
     port = free_port()
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         server = start(Path(tmp), port)
         try:
             with sync_playwright() as p:

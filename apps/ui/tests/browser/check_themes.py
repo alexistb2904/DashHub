@@ -239,5 +239,6 @@ def check_themes(page, base):
     page.locator(".look-card", has_text="Arcade 432197").wait_for()
     wait_token(page, "--ground", "#0a0410", "an imported theme is applied")
     page.keyboard.press("Escape")
+    page.wait_for_selector(".save.saved")
     page.evaluate(PUT_DECK, {"drop": THEME_KEYS, "themes": []})
     print("themes: two-click picker, hub, light contrast, automation, custom CSS, import")

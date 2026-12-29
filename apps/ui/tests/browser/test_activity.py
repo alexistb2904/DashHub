@@ -301,7 +301,7 @@ def main():
     args = parser.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         data, port = Path(tmp), free_port()
         (data / "plugins").mkdir()
         (data / "plugins" / "activity.json").write_text(json.dumps({"daily_goal": 120, "weekly_goal": 600,
