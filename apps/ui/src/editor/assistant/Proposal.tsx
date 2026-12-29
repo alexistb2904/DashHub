@@ -7,11 +7,11 @@ import { actionMeta, controlMeta, deck, plugins, type Action, type Page, type Se
 import { asGrid } from "../../core/layout/desktop";
 import { answer, type Step } from "./assistantState";
 import { PagePreview } from "../profiles/Catalogue";
+import { opensWhen } from "../profiles/OpensWhen";
 import { Preview } from "../code/Code";
 import { condsText } from "../logic/Conditions";
 import { branchesOf, summarize } from "../logic/Logic";
 import { findWidget } from "../model";
-import { opensWhen } from "../profiles/Profiles";
 import { actionName, describeTrigger, repeatText, startsOf, triggerIcon, type Automation } from "../automations/Triggers";
 import { allWidgets } from "../../widgets/definitions";
 
