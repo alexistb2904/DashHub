@@ -14,7 +14,7 @@ Each dial is set per page. Click a dial and choose what it does on that page:
 | --- | --- | --- | --- |
 | Follows the item above it | Acts on the item placed above it: sets a slider, skips tracks on a player, sets the level of a light or a mixer line, changes the duration of a timer that hasn't started, runs the Left and Right actions of a button | Mutes a slider, plays or pauses a player, presses a button | The item itself |
 | Sets a level | Changes the level by 2 % per click (PC volume, screen brightness, or any other level) | Mutes, when the level has a mute | The icon, the name, the value and a bar |
-| Controls the music | Next or previous track, one track per turn | Play or pause | The cover and the title |
+| Controls the music | Next or previous track, one at a time | Play or pause | The cover and the title |
 | Turns the pages | Next or previous page | Nothing | The name of the page |
 | Runs your own actions | An action list for each click to the left, another for the right | Tap, long press and double tap, each with its own list | The icon and the text you set |
 

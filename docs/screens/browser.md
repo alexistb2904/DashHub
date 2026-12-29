@@ -9,8 +9,8 @@ order: 30
 This works in Chrome, Edge, Firefox or Safari on a tablet, a phone, an old laptop, or a Raspberry Pi with a touch screen in kiosk mode.
 
 1. On the device, open the address DashHub shows (`http://<PC address>:<port>/`).
-2. On the PC, open **Settings → Devices** and click **Allow** next to the new device.
-3. Choose **Display only** or **Display and control**. [Privacy and security](../using/privacy.md) explains the difference.
+2. On the PC, open **Settings → Devices**. The device appears under **Tried to connect**.
+3. Choose **Display only** or **Display and control** next to it, then click **Allow**. You can change the choice later in **Your screens**. [Privacy and security](../using/privacy.md) explains the difference.
 
 The browser must be recent enough: see the [minimum versions](../getting-started/platforms.md#minimum-versions). If the page doesn't open, see [Connection problems](connection-problems.md).
 
@@ -27,7 +27,7 @@ On a phone or a tablet you can add DashHub to the home screen. It then gets the 
 
 Browsers keep two things for secure pages, served over HTTPS or from the PC itself (`localhost`), and `http://<PC address>` isn't one:
 
-- **Keeping the screen on.** On a secure page DashHub asks the browser to keep the screen on while it shows, on a touch screen or when opened from its icon. Over `http://` the screen follows its own sleep timer. On Android, **Developer options → Stay awake** keeps it on while the device charges. On an iPad, set **Display & Brightness → Auto-Lock** to Never.
+- **Keeping the screen on.** On a secure page DashHub asks the browser to keep the screen on while it shows, on a touch screen or when opened from its icon. Over `http://` the screen follows its own sleep timer. On Android, **Developer options → Stay awake** keeps it on while the device charges. On an iPad, set **Settings → Display & Brightness → Auto-Lock** to Never.
 - **The offline page.** If you open DashHub from its icon while the PC is off, the browser shows its own error page. Open it again once the PC is on. A page that is already open handles it by itself: it shows **PC not reachable**, then the [dim clock](overview.md#when-the-pc-is-off). On a secure page, DashHub also has a page of its own for that case: the time, **PC not reachable**, and a new try every 10 seconds until the PC answers.
 
 The icon, the manifest and the offline page follow the rule of the Hub page: a device that isn't allowed in **Settings → Devices** gets none of them.

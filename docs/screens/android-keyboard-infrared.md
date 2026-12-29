@@ -10,7 +10,7 @@ order: 80
 
 A phone or tablet with Android 9 or later can be the Bluetooth keyboard and mouse of a computer, a TV or a console. The other device needs no app, and DashHub doesn't have to run.
 
-1. In DashHub Companion, open **Keyboard and mouse** and allow nearby devices when Android asks.
+1. In DashHub Companion, tap **Keyboard and mouse**. On Android 12 or later, tap **Allow** and let the app find nearby devices.
 2. Tap **Make visible**. On the computer or TV, open the Bluetooth settings, add a device and choose the name of your phone. Accept on both sides.
 3. Slide on the trackpad to move the pointer and tap to click. Two fingers scroll, or tap for a right click. The keyboard button opens the phone's own keyboard.
 

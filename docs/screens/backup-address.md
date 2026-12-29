@@ -11,8 +11,10 @@ same network. This also applies to the dashboard inside an active Cast session.
 
 1. Open **Settings → Devices → Network settings** on both installations.
 2. In **Backup display address**, enter the other installation's screen address (for example
-   `http://192.168.1.20:8770`) and save. Use the actual IP, scheme and port the screen uses on each
-   installation. Use two different addresses, and use the same scheme on both for compatibility.
+   `http://192.168.1.20:8770`) and click **Save address**. Use the actual IP, scheme and port the
+   screen uses on each installation. It has to be a private IPv4 address (`192.168.x.x`, `10.x.x.x`,
+   `172.16.x.x` to `172.31.x.x`, or Tailscale's `100.64.x.x` to `100.127.x.x`), not a name.
+   Use two different addresses, and use the same scheme on both for compatibility.
 3. Allow the same display on both installations. Keep the display paired to the active Cast sender;
    on the other installation, you can allow the Cast device's IP as a browser
    with the permissions you want without making both installations Cast senders.
@@ -23,7 +25,8 @@ responds, the screen stays in standby and retries with a delay. A switch opens t
 installation's dashboard; it does not copy layout, permissions or commands. Nothing is replayed.
 
 The network setting is the default for all paired screens. To override it, open a browser, Cast,
-or Wi-Fi Companion screen's settings and set **Backup address for this screen**. Clear that field
+or Wi-Fi Companion screen in **Settings → Devices** and set **Backup address for this screen**
+under **More options**. Clear that field
 to use the default again. If both fields are empty, the screen has no backup. On the backup
 installation, the same screen's effective address must point back to the original installation.
 
