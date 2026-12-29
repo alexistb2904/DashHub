@@ -320,7 +320,9 @@ class Host:
     async def _follow_appearance(self):
         while True:
             try:
-                self.set_state("appearance", await asyncio.to_thread(appearance.read))
+                # The D-Bus library takes 1 MB, and on a server nothing else needs it.
+                portal = None if self.settings.get("_server") else await appearance.from_portal()
+                self.set_state("appearance", await asyncio.to_thread(appearance.read, portal))
             except Exception as e:
                 print(f"appearance: {e!r}", flush=True)
             await asyncio.sleep(10)
