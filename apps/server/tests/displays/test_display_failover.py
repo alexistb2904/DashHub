@@ -17,7 +17,7 @@ from dashhub.displays.display_failover import READY_MARKER, READY_PATH, origin
 from dashhub.mobile.companion import clean_screen
 from dashhub.routes.base import guard
 from dashhub.routes.preferences import _casts, put_settings
-from dashhub.web import display_ready, manifest
+from dashhub.routes.screen import display_ready, manifest
 
 HOST = "192.168.3.8:8770"
 PEER = "http://192.168.3.9:8770"

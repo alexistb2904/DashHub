@@ -13,10 +13,9 @@ sys.path.insert(0, str(SERVER))
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
-from dashhub import web as hub  # noqa: E402
 from dashhub.dashboard import deck  # noqa: E402
 from dashhub.extensions.host import PIN_TRIES, Host  # noqa: E402
-from dashhub.routes import editor  # noqa: E402
+from dashhub.routes import editor, screen  # noqa: E402
 
 ran = []
 host = Host({"disabled": [], "opted": []})
@@ -66,7 +65,7 @@ asyncio.run(presses())
 async def routes():
     ran.clear()
     app = web.Application()
-    app.add_routes(hub.routes)
+    app.add_routes(screen.routes)
     app.add_routes(editor.routes)
     app["host"] = host
     async with TestClient(TestServer(app)) as client:

@@ -12,8 +12,8 @@ sys.path.insert(0, str(SERVER))
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
-from dashhub import web as hub  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.routes import screen  # noqa: E402
 
 ran = []
 host = Host({"disabled": [], "opted": []})
@@ -41,7 +41,7 @@ async def values():
 async def over_http():
     app = web.Application()
     app["host"] = host
-    app.add_routes(hub.routes)
+    app.add_routes(screen.routes)
     ran.clear()
     async with TestClient(TestServer(app)) as client:
         assert (await client.post("/api/press/page?only=1", json={"value": 42})).status == 200

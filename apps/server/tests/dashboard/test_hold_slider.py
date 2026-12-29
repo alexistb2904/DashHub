@@ -8,9 +8,9 @@ from aiohttp.test_utils import TestClient, TestServer
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub import web as hub
 from dashhub.dashboard import profiles
 from dashhub.extensions.host import Host, machine_use
+from dashhub.routes import screen
 
 
 async def main():
@@ -32,7 +32,7 @@ async def main():
     ]}]}
     app = web.Application()
     app["host"] = host
-    app.add_routes(hub.routes)
+    app.add_routes(screen.routes)
     async with TestClient(TestServer(app)) as client:
         assert (await client.post("/api/control/button?hold=1", json={"value": 0.4, "target": "other"})).status == 200
         assert (await client.post("/api/control/button", json={"value": 0.5})).status == 404

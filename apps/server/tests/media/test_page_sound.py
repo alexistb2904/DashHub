@@ -20,7 +20,7 @@ from dashhub.dashboard import deck
 from dashhub.extensions.host import Host
 from dashhub.media import player
 from dashhub.routes.editor import builtin_sound
-from dashhub.web import page_sound
+from dashhub.routes.screen import page_sound
 
 played, stopped = [], []
 

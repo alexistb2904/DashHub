@@ -23,7 +23,7 @@ def test_relayed_extensions():
     from dashhub.builtin.timers import Timers
     from dashhub.extensions.host import Host
     from dashhub.core.paths import USER_PLUGINS
-    from dashhub.web import _relayed_reply
+    from dashhub.routes.screen import _relayed_reply
 
     def ext(pid, version=None):
         return {"id": pid, "version": version, "name": pid.title(), "icon": "puzzle", "description": "", "category": "games", "missing": [],

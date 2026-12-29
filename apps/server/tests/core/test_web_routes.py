@@ -15,7 +15,7 @@ from aiohttp import web  # noqa: E402
 async def notification_tap():
     from aiohttp.test_utils import TestClient, TestServer
 
-    from dashhub import web as hub
+    from dashhub.routes import screen
 
     ran = []
 
@@ -24,7 +24,7 @@ async def notification_tap():
         return {"client": [], "errors": []}
 
     app = web.Application()
-    app.add_routes(hub.routes)
+    app.add_routes(screen.routes)
     app["host"] = SimpleNamespace(taps={"x17.5": [{"do": "notifications.open_app", "id": "7"}]}, deck={"pages": []}, run=run,
                                   deck_for=lambda device: {"pages": []})
     async with TestClient(TestServer(app)) as client:

@@ -187,7 +187,7 @@ async def test_routes():
 
 async def test_server_machines():
     from aiohttp.test_utils import make_mocked_request
-    from dashhub.web import manifest
+    from dashhub.routes.screen import manifest
 
     host = client().host
     host.manifest = lambda admin: {"plugins": []}

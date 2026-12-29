@@ -19,8 +19,9 @@ from dashhub.dashboard import profiles  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.hosting.mirror import Mirror  # noqa: E402
 from dashhub.platform import focus  # noqa: E402
+from dashhub.routes.events import ScreenQueue  # noqa: E402
 from dashhub.routes.onboarding import catalogue_widgets  # noqa: E402
-from dashhub.web import ScreenQueue, extension_file  # noqa: E402
+from dashhub.routes.screen import extension_file  # noqa: E402
 
 
 async def check_toggles():
