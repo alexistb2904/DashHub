@@ -1,0 +1,20 @@
+.live-widget {
+	flex-direction: column;
+	gap: 8px;
+}
+.live-widget-time {
+	font-size: 2rem;
+	font-variant-numeric: tabular-nums;
+}
+.live-widget-bar {
+	width: 80%;
+	height: 4px;
+	border-radius: 2px;
+	background: color-mix(in srgb, currentColor 25%, transparent);
+	overflow: hidden;
+}
+.live-widget-bar span {
+	display: block;
+	height: 100%;
+	background: currentColor;
+}

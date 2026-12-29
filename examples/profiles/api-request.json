@@ -1,0 +1,21 @@
+{
+	"format": "dashhub.profile",
+	"version": 1,
+	"profile": { "name": "Latest release", "icon": "globe", "trigger": "manual" },
+	"pages": [
+		{
+			"id": "release", "name": "Release", "icon": "globe", "cols": 8, "rows": 5,
+			"widgets": [
+				{ "id": "tag", "type": "value", "x": 0, "y": 0, "w": 4, "h": 2, "label": "Latest release", "icon": "download", "text": "{api.release.tag}" },
+				{ "id": "again", "type": "button", "x": 4, "y": 0, "w": 2, "h": 2, "label": "Refresh", "icon": "refresh", "actions": [{ "do": "api.run", "source": "release" }] }
+			]
+		}
+	],
+	"apis": [
+		{
+			"name": "release", "method": "GET", "url": "https://api.github.com/repos/alexistb2904/DashHub/releases/latest",
+			"headers": "{\"Accept\": \"application/vnd.github+json\"}",
+			"map": "tag = tag_name\nname = name\nfiles = assets[size>0].name | count", "every": 3600
+		}
+	]
+}

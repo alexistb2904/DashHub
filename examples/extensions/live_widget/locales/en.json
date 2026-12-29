@@ -1,0 +1,11 @@
+{
+  "live_widget.name": "Live widget",
+  "live_widget.description": "A stopwatch drawn by its own widget, with a setting.",
+  "live_widget.stopwatch": "Stopwatch",
+  "live_widget.target": "Goal in seconds",
+  "live_widget.target_help": "The bar is full once the stopwatch reaches it.",
+  "live_widget.show_bar": "Show the bar",
+  "live_widget.start_or_stop": "Start or stop",
+  "live_widget.seconds": "{count} seconds",
+  "live_widget.off": "The Live widget extension is off"
+}

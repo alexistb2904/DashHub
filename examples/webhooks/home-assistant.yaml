@@ -1,0 +1,10 @@
+# Home Assistant, configuration.yaml. Turn on "Accept webhooks from other machines" in DashHub first.
+# Then call rest_command.dashhub_push from an automation, with key, value and unit.
+rest_command:
+  dashhub_push:
+    url: "http://192.168.1.10:<port>/api/push/{{ key }}"
+    method: POST
+    headers:
+      Authorization: "Bearer <webhook key>"
+    content_type: "application/json"
+    payload: '{"value": "{{ value }}", "unit": "{{ unit }}"}'
