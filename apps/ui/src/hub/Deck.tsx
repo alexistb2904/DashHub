@@ -372,6 +372,15 @@ export function SheetLayer() {
 	);
 }
 
+// Always there, even empty: a screen reader stays silent on a live region added with its text.
+export function ToastLayer() {
+	return (
+		<div class={`toast${toast.value ? " show" : ""}`} role="status">
+			{toast.value}
+		</div>
+	);
+}
+
 export const OPENS: Record<Side, string> = { left: "chevron-right", right: "chevron-left", top: "chevron-down", bottom: "chevron-up" };
 
 export function NavDots({ count, index }: { count: number; index: number }) {
@@ -768,9 +777,7 @@ export function Deck() {
 			<KeyboardLayer />
 			<NumpadLayer />
 			<Banner />
-			<div class={`toast${toast.value ? " show" : ""}`} role="status">
-				{toast.value}
-			</div>
+			<ToastLayer />
 			<Standby d={d} on={dim} />
 			<LinkLayer covered={companionScreen} />
 		</div>

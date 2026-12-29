@@ -4,7 +4,7 @@ import { KeyboardLayer } from "../core/keyboard";
 import { NumpadLayer } from "../core/numpad";
 import { api, askKeyboard, deck, desktopOptions, desktopPage, toast, viewport } from "../core/store";
 import { fitted } from "../core/layout/desktop";
-import { SheetLayer } from "./Deck";
+import { SheetLayer, ToastLayer } from "./Deck";
 import { isShown, Tile } from "./PageGrid";
 
 type Rect = [number, number, number, number];
@@ -89,9 +89,7 @@ export function DesktopPage() {
 				<SheetLayer />
 				<KeyboardLayer />
 				<NumpadLayer />
-				<div class={`toast${toast.value ? " show" : ""}`} role="status">
-					{toast.value}
-				</div>
+				<ToastLayer />
 			</div>
 		</div>
 	);
