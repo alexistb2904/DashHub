@@ -1,11 +1,11 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../../core/i18n";
-import { Icon } from "../../core/icons";
-import { api, deck, pageIndex, say, type Deck, type Page, type Widget } from "../../core/store";
-import { addPage, dialTop, gridRows, isDial, mutate, saving, surface } from "../model/model";
-import { Fields } from "../fields/Fields";
-import { Select, Switch, Track } from "../controls/ui";
+import { t } from "../core/i18n";
+import { Icon } from "../core/icons";
+import { api, deck, pageIndex, say, type Deck, type Page, type Widget } from "../core/store";
+import { addPage, dialTop, gridRows, isDial, mutate, saving, surface } from "./model";
+import { Fields } from "./fields/Fields";
+import { Select, Switch, Track } from "./ui";
 
 type Model = { id: string; name: string; cols: number; rows: number; px: number; dials: number };
 type Level = "full" | "simple" | "timer" | "slider" | "keys" | "static";

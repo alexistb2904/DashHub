@@ -4,7 +4,7 @@ import { Icon } from "../../core/icons";
 import { api, type Field } from "../../core/store";
 import { ASPECT, arrange, autoZone, type Box, clip, dragZone, edgeZone, past, placeLamp, placeOf, pushLamp, REACH, type Section, type Side, settle, slide, stretch, type Zone, zonesOf } from "./ambient";
 import { useRemote } from "./Fields";
-import { type Option, Select, Track } from "../controls/ui";
+import { type Option, Select, Track } from "../ui";
 
 type Margins = Partial<Record<"left" | "top" | "right" | "bottom", number>>;
 type Around = { parts?: Section[]; margins?: Margins };

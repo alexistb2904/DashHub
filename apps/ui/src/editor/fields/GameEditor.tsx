@@ -4,7 +4,7 @@ import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, say, type Field } from "../../core/store";
 import { ListField, usePhotoUpload } from "./Fields";
-import { Modal, Select, type Option } from "../controls/ui";
+import { Modal, Select, type Option } from "../ui";
 
 type Override = {
 	name?: string;

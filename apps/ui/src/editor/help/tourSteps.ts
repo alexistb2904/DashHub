@@ -3,7 +3,7 @@ import { t } from "../../core/i18n";
 import { deck, pageIndex, plugins, type Deck, type Widget } from "../../core/store";
 import { guide, studioStart, type Automation } from "../automations/Automations";
 import { closePalette, paletteKeys } from "../CommandPalette";
-import { addPage, addPreset, dialog, mutate, newWidget, panels, patchWidget, selected, steps as history, uid } from "../model/model";
+import { addPage, addPreset, dialog, mutate, newWidget, panels, patchWidget, selected, steps as history, uid } from "../model";
 import { settingsJump } from "../settings/Settings";
 import { freshTrigger, type Trigger } from "../automations/Triggers";
 import type { TourId } from "./tours";

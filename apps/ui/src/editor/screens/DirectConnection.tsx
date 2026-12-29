@@ -7,7 +7,7 @@ import { getNetwork, getSettings, saveSettings, type Network, type Settings } fr
 import { api } from "../../core/store";
 import { AccessAsking, useAccess, usePhoneAddress } from "./Access";
 import { CompanionApps } from "./CompanionApps";
-import { PathStep, Setting, Switch } from "../controls/ui";
+import { PathStep, Setting, Switch } from "../ui";
 
 type Hotspot = {
 	on: boolean;

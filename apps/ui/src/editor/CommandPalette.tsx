@@ -1,4 +1,4 @@
-import { desktopOn, openDesktop } from "./desktop/Desktop";
+import { desktopOn, openDesktop } from "./Desktop";
 import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
@@ -7,10 +7,10 @@ import { deck, desktopOptions, enabledPlugins, pageIndex, practicing, say } from
 import { studioStart } from "./automations/Automations";
 import { variableOptions } from "./fields/Fields";
 import { itemWords, libraryAdd, useCategories } from "./library/Library";
-import { addPage, dialog, panels, redo, selected, showPanel, undo } from "./model/model";
-import { rank } from "./library/search";
+import { addPage, dialog, panels, redo, selected, showPanel, undo } from "./model";
+import { rank } from "./search";
 import { openSetting, reopen, settingEntries } from "./settings/Settings";
-import { openScreens, openStreamDeck } from "./streamdeck/StreamDeck";
+import { openScreens, openStreamDeck } from "./StreamDeck";
 
 const mac = /Mac/.test(navigator.platform);
 export const paletteKeys = mac ? "⌘ K" : "Ctrl K";

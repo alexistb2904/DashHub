@@ -5,8 +5,8 @@ import { Icon } from "../../core/icons";
 import { aimOf, hostPlatform, plugins, readings, say, scoped, type Field, type Widget } from "../../core/store";
 import { EXTENSION, listedNeeds, neededBy, readManifest, systemNames, systemsOf, SYSTEMS, usedBy, wrongSystem, type System } from "../../widgets/htmlManifest";
 import { slugFrom } from "../extensions/Market";
-import { dialog, storeSlug } from "../model/model";
-import { Select, Switch } from "../controls/ui";
+import { dialog, storeSlug } from "../model";
+import { Select, Switch } from "../ui";
 import { missingFields, WidgetSetup } from "../extensions/WidgetSetup";
 
 const known = (id: string) => plugins.value.find((p) => p.id === id);

@@ -3,7 +3,7 @@ import { t } from "../../core/i18n";
 import { api, loadPlugins, type PluginInfo } from "../../core/store";
 import { DiscordGuide } from "./DiscordGuide";
 import { Fields } from "../fields/Fields";
-import { Modal } from "../controls/ui";
+import { Modal } from "../ui";
 
 export function missingFields(p: PluginInfo, type: string) {
 	const needs = p.widgets.find((w) => w.type === type)?.needs;

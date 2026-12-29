@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api } from "../../core/store";
-import { Switch } from "../controls/ui";
+import { Switch } from "../ui";
 
 const RESTART = "hooks.restart_name_to_load_the_hooks";
 const AGENTS = [

@@ -10,8 +10,8 @@ import { navOf } from "../../core/profiles";
 import { BARS, SIDES, type Bar, type Side } from "../../core/theme";
 import { SAVERS } from "../../hub/idle";
 import { saverLabel } from "../../hub/Saver";
-import { loadSetup, pilotOf, setupOverview } from "../logic/machines";
-import { Group, Modal, Select, Setting, Switch } from "../controls/ui";
+import { loadSetup, pilotOf, setupOverview } from "../machines";
+import { Group, Modal, Select, Setting, Switch } from "../ui";
 
 export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | ""; display_failover?: string };
 /** A companion merges what it receives: an empty value takes its own setting away. */

@@ -1,7 +1,7 @@
 import { computed, signal } from "@preact/signals";
-import { locale, t } from "../../core/i18n";
-import { actionMeta, api, deck, editingServer, hosting, state, type Meta } from "../../core/store";
-import type { Device, Grants, Overview } from "../screens/DeviceMap";
+import { locale, t } from "../core/i18n";
+import { actionMeta, api, deck, editingServer, hosting, state, type Meta } from "../core/store";
+import type { Device, Grants, Overview } from "./screens/DeviceMap";
 
 type Pc = { name?: string; online?: boolean };
 export type RemoteGroup = { id: string; name: string; icon: string; actions: Meta[] };

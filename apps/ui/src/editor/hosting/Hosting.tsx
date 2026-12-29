@@ -4,7 +4,7 @@ import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, hosting, say } from "../../core/store";
 import { GRANT_HINT, GRANT_LABEL, Screens, type Device, type Grants, type Overview, type ScreensTab } from "../screens/DeviceMap";
-import { Group, Setting, Switch } from "../controls/ui";
+import { Group, Setting, Switch } from "../ui";
 
 type Rights = Record<string, boolean>;
 type Entry = { at: number; do: string; result: string; name?: string; detail?: string };

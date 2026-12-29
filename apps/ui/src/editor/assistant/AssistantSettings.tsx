@@ -4,7 +4,7 @@ import { Icon } from "../../core/icons";
 import { say } from "../../core/store";
 import { configure, installDictation, limits, loadLimits, loadModels, loadStatus, models, removeDictation, running, signIn, signOut, status, type Access, type ProviderId } from "./assistantState";
 import { whenText } from "../automations/Triggers";
-import { Group, Select, Setting } from "../controls/ui";
+import { Group, Select, Setting } from "../ui";
 
 export const USAGE = "https://chatgpt.com/settings/usage";
 const PROVIDERS: ProviderId[] = ["chatgpt", "openai", "openrouter", "ollama", "lmstudio", "custom"];

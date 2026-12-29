@@ -8,12 +8,12 @@ import { asLook, contrast, deskOf, fontFace, legible, fontOf, FONTS, LOOK_BYTES,
 import { dotsSide, navOf } from "../../core/profiles";
 import { NavField, putNav } from "./NavField";
 import { editorColor, setEditorAccent } from "../../core/server";
-import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "../model/model";
+import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "../model";
 import { AiCard, AiGuide } from "../assistant/AiGuide";
 import { CssField } from "../code/Code";
-import { rank } from "../library/search";
+import { rank } from "../search";
 import { MoreShares, ShareMeta, ShelfSearch, SortBy, useShares, words, type SharedItem, type Sort } from "../library/Shelf";
-import { ColorPop, Modal, PointMenu, Select, Switch, Track } from "../controls/ui";
+import { ColorPop, Modal, PointMenu, Select, Switch, Track } from "../ui";
 
 const BASE: Record<"dark" | "light", Palette> = {
 	dark: { ground: "#0a0607", tile: "#1e1719", text: "#ebe5e2" },

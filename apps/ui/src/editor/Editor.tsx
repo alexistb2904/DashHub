@@ -33,7 +33,7 @@ import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT
 import { AccessAsks } from "./screens/Access";
 import { Assistant } from "./assistant/Assistant";
 import { AutomationStudio, studioStart } from "./automations/Automations";
-import { actionLabels, nameOf } from "./library/catalog";
+import { actionLabels, nameOf } from "./catalog";
 import { PagesFromCatalogue } from "./profiles/Catalogue";
 import { openPalette, paletteKeys } from "./CommandPalette";
 import { Extensions, QuickSettings } from "./extensions/Extensions";
@@ -43,7 +43,7 @@ import { Fields, visibleFields } from "./fields/Fields";
 import { Library } from "./library/Library";
 import { ScreenPick } from "./screens/ScreenPick";
 import { condsText, Gestures, States } from "./logic/Logic";
-import { autoLine } from "./logic/machines";
+import { autoLine } from "./machines";
 import {
 	addPage,
 	addToStack,
@@ -108,14 +108,14 @@ import {
 	placeWidgets,
 	tilesOf,
 	undo,
-} from "./model/model";
+} from "./model";
 import { Profiles } from "./profiles/Profiles";
 import { reopen as openDialog, Settings, settingsJump } from "./settings/Settings";
-import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, blankKey, KeyPanel, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./streamdeck/StreamDeck";
-import { BlockPanel, SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, shifted, useDesktop } from "./desktop/Desktop";
+import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, blankKey, KeyPanel, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
+import { BlockPanel, SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, shifted, useDesktop } from "./Desktop";
 import { inPixels, inside } from "../core/layout/desktop";
 import { viewOf } from "../core/layout/screens";
-import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./controls/ui";
+import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./help/WhatsNew";
 import { ThemeButton, ThemeEditor } from "./themes/Themes";
 import { NeedsNotice } from "./code/Requirements";

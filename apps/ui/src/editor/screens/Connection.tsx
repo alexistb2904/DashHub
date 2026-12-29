@@ -8,10 +8,10 @@ import { api, deck, deckRev, editingServer, hosting, pageIndex, say, type Deck a
 import { AccessAsking, AccessList, connections, usePhoneAddress, WebAddress } from "./Access";
 import { CastScreens } from "./Cast";
 import { reach, Screens, type ScreensTab } from "./DeviceMap";
-import { mutate, saving, selected } from "../model/model";
+import { mutate, saving, selected } from "../model";
 import { PinCode } from "../settings/Pin";
 import { WayBody, Ways, type Way } from "./CompanionApps";
-import { Group, Select, Setting, Switch } from "../controls/ui";
+import { Group, Select, Setting, Switch } from "../ui";
 import { StarProject } from "../help/WhatsNew";
 
 type Checks = { automations: number; system: number; focus: number };

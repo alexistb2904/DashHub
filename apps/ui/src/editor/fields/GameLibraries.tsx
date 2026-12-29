@@ -5,7 +5,7 @@ import { Icon } from "../../core/icons";
 import { api, say, type Field } from "../../core/store";
 import { AppBadge, AppPicker, usePhotoUpload } from "./Fields";
 import { CoverImg, GameEditor } from "./GameEditor";
-import { Modal } from "../controls/ui";
+import { Modal } from "../ui";
 
 type Program = { id: string; name: string; path: string; process: string; cover: string };
 type Lib = { id: string; name: string; sources: string[]; programs: Program[]; hidden: string[] };

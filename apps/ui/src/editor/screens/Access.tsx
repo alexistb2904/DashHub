@@ -18,9 +18,9 @@ import {
 	type SettingsView,
 } from "../../core/server";
 import { api, deck, hosting, say } from "../../core/store";
-import { tilesOf } from "../model/model";
+import { tilesOf } from "../model";
 import { CAN_LABEL, companionScreen, openScreen, ScreenDialog, screenSummary } from "./ScreenDialog";
-import { Select, Waiting } from "../controls/ui";
+import { Select, Waiting } from "../ui";
 
 const sv = () => (hosting.value === "server" ? "_server" : "");
 

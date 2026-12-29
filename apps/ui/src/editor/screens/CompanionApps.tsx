@@ -8,7 +8,7 @@ import { UsbGuide, WirelessDebug } from "./AndroidCompanion";
 import { DirectConnection } from "./DirectConnection";
 import { ReportProblem } from "../help/ReportProblem";
 import { CAN_LABEL, companionScreen, openScreen, ScreenDialog, type ScreenPrefs, screenSummary } from "./ScreenDialog";
-import { Group, Modal, Select, Setting, Switch, Track, Waiting } from "../controls/ui";
+import { Group, Modal, Select, Setting, Switch, Track, Waiting } from "../ui";
 
 const ENDPOINT = "/api/admin/companion";
 const RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest";

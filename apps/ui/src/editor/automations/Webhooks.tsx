@@ -6,9 +6,9 @@ import { api, plugins, say, state } from "../../core/store";
 import { pageAddress } from "../screens/Access";
 import { Empty } from "./Automations";
 import { ago, formatValue } from "../fields/Fields";
-import { LOOPBACK } from "../logic/machines";
-import { addPreset, currentPage, dialog } from "../model/model";
-import { Select } from "../controls/ui";
+import { LOOPBACK } from "../machines";
+import { addPreset, currentPage, dialog } from "../model";
+import { Select } from "../ui";
 
 type Call = { at: number; method: string; path: string; from: string; status: number; error: string };
 type Pushed = { value?: unknown; at?: number };

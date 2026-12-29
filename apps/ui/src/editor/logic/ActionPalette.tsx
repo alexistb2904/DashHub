@@ -3,11 +3,11 @@ import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { plugins, type PluginInfo } from "../../core/store";
-import { actionLabels, editorPlugins } from "../library/catalog";
+import { actionLabels, editorPlugins } from "../catalog";
 import { grab } from "./drag";
 import { alphabetical, bySection, groupByCategory } from "../library/groups";
-import { loadServerActions, machineLabel, machineOf, onServer, remoteGroups } from "./machines";
-import { fuzzy } from "../library/search";
+import { loadServerActions, machineLabel, machineOf, onServer, remoteGroups } from "../machines";
+import { fuzzy } from "../search";
 import { missingFields, WidgetSetup } from "../extensions/WidgetSetup";
 
 type Pick = { id: string };

@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { actionMeta, api, deck, editingServer, say, type Action, type PluginInfo, type Sequence } from "../../core/store";
-import { Apis } from "../apis/Apis";
+import { Apis } from "./Apis";
 import { studioJump } from "../CommandPalette";
 import { ago, Duration, InMacro, RemoteList, TemplateInput } from "../fields/Fields";
 import { ActionList, CondList, root, UntilFields, untilConds, untilKind, type UntilKind } from "../logic/Logic";
-import { machineLabel, machineOf, myPc, onServer, pcName, pcOf } from "../logic/machines";
-import { dialog, mutate, saving, uid } from "../model/model";
+import { machineLabel, machineOf, myPc, onServer, pcName, pcOf } from "../machines";
+import { dialog, mutate, saving, uid } from "../model";
 import { Palette } from "../logic/ActionPalette";
 import { ProfilesBody } from "../profiles/Profiles";
 import { Sequences } from "./Sequences";
@@ -32,9 +32,9 @@ import {
 	type Repeat,
 	type Tell,
 } from "./Triggers";
-import { Modal, Select, Switch, Toast } from "../controls/ui";
+import { Modal, Select, Switch, Toast } from "../ui";
 import { VisionSourceContent } from "../vision/Vision";
-import { describeVision, type VisionRole } from "./VisionAutomation";
+import { describeVision, type VisionRole } from "../vision/VisionAutomation";
 import { Webhooks } from "./Webhooks";
 import { WidgetSetup } from "../extensions/WidgetSetup";
 

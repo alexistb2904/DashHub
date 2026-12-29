@@ -7,7 +7,7 @@ import { api, say, state } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
 import { Logo } from "./Market";
 import { updateSharedTheme } from "../themes/Themes";
-import { Modal } from "../controls/ui";
+import { Modal } from "../ui";
 import { updateSharedWidget } from "../code/WidgetCode";
 
 type ExtensionUpdate = {

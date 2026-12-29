@@ -5,7 +5,7 @@ import { api, deck, type Field } from "../../core/store";
 import { KIND_ICON } from "../screens/DeviceMap";
 import { rangeText, type Range } from "./Fields";
 import { goneName, type Known } from "../screens/ScreenPick";
-import { Select, Track } from "../controls/ui";
+import { Select, Track } from "../ui";
 
 type Lead = { all: number; screens?: Record<string, number> };
 

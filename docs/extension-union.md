@@ -36,7 +36,7 @@ Branch `feat/dashboard-server`. Paths are relative to the repo root. Nothing her
 - `machine` is validated by `devices.TARGET` (deck.py:82,90, devices.py:20-22). `Host.machine_of` (host.py:450-461) resolves it, `devices.aim` carries it per press (web.py:297-301).
 - `Host.aimed` renames to `pc-<cid>.<name>` only for `permissions.MACHINE_PLUGINS` (host.py:463-472, permissions.py:24-25). The same set drives `_Named` (host.py:627), `machine_use` (609-617), and goes to screens as `deck.machine.bound` (web.py:172-178).
 - Front: `aimOf`, `scoped`, `reachable` (store.ts:324-377) overlay only system, media, windows, at page level (`show()`, store.ts:379-383). The away overlay "X est hors ligne" exists: `machineStatus` and `tile-away` (PageGrid.tsx), server twin `Aimed.blocked` (host.py:655-662).
-- Editor: tile select (apps/ui/src/editor/Editor.tsx:392-398), page select (530-535), `machineOptions` (apps/ui/src/editor/model/model.ts:333-342).
+- Editor: tile select (apps/ui/src/editor/Editor.tsx:392-398), page select (530-535), `machineOptions` (apps/ui/src/editor/model.ts:333-342).
 
 **The mirror**
 

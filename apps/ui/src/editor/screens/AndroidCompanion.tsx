@@ -4,7 +4,7 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, deck } from "../../core/store";
 import { ReportProblem } from "../help/ReportProblem";
-import { PathStep, Select, Setting, Waiting } from "../controls/ui";
+import { PathStep, Select, Setting, Waiting } from "../ui";
 
 const ENDPOINT = "/api/admin/android";
 type Device = { serial: string; state: "device" | "unauthorized" | "offline" | "no_permissions" | "recovery"; model: string; wireless: boolean; installed?: boolean | null };

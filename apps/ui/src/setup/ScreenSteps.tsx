@@ -8,8 +8,8 @@ import { PageCode, useCast } from "../editor/screens/Cast";
 import { WayBody, Ways, type Way } from "../editor/screens/CompanionApps";
 import { NetHelp } from "../editor/screens/NetHelp";
 import { ReportProblem } from "../editor/help/ReportProblem";
-import { DeckGrid, type Grid } from "../editor/streamdeck/StreamDeck";
-import { PathStep, Switch } from "../editor/controls/ui";
+import { DeckGrid, type Grid } from "../editor/StreamDeck";
+import { PathStep, Switch } from "../editor/ui";
 import { Choice, PLACES, save, type Ctx, type Mode, type Place, type Ready } from "./parts";
 
 const sv = () => (hosting.value === "server" ? "_server" : "");

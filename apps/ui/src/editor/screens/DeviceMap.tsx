@@ -3,9 +3,9 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { getSettings, saveSettings } from "../../core/server";
 import { api, say } from "../../core/store";
-import { loadSetup, pilotOf, setupOverview, setupView } from "../logic/machines";
+import { loadSetup, pilotOf, setupOverview, setupView } from "../machines";
 import { CAN_LABEL, openScreen } from "./ScreenDialog";
-import { Menu, Select } from "../controls/ui";
+import { Menu, Select } from "../ui";
 
 export type Device = {
 	id: string;

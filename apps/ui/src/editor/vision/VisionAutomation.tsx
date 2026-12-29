@@ -2,8 +2,8 @@ import { useId, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api } from "../../core/store";
-import { saving } from "../model/model";
-import { Select } from "../controls/ui";
+import { saving } from "../model";
+import { Select } from "../ui";
 
 export type VisionMode = "color" | "gauge" | "ocr" | "digits" | "template";
 export type VisionRole = "trigger" | "condition";

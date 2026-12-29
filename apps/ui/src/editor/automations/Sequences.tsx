@@ -7,7 +7,7 @@ import { InMacro } from "../fields/Fields";
 import { ActionList, root } from "../logic/Logic";
 import { Palette } from "../logic/ActionPalette";
 import { canRecord } from "../logic/Recorder";
-import { addPreset, currentPage, mutate, tilesOf, uid } from "../model/model";
+import { addPreset, currentPage, mutate, tilesOf, uid } from "../model";
 
 const list = (): Sequence[] => deck.value?.sequences ?? [];
 const save = (next: Sequence[]) => mutate((d) => (d.sequences = next));

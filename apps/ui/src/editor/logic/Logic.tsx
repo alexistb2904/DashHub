@@ -6,20 +6,20 @@ import { resolve } from "../../core/logic";
 import { actionMeta, api, controlMeta, deck, hosting, say, state, type Action, type Field, type Widget } from "../../core/store";
 import { CORE_WIDGETS, translateField } from "../../widgets/definitions";
 import { MAX_LABELS } from "../../widgets/labels";
-import { actionLabels } from "../library/catalog";
+import { actionLabels } from "../catalog";
 import { drops, grab, zone, type Carry } from "./drag";
 import { DayChips, dayName, Duration, Fields, formatValue, InMacro, keysText, ProcessField, TemplateInput, TimeSelect, VariableSelect, varLabel } from "../fields/Fields";
-import { machineLabel, machineOf, onServer, remoteMeta } from "./machines";
-import { currentPage, dialTop } from "../model/model";
+import { machineLabel, machineOf, onServer, remoteMeta } from "../machines";
+import { currentPage, dialTop } from "../model";
 import { loadPin, pinSet } from "../settings/Pin";
 import { Palette } from "./ActionPalette";
 import { canRecord, Recorder } from "./Recorder";
 import { saveAsSequence } from "../automations/Sequences";
 import { reopen, settingsJump } from "../settings/Settings";
-import { Modal, Select, Switch } from "../controls/ui";
+import { Modal, Select, Switch } from "../ui";
 
 import type { ComponentChildren } from "preact";
-import type { VisionSource } from "../automations/VisionAutomation";
+import type { VisionSource } from "../vision/VisionAutomation";
 
 // A condition, or a group of them (conds and join) tested as one. link ties it to the one before, join of the list when unset.
 export type Cond = { path?: string; op?: string; value?: string; vision?: VisionSource; join?: "and" | "or"; link?: "and" | "or"; conds?: Cond[] };

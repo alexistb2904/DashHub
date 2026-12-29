@@ -9,7 +9,7 @@ import { answer, type Step } from "./assistantState";
 import { PagePreview } from "../profiles/Catalogue";
 import { Preview } from "../code/Code";
 import { branchesOf, condsText, summarize } from "../logic/Logic";
-import { findWidget } from "../model/model";
+import { findWidget } from "../model";
 import { opensWhen } from "../profiles/Profiles";
 import { actionName, describeTrigger, repeatText, startsOf, triggerIcon, type Automation } from "../automations/Triggers";
 import { allWidgets } from "../../widgets/definitions";

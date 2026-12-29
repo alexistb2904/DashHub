@@ -5,10 +5,10 @@ import { deck, enabledPlugins, plugins, say } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
 import { configure, entries, installDictation, loadStatus, open, restart, running, send, status, stop, tokens, type Access, type Entry, type Step } from "./assistantState";
 import { DictationProgress, ModelPick, PlanLimits, sizeText, USAGE, useFresh } from "./AssistantSettings";
-import { currentPage, findWidget, selected, showPanel, undo } from "../model/model";
+import { currentPage, findWidget, selected, showPanel, undo } from "../model";
 import { isSaved, Proposal, Saved, widgetName } from "./Proposal";
 import { reopen, settingsJump } from "../settings/Settings";
-import { HoverInfo, Modal, Select } from "../controls/ui";
+import { HoverInfo, Modal, Select } from "../ui";
 import { useDictation } from "./useDictation";
 
 const STEPS: Record<string, string> = {

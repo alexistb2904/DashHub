@@ -30,7 +30,7 @@ type WidgetProps = { w: Widget; data?: Record<string, unknown> }; // core/regist
 type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/store.ts
 ```
 
-- `w`: the saved tile. Settings are top-level keys (`w.path`, `w.design`). Old tiles may lack new keys: MUST read with a fallback (`w.max ?? 100`, `Number(w.max) || 100`). `newWidget()` (`apps/ui/src/editor/model/model.ts`) only fills `default`s at creation.
+- `w`: the saved tile. Settings are top-level keys (`w.path`, `w.design`). Old tiles may lack new keys: MUST read with a fallback (`w.max ?? 100`, `Number(w.max) || 100`). `newWidget()` (`apps/ui/src/editor/model.ts`) only fills `default`s at creation.
 - `data`: readings of another PC when the tile is pinned to one. MUST read live values as `data ?? state.value`, never `state.value` alone.
 - `state` (signal, `core/store`): flat map of published paths (`system.cpu`, `media.title`, `vars.<name>`). Reading `.value` in render subscribes. In timers use `state.peek()`.
 - Helpers (`core/logic`): `resolve(obj, path)` value at a path, `render(template, obj)` fills `{path}` placeholders, `test`/`testAll` conditions.

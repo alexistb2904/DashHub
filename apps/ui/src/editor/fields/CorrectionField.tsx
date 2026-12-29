@@ -3,7 +3,7 @@ import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, type Field } from "../../core/store";
 import { type Corrections, carry, freshId, gray, guided, HEX, hexOf, type Profile, partsOf, type Spot, setLevel, setTo, type White, wantedOf } from "./correction";
-import { ColorPop, Modal, type Option, Select, Track } from "../controls/ui";
+import { ColorPop, Modal, type Option, Select, Track } from "../ui";
 
 type Lamp = Option & { leds: number; own: string; on: boolean };
 type Known = { ready: Profile[]; lights: Lamp[] };

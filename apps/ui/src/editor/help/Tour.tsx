@@ -5,7 +5,7 @@ import { Icon } from "../../core/icons";
 import { Logo } from "../../core/logo";
 import { deck, hush, pageIndex, plugins, type Deck } from "../../core/store";
 import { closePalette } from "../CommandPalette";
-import { dialog, menu, surface, tourUrl } from "../model/model";
+import { dialog, menu, surface, tourUrl } from "../model";
 import { at, FRAME, lacksClock, practicePages, STEPS, switched, visible, type Point, type Side, type Step } from "./tourSteps";
 import { TOURS, type TourId } from "./tours";
 import "../../styles/tour.css";

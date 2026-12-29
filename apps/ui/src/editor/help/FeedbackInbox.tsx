@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api } from "../../core/store";
-import { Modal } from "../controls/ui";
+import { Modal } from "../ui";
 
 export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
 export const MAX_MESSAGE = 1000;

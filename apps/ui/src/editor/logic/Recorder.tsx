@@ -4,9 +4,9 @@ import { Icon } from "../../core/icons";
 import { actionMeta, api, say, type Action } from "../../core/store";
 import { buttonName, Duration } from "../fields/Fields";
 import { summarize } from "./Logic";
-import { LOOPBACK, onServer } from "./machines";
+import { LOOPBACK, onServer } from "../machines";
 import { toActions, withPauses, type Pace, type Step } from "./macro";
-import { Switch } from "../controls/ui";
+import { Switch } from "../ui";
 
 type Reading = { on: boolean; failed: boolean; full: boolean; steps: Step[] };
 

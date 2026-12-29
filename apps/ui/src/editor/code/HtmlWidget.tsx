@@ -3,11 +3,11 @@ import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { actionMeta, api, say, type Action, type Field } from "../../core/store";
 import { readManifest, settingValues, sharedPaths, type HtmlSetting } from "../../widgets/htmlManifest";
-import { editorPlugins } from "../library/catalog";
+import { editorPlugins } from "../catalog";
 import { Fields, variableOptions } from "../fields/Fields";
 import { ActionList, summarize } from "../logic/Logic";
 import { readable } from "./WidgetCode";
-import { Select } from "../controls/ui";
+import { Select } from "../ui";
 
 type Values = Record<string, any>;
 type Props = { field: Field; values: Values; onChange: (patch: Values) => void };

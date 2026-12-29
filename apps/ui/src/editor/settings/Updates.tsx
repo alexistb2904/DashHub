@@ -4,7 +4,7 @@ import { Icon } from "../../core/icons";
 import { Logo } from "../../core/logo";
 import { api, say } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
-import { Switch } from "../controls/ui";
+import { Switch } from "../ui";
 
 const ENDPOINT = "/api/admin/updates";
 const SERVER_GUIDE = "https://github.com/alexistb2904/DashHub/blob/main/docs/SERVER.md#update";

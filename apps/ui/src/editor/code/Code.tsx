@@ -9,7 +9,7 @@ import { deck, type Widget } from "../../core/store";
 import { copyWidgetCode } from "./WidgetCode";
 import { customSheet } from "../../core/theme";
 import { variableOptions } from "../fields/Fields";
-import { Modal, Select } from "../controls/ui";
+import { Modal, Select } from "../ui";
 import { PageGrid, tileStyle } from "../../hub/PageGrid";
 
 const INDENT = "  ";

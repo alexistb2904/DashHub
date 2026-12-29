@@ -10,10 +10,10 @@ import { NavDots, OPENS } from "../../hub/Deck";
 import { PageGrid } from "../../hub/PageGrid";
 import { LAST_EXTENSION } from "../extensions/Extensions";
 import { asGrid } from "../../core/layout/desktop";
-import { addBlocks, currentPage, dialog, isDesktop, mutate, selected as selectedTile, tilesOf, undo } from "../model/model";
+import { addBlocks, currentPage, dialog, isDesktop, mutate, selected as selectedTile, tilesOf, undo } from "../model";
 import { attachAutomations } from "../automations/packAutomations";
 import { blocking, TEMPLATES, usesOf } from "../automations/templates";
-import { Modal, Switch } from "../controls/ui";
+import { Modal, Switch } from "../ui";
 
 export type Need = { id: string; name: string; installed: boolean; enabled: boolean; setup: boolean };
 export type Template = { id: string; name: string; description: string; icon: string; tags: string[]; needs: Need[]; page: Page };

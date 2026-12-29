@@ -8,7 +8,7 @@ import { Blocks } from "../../widgets/Markdown";
 import type { Block } from "../../widgets/parseMarkdown";
 import { DISCORD, FeedbackInbox, MAX_MESSAGE, refreshFeedback } from "./FeedbackInbox";
 import { type Media, mediaOf, releaseNotes } from "./releaseNotes";
-import { Group, Modal, Setting } from "../controls/ui";
+import { Group, Modal, Setting } from "../ui";
 
 const ENDPOINT = "/api/admin/whatsnew";
 const REPO = "https://github.com/alexistb2904/DashHub";

@@ -11,13 +11,13 @@ import { LOCAL_BASE, SERVER_BASE, useExtensionMenu, type ServerSide } from "./Ex
 import { ExtensionUpdate, updateCount, UpdatesPane } from "./ExtensionUpdates";
 import { Fields } from "../fields/Fields";
 import { alphabetical, groupByCategory, type Grouped } from "../library/groups";
-import { loadSetup, setupView } from "../logic/machines";
+import { loadSetup, setupView } from "../machines";
 import { Market } from "./Market";
-import { dialog, machineList, onThisPc, relayedOf } from "../model/model";
-import { fuzzy } from "../library/search";
+import { dialog, machineList, onThisPc, relayedOf } from "../model";
+import { fuzzy } from "../search";
 import { SoundManager } from "./SoundManager";
-import { openStreamDeck } from "../streamdeck/StreamDeck";
-import { Modal, Switch } from "../controls/ui";
+import { openStreamDeck } from "../StreamDeck";
+import { Modal, Switch } from "../ui";
 import { themesWanted } from "../themes/Themes";
 import { ExtensionVision } from "../vision/Vision";
 

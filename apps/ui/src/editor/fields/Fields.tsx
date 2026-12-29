@@ -7,7 +7,7 @@ import { Icon, ICONS } from "../../core/icons";
 import { paths, resolve } from "../../core/logic";
 import { actionMeta, api, controlMeta, deck, editingServer, enabledPlugins, playSound, plugins, say, state, type Action, type Field } from "../../core/store";
 import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "../../widgets/labels";
-import { editorPlugins } from "../library/catalog";
+import { editorPlugins } from "../catalog";
 import { alphabetical } from "../library/groups";
 import { CodeField } from "../code/Code";
 import { DevicesField } from "./DevicesField";
@@ -25,9 +25,9 @@ import { ActionList, CondList, States, type Cond } from "../logic/Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
 import { SpotField } from "../logic/Recorder";
 import { ScreensField } from "./ScreensField";
-import { fuzzy } from "../library/search";
+import { fuzzy } from "../search";
 import { SoundManager } from "../extensions/SoundManager";
-import { ColorPop, Modal, Select, Switch, Track, type Option } from "../controls/ui";
+import { ColorPop, Modal, Select, Switch, Track, type Option } from "../ui";
 
 /** Inside an automation or a sequence, where a value of the run can be used. */
 export const InMacro = createContext(false);

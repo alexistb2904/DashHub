@@ -4,7 +4,7 @@ import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { plugins } from "../../core/store";
 import { forTheAi, jsonIn } from "./prompt";
-import { Modal, PathStep } from "../controls/ui";
+import { Modal, PathStep } from "../ui";
 
 type About = "theme" | "profile";
 

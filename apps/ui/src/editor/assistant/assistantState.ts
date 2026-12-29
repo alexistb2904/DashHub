@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import { t } from "../../core/i18n";
 import { api, deck, deckRev, say, type Deck } from "../../core/store";
-import { adopt, currentPage, saved, selected, showAdded } from "../model/model";
+import { adopt, currentPage, saved, selected, showAdded } from "../model";
 
 const BASE = "/api/admin/assistant";
 

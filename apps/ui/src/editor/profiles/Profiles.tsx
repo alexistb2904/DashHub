@@ -9,13 +9,13 @@ import { actionMeta, api, deck, deckRev, editingServer, hosting, pageIndex, plug
 import { DayChips, Fields, IconField, TimeSelect } from "../fields/Fields";
 import { CondList, condsText } from "../logic/Logic";
 import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, PagePreview, useAdding, useCatalogue } from "./Catalogue";
-import { autoLine } from "../logic/machines";
-import { dialog, machineOptions, mutate, tilesOf, uid } from "../model/model";
+import { autoLine } from "../machines";
+import { dialog, machineOptions, mutate, tilesOf, uid } from "../model";
 import { hasNav, NavField, NO_NAV, putNav } from "../themes/NavField";
 import { studioJump } from "../CommandPalette";
 import { walk } from "../automations/packAutomations";
 import { triggerIcon, type Automation } from "../automations/Triggers";
-import { Menu, Modal, PointMenu, Select, Switch } from "../controls/ui";
+import { Menu, Modal, PointMenu, Select, Switch } from "../ui";
 import { allWidgets } from "../../widgets/definitions";
 
 type Preview = {

@@ -1,6 +1,6 @@
 import { t } from "../../core/i18n";
 import type { Action, Deck } from "../../core/store";
-import { uid } from "../model/model";
+import { uid } from "../model";
 import { blocking, TEMPLATES, usesOf, type Template } from "./templates";
 
 export function* walk(list?: Action[]): Generator<Action> {
