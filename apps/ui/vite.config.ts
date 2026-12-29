@@ -58,8 +58,21 @@ const SERVER = {
   },
 };
 
+// One character past U+00FF makes the browser keep the whole script at two bytes per character, for as long as the page lives.
+const oneByteScripts = {
+  name: "one-byte-scripts",
+  generateBundle(_: unknown, bundle: Record<string, any>) {
+    for (const file of Object.values(bundle)) {
+      if (file.type !== "chunk") continue;
+      const escaped = file.code.replace(/[^\0-\xff]/g, (c: string) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+      // Russian or Japanese texts would only get longer.
+      if (escaped.length < file.code.length * 2) file.code = escaped;
+    }
+  },
+};
+
 export default defineConfig({
-  plugins: [preact()],
+  plugins: [preact(), oneByteScripts],
   css: { postcss: { plugins: [oldColors] } },
   build: {
     target: "chrome95",
