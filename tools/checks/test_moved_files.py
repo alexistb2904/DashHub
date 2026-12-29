@@ -7,8 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-for name in ("compose.yaml", "compose.bridge.yaml"):
-    assert (ROOT / "packaging/docker" / name).read_bytes() == (ROOT / "deploy/docker" / name).read_bytes(), f"packaging/docker/{name} differs from deploy/docker/{name}: copy it again"
+for name in ("docker/compose.yaml", "docker/compose.bridge.yaml", "linux/70-dashhub.rules"):
+    assert (ROOT / "packaging" / name).read_bytes() == (ROOT / "deploy" / name).read_bytes(), f"packaging/{name} differs from deploy/{name}: copy it again"
 assert (ROOT / "tools/local-install/install-linux.sh").is_file() and (os.name == "nt" or os.access(ROOT / "packaging/install-linux.sh", os.X_OK))
 for script in sorted((ROOT / "tools/local-install").iterdir()):
     paths = re.findall(r"""\$repo[/"' ]+((?:apps|deploy|docs|tools|desktop|server|web)[\\/][\w.\\/-]+)""", script.read_text("utf-8"))

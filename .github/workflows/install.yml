@@ -233,6 +233,20 @@ jobs:
                   bash "$RUNNER_TEMP/check.sh" apps/server "$good"
                   grep -x 'WorkingDirectory=/opt/dashhub/server' /etc/systemd/system/dashhub-server.service.bak
                   test ! -e /usr/bin/dashhub
+            - name: The unit of the old folder starts the new version too, and migrate.py finishes the move
+              run: |
+                  cd /opt/dashhub
+                  unit=/etc/systemd/system/dashhub-server.service
+                  sudo cp "$unit.bak" "$unit"
+                  sudo systemctl daemon-reload
+                  sudo systemctl restart dashhub-server
+                  curl -fs --retry 60 --retry-delay 1 --retry-all-errors http://127.0.0.1:8770/healthz
+                  sudo test "$(sudo readlink "/proc/$(systemctl show -p MainPID --value dashhub-server)/cwd")" = /opt/dashhub/apps/server
+                  sudo python3 tools/migrate.py --apply
+                  sudo systemctl daemon-reload
+                  sudo systemctl restart dashhub-server
+                  cd "$GITHUB_WORKSPACE"
+                  bash "$RUNNER_TEMP/check.sh" apps/server "$good"
             - name: A second run offers nothing
               run: |
                   bash install.sh | tee second.log

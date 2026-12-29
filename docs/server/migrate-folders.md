@@ -73,20 +73,9 @@ If you use `--unit`, keep it when you add `--clean`. The script then keeps the P
 
 ## Server with systemd
 
-The unit you copied to `/etc/systemd/system/` starts in `/opt/dashhub/server`, which no longer exists. The server keeps running until its next restart, then it cannot start. `systemctl status dashhub-server` or `journalctl -u dashhub-server` shows:
+The unit you copied to `/etc/systemd/system/` starts in `/opt/dashhub/server`. It still works: the only file left in that folder starts the server from `apps/server`, and says so in `journalctl -u dashhub-server`. Your data in `/var/lib/dashhub` does not move.
 
-```text
-dashhub-server.service: Changing to the requested working directory failed: No such file or directory
-dashhub-server.service: Main process exited, code=exited, status=200/CHDIR
-```
-
-If an old `server/` folder is still there with leftovers in it, the message is this one instead:
-
-```text
-No module named dashhub.__main__; 'dashhub' is a package and cannot be directly executed
-```
-
-Both mean the same thing: the unit still names the old folder. Your data in `/var/lib/dashhub` is safe.
+What no longer works is the old way to update: the Python requirements are now in `apps/server`, and the pages are built in `apps/ui`. Move the unit at the same time, so that it names the real folder.
 
 ### With the installer
 
@@ -151,7 +140,7 @@ python tools/migrate.py --apply
 
 Then start DashHub as before, with `./start.sh` or `.\start.ps1`. The first start needs the network: it makes a new Python environment in `apps/server/.venv` and installs the packages of `apps/ui`. Your settings stay in `data/`.
 
-After that first start, `python tools/migrate.py --apply --clean` frees the disk space of the old folders. Start DashHub once before: if you connected AI agents to it, their hooks may run from `server/.venv`, and DashHub gives them the new address when it starts.
+After that first start, `python tools/migrate.py --apply --clean` frees the disk space of the old folders. Start DashHub once before: if you connected AI agents to it, their hooks may run from `server/.venv`, and DashHub gives them the new address when it starts. It does not do that for agents in WSL: [install their hooks again](../using/ai-agents-connect.md#wsl) first.
 
 To take care of by hand:
 
@@ -209,7 +198,7 @@ GitHub does not redirect a file that moved. On `main`:
 | --- | --- |
 | `packaging/docker/compose.yaml`, `packaging/docker/compose.bridge.yaml` | Still there for a while, as copies. Change to `deploy/docker/` |
 | `packaging/install-linux.sh` | Still there for a while. It starts `tools/local-install/install-linux.sh` |
-| `packaging/linux/70-dashhub.rules` | Gone. Use `deploy/linux/70-dashhub.rules` |
+| `packaging/linux/70-dashhub.rules` | Still there for a while, as a copy. Change to `deploy/linux/` |
 | Anything else in the old folders | Gone. Use the new folder |
 | `install.sh`, `install.ps1`, `uninstall.sh`, `uninstall.ps1` | The same |
 
