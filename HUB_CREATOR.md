@@ -342,6 +342,8 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `twitch.events` | 6 × 4 |  |
 | `twitch.chat` | 6 × 6 | `write` |
 | `uptimekuma.status` | 4 × 4 | `only_down` |
+| `visualizer.sound` | 8 × 4 | `style` (bars, center, blocks, dots, ring, halo, orbit, pulse, echo, cosmos, line, waves, ridge, aurora, heat), `mirror`, `peaks`, `title`, `count` (8 to 128), `thick` (15 to 100), `cover` (spin, still, off), `expand`, `sources` (`[{"value": "all", "level": 100}]`), `sensitivity` (25 to 300), `smooth` (0 to 100), `palette` (cover, accent, rainbow), `bar`, `bar2`, `peak`, `light`, `glow` |
+| `visualizer.lyrics` | 12 × 6 | `style` (ring, halo, orbit, pulse, echo, cosmos), `place` (around, side, stack), `hideCredit`, the fields of `visualizer.sound` except `mirror`, `peaks` and `title` |
 | `wallpaperengine.current` | 6 × 4 | `monitor`, `tap` (list, random, none), `title`. Windows and Linux only |
 | `wallpaperengine.library` | 8 × 6 | `wallpapers`, `monitor`. Windows and Linux only |
 | `weather.now` | 4 × 2 |  |

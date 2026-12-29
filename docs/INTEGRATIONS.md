@@ -12,6 +12,7 @@ Each app or device has its own page. [Apps and devices](integrations/overview.md
 - [Deezer](integrations/deezer.md)
 - [Apple Music](integrations/apple-music.md)
 - [YouTube Music](integrations/youtube-music.md)
+- [Sound visualizer](integrations/visualizer.md)
 - [Home Assistant](integrations/home-assistant.md)
 - [MQTT](integrations/mqtt.md)
 - [Google Home](integrations/google-home.md)

@@ -306,6 +306,14 @@ export function layoutPhrase(advances, width, height, ideal, minimum, requestedS
   return { font: low, split, pages: whole };
 }
 
+// The words on both sides of something round: a line crosses it from left to right, one or two short words keep to one side.
+export function aroundLayout(advances, side, height, ideal, pivot, right) {
+  const total = advances.reduce((sum, advance) => sum + advance, 0);
+  const at = advances.length > 2 || (advances.length > 1 && total > 6.5) ? pivot : right ? 0 : advances.length;
+  const halves = [advances.slice(0, at), advances.slice(at)].map((half) => (half.length ? biggestRows(half, side, height, ideal) : { font: Infinity, rows: [] }));
+  return { font: Math.min(...halves.map((half) => half.font)), split: "around", pivot: at, pages: [[0, advances.length]], halves: halves.map((half) => half.rows) };
+}
+
 // The shortest silence, in seconds, that shows a note.
 const PAUSE = 1.5;
 
@@ -430,6 +438,8 @@ export function planLyrics(data, whole = false) {
       split,
       zigzag,
       pivot: split ? splitPoint(words) : words.length,
+      middle: splitPoint(words),
+      right: cues.length % 2 === 1,
       whole: together,
       tone: phrase.tone,
       rounds,
@@ -684,7 +694,13 @@ function mount(stage, plan, latest) {
   const track = stage.closest(".track");
   const sliding = () => Boolean(track?.classList.contains("moving"));
   let width = stage.clientWidth,
-    height = stage.clientHeight;
+    height = stage.clientHeight,
+    hole = 0;
+  const makeRoom = () => {
+    hole = latest.current.hole?.(width, height) ?? 0;
+    stage.style.setProperty("--dy-hole", hole.toFixed(1) + "px");
+  };
+  makeRoom();
   let intersecting = false,
     releaseAudio = null,
     timer = 0,
@@ -919,7 +935,7 @@ function mount(stage, plan, latest) {
     const upper = !back && !partner && (cue.layout === "anthem" || voice === "shout") && voice !== "whisper";
     const solo = !cue.hasPartner;
     const ideal = back ? Math.min(44, height * 0.13) : partner ? Math.min(60, height * 0.16) : Math.min(190, height * 0.4, width * 0.2) * (voice === "whisper" ? 0.62 : 1);
-    const room = height * (back ? 0.2 : partner ? 0.22 : !solo ? 0.42 : cue.hasBacking ? 0.5 : 0.8);
+    const room = height * (back ? 0.2 : partner ? 0.22 : hole ? (solo && !cue.hasBacking ? 0.8 : 0.6) : !solo ? 0.42 : cue.hasBacking ? 0.5 : 0.8);
     const floor = clamp(ideal * 0.6, 9, back ? 24 : clamp(height * 0.12, 11, 24));
     const wide = width * (back || partner ? 0.71 : 0.76);
     // A word sung again and again grows from one time to the next.
@@ -928,7 +944,8 @@ function mount(stage, plan, latest) {
     const ink = cue.words.map((word) => measure(word.text, back, upper) + (voice === "whisper" ? word.text.length * 0.05 : 0));
     const advance = ink.map((value, i) => (value + WORD_GAP) * sizes[i]);
     let fit = null;
-    if (kind === "main") {
+    if (kind === "main" && hole) fit = aroundLayout(advance, ((width - hole) / 2) * 0.88, room, ideal, cue.middle, cue.right);
+    else if (kind === "main") {
       if (cue.rounds && !run && cue.rounds.length <= 5) {
         const rows = cue.rounds.map((from, i) => ({ from, to: cue.rounds[i + 1] ?? advance.length, size: 1 }));
         const longest = Math.max(...rows.map(({ from, to }) => advance.slice(from, to).reduce((sum, value) => sum + value, 0)));
@@ -949,7 +966,7 @@ function mount(stage, plan, latest) {
     for (const visual of lane.words) lift(visual);
     lane.page = page;
     lane.shown = cue.words.slice(...page);
-    lane.pivot = fit.split ? cue.pivot : lane.shown.length;
+    lane.pivot = fit.pivot ?? (fit.split ? cue.pivot : lane.shown.length);
     const focus = lane.shown.reduce((best, word, i, words) => (word.end - word.start > words[best].end - words[best].start ? i : best), 0);
     const elements = lane.shown.map((word, i) => {
       let visual = lane.words[i];
@@ -975,16 +992,21 @@ function mount(stage, plan, latest) {
       visual.element.classList.toggle("dy-repeat", word.repeat > 1);
       return visual.element;
     });
+    const inRows = (rows, first = 0) =>
+      rows.map(({ from, to, size }) => {
+        const row = document.createElement("span");
+        row.className = "dy-row";
+        row.style.fontSize = size.toFixed(3) + "em";
+        row.append(...elements.slice(first + from, first + to));
+        return row;
+      });
+    if (fit.halves) {
+      lane.first.replaceChildren(...inRows(fit.halves[0]));
+      lane.second.replaceChildren(...inRows(fit.halves[1], fit.pivot));
+      return;
+    }
     if (fit.rows && fit.rows.length > 1 && page.length && lane.shown.length === cue.words.length) {
-      lane.first.replaceChildren(
-        ...fit.rows.map(({ from, to, size }) => {
-          const row = document.createElement("span");
-          row.className = "dy-row";
-          row.style.fontSize = size.toFixed(3) + "em";
-          row.append(...elements.slice(from, to));
-          return row;
-        })
-      );
+      lane.first.replaceChildren(...inRows(fit.rows));
       lane.second.replaceChildren();
       return;
     }
@@ -1184,8 +1206,10 @@ function mount(stage, plan, latest) {
           partner = slot.kind === "partner";
         const side = cue.signature % 2 ? 1 : -1;
         const x = width * (back ? side * 0.07 : partner ? side * -0.065 : 0);
-        const y = height * (back ? (slot.kind === "back-top" ? -0.36 : 0.36) : partner ? 0.24 : cue.hasPartner ? -0.14 : 0);
-        lane.at = "translate(" + x.toFixed(1) + "px,calc(" + y.toFixed(1) + "px - 50%))";
+        const y = height * (back ? (slot.kind === "back-top" ? -1 : 1) * (hole ? 0.46 : 0.36) : partner ? (hole ? 0.46 : 0.24) : cue.hasPartner && !hole ? -0.14 : 0);
+        // Around the cover, the other voices grow from the edge: centered so close to it, two rows would leave the widget.
+        const above = !hole || slot.kind === "main" ? 50 : slot.kind === "back-top" ? 0 : 100;
+        lane.at = "translate(" + x.toFixed(1) + "px,calc(" + y.toFixed(1) + "px - " + above + "%))";
         const { el } = lane;
         el.style.transform = lane.at;
         el.style.fontSize = fit.font.toFixed(1) + "px";
@@ -1214,7 +1238,7 @@ function mount(stage, plan, latest) {
     if (found === shownBreak && !(jumped && found)) return found;
     shownBreak = found;
     for (const motion of pauseMotions.splice(0)) motion.cancel();
-    pause.hidden = !found;
+    pause.hidden = !found || hole > 0;
     if (!found || reduced) return found;
     const length = found.end - found.start;
     const at = (seconds) => clamp(seconds / length);
@@ -1368,6 +1392,7 @@ function mount(stage, plan, latest) {
   }
 
   function relayout() {
+    makeRoom();
     fits.clear();
     for (const slot of Object.values(slots)) {
       slot.lanes.forEach(clearLane);
@@ -1436,11 +1461,11 @@ function mount(stage, plan, latest) {
 if (typeof window !== "undefined" && window.DashHub) {
   const { html, hooks, now } = window.DashHub;
   const plans = new WeakMap();
-  window.DashHub.dynamicLyrics = function DynamicLyrics({ data, position, playing, withAudio, track, credit, whole, colors }) {
+  window.DashHub.dynamicLyrics = function DynamicLyrics({ data, position, playing, withAudio, track, credit, whole, colors, hole }) {
     const stage = hooks.useRef(null);
     const runtime = hooks.useRef(null);
     const latest = hooks.useRef(null);
-    latest.current = { position, playing, withAudio, key: track, now };
+    latest.current = { position, playing, withAudio, key: track, now, hole };
     const plan = hooks.useMemo(() => {
       const key = data.voices?.length ? data.voices : data.lines;
       const made = plans.get(key) ?? [];

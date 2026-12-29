@@ -55,6 +55,8 @@ player.register("radio.player", {
 
 `player.registerLyrics(type, source)` registers a lyrics-only widget for the same source.
 
+`player.Lines` is the lyrics alone, for a widget that draws something else around them: `m` (what plays), `source` (with its `lyrics`), `style`, `colors` and `hideCredit`. With the `dynamic` style, `hole` is a function that gets the width and the height and returns the width to leave free in the middle: a line of three words or more then has a part on each side. Its children show while the song has no timed lyrics. New after 0.5.7.
+
 `player.extend((m, w) => buttons)` adds buttons to every player, the media plugin's included. Return `null` when the track isn't yours (check `m.app`), or a list of `{ icon, label, active, badge, action, params }`. The plugin that owns `action` must list the widget types it extends in `extends`. The Spotify plugin adds shuffle, repeat and like this way when the music comes from Spotify.
 
 ## The streaming widgets

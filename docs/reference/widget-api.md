@@ -60,6 +60,7 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | `openNotification(n)` | Does what a tap on a notification of the `notifications` state does: it shows its page, runs its actions and calls its opener. Returns `false` when it has none of them. |
 | `guess(path, value, done)` | Shows `value` at once at a path of the live state, given as a list (`["counter", "on"]`), until the PC sends the real one. `done` is the promise of `run()`: when the action fails, the guess is dropped. |
 | `hearSound(fn)` | Calls `fn` about ten times a second with the measures of the sound the computer plays, until the function it returns is called. New after 0.5.0: check it before using it. |
+| `hearSpectrum(fn, sources)` | Calls `fn(source, bands)` about thirty times a second while there is sound, until the function it returns is called. `bands` is 48 heights from the bass to the treble, in half decibels over silence, or one name of a system when this computer cannot be heard. `sources` is a list among `all` (the default), `output:default`, `input:default`, `output:<id>`, `input:<id>` and `app:<name>`. A screen that cannot edit only hears `all` and the sources named by a visualizer of the layout. New after 0.5.7: check it before using it. |
 | `widgetFor(type)` | The component registered for a widget type, or `undefined` when its extension is off. |
 | `plugins` | Signal of the list of extensions, with their `id`, `name` and `enabled`. |
 | `access` | Signal of what this screen may do: `"admin"` (the PC itself), `"control"` or `"view"`. |

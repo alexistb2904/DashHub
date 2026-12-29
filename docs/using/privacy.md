@@ -37,6 +37,7 @@ order: 150
 - The AI assistant sends nothing until you connect an AI and write to it. Your key or your ChatGPT sign-in stays in a file on your PC that only your account can read. It reads without asking, and shows you each change before it makes it, unless you choose **Allow everything**. If Codex on this PC uses the same ChatGPT account, DashHub asks it for your 5-hour and weekly limits. Dictation runs on your PC: your voice is turned into text there and is never saved or sent.
 - DashHub only listens to your keyboard and mouse while one of your automations starts on a shortcut or a click, or while an extension has a shortcut you chose, such as the one that saves a clip. It compares each press with those shortcuts, on your PC, and keeps or sends nothing.
 - Clips is off until you turn it on. It then keeps the last seconds of your screen, and the sounds you added, in the memory of your PC, and writes them to your clips folder only when a key or an automation asks. Your microphone is left out unless you turn it on. Nothing is sent anywhere.
+- The Sound visualizer is off until you turn it on. It listens while one of its widgets is on a screen, keeps nothing, and sends that screen only the height of the bars. It hears a microphone only if you add one to a widget.
 
 ## What leaves your PC
 

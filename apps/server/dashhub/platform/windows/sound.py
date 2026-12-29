@@ -2,6 +2,7 @@ import atexit
 import contextlib
 import ctypes as c
 import functools
+import struct
 import threading
 import time
 import uuid
@@ -42,10 +43,12 @@ POLICY, DEFAULTS = guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9"), guid("F8679F50-
 VOLUME, APP_VOLUME = guid("5CDF2C82-841E-4546-9722-0CF74078229A"), guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")
 SESSIONS, SESSION = guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D")
 NAME, DESCRIPTION = (Key(guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"), n) for n in (14, 2))
+CLIENT, OPENED, AGILE = guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2"), guid("41D949AB-9862-444A-80F6-C261334DA5EB"), guid("94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90")
 HARDWARE = Key(guid("B3F8FA53-0004-438E-9003-51A46E139BFC"), 2)
 
 _query, _release = method(0, P, P), c.WINFUNCTYPE(c.c_ulong)(2, "")
 _list, _default, _listen, _leave = method(3, w.DWORD, w.DWORD, P), method(4, w.DWORD, w.DWORD, P), method(6, P), method(7, P)
+_named = method(5, w.LPCWSTR, P)
 _count, _item = method(3, P), method(4, w.UINT, P)
 activate, _store, _device_id, _property = method(3, P, w.DWORD, P, P), method(4, w.DWORD, P), method(5, P), method(5, P, P)
 _set_level, _level, _set_mute, _mute = method(7, c.c_float, P), method(9, P), method(14, w.BOOL, P), method(15, P)
@@ -223,6 +226,90 @@ def defaults():
         except OSError:
             out.append(None)
     return out
+
+
+class Opener:
+    """What Windows calls back once the sound of one app is open. It outlives each call: Windows may still hold it after an answer that came too late."""
+
+    def __init__(self):
+        self.lock, self.opened = threading.Lock(), threading.Event()
+        call = c.WINFUNCTYPE
+        self.calls = (call(c.c_long, P, P, P)(self._is), call(c.c_ulong, P)(lambda *_: 1), call(c.c_ulong, P)(lambda *_: 1), call(c.c_long, P, P)(self._done))
+        self.table = (P * len(self.calls))(*(c.cast(f, P) for f in self.calls))
+        self.handler = P(c.addressof(self.table))
+
+    @staticmethod
+    def _is(this, kind, out):
+        known = c.string_at(kind, 16) in (bytes(UNKNOWN), bytes(OPENED), bytes(AGILE))
+        P.from_address(out).value = this if known else None
+        return 0 if known else NO_INTERFACE
+
+    def _done(self, *_):
+        self.opened.set()
+        return 0
+
+    def open(self, pid, but=False):
+        """The sound of a process and its children, or with `but` that of all the others."""
+        # AUDIOCLIENT_ACTIVATION_PARAMS, in a PROPVARIANT that holds a blob.
+        wanted = c.create_string_buffer(struct.pack("<III", 1, pid, but), 12)
+        packed = c.create_string_buffer(struct.pack("<HxxxxxxIxxxxQ", 65, 12, c.addressof(wanted)), 24)
+        with self.lock:
+            self.opened.clear()
+            self.given = wanted, packed
+            asked = ask(c.OleDLL("mmdevapi").ActivateAudioInterfaceAsync, c.c_wchar_p("VAD\\Process_Loopback"), CLIENT, packed, c.byref(self.handler))
+            if not self.opened.wait(5):
+                raise TimeoutError("Windows did not open the sound of the app")
+        result, client = c.c_long(), Ref()
+        method(3, P, P)(asked, c.byref(result), c.byref(client))
+        if result.value:
+            raise c.WinError(result.value)
+        return ask(_query, client, CLIENT)
+
+
+OPENER = functools.cache(Opener)
+
+
+def players():
+    """The processes with a sound of their own, on every output: a mixer such as Sonar moves apps away from the default one."""
+    import psutil
+
+    out = {}
+    with SOUND.lock:
+        found = ask(_list, SOUND.enumerator(), OUTPUT, 1)
+    for i in range(value(w.UINT, _count, found)):
+        with contextlib.suppress(OSError):
+            listed = ask(_sessions, ask(activate, ask(_item, found, i), SESSIONS, ALL, None))
+            for n in range(value(c.c_int, _count, listed)):
+                with contextlib.suppress(OSError, psutil.Error):
+                    pid = value(w.DWORD, _program, ask(_query, ask(_item, listed, n), SESSION))
+                    if pid and pid not in out:
+                        out[pid] = psutil.Process(pid)
+    return [(process, process.name().removesuffix(".exe")) for process in out.values() if process.is_running()]
+
+
+def client_of(kind, name):
+    """What records a source, and a function that tells when to open it again: the default device moved, or the app was closed."""
+    SOUND.enumerator()
+    if kind == "all":
+        try:
+            # The number of a process is a multiple of 4, so this leaves nothing out.
+            return OPENER().open(1, but=True), lambda: False
+        except (OSError, TimeoutError):
+            kind, name = "output", "default"  # before Windows 10 2004
+    if kind == "app":
+        name = name.lower().removesuffix(".exe")
+        process = next((process for process, program in players() if program.lower() == name), None)
+        if process is None:
+            raise LookupError(name)
+        # The sound may come from a helper: the first process of the program has them all under it.
+        while (parent := process.parent()) and parent.name().lower().removesuffix(".exe") == name:
+            process = parent
+        return OPENER().open(process.pid), lambda: not process.is_running()
+    flow = INPUT if kind == "input" else OUTPUT
+    if name != "default":
+        return ask(activate, ask(_named, SOUND.enumerator(), name), CLIENT, INPROC, None), lambda: False
+    device = SOUND.default(flow, 0)[0]
+    return ask(activate, device.item, CLIENT, INPROC, None), lambda: defaults()[flow] != device.id
 
 
 def make_default(device):

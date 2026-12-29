@@ -1,0 +1,150 @@
+.vz {
+  --vz-edge: 12px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--vz-edge);
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.vz-full {
+  --vz-edge: 28px;
+}
+
+.vz-edges {
+  padding: 0;
+}
+
+.vz-edges .vz-name {
+  position: absolute;
+  right: var(--vz-edge);
+  bottom: var(--vz-edge);
+  left: var(--vz-edge);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+.vz-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.vz-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vz-deaf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.vz-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.vz-name {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.vz-name > *,
+.vz-song > * {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.vz-name b {
+  font-size: calc(17px * var(--ts, 1));
+}
+
+.vz-name span {
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.vz-with .vz-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.vz-lyrics {
+  position: absolute;
+  inset: var(--vz-edge);
+}
+
+/* The rest of the tile, once spotOf has placed the circle. */
+.vz-side .vz-lyrics {
+  right: calc(var(--vz-edge) + (100% - 2 * var(--vz-edge)) * 0.42);
+}
+
+.vz-stack .vz-lyrics {
+  top: calc(var(--vz-edge) + (100% - 2 * var(--vz-edge)) * 0.48);
+}
+
+.vz-around .vz-deaf {
+  inset: 0 31%;
+}
+
+.vz-side .vz-deaf {
+  left: 58%;
+}
+
+.vz-stack .vz-deaf {
+  bottom: 52%;
+}
+
+.vz-song {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+
+.vz-song b {
+  max-width: 100%;
+  font-size: calc(clamp(18px, 7cqw, 46px) * var(--ts, 1));
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.vz-song span {
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: calc(clamp(14px, 4cqw, 26px) * var(--ts, 1));
+}
+
+.vz-around .vz-song {
+  flex-direction: row;
+  gap: 40%;
+  justify-content: space-between;
+}
+
+.vz-around .vz-song > * {
+  flex: 1;
+  font-size: calc(clamp(16px, 3cqw, 40px) * var(--ts, 1));
+}
+
+.vz-around .vz-song b {
+  text-align: right;
+}

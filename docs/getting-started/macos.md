@@ -47,6 +47,7 @@ On first launch, the assistant explains the main permissions and links to the ri
 - Accessibility: keyboard and mouse events, media keys, moving windows and restoring layouts, some other window actions and the keyboard and mouse triggers. If a trigger still reports that DashHub cannot listen, also allow DashHub under Input Monitoring.
 - Automation: Apple Music/Spotify and System Events/Finder commands, when macOS asks.
 - Screen & System Audio Recording: lets Dynamic lyrics react to local playback on macOS 13 or later. Restart DashHub after granting it. Timed lyrics still drive the animation without it.
+- The same permission for the **Sound visualizer**, which hears nothing without it. Add Microphone if you want it to follow one. It still needs testing on real Macs.
 - The same permission, and Microphone if you add one, for the **Clips** extension. The recorder is a separate program, `dashhub-clip`. It still needs testing on real Macs.
 - Full Disk Access: only for **Show the Mac's notifications**.
 - Bluetooth: when DashHub switches Bluetooth, or when you turn on the Bluetooth connection for an Android device. That connection still needs testing on a real Mac.

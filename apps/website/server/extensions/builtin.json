@@ -131,6 +131,22 @@
   "description": "The player shows the cover, the controls and the lyrics, with buttons to like, dislike, shuffle and repeat. Other tiles hold a search with albums, artists and playlists, and the songs that come next.\n\nSome things depend on the app you listen with:\n\n- **Pear Desktop** lets you add songs to the queue, move them and remove them, and shows the plays and release date of a song.\n- **YouTube Music Desktop App** gives your own playlists.\n\n## Connect YouTube Music\n\n1. In Pear Desktop, turn on **Plugins → API Server**. In YouTube Music Desktop App, turn on **Settings → Integrations → Companion server**, then **Enable companion authorization**.\n2. Turn **YouTube Music** on in **Editor → Extensions** and add the **YouTube Music player** widget.\n3. Tap **Connect YouTube Music** and allow DashHub on the computer.\n\nYouTube Music in a browser isn't enough. DashHub isn't affiliated with YouTube or with these apps.\n\n[What works with each app](https://github.com/alexistb2904/DashHub/blob/main/docs/integrations/youtube-music.md)"
  },
  {
+  "slug": "visualizer",
+  "title": "Sound visualizer",
+  "summary": "Bars, circles, waves and northern lights that move with the sound of your PC, alone or with the lyrics around the cover.",
+  "category": "music",
+  "tags": [
+   "visualizer",
+   "equalizer",
+   "lyrics",
+   "music"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/visualizer",
+  "since": "0.5.8",
+  "images": [],
+  "description": "Fifteen styles that move with whatever your PC plays: bars, dots, waves, mountains, northern lights, and round ones with the cover spinning in the middle. A second widget puts the lyrics around the cover: each line starts on the left and ends on the right when there is room.\n\nThe colors come from the cover or from your theme, or you set the bars, the peaks and the light one by one. Put it on a phone, a tablet, a Nest Hub or the desktop: it draws only while there is sound.\n\n## Start\n\n1. Turn on **Sound visualizer** in **Editor → Extensions**.\n2. Add **Visualizer** or **Visualizer with lyrics** to a page.\n3. Play something.\n\nIt listens to everything the PC plays. Under **What it listens to**, you can choose an app, an output or a microphone instead, or mix several. The sound stays on your PC. On a Mac, only the whole computer can be heard.\n\n[Styles, sources and colors](https://github.com/alexistb2904/DashHub/blob/main/docs/integrations/visualizer.md)"
+ },
+ {
   "slug": "homeassistant",
   "title": "Home Assistant",
   "summary": "Devices, sensors, rooms, cameras and to-do lists, plus banners sent by your automations.",

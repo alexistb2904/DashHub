@@ -55,7 +55,7 @@ def parsing():
               {"index": 7, "mute": True, "corked": True, "properties": {"application.process.binary": "spotify"}, "volume": {}},
               {"index": 8, "properties": {}}]
     assert controls.sink_inputs(inputs) == {
-        "firefox": {"name": "Firefox", "volume": 50, "indexes": [5, 9], "muted": False, "playing": True, "exe": "firefox"},
+        "firefox": {"name": "Firefox", "volume": 50, "indexes": [9, 5], "muted": False, "playing": True, "exe": "firefox"},
         "spotify": {"name": "spotify", "volume": 0, "indexes": [7], "muted": True, "playing": False, "exe": "spotify"}}
 
 

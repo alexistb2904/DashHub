@@ -202,7 +202,7 @@ function Credit({ c }) {
 	</div>`;
 }
 
-function Lines({ m, source, style, colors, hideCredit }) {
+function Lines({ m, source, style, colors, hideCredit, hole, children }) {
   const Dynamic = window.DashHub.dynamicLyrics;
   const dynamic = style === "dynamic" && Boolean(Dynamic);
   const lead = leadOf(m);
@@ -222,8 +222,10 @@ function Lines({ m, source, style, colors, hideCredit }) {
 			track=${track}
 			whole=${Boolean(m.whole)}
 			colors=${colors}
+			hole=${hole}
 			credit=${html`<${Credit} c=${credit} />`} />`;
   }
+  if (children) return children;
   return html`<${ClassicLines} m=${m} data=${data} style=${style} early=${lead} credit=${credit} />`;
 }
 
@@ -469,6 +471,7 @@ function Lyrics({ w, source }) {
 }
 
 window.DashHub.player = {
+  Lines,
   extend: (buttons) => extras.push(buttons),
   sheet: (w, source, panel) => openSheet(PlayerSheet, { w, source, panel }),
   register: (type, source) => registerWidget(type, ({ w }) => html`<${Player} w=${w} source=${source} />`),

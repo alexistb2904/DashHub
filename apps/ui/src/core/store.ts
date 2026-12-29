@@ -871,7 +871,9 @@ async function reloadWhenBack(away: boolean) {
 }
 
 type Hear = (values: any[]) => void;
+type HearSpectrum = (source: string, bands: number[]) => void;
 const hearing = new Set<Hear>();
+const tuned = new Map<HearSpectrum, string[]>();
 let asked: Promise<unknown> = Promise.resolve();
 // One request at a time, each saying what is true when it leaves: "off" arriving after "on" would leave the lyrics without sound.
 const askSound = () =>
@@ -879,7 +881,7 @@ const askSound = () =>
 		fetch("/api/audio", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ tab: TAB, on: hearing.size > 0 }),
+			body: JSON.stringify({ tab: TAB, on: hearing.size > 0, spectrum: [...new Set([...tuned.values()].flat())] }),
 			signal: AbortSignal.timeout(10_000),
 		}).catch(() => {})
 	));
@@ -889,6 +891,14 @@ export function hearSound(user: Hear) {
 	if (hearing.size === 1) void askSound();
 	return () => {
 		if (hearing.delete(user) && !hearing.size) void askSound();
+	};
+}
+/** How loud each band of these sources is, about 30 times a second while they make a sound, until the returned function is called. */
+export function hearSpectrum(user: HearSpectrum, sources = ["all"]) {
+	tuned.set(user, sources);
+	void askSound();
+	return () => {
+		if (tuned.delete(user)) void askSound();
 	};
 }
 
@@ -933,11 +943,15 @@ function listen(sounds: boolean) {
 		online.value = true;
 		muted = false;
 		link.value = "up";
-		if (hearing.size) void askSound();
+		if (hearing.size || tuned.size) void askSound();
 	};
 	source.addEventListener("audio", (e) => {
 		const values = JSON.parse((e as MessageEvent).data);
 		for (const user of hearing) user(values);
+	});
+	source.addEventListener("spectrum", (e) => {
+		const [from, ...bands] = JSON.parse((e as MessageEvent).data);
+		for (const [user, sources] of tuned) if (sources.includes(from)) user(from, bands);
 	});
 	source.onerror = () => {
 		online.value = false;

@@ -149,6 +149,7 @@ const GLYPHS: Record<string, string> = {
 	remotes: "remote",
 	sensors: "cpu",
 	simracing: "steering",
+	visualizer: "pulse",
 	soundboard: "megaphone",
 	streamerbot: "bot",
 	voicemeeter: "sliders",

@@ -1,9 +1,12 @@
 import asyncio
+import cmath
 from collections import deque
 from contextlib import aclosing, asynccontextmanager, suppress
+from functools import partial
 from itertools import accumulate
 import math
-from operator import mul, sub
+from operator import add, itemgetter, mul, sub
+import sys
 import time
 
 RATE = 16000
@@ -12,6 +15,14 @@ FRAMES = round(RATE * FRAME_TIME)
 WIDE, NARROW = 40, 3
 STEP = FRAMES // 5
 STEPS = RATE / STEP
+
+ALL, HEARD = "all", "output:default"
+HOP = FRAMES // 4
+SIZE = 1024
+HALF = SIZE // 2
+BANDS = 48
+FLOOR = 90
+SILENCE = 2 * (FLOOR - 72)
 
 def _unit(value):
     return min(1.0, max(0.0, value))
@@ -198,35 +209,81 @@ class Analyzer:
         shout = _unit((over - 2) / 4) * _unit((brighter + 2.5) / 4)
         return whisper, shout
 
+HANN = [.5 - .5 * math.cos(2 * math.pi * i / SIZE) for i in range(SIZE)]
+TURNS = [[cmath.exp(-2j * math.pi * (i >> step << step) / SIZE) for i in range(HALF)] for step in range(SIZE.bit_length() - 1)]
+IN_ORDER = itemgetter(*(int(f"{k:0{SIZE.bit_length() - 1}b}"[::-1], 2) for k in range(HALF)))
+
+def _edges():
+    edges = [2]
+    for i in range(BANDS):
+        rest = BANDS - i
+        edges.append(max(edges[-1] + 1, round(edges[-1] * (HALF / edges[-1]) ** (1 / rest))))
+    return edges
+
+EDGES = _edges()
+
+class Spectrum:
+    """How loud each band is, from the bass to the treble, in half decibels over silence. The sound can't be rebuilt from it."""
+
+    def __init__(self):
+        self.samples = [0.0] * SIZE
+
+    def measure(self, frames):
+        self.samples = (self.samples + [(a + b) * .5 for a, b in frames])[-SIZE:]
+        if not any(self.samples):
+            return [0] * BANDS
+        wave = list(map(mul, self.samples, HANN))
+        for turns in TURNS:
+            first, second = wave[:HALF], wave[HALF:]
+            wave[::2] = map(add, first, second)
+            wave[1::2] = map(mul, map(sub, first, second), turns)
+        sizes = list(map(abs, IN_ORDER(wave)))
+        return [round(2 * max(0, FLOOR + 20 * math.log10(max(1e-9, max(sizes[a:b]) * 4 / SIZE)))) for a, b in zip(EDGES, EDGES[1:])]
+
 class AudioFeatures:
+    """What the screens hear of this computer: `audio`, the measures behind the lyrics, and `spectrum`, about 30 times a second.
+    `of` gives the same for all the outputs, one of them, an app or a microphone."""
+
     def __init__(self, track, capture=None):
         self.track = track
         self.capture = capture
-        self.listeners = set()
+        self.others = {}
+        self.listeners = {"audio": set(), "spectrum": set()}
         self.lock = asyncio.Lock()
         self.task = None
         self.closed = False
 
+    def of(self, source):
+        # Only Windows tells the outputs apart from the default one here.
+        if source == HEARD or source == ALL and sys.platform != "win32":
+            return self
+        if source not in self.others:
+            from .audio_capture import frames
+
+            self.others[source] = AudioFeatures(lambda: ("", False), partial(frames, source=source))
+            self.others[source].closed = self.closed
+        return self.others[source]
+
     @asynccontextmanager
-    async def listen(self):
+    async def listen(self, kind="audio"):
         queue = asyncio.Queue(maxsize=1)
         async with self.lock:
             if self.closed:
                 queue.put_nowait(None)
             else:
-                self.listeners.add(queue)
+                self.listeners[kind].add(queue)
                 if self.task is None:
                     self.task = asyncio.create_task(self._run())
         try:
             yield queue
         finally:
             async with self.lock:
-                self.listeners.discard(queue)
-                if not self.listeners:
+                self.listeners[kind].discard(queue)
+                if not any(self.listeners.values()):
                     await self._stop()
 
-    def _send(self, sample):
-        for queue in self.listeners:
+    def _send(self, kind, sample):
+        for queue in self.listeners[kind]:
             if queue.full():
                 queue.get_nowait()
             queue.put_nowait(sample)
@@ -241,32 +298,55 @@ class AudioFeatures:
     async def close(self):
         async with self.lock:
             self.closed = True
-            self._send(None)
+            for kind in self.listeners:
+                self._send(kind, None)
             await self._stop()
+        for other in list(self.others.values()):
+            await other.close()
 
     async def _run(self):
         from .audio_capture import frames
 
         key, meter, last_sent = "", None, 0
         while True:
-            if not self.track()[1]:
+            # The lyrics alone only need the sound eight times a second, and only while a song plays.
+            fine = bool(self.listeners["spectrum"])
+            if not fine and not self.track()[1]:
                 await asyncio.sleep(.25)
                 continue
+            spectrum, loud, held = Spectrum(), True, []
             try:
-                async with aclosing((self.capture or frames)()) as source:
+                async with aclosing((self.capture or frames)(HOP if fine else FRAMES)) as source:
                     async for block in source:
                         playing_key, playing = self.track()
-                        if not playing:
+                        if fine != bool(self.listeners["spectrum"]) or not (fine or playing):
                             break
+                        if fine:
+                            bands = spectrum.measure(block)
+                            # Nothing is sent during a silence, so the screens stop drawing.
+                            quiet = max(bands) <= SILENCE
+                            if loud or not quiet:
+                                self._send("spectrum", bands)
+                            loud = not quiet
+                        if not playing or not self.listeners["audio"]:
+                            meter, held = None, []
+                            continue
+                        held += block
+                        if len(held) < FRAMES:
+                            continue
+                        block, held = held, []
                         if key != playing_key or meter is None:
                             key, meter = playing_key, Analyzer()
                         stamp = time.time()
                         values = await asyncio.to_thread(meter.measure, block, stamp)
                         tick = time.monotonic()
                         if tick - last_sent >= .10 and self.track() == (key, True):
-                            self._send([key, round(stamp, 3), *values])
+                            self._send("audio", [key, round(stamp, 3), *values])
                             last_sent = tick
+            except LookupError:
+                await asyncio.sleep(3)
             except Exception:
+                self._send("spectrum", [sys.platform])
                 await asyncio.sleep(4)
             else:
-                await asyncio.sleep(.25)
+                await asyncio.sleep(.05 if fine else .25)

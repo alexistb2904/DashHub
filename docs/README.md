@@ -100,6 +100,7 @@ One page per app, device or family.
 | [Deezer](integrations/deezer.md) | Control the Deezer desktop app from your screens. |
 | [Apple Music](integrations/apple-music.md) | Control Apple Music through Cider, the Music app or the Windows app. |
 | [YouTube Music](integrations/youtube-music.md) | Control YouTube Music through one of the two apps DashHub can talk to. |
+| [Sound visualizer](integrations/visualizer.md) | Bars, circles and waves that move with the music, alone or with the lyrics around the cover. |
 | [Home Assistant](integrations/home-assistant.md) | Connect Home Assistant and put your entities, scenes and cameras on your pages. |
 | [MQTT](integrations/mqtt.md) | Show and control what talks to your own MQTT broker, such as Zigbee2MQTT, Tasmota or ESPHome. |
 | [Google Home](integrations/google-home.md) | Play on Nest speakers and Cast devices, run Google Home routines and more. |

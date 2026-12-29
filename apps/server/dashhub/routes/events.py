@@ -8,38 +8,49 @@ from urllib.parse import urlsplit
 from aiohttp import web
 
 from ..core.paths import WEB
-from ..dashboard import deck
+from ..dashboard import deck, tiles
 from ..displays import devices
 from ..displays.cast import shown
 from ..extensions.usage import EDITORS
+from ..media.audio import ALL
 from .base import CLOCK_SYNC_INTERVAL, LOCAL, NO_CACHE, _device, _host, _sse, lens, screen_of
 
 routes = web.RouteTableDef()
+
+
+MAX_SOURCES = 8
 
 
 class ScreenQueue(asyncio.Queue):
     """What a screen has yet to receive. Readings that wait join in one message, so a screen that stopped reading
     (asleep, out of Wi-Fi) holds the last ones and not every one since."""
 
-    hearing = None
+    def __init__(self):
+        super().__init__()
+        self.hearing = {}
 
-    def listen(self, audio):
+    def listen(self, audio, *sources):
         """The sound comes with everything else: a browser opens six connections to an address in all its windows, and a stream
-        of its own per page left none for the rest."""
-        if self.hearing:
-            self.hearing.cancel()
-        self.hearing = asyncio.create_task(self._hear(audio)) if audio else None
+        of its own per page left none for the rest. A source is "" for the measures behind the lyrics, or what a spectrum is made from."""
+        self.keep(sources)
+        for source in sources:
+            if source not in self.hearing:
+                self.hearing[source] = asyncio.create_task(self._hear(audio, source))
 
-    async def _hear(self, audio):
-        async with audio.listen() as frames:
+    def keep(self, sources):
+        for source in [s for s in self.hearing if s not in sources]:
+            self.hearing.pop(source).cancel()
+
+    async def _hear(self, audio, source):
+        async with audio.of(source).listen("spectrum") if source else audio.listen() as frames:
             while (frame := await frames.get()) is not None:
-                self.put_nowait(("audio", frame))
+                self.put_nowait(("spectrum", [source, *frame]) if source else ("audio", frame))
 
     def _put(self, item):
-        if item[0] == "audio":
+        if item[0] in ("audio", "spectrum"):
             # In the place of the one that waits: always last, it would keep the readings around it from joining.
             for i, waiting in enumerate(self._queue):
-                if waiting[0] == "audio":
+                if waiting[0] == item[0] and (item[0] == "audio" or waiting[1][0] == item[1][0]):
                     self._queue[i] = item
                     return
         if item[0] == "state" and self._queue and self._queue[-1][0] == "state":
@@ -173,6 +184,8 @@ async def events(req):
             if event is None or see == "none" or not _session_alive(req):
                 break
             if event == "deck":
+                if req["role"] != "admin":
+                    queue.keep({"", ALL, *_named_sources(host)})
                 was = source
                 if (data := deck_now()) is None:
                     continue
@@ -249,13 +262,27 @@ def _screen_deck(cfg, role, req, rev=None, machine=None, name=None):
     return out
 
 
+def _named_sources(host):
+    mirror = getattr(host, "mirror", None)
+    for pages in (host.deck, mirror and mirror.server_deck):
+        for widget in tiles.every(pages):
+            for source in widget.get("sources") or [] if str(widget.get("type")).startswith("visualizer.") else []:
+                if isinstance(source, dict) and source.get("value") and source.get("on") is not False:
+                    value = str(source["value"])
+                    yield value if value == ALL or value.startswith(("app:", "output:", "input:")) else f"app:{value}"
+
+
 @routes.post("/api/audio")
 async def audio_events(req):
-    """A page that shows lyrics asks for the sound measures, and says when it no longer needs them."""
+    """A page that shows lyrics or a visualizer asks for the sound measures, and says when it no longer needs them."""
     body = await req.json()
     if not isinstance(body, dict):
         raise web.HTTPBadRequest()
+    asked = body.get("spectrum") if isinstance(body.get("spectrum"), list) else []
+    # A screen only hears what a widget names: listening to a microphone is the choice of whoever edits the pages.
+    allowed = {str(s) for s in asked} if req.get("role") == "admin" else {ALL, *_named_sources(_host(req))}
+    sources = [s for s in dict.fromkeys(map(str, asked)) if s in allowed][:MAX_SOURCES]
     for queue in _host(req).clients:
         if body.get("tab") and getattr(queue, "tab", None) == body["tab"] and queue.ip == req.remote:
-            queue.listen(_host(req).audio if body.get("on") is True else None)
+            queue.listen(_host(req).audio, *([""] if body.get("on") is True else []), *sources)
     return web.json_response({"ok": True})

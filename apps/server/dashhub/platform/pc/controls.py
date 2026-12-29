@@ -215,7 +215,9 @@ def sink_inputs(items):
         levels = [int(str(v).rstrip("%") or 0) for v in values]
         entry = out.setdefault(slug(name), {"name": name, "volume": round(sum(levels) / len(levels)) if levels else 0, "indexes": [],
                                             "muted": True, "playing": False, "exe": props.get("application.process.binary") or ""})
-        entry["indexes"].append(item.get("index"))
+        # The first stream that plays goes before the paused ones: the visualizer listens to it.
+        first = not item.get("corked") and not entry["playing"]
+        entry["indexes"].insert(0 if first else len(entry["indexes"]), item.get("index"))
         entry["muted"] = entry["muted"] and bool(item.get("mute"))
         entry["playing"] = entry["playing"] or not item.get("corked")
     return out

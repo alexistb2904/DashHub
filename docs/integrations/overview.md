@@ -32,7 +32,7 @@ The apps and devices of the [next section](#guides) each have a page. These have
 
 ## Guides
 
-- **Music:** [Spotify](spotify.md), [Deezer](deezer.md), [Apple Music](apple-music.md), [YouTube Music](youtube-music.md), [Sonos](sonos.md), [MIDI](midi.md), [OSC](osc.md)
+- **Music:** [Spotify](spotify.md), [Deezer](deezer.md), [Apple Music](apple-music.md), [YouTube Music](youtube-music.md), [Sound visualizer](visualizer.md), [Sonos](sonos.md), [MIDI](midi.md), [OSC](osc.md)
 - **Streaming and chat:** [OBS Studio and Streamlabs](obs-streamlabs.md), [Twitch](twitch.md), [Kick](kick.md), [YouTube](youtube.md), [Discord](discord.md), [Clips](clips.md)
 - **Home:** [Home Assistant](home-assistant.md), [Google Home](google-home.md), [Lights](lights.md), [Light effects](lights-effects.md), [WLED](wled.md), [MQTT](mqtt.md), [Universal remote](universal-remote.md), [3D printers](3d-printers.md)
 - **Work and day:** [Calendar](calendar.md), [Reminders and notes](reminders-notes.md), [Habit Streaks](habit-streaks.md), [Mail](mail.md), [Slack](slack.md), [GitHub](github.md), [GitLab](gitlab.md), [Forgejo and Gitea](forgejo-gitea.md), [Jira](jira.md), [Linear](linear.md), [Trello](trello.md), [Todoist](todoist.md), [RSS feeds](rss.md), [AI agents](../using/ai-agents.md)

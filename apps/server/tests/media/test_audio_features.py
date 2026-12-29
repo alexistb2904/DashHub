@@ -9,13 +9,15 @@ from types import SimpleNamespace
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 from contextlib import suppress
+from unittest import mock
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
 from dashhub.extensions.host import Host
-from dashhub.media.audio import AudioFeatures, Analyzer, RATE, FRAMES
-from dashhub.routes.events import ScreenQueue, audio_events
+from dashhub.media import audio_capture
+from dashhub.media.audio import AudioFeatures, Analyzer, BANDS, FRAMES, HOP, RATE, SILENCE, Spectrum
+from dashhub.routes.events import ScreenQueue, _named_sources, audio_events
 
 
 def signal(frequency, gain=0.3, stereo=1):
@@ -69,16 +71,31 @@ assert measured[13] > 60 and measured[12] < 20, measured
 assert meter.measure(quiet, 10)[12:14] == [0, 0]
 
 
+def bands(frequency, gain=.3):
+    meter, wave = Spectrum(), signal(frequency, gain)
+    for i in range(0, FRAMES, HOP):
+        found = meter.measure(wave[i:i + HOP])
+    return found
+
+
+loudest = [max(range(BANDS), key=bands(f).__getitem__) for f in (60, 220, 1000, 3500, 7000)]
+assert loudest == sorted(set(loudest)) and loudest[0] < 4 and loudest[-1] > 44, loudest
+assert abs(max(bands(1000, .4)) - max(bands(1000, .2)) - 12) <= 1, "half as loud is 6 dB less"
+assert Spectrum().measure(quiet[:HOP]) == [0] * BANDS
+
+
 async def check_service():
     starts = stops = 0
+    sizes = []
 
-    async def capture():
+    async def capture(size):
         nonlocal starts, stops
         starts += 1
+        sizes.append(size)
         try:
             while True:
                 await asyncio.sleep(.01)
-                yield voice
+                yield voice[:size]
         finally:
             stops += 1
 
@@ -93,7 +110,8 @@ async def check_service():
     page.tab, other.tab = "page", "other"
     page.ip = other.ip = "127.0.0.1"
     app = web.Application()
-    app["host"] = SimpleNamespace(audio=features, clients={page, other})
+    deck = {"pages": [{"widgets": [{"type": "visualizer.sound", "sources": [{"value": "output:default"}, {"value": "input:default", "on": False}, {"value": "Spotify"}]}]}]}
+    app["host"] = SimpleNamespace(audio=features, clients={page, other}, deck=deck)
     app.router.add_post("/api/audio", audio_events)
     async with TestClient(TestServer(app)) as client:
         assert (await client.post("/api/audio", json={"tab": "page", "on": True})).status == 200
@@ -109,8 +127,85 @@ async def check_service():
         assert other.empty(), "only the page that asked hears the sound"
         await client.post("/api/audio", json={"tab": "page", "on": False})
         await asyncio.sleep(.05)
-        assert not features.listeners
-    assert starts == stops == 2
+        assert not any(features.listeners.values())
+        assert starts == stops == 2 and sizes == [FRAMES, FRAMES]
+
+        async def heard(kind):
+            while (item := await asyncio.wait_for(page.get(), 3))[0] != kind:
+                pass
+            return item[1]
+
+        await client.post("/api/audio", json={"tab": "page", "on": True})
+        await heard("audio")
+        await client.post("/api/audio", json={"tab": "page", "on": True, "spectrum": ["output:default", "input:default", 3]})
+        source, *found = await heard("spectrum")
+        assert source == "output:default" and len(found) == BANDS and max(found) > SILENCE
+        assert (await heard("audio"))[0] == "Song|Artist", "the lyrics still get their measures beside a visualizer"
+        assert set(page.hearing) == {"", "output:default"}, "a screen can't listen to a microphone that is turned off"
+        assert list(_named_sources(app["host"])) == ["output:default", "app:Spotify"]
+        assert sizes[2:] == [FRAMES, HOP] and starts - stops == 1, "one capture serves both"
+        page.keep({""})
+        assert set(page.hearing) == {""}, "a source taken off the pages is no longer sent"
+        await client.post("/api/audio", json={"tab": "page", "on": True, "spectrum": ["output:default"]})
+        await heard("spectrum")
+        await client.post("/api/audio", json={"tab": "page", "on": False})
+        await asyncio.sleep(.05)
+        assert not any(features.listeners.values()) and starts == stops
+
+
+async def check_spectrum():
+    sound = signal(440)[:HOP]
+    playing = [sound] * 5 + [quiet[:HOP]] * 40
+
+    async def capture(size):
+        for block in playing:
+            await asyncio.sleep(.002)
+            yield block
+        await asyncio.Event().wait()
+
+    features, sent = AudioFeatures(lambda: ("", False), capture), []
+    features._send = lambda kind, sample: sent.append(sample)
+    async with features.listen("spectrum"):
+        await asyncio.sleep(1.5)
+    assert 5 <= len(sent) <= 9 and max(sent[-1]) <= SILENCE, f"a silence is said once, then nothing is sent: {len(sent)}"
+
+    async def broken(size):
+        raise OSError("no sound here")
+        yield
+
+    async with AudioFeatures(lambda: ("", False), broken).listen("spectrum") as queue:
+        assert await asyncio.wait_for(queue.get(), 2) == [sys.platform], "a screen is told that nothing can be heard"
+
+
+async def check_pulse():
+    class Recorder:
+        def __init__(self, ends):
+            self.stdout = asyncio.StreamReader()
+            if ends:
+                self.stdout.feed_eof()
+
+        def kill(self):
+            pass
+
+        async def wait(self):
+            pass
+
+    async def sessions():
+        return {"spotify": {"indexes": [7]}}
+
+    async def error_of(kind, ends):
+        async def start(*args, **kwargs):
+            return Recorder(ends)
+
+        with mock.patch.object(asyncio, "create_subprocess_exec", start), mock.patch("dashhub.platform.pc.controls._linux_sessions", sessions):
+            try:
+                await anext(audio_capture._pulse(HOP, kind, "spotify" if kind == "app" else "default"))
+            except Exception as error:
+                return type(error)
+
+    kinds = [await error_of("app", True), await error_of("output", True)]
+    assert kinds == [LookupError, asyncio.IncompleteReadError], "an app that closes is waited for, a recorder that dies is reported"
+    assert await error_of("output", False) is LookupError, "a paused output is waited for"
 
 
 async def check_poll_shutdown():
@@ -149,5 +244,7 @@ async def check_poll_shutdown():
 
 
 asyncio.run(check_service())
+asyncio.run(check_spectrum())
+asyncio.run(check_pulse())
 asyncio.run(check_poll_shutdown())
 print("ok")
