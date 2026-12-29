@@ -359,6 +359,7 @@ async def main():
         await asyncio.sleep(0.15)
 
     await tap(0)
+    await settle(lambda: keyart.armed(asked))
     assert ran == [] and keyart.armed(asked) and keyart.view(host, asked)["labels"][0]["text"] == "Press again", "a button that asks turns into the question"
     await tap(0)
     assert ran == [], "a double press does not answer it"
@@ -377,6 +378,7 @@ async def main():
     keys, first, second = keyart.VIEWS["discord.controls"], [{"do": "test.toggle"}], [{"do": "test.held"}]
     keyart.VIEWS["discord.controls"] = lambda *_: {"faces": [{"t": "icon", "icon": "stop", "confirm": "stop", "do": first}]}
     await tap(3)
+    await settle(lambda: "dc" in keyart.ARMED)
     face = keyart.face_at(host, {"id": "dc", "type": "discord.controls", "w": 2, "h": 2}, 0, 0)
     assert ran == [] and face["text"] == "Press again" and face["do"] == first
     keyart.ARMED["dc"] = (first, time.monotonic() - 1)
