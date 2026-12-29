@@ -1345,6 +1345,20 @@ async def test_forza_track():
                 assert abs(bench["track"]["box"][2] - 1000) < 8, "another event, on a road without a name"
 
 
+async def test_motion_on_the_map():
+    """A game whose world is mirrored: the place given to widgets is on the same side as the map."""
+    for turn in (1, -1):
+        async with Bench("simracing.map") as bench:
+            game = next(g for g in bench.p.udp if isinstance(g, Forza))
+            game.turn = turn
+            bench.p.needs = {*bench.p.needs, "motion"}
+            packet = bytearray(forza_packet(331, lap=0))
+            struct.pack_into("<3f", packet, 232, 120.0, 0, -40.0)
+            assert game.feed(bytes(packet))
+            await bench.show(game, 0.1)
+            assert (bench["motion"]["x"], bench["motion"]["y"]) == (120.0 * turn, -40.0), bench["motion"]
+
+
 async def test_silence_keeps_the_session():
     async with Bench("simracing.fuel", "simracing.stint") as bench:
         game = next(g for g in bench.p.udp if isinstance(g, f1.F1))

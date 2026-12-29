@@ -527,7 +527,7 @@ class SimRacing(Plugin):
                           "boost": units.bar(s.get("boost")), "time": None if s.get("time") is None else round(s["time"], 1), "spot": None if self.spot is None else round(self.spot, 4), **live}, part="live")
         if "motion" in self.needs:
             g = s.get("g") or (None, None, None)
-            self.publish({"g_lateral": g[0], "g_longitudinal": g[1], "g_vertical": g[2], "x": None if game.reckoned or x is None else round(x, 2), "y": None if game.reckoned or z is None else round(z, 2),
+            self.publish({"g_lateral": g[0], "g_longitudinal": g[1], "g_vertical": g[2], "x": None if game.reckoned or x is None else round(x * self._side(), 2), "y": None if game.reckoned or z is None else round(z, 2),
                           "heading": self.heading}, part="motion")
 
     def _side(self):
