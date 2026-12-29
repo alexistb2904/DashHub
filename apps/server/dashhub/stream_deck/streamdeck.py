@@ -350,6 +350,9 @@ class StreamDecks:
         self.wake = None
         self.task = None
         self.loop = None
+        # By key, while it is pressed: the id of its widget, the face it shows, the timer of a long press or of the next repeat, and
+        # (since, seconds) of the bar that fills. `taps` holds (widget id, timer) while a second press may still come, `twice`
+        # the keys on their second press, and `jobs` the presses that run, so that they are not garbage collected.
         self.down, self.faces, self.holds, self.taps, self.twice, self.filled, self.jobs = {}, {}, {}, {}, set(), {}, set()
         self.panel, self.asleep, self.used, self.idle, self.sending = None, False, time.monotonic(), None, {}
         self.fetching = self.singing = None

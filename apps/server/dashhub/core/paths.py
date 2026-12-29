@@ -1,3 +1,4 @@
+"""The folders of DashHub, settings.json, and the addresses this PC gives out."""
 import ipaddress
 import json
 import os

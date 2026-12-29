@@ -1,3 +1,4 @@
+"""The widgets on the desktop of this PC. What each system does for them is in windows/, linux/ and macos/."""
 import asyncio
 import functools
 import hashlib

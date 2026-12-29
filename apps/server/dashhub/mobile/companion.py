@@ -1,3 +1,4 @@
+"""The Android phones paired with the Companion app: their keys, their settings and what they report."""
 import asyncio
 import hashlib
 import hmac

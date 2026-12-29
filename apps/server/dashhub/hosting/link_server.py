@@ -342,15 +342,19 @@ class LinkHub:
         # The pages each connected PC shares with the screens set to show them, and its readings for them.
         self.shown = {}
         self.readings = {}
+        # By PC: what stands for it among the screens of the host, and passes the state on to it.
         self.forwards = {}
         # Whether each PC has a screen open (old PCs never say: they count as looking), and what each PC was told last.
         self.watching = {}
         self.told = {}
+        # The last message of each kind sent to each PC, so that only a change is sent again.
         self.overviews = {}
         self.mirrors = {}
         self.catalogs = {}
         self.langs = {}
         self.loop_task = None
+        # The extensions a PC shares: the size of each state key it sent and when it sent some, the extensions the server asked it
+        # for, the answers of their routes by (PCs, path), when each screen asked for one, and how many requests each PC has now.
         self.ext_sizes = {}
         self.ext_times = {}
         self.wanted = {}

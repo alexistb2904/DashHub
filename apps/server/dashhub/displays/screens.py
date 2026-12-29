@@ -1,3 +1,4 @@
+"""What each open screen says of itself (its page, its profile, whether it sleeps), published for the automations. The list of the devices is in devices.py."""
 import re
 import time
 

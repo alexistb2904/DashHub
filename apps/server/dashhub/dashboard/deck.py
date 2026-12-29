@@ -1,3 +1,4 @@
+"""The deck is every page, profile, automation and setting made in the editor. It is saved in deck.json, and `clean` checks all of it."""
 import hashlib
 import hmac
 import json
@@ -215,7 +216,7 @@ def clean(cfg):
 
 
 def migrate_clocks(cfg):
-    """An old deck wrote 24 hours into every clock. Without it, a clock follows the time format of the settings."""
+    """Once per deck: a clock saved with 24 hours loses it, and follows the time format of the settings."""
     if cfg.get("clocks_follow"):
         return
     for widget in tiles.every(cfg):

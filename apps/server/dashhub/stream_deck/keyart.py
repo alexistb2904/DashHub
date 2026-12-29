@@ -1125,6 +1125,8 @@ def failed(w):
 
 
 def view(host, w):
+    """How to draw a widget: `kind`, its `faces` (one per key, described with "Stream Deck keys" in the documentation of
+    extensions), the `body` some have across their keys, and the colours, `theme` and `photo` behind them."""
     size, blocked = _size(w), getattr(host, "blocked", None)
     dress = {"bg": w.get("bg"), **_dress(host, w)}
     away = blocked(w) if blocked else None

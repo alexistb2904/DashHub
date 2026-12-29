@@ -1,3 +1,4 @@
+"""What the pages, the automations and the open screens use, so that an extension nobody uses does not poll."""
 import asyncio
 import json
 import re

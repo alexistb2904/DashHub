@@ -1,3 +1,4 @@
+"""The ready-made pages and profiles people add from the editor. The first deck is made by starters.py."""
 import copy
 import re
 import sys

@@ -1,3 +1,4 @@
+"""The running centre of DashHub: the extensions, the state they publish, the actions people start, and what the screens receive."""
 import asyncio
 from collections import OrderedDict
 import importlib.util
@@ -29,6 +30,7 @@ from ..hosting.relay import asset_folder
 from .usage import HOLD, Usage
 from ..core.paths import DATA, PLUGINS, USER_PLUGINS, bundled, raw_settings, read_json, save_disabled, write_json
 
+# How deep the actions that run other actions are, and how many may still run: they stop a sequence that calls itself.
 _depth = ContextVar("depth", default=0)
 _budget = ContextVar("budget", default=None)
 MAX_ACTIONS = 500

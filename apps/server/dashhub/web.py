@@ -1,3 +1,4 @@
+"""Builds the web app, with the routes of the screens, and runs it. The other routes are in routes/."""
 import asyncio
 import json
 import base64

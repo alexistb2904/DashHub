@@ -430,6 +430,13 @@ def _remember(req, settings, resp):
 
 
 def guard(settings):
+    """The access check of every request. The order matters, each step only sees what the ones before it let through:
+    1. where it comes from: a cable, Bluetooth, the drawer of old tablets, or the network;
+    2. the addresses of the Android app and of the agents on another PC, which carry their own proof;
+    3. on a server, what anyone may open, then the sign-in of the editor;
+    4. the role of the sender's address, or the key of a webhook. Without either it stops here, except for the built-in sounds;
+    5. the Host and Origin headers, against other sites open in the same browser;
+    6. what only the editor may do, then what a view-only screen may do."""
     # The PC's own name, bare or under a zone no public site can have, so a screen may be given the name instead of the address.
     name = socket.gethostname().lower().split(".")[0]
     names = (name, *(f"{name}.{zone}" for zone in ("local", "lan", "home", "home.arpa"))) if name else ()

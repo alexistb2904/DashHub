@@ -1,3 +1,4 @@
+"""Which of the programs that buttons open are running. Nothing is scanned when no button opens one."""
 import asyncio
 import math
 import time
