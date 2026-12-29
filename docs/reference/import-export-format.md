@@ -19,7 +19,19 @@ An exported profile is a JSON file:
 }
 ```
 
-`automations` and `sequences` hold what is attached to the profile (`profile.automations` and `profile.sequences` list their ids), plus the sequences the pages and automations call, followed through calls inside them. **Export every page** takes them all. Vision automations are left out, and so are the screen addresses. `requires` lists the extensions its actions use. The export is strict and doesn't rely on a list of names. Settings fields of kind `secret` are left out. For an API request, the URL keeps its host and the plain lowercase words of its path (version numbers and `{vars}` references too), and loses credentials, the fragment, every query value and any other path part, since a token can sit in the path. Header values, the body and scripts are emptied or dropped, and a URL that can't be cleaned becomes `https://reconfigure.invalid`. For an action, only the fields the action declares are kept, and its free text (`text`, `command`, scripts and so on) is dropped. The title and body of a message shown on a screen or on the PC, and the text of `tell`, are kept unless they hold an address or a long code. Anything dropped is listed in the item's `todo` array, for example `"todo": ["url", "headers"]`. The source profile isn't modified.
+- `automations` and `sequences` hold what is attached to the profile (`profile.automations` and `profile.sequences` list their ids), plus the sequences the pages and automations call, followed through calls inside them. **Export every page** takes them all.
+- `requires` lists the extensions its actions use.
+
+The export is strict and doesn't rely on a list of names:
+
+- Vision automations and the screen addresses are left out.
+- Settings fields of kind `secret` are left out.
+- For an API request, the URL keeps its host and the plain lowercase words of its path (version numbers and `{vars}` references too). It loses credentials, the fragment, every query value and any other path part, since a token can sit in the path. A URL that can't be cleaned becomes `https://reconfigure.invalid`.
+- Header values, the body and scripts are emptied or dropped.
+- For an action, only the fields the action declares are kept, and its free text (`text`, `command`, scripts and so on) is dropped.
+- The title and body of a message shown on a screen or on the PC, and the text of `tell`, are kept unless they hold an address or a long code.
+
+Anything dropped is listed in the item's `todo` array, for example `"todo": ["url", "headers"]`. The source profile isn't modified.
 
 `POST /api/admin/import/preview` reads a file without changing anything, and `POST /api/admin/import` adds it. Both accept this format and a whole `deck.json` from an older version, and refuse a newer `version`. Import never runs anything. It gives every page, widget, sequence, automation and profile a new id, and follows the references between them, so nothing in your deck gets replaced, and it marks with `"off": true, "review": true`:
 

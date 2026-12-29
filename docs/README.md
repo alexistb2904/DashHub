@@ -63,7 +63,7 @@ The editor, profiles, automations, AI agents and privacy.
 | [Import and export](using/import-export.md) | Save a profile to a file, share it, import one, or let your own AI build one. |
 | [AI coding agents](using/ai-agents.md) | Follow Claude Code, Codex and other coding agents, and answer their requests from a screen. |
 | [Connect your AI agents](using/ai-agents-connect.md) | Install the hooks of each coding agent, also in WSL, on another PC or with several accounts. |
-| [AI agent quotas](using/ai-agents-quotas.md) | Which agent accounts DashHub can read quotas from, and where it finds the sign-in. |
+| [AI agent quotas](using/ai-agents-quotas.md) | See how much of your AI plans is left, which accounts DashHub reads, and where it finds the sign-in. |
 | [Activity](using/activity.md) | See your time at the PC, in games and in projects, and leave out what you don't want counted. |
 | [Lines and time spent with AI](using/activity-ai-lines.md) | How Activity counts the lines your AI agents changed and the time you spent with them. |
 | [Activity storage and platform support](using/activity-privacy.md) | What Activity saves, for how long, who can see it, and what each system can measure. |

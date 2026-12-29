@@ -31,9 +31,7 @@ These agents have no setting to receive an answer from outside. DashHub stops th
 
 The banner, the **Notifications** widget and the **AI agent sessions** widget can all allow or deny a pending request. **Details and options** shows the full action and, for Claude, any suggested permission rules with their scope. **Answer in the agent** hands the request back to the agent's own dialog, as if it had timed out.
 
-For Codex, DashHub reads what each task is doing and how much you've used from the files Codex keeps on the PC, and asks the Codex app for your stored resets. For Claude, turn on **Show Claude usage limits** on the Claude card: Claude Code then passes your limits to DashHub through its status line (the line under the prompt). It works when your plan shows those limits. If you already have your own status line, it looks the same as before, and removing the hooks puts it back as it was.
-
-The **Read quotas from your agent accounts** option in the AI Agents settings is on by default. It reads quotas with the sign-in each agent saved on the PC, even when no session is open. [AI agent quotas](ai-agents-quotas.md) lists the agents. These services don't officially allow this, so it may stop working one day. DashHub never signs in for you: when a sign-in expires, the quota waits until you use the agent again.
+To see how much of your plans is left, see [AI agent quotas](ai-agents-quotas.md).
 
 ## WSL
 

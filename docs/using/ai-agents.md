@@ -10,6 +10,8 @@ order: 80
 
 DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse, Antigravity, OpenCode, Amp, Hermes Agent, Grok, Qwen Code, WorkBuddy, ZCode, Kiro, Kimi Code, Mistral Vibe, Cline, Command Code, Factory Droid, Auggie and Pi through their hooks. Each session shows its real name and what it's doing right now, on this PC, in WSL or on another PC of your network.
 
+To start, [connect your AI agents](ai-agents-connect.md).
+
 - Answer permission requests from the Hub: allow, deny, or allow for the rest of the session, without switching windows on the PC.
 - Answer Claude Code's multiple-choice questions, including the one the desktop app shows at the end of a turn, and review its plans from the Hub. You can approve a plan, refuse it, or send back what should change.
 - Each session shows how much of its context window it has used. The usage tile shows Claude and Codex limits and when they reset, plus Gemini quotas while **Read quotas from your agent accounts** is on. It warns you when a stored Codex reset expires within three days, and you can spend one from the usage sheet after a confirmation. If you're on pace to hit a limit before it resets, the tile says how long is left.
@@ -51,8 +53,6 @@ Turn on **Answer Cursor's commands from the screen** to allow or deny Cursor's s
 - **Hide "always allow" for risky actions** (on by default): file writes, shell commands and MCP tools can only be allowed once at a time from the Hub. Make lasting rules on the PC.
 - **Send requests to the screen only when I'm away**: if you used the PC in the last minute, requests stay in the agent's own prompt.
 - **Only when a screen is open** (on by default): if no Hub screen is connected, requests stay in the agent's own prompt.
-
-On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read Claude's sign-in from the Mac keychain** to read quotas from there too. macOS may ask once.
 
 ## Pictures in a conversation
 

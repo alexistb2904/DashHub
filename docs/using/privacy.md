@@ -17,10 +17,18 @@ order: 150
 - A view-only screen shows a lock in its side rail. It sees that an agent is waiting and for how long, but not the command, the files or the session log, and it can't answer.
 - Screens you added show what each agent is running by default. In **Settings → Devices**, or in a cast screen's settings, turn off **Show agent commands** to hide it on that screen. The activity, the time and the result stay, and the setting never gives the right to approve anything. A device you didn't add never receives a command, even when you open the pages to the local network.
 - You can also open the pages to the whole local network, view only or with control. Both are off by default, and full control asks you to confirm first, because a key can start apps and run commands on your PC. This option only covers local addresses.
-- Out of the box, DashHub only answers on your local network. It can work away from home too, if you set it up: connect the remote device through a VPN (Tailscale or WireGuard on the PC itself, WireGuard on your router, a Tailscale subnet router and so on), open the PC's address on that network (`http://<PC address>:<port>/`) on it, and add the device's VPN address (IPv4) to the allowed devices. In **Settings › Devices › Network settings**, **Automatic** already gives each device the address of its own network, and **Choose** limits DashHub to the connections you tick, such as Wi-Fi and Tailscale. Forwarding the port on your router isn't enough. DashHub refuses any request addressed to something other than `localhost`, the PC's name or one of the PC's own addresses, which keeps web pages from reaching it through DNS rebinding. The pages are plain HTTP, so keep them behind a VPN rather than open to the internet.
+- Out of the box, DashHub only answers on your local network. To use it from elsewhere, see [Use DashHub away from home](#use-dashhub-away-from-home).
 - The editor and anything that changes your setup answer only on `127.0.0.1`, whatever you allow.
 - A screen can only run the actions of widgets you set up. It can't send arbitrary commands.
 - The server checks the `Host` header and the origin of each request, so a web page open on your PC can't drive it.
+
+## Use DashHub away from home
+
+1. Connect the remote device and the PC through a VPN: Tailscale or WireGuard on the PC itself, WireGuard on your router, a Tailscale subnet router and so on.
+2. On the device, open the PC's address on that network: `http://<PC address>:<port>/`. In **Settings → Devices → Network settings**, **Automatic** already gives each device the address of its own network, and **Choose** limits DashHub to the connections you tick, such as Wi-Fi and Tailscale.
+3. On the PC, add the device's VPN address (IPv4) to the allowed devices.
+
+**Never open DashHub to the internet.** The pages are plain HTTP, so keep them behind a VPN. Forwarding the port on your router isn't enough anyway: DashHub refuses any request addressed to something other than `localhost`, the PC's name or one of the PC's own addresses, which keeps web pages from reaching it through DNS rebinding.
 
 ## What DashHub keeps
 
@@ -78,4 +86,7 @@ The server uses about 50 MB of memory and less than 0.2% of the CPU.
 
 ## Android Companion battery data and suggestions
 
-Battery measurements and the rolling 24-hour sample history stay on the Android device and are sent only to its paired DashHub PC through the existing local Companion sync. Measurements are collected while Companion is running. Suggestions are optional: tapping Send, on a suggestion or on a reply in My feedback, transfers the message, Companion version, language and Android version to the DashHub website and its private Discord feedback channel. New versions keep a private access key on the Android or desktop installation that sent the suggestion so it can read replies and write back without an account. The site stores only the key's hash and deletes private feedback tickets and replies after 90 days. The Discord notification does not include that key. The site uses the existing IP-based hourly feedback rate limit. No pairing token, battery measurements or device identifiers are attached. Optional local Shelly control stores its private address and device ID only on Android; the paired PC receives only the control mode, thresholds and last reported status.
+- **Battery data.** Measurements and the rolling 24-hour sample history stay on the Android device and are sent only to its paired DashHub PC, through the existing local Companion sync. They are collected while Companion is running.
+- **Suggestions.** They are optional. Tapping Send, on a suggestion or on a reply in My feedback, transfers the message, Companion version, language and Android version to the DashHub website and its private Discord feedback channel. No pairing token, battery measurements or device identifiers are attached.
+- **Replies to your suggestions.** New versions keep a private access key on the Android or desktop installation that sent the suggestion, so it can read replies and write back without an account. The site stores only the key's hash and deletes private feedback tickets and replies after 90 days. The Discord notification does not include that key. The site uses the existing IP-based hourly feedback rate limit.
+- **Shelly plug.** The optional local control stores the plug's private address and device ID only on Android. The paired PC receives only the control mode, thresholds and last reported status.

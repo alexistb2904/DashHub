@@ -195,7 +195,7 @@ A profile groups pages. Screens on a profile show only its pages, and **All page
 - `fullscreen`: the app must be in front and fullscreen. It takes precedence if the app also matches a `foreground` profile.
 - `launch`: when an app of `apps` starts. The selection stays after it closes. Apps already running when DashHub starts watching establish the initial state.
 - `hours`: from `from` to `to` (24-hour clock, `06:00` and `09:00` by default), on the days in `days` (1 is Monday, 7 is Sunday, empty for every day). A range past midnight works.
-- `state`: while the conditions of `when` (`conds`, `join`) are true. `hold` is how long the profile stays once they stop being true, in seconds from 0 to 3600.
+- `state`: while the conditions of `when` (`conds`, `join`) are true. `hold` is how long the profile stays once they stop being true, in seconds from 0 to 3600 (5 by default).
 - `manual`: only when it is chosen on the screen.
 
 An app that picks a profile comes before `state`, and `state` before `hours`.
