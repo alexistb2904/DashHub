@@ -231,7 +231,7 @@ def _screen_deck(cfg, role, req, rev=None, machine=None, name=None):
     out = dict(cfg, **({"machine": machine} if machine else {}), layout_key=name)
     out.pop("desktop", None)
     if cfg.get("apis"):
-        out["apis"] = [{k: src[k] for k in ("id", "name", "every", "open", "enabled") if k in src} for src in cfg["apis"]]
+        out["apis"] = deck.public_apis(cfg)
     from ..dashboard.profiles import activity_share
 
     shared = _activity_shared(req)

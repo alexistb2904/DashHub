@@ -798,7 +798,7 @@ class LinkClient:
                        for p in self.host.manifest(False)["plugins"]]
         # Like a screen, the server gets the API requests without their URL, headers and body, and no automation.
         return {"deck": {**{k: v for k, v in cfg.items() if k not in ("automations", "desktop")},
-                         "apis": [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg.get("apis") or [] if isinstance(a, dict)],
+                         "apis": deck.public_apis(cfg),
                          "pages": [{**deck.only_layouts(page, lambda key: key.startswith("server/")), "widgets": [activity_share(w) for w in page.get("widgets") or []]}
                                    for page in cfg.get("pages") or []]},
                 "plugins": plugins, "bound": sorted(self.host.bound())}

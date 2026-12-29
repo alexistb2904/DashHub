@@ -760,7 +760,7 @@ class LinkHub:
         cfg = host.deck
         # Like a screen, a PC that cannot edit the pages gets the API requests without their URL, headers and body.
         if not permissions.clean_grants(client.get("grants"))["edit"] and cfg.get("apis"):
-            cfg = {**cfg, "apis": [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg["apis"] if isinstance(a, dict)]}
+            cfg = {**cfg, "apis": deck.public_apis(cfg)}
         cfg = self._seen_by(cid, cfg)
         return {"t": "mirror", "deck": cfg,
                 "enabled": sorted(pid for pid, plugin in host.plugins.items() if host.enabled(plugin)),

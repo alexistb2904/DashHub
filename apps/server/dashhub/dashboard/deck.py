@@ -453,6 +453,11 @@ def only_layouts(page, keep):
     return {**{k: v for k, v in page.items() if k != "layouts"}, **({"layouts": mine} if mine else {})}
 
 
+def public_apis(cfg):
+    """What another machine may know of the API requests: never their URL, headers or body, which may hold a key."""
+    return [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg.get("apis") or [] if isinstance(a, dict)]
+
+
 def move_layouts(cfg, old, new):
     """A deck whose layouts follow a screen to its new address, or None when that screen has none."""
     def named(key):

@@ -80,4 +80,7 @@ cleaned = deck.clean({"pages": [{"widgets": []}], **mine})
 assert cleaned["checks"] == "custom" and cleaned["checks_custom"] == {"automations": 0.1, "system": 7.0}
 assert "checks_custom" not in deck.clean({"pages": [{"widgets": []}], "checks_custom": "nope"})
 
+secret = {"id": "a", "name": "stats", "every": 60, "url": "https://x.io?key=1", "headers": [["Token", "1"]], "body": "1", "path": "x"}
+assert deck.public_apis({"apis": [secret, "junk"]}) == [{"id": "a", "name": "stats", "every": 60}] and deck.public_apis({}) == []
+
 print("deck cleaning: ok")
