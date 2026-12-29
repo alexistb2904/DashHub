@@ -40,5 +40,5 @@ A Cast screen paired to a PC can always press buttons.
 
 - **A dropped cast comes back by itself.** A Nest Hub sometimes drops a cast after a while. DashHub notices and puts the page back, waiting a little longer after each failure (up to two minutes).
 - **A new address is found again.** If your router gives the device a new address, DashHub recognizes it by its Cast identifier and keeps its settings. This can take a minute or two, and DashHub then searches again every ten minutes. A fixed address for the device in your router avoids the wait.
-- **Another device never gets the cast by mistake.** If one took the old address, DashHub doesn't cast to it, unless you choose **Cast again** and the first device is nowhere on the network.
+- **Another device never gets the cast by mistake.** If one took the old address, DashHub doesn't cast to it, unless you choose **Show DashHub** and the first device is nowhere on the network.
 - **If it stays stuck,** see [The Nest Hub or Cast screen](connection-problems.md#the-nest-hub-or-cast-screen).
