@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lt, notExists, sql } from "drizzle-orm";
 import type { Feedback } from "../announcements/discord-message";
 import { LEGACY_REPLIES, receipt, receiptHash, MAX_REPLIES, MAX_TICKET_IMAGES } from "./feedback-content";
 import { db, feedbackReplies, feedbackTickets } from "../db";
@@ -80,6 +80,20 @@ export async function addFeedbackReply(id: number, message: string, links: strin
 		await tx.insert(feedbackReplies).values({ ticketId: id, message, links, images });
 		return true;
 	});
+}
+
+/** Ends a ticket without an answer. False when it is gone, or when the person wrote after the message `seen`. */
+export async function closeFeedback(id: number, seen: number) {
+	const newer = db
+		.select({ id: feedbackReplies.id })
+		.from(feedbackReplies)
+		.where(and(eq(feedbackReplies.ticketId, id), feedbackReplies.mine, gt(feedbackReplies.id, seen)));
+	const closed = await db
+		.update(feedbackTickets)
+		.set({ status: "replied", closesAt: sql`now()` })
+		.where(and(eq(feedbackTickets.id, id), activeFeedback(), notExists(newer)))
+		.returning({ id: feedbackTickets.id });
+	return closed.length > 0;
 }
 
 /** The person's message. Returns the ticket's number, or null when it is closed, gone or full. */

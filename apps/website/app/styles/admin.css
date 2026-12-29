@@ -1354,6 +1354,7 @@
 
 .inbox-status {
 	display: flex;
+	margin-right: auto;
 	align-items: center;
 	gap: 10px;
 	color: var(--text-2);

@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { data, Form, Link, useNavigation } from "react-router";
 import { requireOwner } from "../../../server/auth";
 import { db, feedbackTickets } from "../../../server/db";
-import { activeFeedback, addFeedbackReply, getReplies, openFeedback } from "../../../server/feedback/feedback-store";
+import { activeFeedback, addFeedbackReply, closeFeedback, getReplies, openFeedback } from "../../../server/feedback/feedback-store";
 import { boundedBody, feedbackImage, MAX_IMAGES, MAX_REPLIES, MAX_UPLOAD_IMAGE, QUESTION, replyParts } from "../../../server/feedback/feedback-content";
 import { env } from "../../../server/env";
 import { Ago, Head, Pager, Tabs, n, query as link } from "../../components/admin/ui";
@@ -88,7 +88,7 @@ const stateOf = (t: Ticket) =>
 				? "Already available"
 				: "Replied";
 
-type Result = { ok?: boolean; error?: string };
+type Result = { ok?: string; error?: string };
 
 export async function action({ request }: Route.ActionArgs) {
 	await requireOwner(request);
@@ -103,6 +103,10 @@ export async function action({ request }: Route.ActionArgs) {
 	const form = await new Response(body, { headers: { "content-type": type } }).formData().catch(() => null);
 	if (!form) return fail("Couldn't read the reply.");
 	const id = ticketId(String(form.get("id") ?? ""));
+	if (form.has("close"))
+		return id && (await closeFeedback(id, ticketId(String(form.get("seen") ?? ""))))
+			? data<Result>({ ok: "Ticket closed." }, { headers: noStore })
+			: fail("The ticket expired or has a new message. Reload the page.", 409);
 	const status = statuses.find((value) => value === form.get("status"));
 	const parts = replyParts(String(form.get("text") ?? ""), String(form.get("links") ?? ""));
 	const files = form.getAll("images").filter((file): file is File => typeof file !== "string" && file.size > 0);
@@ -112,7 +116,7 @@ export async function action({ request }: Route.ActionArgs) {
 	if (images.some((image) => image === null)) return fail("Use still PNG, JPEG or WebP images no larger than 2 MB each.");
 	if (!(await addFeedbackReply(id, parts.text, parts.links, images as string[], status)))
 		return fail(files.length ? "The ticket expired, or reached its limit of replies or images." : "The ticket expired or reached its reply limit.", 409);
-	return data<Result>({ ok: true }, { headers: noStore });
+	return data<Result>({ ok: "Reply saved. It will appear in the app." }, { headers: noStore });
 }
 
 export default function AppFeedback({ loaderData: d, actionData }: Route.ComponentProps) {
@@ -131,11 +135,19 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 	const current = { view: d.view === "open" ? undefined : d.view, page: d.page };
 	const to = (change: Record<string, string | number | undefined>) => link("/admin/feedback", current, change);
 	const t = d.ticket;
+	const closeButton = t && stateOf(t) !== "Closed" && (
+		<>
+			<input type="hidden" name="seen" value={d.replies.at(-1)?.id ?? 0} />
+			<button type="submit" className="btn" name="close" value="1" disabled={busy}>
+				Close ticket
+			</button>
+		</>
+	);
 	return (
 		<>
 			<Head
 				title="App feedback"
-				sub="Only the DashHub installation that sent the suggestion can read your replies and write back. A ticket closes five days after your last reply, and everything is deleted after 90 days."
+				sub="Only the DashHub installation that sent the suggestion can read your replies and write back. A ticket closes when you close it or five days after your last reply, and everything is deleted after 90 days."
 			/>
 			<div className="filters">
 				<Tabs
@@ -179,7 +191,7 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 							{d.view === "answered"
 								? "Tickets stay here for five days after your reply, then close."
 								: d.view === "closed"
-									? "Tickets close five days after your last reply if nobody writes back."
+									? "Tickets you close land here, and so do those nobody writes back to for five days after your reply."
 									: d.view === "open"
 										? "Questions, requests and new messages on a ticket show up here."
 										: d.view === "notes"
@@ -243,7 +255,7 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 								{actionData?.ok && (
 									<p className="inbox-saved" role="status" ref={saved}>
 										<Icon name="check" size={18} />
-										Reply saved. It will appear in the app.
+										{actionData.ok}
 									</p>
 								)}
 								{t.status !== "open" && (
@@ -294,8 +306,9 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 													<option value="already_available">Already available</option>
 												</select>
 											</label>
+											{closeButton}
 											<button type="submit" className="btn primary" disabled={busy}>
-												{navigation.formMethod ? "Sending" : "Send to the app"}
+												{navigation.formMethod && !navigation.formData?.has("close") ? "Sending" : "Send to the app"}
 											</button>
 										</div>
 									</Form>
@@ -307,6 +320,12 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 											</p>
 										)}
 										<p className="hint inbox-limit">This ticket reached its reply limit.</p>
+										{closeButton && (
+											<Form method="post" encType="multipart/form-data" preventScrollReset>
+												<input type="hidden" name="id" value={t.id} />
+												{closeButton}
+											</Form>
+										)}
 									</>
 								)}
 							</>
