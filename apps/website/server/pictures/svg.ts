@@ -133,7 +133,7 @@ const ATTRS = [
 ];
 
 // Escapes and entities could spell any of these in disguise, so a value that has one is dropped whole.
-const ELSEWHERE = /url\(\s*(?!['"]?#)|@import|expression\s*\(|javascript:|behavior\s*:|\\|&/i;
+const ELSEWHERE = /url\(\s*(?!['"]?#)|@import|image-set\s*\(|expression\s*\(|javascript:|behavior\s*:|\\|&/i;
 const local = (value: string) => !ELSEWHERE.test(value);
 
 /** An SVG file reduced to drawing: no scripts, events, links, embedded documents or outside resources. Null if it isn't an SVG. */
@@ -158,7 +158,7 @@ export function cleanSvg(source: string): string | null {
 			},
 		},
 	})
-		.replace(/<style>([\s\S]*?)<\/style>/g, (all, css: string) => (local(css) ? all : ""))
+		.replace(/<style[^>]*>([\s\S]*?)<\/style>/g, (all, css: string) => (local(css) && !css.includes("<") ? all : ""))
 		.trim();
 	return /^<svg[\s>]/.test(out) && out.endsWith("</svg>") ? out : null;
 }

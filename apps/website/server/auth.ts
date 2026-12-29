@@ -80,14 +80,17 @@ export async function fetchProfile(p: Provider, code: string): Promise<Profile> 
 }
 
 export const USERNAME = /^[a-z0-9][a-z0-9_-]{1,29}$/;
+/** Names that would pass for the site or its team in the comments. */
+export const RESERVED = /^(dash[_-]?hub.*|(admin|administrator|mod|moderator|staff|support|official|system)\d*([_-].*)?)$/;
 
 async function freeUsername(base: string) {
-	const clean =
+	const wanted =
 		base
 			.toLowerCase()
 			.replace(/[^a-z0-9_-]/g, "")
 			.replace(/^[_-]+/, "")
 			.slice(0, 24) || "user";
+	const clean = RESERVED.test(wanted) ? "user" : wanted;
 	for (let i = 0; i < 50; i++) {
 		const name = i ? `${clean}${i + 1}` : clean.length < 2 ? `${clean}1` : clean;
 		const taken = await db.query.users.findFirst({ where: eq(users.username, name), columns: { id: true } });

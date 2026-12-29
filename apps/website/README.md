@@ -93,7 +93,7 @@ Every moderation action and every change to an account goes to the activity log 
 
 Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The **Reviews** webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review, and widgets whose HTML code is new or changed. Use a private Discord channel for review notifications.
 
-Uploaded pictures are shrunk to WebP (1920 pixels on the longest side, 10 MB at most before and 4 MB after) and sent to Imgur, which keeps their delete key in the `uploads` table. When Imgur isn't set up or refuses a picture, the site saves it in `UPLOAD_DIR` and serves it from `/img/`, up to 200 pictures an account, and only while the disk has 2 GB free. SVG files are cleaned and stay on the site, 512 KB at most each. All of them are deleted when someone removes them from a listing, when the listing or the account is deleted, and when an upload was never attached to a listing after a day.
+Uploaded pictures are shrunk to WebP (1920 pixels on the longest side, 10 MB at most before and 4 MB after) and sent to Imgur, which keeps their delete key in the `uploads` table. When Imgur isn't set up or refuses a picture, the site saves it in `UPLOAD_DIR` and serves it from `/img/`, and only while the disk has 2 GB free. SVG files are cleaned and stay on the site, 512 KB at most each. An account keeps up to 200 pictures on the site, SVG files included. All of them are deleted when someone removes them from a listing, when the listing or the account is deleted, and when an upload was never attached to a listing after a day.
 
 ## Android companion downloads
 

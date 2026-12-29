@@ -7,6 +7,11 @@ import { t } from "../../app/i18n.ts";
 const MAX_FILES = 20;
 const MAX_BYTES = 2 * 1024 * 1024;
 
+/** The files of a pack without their content, which can add up to 40 MB. */
+export const fileList = sql<
+	Omit<PackFile, "data">[]
+>`(select coalesce(jsonb_agg(f - 'data' order by n), '[]'::jsonb) from jsonb_array_elements(${packs.files}) with ordinality as e(f, n))`;
+
 export async function listPacks(q: string, sort: "downloads" | "new") {
 	const like = containing(q);
 	return db

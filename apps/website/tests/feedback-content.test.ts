@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receipt, receiptHash, replyParts, feedbackImage, boundedBody, QUESTION } from "../server/feedback/feedback-content.ts";
+import { receipt, receiptHash, replyParts, feedbackImage, boundedBody, boundedForm, QUESTION } from "../server/feedback/feedback-content.ts";
 import sharp from "sharp";
 
 test("questions and requests are told apart from kind words", () => {
@@ -40,4 +40,10 @@ test("image bytes are verified, resized and re-encoded as WebP", async () => {
 test("body cap does not trust a missing length header", async () => {
 	assert.equal(await boundedBody(new Request("https://example.com", { method: "POST", body: "x".repeat(40) }), 30), null);
 	assert.equal((await boundedBody(new Request("https://example.com", { method: "POST", body: "abc" }), 30))?.length, 3);
+});
+
+test("a form is read up to its cap", async () => {
+	const form = (body: string) => new Request("https://example.com", { method: "POST", body: new URLSearchParams({ body }) });
+	assert.equal((await boundedForm(form("hello"))).get("body"), "hello");
+	await assert.rejects(boundedForm(form("x".repeat(3 * 1024 * 1024))), (e) => e instanceof Response && e.status === 413);
 });

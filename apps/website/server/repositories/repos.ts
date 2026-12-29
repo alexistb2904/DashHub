@@ -94,13 +94,13 @@ export async function hasFile(repo: Repo, tag: string, file: string) {
 export async function readManifest(repo: Repo, tag: string, slug: string, sha?: string | null): Promise<Manifest | string> {
 	const res = await get(raw(repo, tag, "dashhub.json", sha));
 	if (!res.ok) return `${tag}: no dashhub.json at the root of the repository.`;
-	let data: Partial<Manifest>;
+	let data: Partial<Manifest> | null;
 	try {
-		data = await res.json();
+		data = JSON.parse((await bounded(res, 64 * 1024))?.replace(/^\uFEFF/, "") ?? "");
 	} catch {
 		return `${tag}: dashhub.json is not valid JSON.`;
 	}
-	if (data.id !== slug) return `${tag}: the id in dashhub.json is "${data.id ?? ""}", it must be "${slug}".`;
+	if (data?.id !== slug) return `${tag}: the id in dashhub.json is "${data?.id ?? ""}", it must be "${slug}".`;
 	if (typeof data.dashhub !== "string" || !VERSION.test(data.dashhub)) return t("store.dashhub_json_needs_a_version", tag);
 	return { id: data.id, dashhub: data.dashhub.replace(/^v/, "") };
 }

@@ -1,10 +1,11 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { CATEGORIES, categoryName, getExtension, listCards, listReleases } from "../extensions/catalog";
 import { DISCOVERY_PATHS } from "../../app/content/discover";
 import { RIVAL_PICTURES } from "../../app/content/rounds";
 import type { Dependency } from "../../app/dependencies";
 import { LANGS, type Lang, localPath } from "../../app/i18n";
 import { db, packs, shares, users } from "../db";
+import { fileList } from "../profiles/packs";
 import { faqMarkdown } from "../search";
 import { KINDS } from "../shares/shares";
 import { env } from "../env";
@@ -240,7 +241,7 @@ export async function extensionMarkdown(slug: string) {
 
 export async function packMarkdown(slug: string) {
 	const [row] = await db
-		.select({ pack: packs, author: users.username })
+		.select({ pack: { ...getTableColumns(packs), files: fileList }, author: users.username })
 		.from(packs)
 		.leftJoin(users, eq(users.id, packs.authorId))
 		.where(and(eq(packs.slug, slug), eq(packs.blocked, false)));

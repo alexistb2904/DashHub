@@ -1,10 +1,11 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import { data, useNavigation } from "react-router";
-import { USERNAME, cookie, requireUser } from "../../../server/auth";
+import { RESERVED, USERNAME, canModerate, cookie, requireUser } from "../../../server/auth";
 import { db, extensions, packs, shares, users } from "../../../server/db";
 import { KINDS } from "../../../server/shares/shares";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { log } from "../../../server/admin/audit";
+import { boundedForm } from "../../../server/feedback/feedback-content";
 import { Icon } from "../../components/ui/Icon";
 import { date } from "../../seo";
 import { STATUS } from "../../status";
@@ -50,14 +51,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
 	const user = await requireUser(request);
-	const f = await request.formData();
+	const f = await boundedForm(request);
 	if (f.get("intent") === "rename") {
 		const name = String(f.get("username") ?? "")
 			.trim()
 			.toLowerCase();
 		if (!USERNAME.test(name)) return data({ rename: t("account.use_2_to_30_lowercase_letters") }, { status: 400 });
 		const taken = await db.query.users.findFirst({ where: and(eq(users.username, name), ne(users.id, user.id)), columns: { id: true } });
-		if (taken) return data({ rename: t("account.that_name_is_taken") }, { status: 400 });
+		if (taken || (RESERVED.test(name) && name !== user.username && !canModerate(user))) return data({ rename: t("account.that_name_is_taken") }, { status: 400 });
 		await db.update(users).set({ username: name }).where(eq(users.id, user.id));
 		return { saved: true };
 	}

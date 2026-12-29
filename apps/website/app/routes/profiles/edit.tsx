@@ -6,6 +6,7 @@ import { limitedKey } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
 import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";
 import { freeSlug, readListing } from "../../../server/listing";
+import { boundedForm } from "../../../server/feedback/feedback-content";
 import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { readPack } from "../../../server/profiles/packs";
 import { DependencyField } from "../../components/forms/DependencyField";
@@ -36,7 +37,7 @@ type Errors = Partial<Record<"title" | "summary" | "description" | "repo" | "ima
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const { user, pack } = await load(params, request);
-	const f = await request.formData();
+	const f = await boundedForm(request);
 	const s = (k: string) => String(f.get(k) ?? "").trim();
 
 	if (pack && f.get("intent") === "delete") {

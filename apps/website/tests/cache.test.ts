@@ -27,6 +27,13 @@ test("limits each address per bucket, last forwarded entry wins", () => {
 	assert.equal(limited(from("3.3.3.3"), "t", 2), false);
 });
 
+test("behind Cloudflare, two visitors of the same edge have their own limit", () => {
+	const from = (ip: string) => new Request("http://x", { headers: { "cf-connecting-ip": ip, "x-forwarded-for": `${ip}, 172.64.0.1` } });
+	assert.equal(limited(from("2.2.2.2"), "cf", 1), false);
+	assert.equal(limited(from("2.2.2.2"), "cf", 1), true);
+	assert.equal(limited(from("3.3.3.3"), "cf", 1), false);
+});
+
 test("forget drops the keys under a prefix only", async () => {
 	let n = 0;
 	const load = async () => ++n;

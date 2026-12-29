@@ -20,8 +20,8 @@ export function sweep(now = Date.now()) {
 }
 setInterval(() => sweep(), 60_000).unref();
 
-// The proxy appends the real address last, earlier entries come from the client.
-const ipOf = (request: Request) => request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
+// Behind Cloudflare the last forwarded address is Cloudflare's own, shared by many visitors. Without it, the proxy appends the real address last, earlier entries come from the client.
+const ipOf = (request: Request) => request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
 
 export const limited = (request: Request, bucket: string, max: number, ms = 60_000) => limitedKey(`${bucket}:${ipOf(request)}`, max, ms);
 

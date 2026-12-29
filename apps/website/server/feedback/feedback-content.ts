@@ -143,6 +143,21 @@ export async function boundedBody(request: Request, limit: number): Promise<Uint
 	}
 }
 
+const MAX_FORM = 2 * 1024 * 1024;
+
+/** The fields of a form anyone signed in can send. `request.formData()` alone keeps a body of any size in memory. */
+export async function boundedForm(request: Request) {
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	// Read to the end even past the cap: leaving a body half read cuts the connection before the browser gets the answer.
+	for await (const chunk of request.body ?? []) {
+		size += chunk.length;
+		if (size <= MAX_FORM) chunks.push(chunk);
+	}
+	if (size > MAX_FORM) throw new Response("Too large", { status: 413 });
+	return new Response(Buffer.concat(chunks), { headers: { "content-type": request.headers.get("content-type") ?? "" } }).formData();
+}
+
 export async function boundedJson(request: Request, limit: number) {
 	const body = await boundedBody(request, limit);
 	if (!body) return null;

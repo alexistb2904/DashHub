@@ -49,3 +49,12 @@ test("a style can't close itself to slip in a script", () => {
 	const out = cleanSvg(`<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[.x{}</style><script>alert(1)</script><style>]]></style><rect/></svg>`)!;
 	assert.equal(out, `<svg xmlns="http://www.w3.org/2000/svg"><rect></rect></svg>`);
 });
+
+test("a style with attributes is checked like any other", () => {
+	const out = cleanSvg(
+		`<svg xmlns="http://www.w3.org/2000/svg"><style type="text/css">@import url(https://evil.example/c.css);</style><style id="a">.a{fill:image-set("https://evil.example/x.png" 1x)}</style><style type="text/css">.b{fill:red}</style></svg>`
+	)!;
+	assert.equal(out, `<svg xmlns="http://www.w3.org/2000/svg"><style type="text/css">.b{fill:red}</style></svg>`);
+	const nested = cleanSvg(`<svg xmlns="http://www.w3.org/2000/svg"><style><style></style>@import url(https://evil.example/c.css);</style></svg>`);
+	assert.ok(!nested?.includes("<style"), String(nested));
+});

@@ -5,6 +5,7 @@ import { canModerate, getUser } from "../../../server/auth";
 import { commentProblem, deletable, logDeleted } from "../../../server/comments";
 import { db, shareComments, shareRatings } from "../../../server/db";
 import { env } from "../../../server/env";
+import { boundedForm } from "../../../server/feedback/feedback-content";
 import { renderMarkdown } from "../../../server/markdown";
 import { listShareComments, readableShare, shareRating } from "../../../server/shares/share-store";
 import { KINDS, isRisky, ratingText, readStars } from "../../../server/shares/shares";
@@ -52,7 +53,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 	const row = await readableShare(request, params.slug);
 	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
 	const { share } = row;
-	const form = await request.formData();
+	const form = await boundedForm(request);
 	const intent = form.get("intent");
 
 	if (intent === "rate" || intent === "unrate") {

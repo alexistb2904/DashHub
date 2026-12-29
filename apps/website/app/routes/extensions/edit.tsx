@@ -6,6 +6,7 @@ import { canModerate, requireUser } from "../../../server/auth";
 import { CATEGORIES } from "../../categories";
 import { db, extensions, releases } from "../../../server/db";
 import { readListing } from "../../../server/listing";
+import { boundedForm } from "../../../server/feedback/feedback-content";
 import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";
 import { say, thread } from "../../../server/extensions/review";
 import { imageAllowed, rawImage, youtubeId } from "../../../server/markdown";
@@ -67,7 +68,7 @@ export async function action(args: Route.ActionArgs) {
 
 async function save({ params, request }: Route.ActionArgs) {
 	const { user, ext } = await load(params, request);
-	const f = await request.formData();
+	const f = await boundedForm(request);
 	const s = (k: string) =>
 		String(f.get(k) ?? "")
 			.replace(/\0/g, "")

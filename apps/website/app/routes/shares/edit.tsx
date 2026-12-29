@@ -6,6 +6,7 @@ import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, shares } from "../../../server/db";
 import { freeSlug, readListing } from "../../../server/listing";
+import { boundedForm } from "../../../server/feedback/feedback-content";
 import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { forgetShares } from "../../../server/shares/share-store";
 import { announceShareReview, later } from "../../../server/announcements/webhooks";
@@ -65,7 +66,11 @@ type Errors = Partial<Record<"code" | "title" | "summary" | "description" | "cha
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const { user, share } = await load(params, request);
-	const f = await request.formData();
+	const f = await boundedForm(request).catch((e) => {
+		if (e instanceof Response) return null;
+		throw e;
+	});
+	if (!f) return data({ errors: { code: t("store.the_code_is_256_kb_at") } as Errors }, { status: 413 });
 	const s = (k: string) => String(f.get(k) ?? "").trim();
 
 	if (share && f.get("intent") === "delete") {

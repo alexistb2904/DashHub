@@ -8,6 +8,7 @@ import { categoryName } from "../../categories";
 import { dashhub } from "../../../server/releases/dashhub";
 import { comments, db, extensions, likes } from "../../../server/db";
 import { env } from "../../../server/env";
+import { boundedForm } from "../../../server/feedback/feedback-content";
 import { plainText, renderMarkdown } from "../../../server/markdown";
 import { syncExtension } from "../../../server/extensions/sync";
 import { ExtensionIcon } from "../../components/ui/AppIcon";
@@ -57,7 +58,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 	if (!user) return data({ error: t("store.sign_in_first") }, { status: 401 });
 	const ext = await db.query.extensions.findFirst({ where: eq(extensions.slug, params.slug) });
 	if (!ext || !visible(ext, user)) throw new Response("Not found", { status: 404 });
-	const form = await request.formData();
+	const form = await boundedForm(request);
 	const intent = form.get("intent");
 
 	if (intent === "like") {

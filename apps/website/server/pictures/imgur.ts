@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, statfs, unlink, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
-import { and, count, eq, inArray, isNull, like, lt, notInArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
 import { db, extensions, uploads } from "../db/index.ts";
 import { env } from "../env.ts";
 import { imageAllowed } from "../markdown.ts";
@@ -75,12 +75,14 @@ export async function storePicture(webp: Buffer, userId: number) {
 	return storeLocal(webp, userId);
 }
 
-async function storeLocal(webp: Buffer, userId: number) {
-	const [{ kept }] = await db
-		.select({ kept: count() })
-		.from(uploads)
-		.where(and(eq(uploads.userId, userId), like(uploads.url, `${env.publicUrl}/img/%`)));
+/** Only the pictures the site keeps itself have no delete hash. */
+async function checkRoom(userId: number) {
+	const kept = await db.$count(uploads, and(eq(uploads.userId, userId), eq(uploads.deleteHash, "")));
 	if (kept >= MAX_LOCAL) throw new Refused(t("store.youve_uploaded_a_lot_of_pictures"));
+}
+
+async function storeLocal(webp: Buffer, userId: number) {
+	await checkRoom(userId);
 	await mkdir(DIR, { recursive: true });
 	const disk = await statfs(DIR);
 	if (disk.bavail * disk.bsize < MIN_FREE) throw new Refused(t("store.the_site_is_short_on_space"));
@@ -127,6 +129,7 @@ export const localSvg = (src: string) => src.startsWith(`${env.publicUrl}/svg/`)
 export async function storeSvg(source: string, userId: number) {
 	const body = cleanSvg(source);
 	if (!body) throw new Error(t("store.this_file_isnt_an_svg_picture"));
+	await checkRoom(userId);
 	const url = `${env.publicUrl}/svg/${randomUUID()}.svg`;
 	await db.insert(uploads).values({ userId, url, deleteHash: "", body });
 	return url;

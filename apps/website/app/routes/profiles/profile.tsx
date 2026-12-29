@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
 import { canModerate, getUser } from "../../../server/auth";
@@ -6,7 +6,7 @@ import { db, packs, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { publishedTitles } from "../../../server/extensions/catalog";
 import { renderMarkdown } from "../../../server/markdown";
-import { syncPack } from "../../../server/profiles/packs";
+import { fileList, syncPack } from "../../../server/profiles/packs";
 import { Gallery } from "../../components/store/Gallery";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
@@ -17,7 +17,7 @@ import { Link } from "../../link";
 
 async function find(slug: string) {
 	const [row] = await db
-		.select({ pack: packs, author: { username: users.username, avatarUrl: users.avatarUrl, verified: users.verified } })
+		.select({ pack: { ...getTableColumns(packs), files: fileList }, author: { username: users.username, avatarUrl: users.avatarUrl, verified: users.verified } })
 		.from(packs)
 		.leftJoin(users, eq(users.id, packs.authorId))
 		.where(eq(packs.slug, slug));
@@ -33,7 +33,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const { files, ...rest } = pack;
 	return {
 		pack: { ...rest, syncError: owner || canModerate(user) ? pack.syncError : null },
-		files: files.map(({ data: _, ...f }) => f),
+		files,
 		known: Object.fromEntries(found.map((f) => [f.slug, f])),
 		author,
 		html: renderMarkdown(pack.description),
