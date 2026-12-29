@@ -283,6 +283,7 @@ export async function markdownFor(request: Request) {
 	if (request.method !== "GET" || !request.headers.get("accept")?.includes("text/markdown")) return null;
 	const { pathname } = new URL(request.url);
 	const [, kind, slug] = pathname.match(/^\/(extensions|profiles)\/([^/]+)\/?$/) ?? [];
+	const developer = /^\/developers\/?$/.test(pathname) ? developerLlms() : developerMarkdown(pathname);
 	const res =
 		kind === "extensions"
 			? await extensionMarkdown(slug)
@@ -292,11 +293,9 @@ export async function markdownFor(request: Request) {
 					? await llms(false, "text/markdown")
 					: ["/docs", "/publishing"].includes(pathname)
 						? text(guide(), "text/markdown")
-						: pathname === "/developers"
-							? text(developerLlms(), "text/markdown")
-							: pathname.startsWith("/developers/")
-								? text(developerMarkdown(pathname)!, "text/markdown")
-								: null;
+						: developer
+							? text(developer, "text/markdown")
+							: null;
 	res?.headers.set("vary", "Accept");
 	return res;
 }

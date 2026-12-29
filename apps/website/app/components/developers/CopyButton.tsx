@@ -30,7 +30,10 @@ export function CopyButton({ text, from, label, about }: { text?: string; from?:
 		<>
 			<button type="button" className="btn" onClick={copy} aria-label={about && `${label}: ${about}`}>
 				<Icon name={status === "copied" ? "check" : status === "error" ? "alert" : "copy"} size={18} />
-				{said || label}
+				<span className="dev-copy">
+					<span style={said ? { visibility: "hidden" } : undefined}>{label}</span>
+					{said && <span>{said}</span>}
+				</span>
 			</button>
 			<span className="sr" role="status">
 				{said}

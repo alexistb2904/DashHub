@@ -36,8 +36,8 @@
 	overflow-wrap: break-word;
 }
 
-.dev .doc-table td:nth-child(n + 3):last-child {
-	min-width: 18em;
+.dev .doc-table table:has(th:nth-child(3)) {
+	min-width: 36em;
 }
 
 .dev-toc h2 {
@@ -250,6 +250,21 @@
 	color: oklch(82% 0.08 250);
 }
 
+.dev-copy {
+	display: inline-grid;
+	justify-items: start;
+}
+
+.dev-copy > * {
+	grid-area: 1 / 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		scroll-behavior: auto;
+	}
+}
+
 @media (max-width: 1160px) {
 	.dev {
 		grid-template-columns: minmax(0, 1fr);
@@ -276,6 +291,10 @@
 }
 
 @media (max-width: 560px) {
+	.dev .doc-table td:first-child:nth-last-child(2) code {
+		overflow-wrap: anywhere;
+	}
+
 	.dev .doc-table :is(th, td):nth-child(-n + 2) {
 		min-width: 6em;
 	}

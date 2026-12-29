@@ -148,10 +148,10 @@ function Header() {
 						<Icon name="play" size={18} />
 						{t("common.try_it")}
 					</a>
-					<NavLink to="/docs">
+					<Link to="/docs" aria-current={/^\/docs(\/|$)/.test(pathname) ? "page" : pathname.startsWith("/developers") ? "true" : undefined}>
 						<Icon name="book" size={18} />
 						{t("common.docs")}
-					</NavLink>
+					</Link>
 					<Menu at={pathname} icon="team" label={t("common.community")} current={pathname === "/publishing"} end>
 						<NavLink to="/publishing">
 							<Icon name="rocket" size={18} />

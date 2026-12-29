@@ -9,6 +9,7 @@ import type { Plugin } from "vite";
 const FOLDERS = ["extensions", "reference", "development", "ai"];
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const GITHUB = "https://github.com/alexistb2904/DashHub/blob/main/";
+const RAW = "https://raw.githubusercontent.com/alexistb2904/DashHub/main/";
 const OURS = /^https:\/\/github\.com\/alexistb2904\/DashHub\/(?:blob|tree)\/main\//;
 
 /** What a page is made of. `html` is ready to show, the rest goes to the components of the guides. */
@@ -32,20 +33,24 @@ const slug = (heading: string) =>
 		.trim()
 		.replaceAll(" ", "-");
 
-/** Where a link leads on the site: a page of this section, or the file on GitHub. */
-function address(href: string, from: string, published: Set<string>) {
+/** Where a link leads on the site: a page of this section, or the file on GitHub. A picture needs the raw file. */
+export function address(href: string, from: string, published: Set<string>, picture = false) {
 	const ours = OURS.test(href);
 	if (href.startsWith("#") || (!ours && /^[a-z]+:/i.test(href))) return href;
 	const [path, anchor] = href.replace(OURS, "").split("#");
 	const file = ours ? path : posix.join(posix.dirname(from), path);
 	if (ours && !published.has(file)) return href;
-	return (published.has(file) ? file.replace(/^docs\/(.+)\.md$/, "/developers/$1") : GITHUB + file) + (anchor ? `#${anchor}` : "");
+	return (published.has(file) ? file.replace(/^docs\/(.+)\.md$/, "/developers/$1") : (picture ? RAW : GITHUB) + file) + (anchor ? `#${anchor}` : "");
 }
 
 const languageOf = (name?: string) => bundledLanguagesInfo.find((l) => l.id === name || l.aliases?.includes(name!));
 
 async function highlighter(texts: string[]) {
-	const names = new Set(texts.flatMap((text) => [...text.matchAll(/^\s*```(\w+)/gm)].map(([, name]) => name)));
+	const names = new Set<string>();
+	for (const text of texts)
+		marked.walkTokens(marked.lexer(text), (token) => {
+			if (token.type === "code") names.add(token.lang);
+		});
 	const theme = createCssVariablesTheme({ variablePrefix: "--" });
 	const shiki = await createHighlighter({ themes: [theme], langs: [...names].filter(languageOf) });
 	return (code: string, name: string) =>
@@ -83,7 +88,7 @@ export async function readDeveloperDocs() {
 			const tokens = marked.lexer(body);
 			marked.walkTokens(tokens, (token) => {
 				if (token.type === "link" || token.type === "image") {
-					const to = address(token.href, source, published);
+					const to = address(token.href, source, published, token.type === "image");
 					if (to !== token.href) markdown = markdown.replaceAll(`](${token.href})`, `](${to.replace(/^\/developers\/[^#]+/, "$&.md")})`);
 					token.href = to;
 				} else if (token.type === "heading" || token.type === "codespan") words.add(plain(token.text));
