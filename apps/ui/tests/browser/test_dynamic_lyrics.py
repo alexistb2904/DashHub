@@ -134,6 +134,24 @@ def run():
                 media(page, 2.05)
                 for style in ("fill", "glow", "karaoke", "pop"):
                     page.locator(f'[data-id="{style}"] .ly.s-{style}.synced p.words').wait_for()
+                saver = lambda on: page.evaluate("(on) => { if (on) document.documentElement.dataset.covered = 'clock'; else delete document.documentElement.dataset.covered; }", on)
+                running = "() => document.querySelector('[data-id=words] .dy-stage').getAnimations({ subtree: true }).some(a => a.playState === 'running')"
+                fill = "() => document.querySelector('[data-id=fill] p.now.words')?.textContent.trim()"
+                media(page, 1.3, True)
+                page.wait_for_function(running)
+                saver(True)
+                page.wait_for_timeout(500)
+                assert page.evaluate(running), "the words still move while the screen saver fades in"
+                page.wait_for_timeout(1500)
+                media(page, 1.3, True)
+                page.wait_for_timeout(200)
+                assert not page.evaluate(running), "nothing moves behind a screen saver"
+                media(page, 3.5, True)
+                saver(False)
+                stage.locator(".dy-main:not([hidden]) .dy-label", has_text="night").wait_for()
+                page.wait_for_function(f"() => ({fill})() === 'Into the night'")
+
+                media(page, 2.05)
                 for style in ("dynamic", "fill", "glow", "karaoke", "pop"):
                     tile = page.locator(f'[data-id="{"words" if style == "dynamic" else style}"]')
                     credit = tile.locator(".ly-credit")

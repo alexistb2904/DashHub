@@ -225,6 +225,12 @@ function Lines({ m, source, style, colors, hideCredit }) {
 	return html`<${ClassicLines} m=${m} data=${data} style=${style} early=${lead} credit=${credit} />`;
 }
 
+// Once the screen saver has faded in, the deck behind it is fully transparent.
+const underSaver = (el) => {
+	const pages = document.documentElement.dataset.covered && el?.closest(".pages");
+	return Boolean(pages) && getComputedStyle(pages).opacity === "0";
+};
+
 function ClassicLines({ m, data: given, style, early, credit }) {
 	// The note of the introduction, or no line would be lit before the first one.
 	const data = hooks.useMemo(() => (given.synced && given.lines[0]?.[0] > 2 ? { ...given, lines: [[0, ""], ...given.lines] } : given), [given]);
@@ -242,7 +248,7 @@ function ClassicLines({ m, data: given, style, early, credit }) {
 		let frame = 0,
 			timer = 0;
 		// A closed sheet keeps its place in the song without asking for frames, each one makes the browser draw the whole page.
-		const again = () => (box.current?.closest(".sheet.gone, .page.away") ? check() : (frame = requestAnimationFrame(check)));
+		const again = () => (box.current?.closest(".sheet.gone, .page.away") || underSaver(box.current) ? check() : (frame = requestAnimationFrame(check)));
 		// Capped at 100 ms, because a seek made on another tile moves the position without telling this one.
 		const check = () => {
 			const at = positionNow(m) + lead;
@@ -330,7 +336,8 @@ function Words({ m, line, early }) {
 			const pos = forward(seen, m, early);
 			if (runs) {
 				const sung = line[2].some(([start, end]) => start <= pos && pos < end);
-				if (sung && (!sheet || sheet.classList.contains("show"))) again();
+				if (underSaver(page)) timer = setTimeout(() => paint(performance.now()), 100);
+				else if (sung && (!sheet || sheet.classList.contains("show"))) again();
 				else timer = setTimeout(again, Math.min(100, ...line[2].map(([start]) => (start > pos ? (start - pos) * 1000 : 100))));
 			}
 			painted = stamp;
