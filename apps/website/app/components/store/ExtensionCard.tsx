@@ -3,6 +3,7 @@ import type { Card } from "../../../server/extensions/catalog";
 import { count } from "../../seo";
 import { ExtensionIcon } from "../ui/AppIcon";
 import { Icon } from "../ui/Icon";
+import { Downloads } from "./Downloads";
 import { t } from "../../i18n";
 import { Link } from "../../link";
 
@@ -72,13 +73,7 @@ export function ExtensionCard({ ext, level = 3 }: { ext: Card; level?: 2 | 3 }) 
 				</H>
 				<p>{ext.summary}</p>
 				<div className="meta">
-					{!ext.builtin && (
-						<span title={t(ext.downloads === 1 ? "store.one_download" : "store.n_downloads", ext.downloads)}>
-							<Icon name="download" size={15} />
-							<span aria-hidden="true">{count(ext.downloads)}</span>
-							<span className="sr">{t(ext.downloads === 1 ? "store.one_download" : "store.n_downloads", ext.downloads)}</span>
-						</span>
-					)}
+					{!ext.builtin && <Downloads n={ext.downloads} />}
 					<span title={t(ext.likes === 1 ? "store.one_like" : "store.n_likes", ext.likes)}>
 						<Icon name="heart" size={15} />
 						<span aria-hidden="true">{count(ext.likes)}</span>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { t } from "../../i18n";
-import { Link } from "../../link";
+import { Form, Link } from "../../link";
 import { Icon } from "../ui/Icon";
 import { ThemeThumb, WidgetTile } from "./SharePreview";
 
@@ -37,6 +37,38 @@ export function CatalogHero({ kind, title, lede, guide }: { kind: CatalogKind; t
 				alt=""
 			/>
 		</header>
+	);
+}
+
+type Toolbar<S extends string> = { title: string; count: number; search: string; q: string; sort: S; sorts: Record<S, string> };
+
+/** The title, the search and the sorts above the list. The first sort is the default one, and stays out of the address. */
+export function CatalogToolbar<S extends string>({ title, count, search, q, sort, sorts }: Toolbar<S>) {
+	const all = Object.entries(sorts) as [S, string][];
+	const [usual] = all[0];
+	return (
+		<div className="toolbar">
+			<div>
+				<h2 id="all-title">{title}</h2>
+				<p className="count">{t(count === 1 ? "store.one_listing" : "store.n_listings", count)}</p>
+			</div>
+			<div className="chips">
+				<Form method="get" role="search" className="pack-search">
+					{sort !== usual && <input type="hidden" name="sort" value={sort} />}
+					<label className="sr" htmlFor="cq">
+						{search}
+					</label>
+					<input id="cq" type="search" name="q" defaultValue={q} placeholder={search} />
+				</Form>
+				<nav className="segmented" aria-label={t("store.sort_by")}>
+					{all.map(([s, label]) => (
+						<Link key={s} to={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(s === usual ? {} : { sort: s }) })}`} aria-current={sort === s} preventScrollReset>
+							{t(label)}
+						</Link>
+					))}
+				</nav>
+			</div>
+		</div>
 	);
 }
 

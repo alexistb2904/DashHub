@@ -1,11 +1,11 @@
 import { env } from "../../../server/env";
 import { listPacks } from "../../../server/profiles/packs";
-import { CatalogHero, EmptyShelf } from "../../components/store/Catalog";
-import { Icon } from "../../components/ui/Icon";
-import { count, crumbs, itemList, seo } from "../../seo";
+import { CatalogHero, CatalogToolbar, EmptyShelf } from "../../components/store/Catalog";
+import { Downloads } from "../../components/store/Downloads";
+import { crumbs, itemList, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 import { rich, t } from "../../i18n";
-import { Form, Link } from "../../link";
+import { Link } from "../../link";
 
 const SORTS = { downloads: "store.most_downloaded", new: "store.newest" } as const;
 type Sort = keyof typeof SORTS;
@@ -56,32 +56,14 @@ export default function Packs({ loaderData: d }: Route.ComponentProps) {
 
 			<section className="shelf" aria-labelledby={d.rows.length > 0 || d.q ? "all-title" : undefined}>
 				{(d.rows.length > 0 || d.q) && (
-					<div className="toolbar">
-						<div>
-							<h2 id="all-title">{d.q ? t("store.profiles_matching", d.q) : t("store.every_profile")}</h2>
-							<p className="count">{t(d.rows.length === 1 ? "store.one_listing" : "store.n_listings", d.rows.length)}</p>
-						</div>
-						<div className="chips">
-							<Form method="get" role="search" className="pack-search">
-								{d.sort !== "downloads" && <input type="hidden" name="sort" value={d.sort} />}
-								<label className="sr" htmlFor="pq">
-									{t("store.search_profiles")}
-								</label>
-								<input id="pq" type="search" name="q" defaultValue={d.q} placeholder={t("store.search_profiles")} />
-							</Form>
-							<nav className="segmented" aria-label={t("store.sort_by")}>
-								{(Object.entries(SORTS) as [Sort, string][]).map(([s, label]) => (
-									<Link
-										key={s}
-										to={`?${new URLSearchParams({ ...(d.q ? { q: d.q } : {}), ...(s === "downloads" ? {} : { sort: s }) })}`}
-										aria-current={d.sort === s}
-										preventScrollReset>
-										{t(label)}
-									</Link>
-								))}
-							</nav>
-						</div>
-					</div>
+					<CatalogToolbar
+						title={d.q ? t("store.profiles_matching", d.q) : t("store.every_profile")}
+						count={d.rows.length}
+						search={t("store.search_profiles")}
+						q={d.q}
+						sort={d.sort}
+						sorts={SORTS}
+					/>
 				)}
 				{d.rows.length ? (
 					<div className="grid">
@@ -100,11 +82,7 @@ export default function Packs({ loaderData: d }: Route.ComponentProps) {
 										</h3>
 										<p>{p.summary}</p>
 										<div className="meta">
-											<span title={t(p.downloads === 1 ? "store.one_download" : "store.n_downloads", p.downloads)}>
-												<Icon name="download" size={15} />
-												<span aria-hidden="true">{count(p.downloads)}</span>
-												<span className="sr">{t(p.downloads === 1 ? "store.one_download" : "store.n_downloads", p.downloads)}</span>
-											</span>
+											<Downloads n={p.downloads} />
 											{p.version && <span>v{p.version}</span>}
 											{p.author && <span>{t("store.by", p.author)}</span>}
 										</div>
