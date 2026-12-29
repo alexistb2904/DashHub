@@ -106,8 +106,22 @@ def test_a_long_list_sends_only_what_moved():
     assert stream._only_changed({"agents": {"sessions": [two]}}, known)["agents"]["sessions"] == [two]
 
 
+def test_screens_given_the_same_list_get_what_equal_lists_give():
+    def sent(copy):
+        screens, out = ({}, {}), []
+        for ids in ("ab", "ba", "bc"):
+            items = [{"id": i} for i in ids]
+            out += [stream._only_changed({"agents": {"sessions": copy(items)}}, known) for known in screens]
+        return out
+
+    assert sent(lambda items: items) == sent(list)
+    stream._only_changed({"agents": None}, {})
+    assert not stream._marked, "the last list is let go when the extension stops"
+
+
 if __name__ == "__main__":
     test_a_long_list_sends_only_what_moved()
+    test_screens_given_the_same_list_get_what_equal_lists_give()
     test_clock_under_continuous_updates()
     test_burst_is_one_message()
     print("Event clock: ok")
