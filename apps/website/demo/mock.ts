@@ -1,5 +1,5 @@
 // A fake DashHub server that lives in the page: the real Hub and editor bundles run unchanged,
-// and every request they make to the PC is answered here from the film's fictional data set.
+// and every request they make to the PC is answered here from the fictional data set of capture/data.mjs.
 import deckFile from "./capture/deck.json";
 import { T0, cover, initialState } from "./capture/data.mjs";
 import { lyricsUrl, readLrc, SONGS, track } from "./songs";
@@ -23,7 +23,7 @@ const channel = new BroadcastChannel("dashhub-demo");
 const files = import.meta.glob(["../../../plugins/*/widget.{js,css}", "../../../plugins/_shared/*.{js,css}"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const ext = (url: string | null) => url && files[`../../../plugins/${url.replace(/^\/ext\//, "").replace(/^games\//, "game_launcher/")}`];
 const shared = Object.entries(files).filter(([path]) => path.includes("/_shared/"));
-// ?shot=obs shows only shots/obs.json: one page, the state it needs, answers to its /p/ requests ("/p/x?panel=2" for one query) and pictures for its <img> URLs (made by the local promo tooling). The site only ships the one the landing page uses.
+// ?shot=obs shows only shots/obs.json: one page, the state it needs, answers to its /p/ requests ("/p/x?panel=2" for one query) and pictures for its <img> URLs. The site only ships the one the landing page uses.
 type Shot = { page: any; state?: Record<string, any>; routes?: Record<string, unknown>; images?: Record<string, string> };
 const shots = (
   import.meta.env.DEV ? import.meta.glob("./shots/*.json", { eager: true, import: "default" }) : import.meta.glob("./shots/homeassistant.json", { eager: true, import: "default" })
