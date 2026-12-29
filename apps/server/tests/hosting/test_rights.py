@@ -37,6 +37,11 @@ def test_permissions():
     assert shared == {"system": {"cpu": 3}, "media": {"title": "Song"}, "windows": {"muted": True}}
 
 
+def test_client_effects():
+    assert permissions.client_effects([{"type": "toast"}, {"type": "open"}, {"type": "reload"}, "toast", None]) == [{"type": "toast"}, {"type": "open"}]
+    assert permissions.client_effects(None) == []
+
+
 def test_aim():
     from dashhub.extensions.host import Host
 
@@ -170,6 +175,7 @@ async def test_roles_set_exact_grants():
 
 async def main():
     test_permissions()
+    test_client_effects()
     test_aim()
     await test_roles_set_exact_grants()
     with tempfile.TemporaryDirectory(prefix="dashhub-hosting-") as tmp:

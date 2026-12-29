@@ -604,7 +604,7 @@ class LinkClient:
             return {"errors": [i18n.t("core.action_unavailable_action", action=do)], "client": []}
         out = await self.host.run([{**params, "do": do}])
         self._remember(do, "failed" if out["errors"] else "ok")
-        return {"errors": out["errors"], "client": [c for c in out["client"] if isinstance(c, dict) and c.get("type") in ("toast", "open")]}
+        return {"errors": out["errors"], "client": permissions.client_effects(out["client"])}
 
     async def _local(self, do, **params):
         """An action the PC runs for itself (power, approved command), never one the server can name."""

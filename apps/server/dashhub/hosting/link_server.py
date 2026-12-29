@@ -572,7 +572,7 @@ class LinkHub:
         self._note(cid, name, do, "failed" if errors else "ok", "; ".join(errors))
         if errors:
             raise RemoteError(f"{name}: " + "; ".join(errors))
-        return {"client": [c for c in answer.get("client") or [] if isinstance(c, dict) and c.get("type") in ("toast", "open")], "errors": []}
+        return {"client": permissions.client_effects(answer.get("client")), "errors": []}
 
     async def choices(self, cid, url):
         client = self.clients.get(cid)
