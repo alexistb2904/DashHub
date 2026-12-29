@@ -128,7 +128,7 @@ async def panels(host, decks, sim, ran, tap, settle):
         if decks.panel:
             await tap(pad["9"])
             await tap(pad["ok"])
-            await asyncio.sleep(0.2)
+            await settle(lambda: not decks.panel or decks.panel["note"])
     assert host.pin_locked and not decks.panel and "mic" in keyart.FAILED and ran == ["toggle"], "too many wrong codes lock the PIN here too"
     host.pin_locked, host.pin_fails = 0, 0
     keyart.FAILED.clear()
@@ -193,7 +193,7 @@ async def panels(host, decks, sim, ran, tap, settle):
     await tap(5)
     await settle(lambda: host.state["test"]["level"] == 0)
     await tap(14)
-    assert not decks.panel
+    await settle(lambda: not decks.panel)
     keyart.HELD.clear()
 
     page["widgets"][-1]["review"] = True
