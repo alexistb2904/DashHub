@@ -1,0 +1,93 @@
+@media (max-width: 760px) {
+	.modal:has(.settings),
+	.modal:has(.ext) {
+		width: calc(100vw - 24px);
+	}
+
+	.ext:not(.settings) {
+		grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+		gap: 10px;
+	}
+
+	.ext.settings {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: 10px;
+	}
+
+	.settings-side {
+		padding-right: 0;
+		border-right: 0;
+	}
+
+	.settings .ext-list {
+		flex-direction: row;
+		padding-bottom: 5px;
+	}
+
+	.settings .ext-list::before,
+	.settings-part {
+		display: none;
+	}
+
+	.settings .ext-detail section.set-group {
+		padding-inline: 14px;
+	}
+
+	.settings .ext-row {
+		width: auto;
+		white-space: nowrap;
+	}
+
+	.settings .ext-row.on {
+		background: var(--accent);
+	}
+
+	.settings .ext-detail {
+		padding: 2px 4px 20px;
+	}
+
+	.set {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.set:not(.stack) > .set-control > * {
+		align-self: flex-start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.settings .ext-detail,
+	.set.found,
+	.set-group.found,
+	.field.found,
+	.set-more.found {
+		animation: none;
+	}
+
+	.settings .ext-list::before {
+		transition: none;
+	}
+}
+
+.hub .rail-btn {
+	cursor: pointer;
+}
+
+.hub .rail-btn:hover:not(.on) {
+	color: var(--text);
+}
+
+.old-engine {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0 0 16px;
+	line-height: 1.45;
+}
+
+.old-engine svg {
+	flex: none;
+	margin-top: 2px;
+}
+

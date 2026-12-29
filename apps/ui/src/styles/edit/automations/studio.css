@@ -1,0 +1,157 @@
+.studio {
+	--panel: color-mix(in oklab, var(--shell) 50%, var(--ground));
+	--field: color-mix(in oklab, var(--accent) 6%, var(--well));
+	--placeholder: color-mix(in oklab, var(--text-2) 80%, var(--tile));
+	display: grid;
+	grid-template: "top top" 56px "nav main" minmax(0, 1fr) / 232px minmax(0, 1fr);
+	height: 100vh;
+	font-size: 14px;
+}
+
+.studio-top {
+	grid-area: top;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 0 18px 0 10px;
+	background: var(--shell);
+}
+
+.studio-title {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 9px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.studio-nav {
+	grid-area: nav;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 14px 12px;
+	background: var(--panel);
+}
+
+.studio-tab {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	height: 42px;
+	padding: 0 12px;
+	border-radius: calc(10px * var(--round));
+	color: var(--text-2);
+	text-align: left;
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.studio-tab > span:first-of-type {
+	flex: 1;
+}
+
+.studio-tab:hover {
+	background: var(--field);
+	color: var(--text);
+}
+
+.studio-tab.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.studio-count {
+	min-width: 22px;
+	padding: 1px 7px;
+	border-radius: calc(99px * var(--round));
+	background: color-mix(in oklab, currentColor 14%, transparent);
+	font-size: 12px;
+	text-align: center;
+}
+
+.studio-note {
+	display: flex;
+	gap: 8px;
+	margin: auto 4px 0;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.studio-note .icon {
+	flex: none;
+	margin-top: 2px;
+}
+
+.studio-main {
+	grid-area: main;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.studio-split {
+	display: grid;
+	grid-template-columns: 300px minmax(0, 1fr);
+	height: 100%;
+}
+
+.studio-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 0;
+	padding: 16px 12px;
+	border-right: 1px solid var(--line);
+}
+
+.studio-list ul {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+	scrollbar-width: thin;
+}
+
+.studio-list .auto-row .dot {
+	margin-top: 6px;
+}
+
+.dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--text-2);
+	opacity: 0.5;
+}
+
+.dot.on {
+	background: #4ec27a;
+	opacity: 1;
+}
+
+.dot.bad {
+	background: #ef6a5b;
+	opacity: 1;
+}
+
+.dot.live {
+	background: var(--accent-hi);
+	opacity: 1;
+	animation: dot-pulse 1.2s steps(9) infinite;
+}
+
+@keyframes dot-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+

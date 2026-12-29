@@ -1,0 +1,159 @@
+@media (min-width: 1181px) and (max-height: 800px) {
+	.su-step {
+		padding-top: 40px;
+	}
+}
+
+.su-hint.su-hint-top {
+	margin: 0 0 12px;
+}
+
+.su-step .access-address {
+	max-width: 560px;
+}
+
+.su-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	max-width: 64ch;
+	margin: 18px 0 0;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: var(--tile);
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.su-note .icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--text);
+}
+
+.su-alts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: -14px 0 22px;
+}
+
+.su-alt {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px 0 13px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	color: var(--text-2);
+	font-size: 14px;
+	transition:
+		background 120ms var(--ease),
+		border-color 120ms var(--ease),
+		color 120ms var(--ease);
+}
+
+.su-alt:hover:not(.on) {
+	background: var(--field);
+	color: var(--text);
+}
+
+.su-alt.on {
+	border-color: var(--accent-hi);
+	background: color-mix(in oklab, var(--tint) 14%, transparent);
+	color: var(--text);
+}
+
+.su-picked {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.su-picked .icon {
+	flex: none;
+}
+
+.su-picked.on {
+	color: var(--text);
+}
+
+.su-picked.on .icon {
+	color: var(--accent-hi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.su-alt {
+		transition: none;
+	}
+}
+
+@media (max-width: 1100px) {
+	.ed.su {
+		grid-template: "rail main" minmax(0, 1fr) / 176px minmax(0, 1fr);
+	}
+
+	.su-hub {
+		display: none;
+	}
+
+	.su-step {
+		padding-top: 30px;
+	}
+}
+
+@media (max-width: 640px) {
+	.ed.su {
+		grid-template: "rail" auto "main" minmax(0, 1fr) / minmax(0, 1fr);
+	}
+
+	.su-rail {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		gap: 8px;
+		padding: 10px;
+	}
+
+	.su-rail ol {
+		grid-area: 2 / 1 / 3 / -1;
+		flex-direction: row;
+		overflow: auto;
+	}
+
+	.su-rail li {
+		flex: none;
+	}
+
+	.su-help {
+		margin-top: 0;
+	}
+
+	.su-help span {
+		display: none;
+	}
+
+	.su-step {
+		padding: 22px 14px;
+	}
+
+	.su-foot {
+		padding: 10px 14px;
+	}
+
+	.su-foot .su-next {
+		flex: 1 1 120px;
+	}
+
+	.su-count,
+	.su-foot .su-error {
+		flex-basis: 100%;
+	}
+
+	.su-keys .su-key {
+		width: min(136px, 100%);
+	}
+}
+

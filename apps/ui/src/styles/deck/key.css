@@ -1,0 +1,207 @@
+.missing {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 8px;
+	color: var(--text-2);
+	font-size: calc(12px * var(--ts, 1));
+	text-align: center;
+}
+
+.key {
+	position: absolute;
+	inset: 0;
+	/* Chromium before 106 does not stretch an absolute button between its insets. */
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 6px;
+	border-radius: inherit;
+	transition:
+		background 180ms var(--ease),
+		color 180ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+.key.down {
+	transform: scale(0.95);
+	transition-duration: 180ms, 180ms, 90ms;
+}
+
+.hold {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(to top, color-mix(in oklab, var(--accent-hi) 30%, transparent), color-mix(in oklab, var(--accent-hi) 48%, transparent));
+	opacity: 0;
+	pointer-events: none;
+	transform: scaleY(0);
+	transform-origin: 50% 100%;
+}
+
+.key.on .hold {
+	background: color-mix(in oklab, var(--on-accent) 24%, transparent);
+}
+
+.key.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.ember {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in oklab, var(--accent-hi) 30%, transparent);
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* Without color-mix() these flashes keep their strength through a filter, they hold no content it could fade. */
+@supports not (color: color-mix(in srgb, red, red)) {
+	.ember,
+	.hold {
+		background: var(--accent-hi);
+		filter: opacity(0.35);
+	}
+
+	.key.on .hold {
+		background: var(--on-accent);
+		filter: opacity(0.24);
+	}
+}
+
+.key > .icon,
+.key > .icon-img,
+.key-label {
+	position: relative;
+}
+
+.key-label {
+	max-width: 100%;
+	/* Room for the tail of g and p, which the clipping would cut. */
+	margin-bottom: -0.1em;
+	padding-bottom: 0.1em;
+	overflow: hidden;
+	font-size: calc(13px * var(--ts, 1) * var(--ls, 1));
+	line-height: 1.15;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	hyphens: auto;
+	hyphenate-limit-chars: 10 4 4;
+	text-wrap: balance;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+@container (max-height: 74px) or (max-width: 74px) {
+	.key-label {
+		display: none;
+	}
+}
+
+/* A low key keeps two lines of text by drawing its icon smaller. */
+@container (max-height: 104px) and (min-height: 75px) and (max-aspect-ratio: 5 / 2) {
+	.key > .icon:not(:last-child) {
+		max-width: 32px;
+		max-height: 32px;
+	}
+}
+
+@container (max-height: 74px) and (min-aspect-ratio: 5 / 2) {
+	.key > .icon:not(:last-child) {
+		max-width: 32px;
+		max-height: 32px;
+	}
+}
+
+@container (min-aspect-ratio: 5 / 2) and (max-height: 130px) {
+	.key {
+		flex-direction: row;
+		gap: 12px;
+	}
+
+	.key-label {
+		display: -webkit-box;
+		font-size: calc(15px * var(--ts, 1) * var(--ls, 1));
+	}
+}
+
+.web {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	background: #fff;
+}
+
+.web iframe {
+	display: block;
+	border: 0;
+	transform-origin: 0 0;
+}
+
+.html-frame {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+}
+
+.key-label.at {
+	position: absolute;
+	/* Without it a centred label only gets the half of the key right of its middle. */
+	width: max-content;
+	max-width: calc(100% - 16px);
+}
+
+.at-top,
+.at-top-left,
+.at-top-right {
+	top: 8px;
+}
+.at-bottom,
+.at-bottom-left,
+.at-bottom-right {
+	bottom: 8px;
+}
+.at-top-left,
+.at-bottom-left {
+	left: 8px;
+	text-align: left;
+}
+.at-top-right,
+.at-bottom-right {
+	right: 8px;
+	text-align: right;
+}
+.at-top,
+.at-bottom {
+	left: 50%;
+	translate: -50% 0;
+}
+.at-middle {
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+}
+/* On a low key the bottom label would cover the main one: it follows it instead. A wide key has room for both. */
+@container (max-height: 130px) and (max-aspect-ratio: 5 / 2) {
+	.key-label.at-bottom {
+		position: static;
+		translate: none;
+	}
+}
+

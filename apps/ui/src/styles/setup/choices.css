@@ -1,0 +1,211 @@
+.su-keys {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.su-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+	gap: 10px;
+}
+
+.su-step > .search {
+	margin-bottom: 12px;
+}
+
+.su-step > .tpl-grid {
+	margin-top: 16px;
+}
+
+.su-step .mode-view {
+	height: 136px;
+}
+
+.su-choices .su-key {
+	width: 100%;
+	min-height: 106px;
+	border: 1px solid var(--line);
+}
+
+.su-choices .su-key.on {
+	border-color: var(--accent-hi);
+}
+
+.su-choices .su-key-title {
+	white-space: normal;
+	overflow: visible;
+	overflow-wrap: break-word;
+}
+
+.su-choices .su-key-hint {
+	display: block;
+	overflow: visible;
+}
+
+.su-app-icon {
+	object-fit: contain;
+	margin-bottom: 4px;
+}
+
+.su-app-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.su-app-tabs .btn,
+.su-app-config .btn {
+	min-height: 44px;
+}
+
+.su-app-config {
+	min-width: 0;
+	padding: 16px;
+	margin: 14px 0 0;
+	background: var(--tile);
+	border: 1px solid var(--line);
+	border-radius: var(--r);
+}
+
+.su-app-config header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.su-app-config header h2 {
+	margin: 0;
+	color: var(--text);
+	font-size: 18px;
+}
+
+.su-app-config .fields,
+.su-app-config .su-steps + .fields {
+	margin-top: 16px;
+}
+
+.su-key {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 152px;
+	min-height: 120px;
+	padding: 14px 12px;
+	border-radius: var(--r);
+	background: var(--tile);
+	color: var(--text);
+	text-align: center;
+	transition:
+		background 180ms var(--ease),
+		color 180ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+button.su-key:hover:not(:disabled):not(.on) {
+	background: color-mix(in oklab, var(--tile), var(--raise) 60%);
+}
+
+button.su-key:active:not(:disabled) {
+	transform: scale(0.97);
+}
+
+.su-key.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.su-key:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.su-key .icon {
+	position: relative;
+	margin-bottom: 4px;
+}
+
+.su-key > span:not(.ember) {
+	position: relative;
+}
+
+.su-scan {
+	cursor: progress;
+}
+
+.su-radar {
+	display: grid;
+	place-items: center;
+	width: 60px;
+	height: 60px;
+	margin-bottom: 2px;
+	color: var(--accent-hi);
+}
+
+.su-key .su-radar .icon {
+	margin: 0;
+	animation: su-breathe 2.4s var(--ease) infinite;
+}
+
+.su-radar i {
+	position: absolute;
+	inset: 0;
+	border: 1.5px solid var(--accent-hi);
+	border-radius: 50%;
+	opacity: 0;
+	animation: su-ping 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+.su-radar i:nth-child(2) {
+	animation-delay: 0.8s;
+}
+
+.su-radar i:nth-child(3) {
+	animation-delay: 1.6s;
+}
+
+@keyframes su-ping {
+	0% {
+		opacity: 0.9;
+		transform: scale(0.3);
+	}
+
+	100% {
+		opacity: 0;
+		transform: scale(1.15);
+	}
+}
+
+@keyframes su-breathe {
+	50% {
+		opacity: 0.55;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.su-radar i,
+	.su-key .su-radar .icon {
+		animation: none;
+	}
+
+	.su-radar i {
+		opacity: 0.35;
+		transform: scale(0.6);
+	}
+
+	.su-radar i:nth-child(2) {
+		opacity: 0.2;
+		transform: scale(0.85);
+	}
+
+	.su-radar i:nth-child(3) {
+		opacity: 0.1;
+		transform: scale(1.1);
+	}
+}
+

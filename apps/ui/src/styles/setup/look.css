@@ -1,0 +1,70 @@
+/* ---- The look, with its page next to it */
+
+.su-look {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	gap: 32px;
+	align-items: start;
+}
+
+.su-look-stage {
+	position: sticky;
+	top: 0;
+	order: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 14px;
+	justify-items: center;
+}
+
+.su-look-stage .cat-stage {
+	width: 100%;
+	min-height: 0;
+	aspect-ratio: 1024 / 600;
+}
+
+.su-look-stage .cat-caption {
+	display: none;
+}
+
+.su-step .su-look-pages {
+	max-width: 100%;
+	margin: 0;
+	overflow-x: auto;
+}
+
+.su-look-pages button {
+	padding: 0 14px;
+	white-space: nowrap;
+}
+
+.su-look-controls {
+	min-width: 0;
+}
+
+.su-show section:first-child > h2 {
+	margin-top: 0;
+}
+
+.su-show .su-look-group > .su-alt {
+	margin-top: 10px;
+}
+
+.su-shown {
+	width: 100%;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.su-shown > b {
+	color: var(--text);
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.su-shown > p {
+	margin: 4px 0 0;
+	text-wrap: pretty;
+}
+

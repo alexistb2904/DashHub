@@ -1,0 +1,111 @@
+.access {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 560px;
+}
+
+.access-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.access-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 4px 6px 4px 14px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+}
+
+.access-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--line);
+	transition: background 300ms var(--ease);
+}
+
+.access-dot.on {
+	background: var(--accent-hi);
+}
+
+.access-ip {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.access-row:has(.access-opt) {
+	flex-wrap: wrap;
+}
+
+.access-opt {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.access-rail {
+	flex-basis: 100%;
+}
+
+.rail-picker .select {
+	min-width: 120px;
+}
+
+.access-note {
+	padding-right: 8px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.access-row .segmented {
+	padding: 3px;
+}
+
+.access-row .segmented button {
+	padding: 0 12px;
+}
+
+.access-empty {
+	margin: 0;
+}
+
+.access .row input,
+.access-url input {
+	flex: 1;
+	min-width: 0;
+	max-width: 340px;
+	font-variant-numeric: tabular-nums;
+}
+
+.access-risk {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.app-logs {
+	margin: 0;
+	padding: 12px;
+	max-height: 50vh;
+	max-height: 50dvh;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	border: 1px solid var(--line);
+	border-radius: calc(8px * var(--round));
+	background: var(--field);
+}
+

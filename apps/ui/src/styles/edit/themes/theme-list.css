@@ -1,0 +1,121 @@
+.mk-shelf {
+	flex: none;
+}
+
+.mk-shelf button {
+	padding-inline: 14px;
+}
+
+.look-store {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.look-store-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+}
+
+.look-store-bar > .hint {
+	flex: 1;
+	min-width: 16rem;
+	margin: 0;
+}
+
+.look-head {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.look-head-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.look-error {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+.look-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.look-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	border-radius: calc(12px * var(--round));
+	background: var(--tile);
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.look-card.on {
+	box-shadow: inset 0 0 0 2px var(--accent-hi);
+}
+
+.look-card-main {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 8px 10px;
+	border-radius: calc(12px * var(--round));
+	text-align: start;
+}
+
+.look-card-main:hover {
+	background: var(--hover);
+}
+
+.look-card-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-inline: 2px calc(var(--tools, 2) * 32px + 4px);
+}
+
+.look-card-tools {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	display: flex;
+	gap: 2px;
+}
+
+.look-settings {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.look-settings-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.look-settings-tools .look-undo {
+	margin-left: auto;
+}
+
+.look-settings-tools .look-error {
+	order: 9;
+}
+
+.modal.look-dialog {
+	width: min(980px, calc(100vw - 48px));
+	max-height: min(760px, calc(100vh - 48px));
+}
+

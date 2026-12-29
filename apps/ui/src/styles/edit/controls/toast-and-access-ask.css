@@ -1,0 +1,80 @@
+.ed .toast,
+.studio .toast {
+	position: fixed;
+	top: auto;
+	bottom: 16px;
+	z-index: 100;
+	font-size: 13px;
+}
+
+.toast.acts-on {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding-right: 8px;
+}
+
+.toast.acts-on.show {
+	pointer-events: auto;
+}
+
+.toast-act {
+	flex: none;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: calc(8px * var(--round));
+	color: var(--accent-hi);
+	font-weight: 500;
+}
+
+.toast-act:hover {
+	background: var(--line);
+}
+
+.access-ask {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 90;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 360px;
+	padding: 14px 16px;
+	border-radius: calc(14px * var(--round));
+	background: var(--raise);
+	box-shadow: 0 10px 28px rgb(0 0 0 / calc(0.5 * var(--depth)));
+}
+
+.access-ask-text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.access-ask b {
+	font-weight: 500;
+}
+
+.access-ask .btn {
+	background: var(--line);
+}
+
+.access-ask .mini {
+	margin-left: auto;
+}
+
+.access-cans {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.access-cans b {
+	color: var(--text);
+	font-weight: 500;
+}
+

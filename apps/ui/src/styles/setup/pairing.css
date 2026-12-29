@@ -1,0 +1,242 @@
+.path-body .su-seen,
+.path-body .su-row {
+	margin-top: 0;
+}
+
+.su-step > .su-more {
+	max-width: 760px;
+}
+
+.su-step > .set-group {
+	max-width: 760px;
+	padding: 18px 20px;
+	border-radius: var(--r);
+	background: var(--tile);
+}
+
+.su-step > .set-group h4 {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.pair-inline {
+	display: grid;
+	gap: 16px;
+	max-width: 760px;
+}
+
+.pair-inline p {
+	margin: 0;
+}
+
+
+.su-qr {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	max-width: 720px;
+}
+
+.su-qr img {
+	flex: none;
+	border-radius: 12px;
+	image-rendering: pixelated;
+}
+
+.su-qr-text {
+	display: grid;
+	flex: 1;
+	gap: 10px;
+	min-width: 0;
+}
+
+.su-qr-text h2 {
+	margin: 0;
+}
+
+@media (max-width: 640px) {
+	.su-qr {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.su-devices .su-key {
+		width: calc(50% - 5px);
+	}
+}
+
+.su-seen {
+	display: grid;
+	gap: 4px;
+	max-width: 720px;
+	margin-top: 24px;
+	padding: 16px 18px;
+	border: 1px solid var(--line);
+	border-radius: var(--r);
+	background: var(--tile);
+}
+
+.su-seen.asks {
+	border-color: var(--accent-hi);
+	animation: su-in 260ms var(--ease);
+}
+
+.su-seen-head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.su-seen-head > .icon {
+	flex: none;
+	color: var(--accent-hi);
+}
+
+.su-seen .su-radar {
+	position: relative;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	margin: 0;
+}
+
+.su-seen .su-radar .icon {
+	animation: su-breathe 2.4s var(--ease) infinite;
+}
+
+.su-seen-text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.su-seen-text strong {
+	color: var(--text);
+	font-size: 15px;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.su-seen .net-help {
+	margin-left: 54px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line);
+	animation: su-in 260ms var(--ease);
+}
+
+.su-seen .su-row {
+	margin-top: 12px;
+}
+
+.su-seen .su-row .btn {
+	min-height: 44px;
+}
+
+.su-qr + .su-seen,
+.su-seen + .su-note {
+	margin-top: 20px;
+}
+
+.su-step > .su-seen ~ .su-more {
+	margin-top: 16px;
+}
+
+.su-step > .su-more + .su-more {
+	margin-top: 0;
+}
+
+.su-devices .su-key-title {
+	white-space: normal;
+	text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.su-seen.asks,
+	.su-seen .su-radar .icon {
+		animation: none;
+	}
+}
+
+.su-foot .su-picked:has(+ .su-todo) {
+	margin-right: 0;
+}
+
+/* A long line wraps its own text, so the buttons stay side by side. */
+@media (min-width: 641px) {
+	.su-foot .su-picked {
+		flex: 1 1 100px;
+		max-width: max-content;
+	}
+}
+
+/* A phone on its side. */
+@media (min-width: 641px) and (max-width: 860px) {
+	.su-step {
+		padding-inline: 24px;
+	}
+
+	.su-foot {
+		padding-inline: 24px;
+	}
+
+	.su-foot .su-next {
+		flex: none;
+	}
+}
+
+.su-todo {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	margin-right: auto;
+	padding: 0 12px;
+	border-radius: 10px;
+	color: var(--accent-hi);
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, var(--accent-hi) 40%, transparent);
+	text-underline-offset: 3px;
+}
+
+.su-todo:hover {
+	background: var(--field);
+	text-decoration-color: var(--accent-hi);
+}
+
+.su-todo:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+.su-replace {
+	margin: 0;
+	font-size: 14px;
+}
+
+@media (max-width: 640px) {
+	.su-seen {
+		padding: 14px;
+	}
+
+	.su-todo {
+		flex-basis: 100%;
+		margin: -6px 0 0;
+		padding: 0;
+	}
+}
+
+.su-looks {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+	gap: 10px;
+}
+

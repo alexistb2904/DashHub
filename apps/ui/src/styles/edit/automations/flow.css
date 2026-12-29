@@ -1,0 +1,124 @@
+.flow {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	padding: 22px 32px 48px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
+.flow > * {
+	width: 100%;
+	max-width: 760px;
+}
+
+.flow-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.flow-head input.auto-name {
+	font-size: 22px;
+}
+
+.flow-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.flow-status {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	margin: 0;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.flow-last::before {
+	content: "·";
+	margin-right: 8px;
+}
+
+.flow-last.bad,
+.flow-error {
+	color: var(--bad);
+}
+
+.flow-error {
+	margin: 0;
+	padding: 9px 12px;
+	border-radius: calc(10px * var(--round));
+	background: color-mix(in oklab, #ef6a5b 12%, transparent);
+	font-size: 13px;
+}
+
+.flow-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-top: 8px;
+}
+
+.flow-step {
+	position: relative;
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr);
+	gap: 14px;
+}
+
+.flow-step:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	top: 38px;
+	bottom: -14px;
+	left: 16px;
+	width: 2px;
+	background: var(--line);
+}
+
+.flow-dot {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.flow-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 14px 16px 16px;
+	border-radius: calc(14px * var(--round));
+	background: var(--panel);
+}
+
+.flow-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 24px;
+}
+
+.flow-card-head h3 {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.flow-hint {
+	margin: -6px 0 0;
+	color: var(--text-2);
+	font-size: 13px;
+}
+

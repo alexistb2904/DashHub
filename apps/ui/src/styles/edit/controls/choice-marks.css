@@ -1,0 +1,82 @@
+.choice {
+	position: relative;
+	padding-right: 38px;
+}
+
+.choice::after {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	width: 16px;
+	height: 16px;
+	border: 2px solid var(--text-2);
+	border-radius: 50%;
+	content: "";
+	transition:
+		border-color 140ms var(--ease),
+		box-shadow 140ms var(--ease);
+}
+
+.choice.on {
+	border-color: var(--accent-hi);
+	background: color-mix(in oklab, var(--accent) 16%, transparent);
+	box-shadow: inset 0 0 0 1px var(--accent-hi);
+	color: var(--text);
+}
+
+.choice.on::after {
+	border-color: var(--text);
+	background: radial-gradient(circle, var(--text) 0 4px, transparent 4.5px);
+}
+
+.act-main {
+	height: auto;
+	min-height: 36px;
+	padding-block: 4px;
+}
+
+.act-name,
+.act-sum {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-height: 1.3;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+@container (max-width: 340px) {
+	.act-sum {
+		display: none;
+	}
+}
+
+.act-review {
+	display: grid;
+	flex: none;
+	place-items: center;
+	overflow: visible;
+}
+
+.studio-profiles {
+	padding: 0;
+	overflow: hidden;
+}
+
+.studio-profiles .ext.prof {
+	grid-template-columns: 300px minmax(0, 1fr);
+	gap: 0;
+	height: 100%;
+}
+
+.studio-profiles .auto-side {
+	padding: 16px 12px;
+	border-right: 1px solid var(--line);
+}
+
+.studio-profiles .ext-detail {
+	min-height: 0;
+	padding: 24px 32px 48px;
+	overflow-y: auto;
+}
+

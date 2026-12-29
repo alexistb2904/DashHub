@@ -1,0 +1,793 @@
+.modal.cat-window {
+	width: min(1240px, calc(100vw - 48px));
+	height: min(860px, calc(100vh - 48px));
+	height: min(860px, calc(100dvh - 48px));
+	max-height: none;
+}
+
+.cat-window > .modal-body {
+	padding: 0;
+	overflow: hidden;
+}
+
+.modal-body > .prof-catalogue {
+	height: min(760px, calc(100vh - 140px));
+	margin-inline: -18px;
+}
+
+.prof-catalogue {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.prof-catalogue > header {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	min-height: 60px;
+	padding: 8px 16px 8px 10px;
+}
+
+.prof-catalogue .settings-title {
+	min-width: 0;
+	margin: 0;
+}
+
+/* The list on the left, what it opens on the right, and one bar that says what the button does. */
+.cat {
+	display: grid;
+	flex: 1;
+	grid-template: "side main" minmax(0, 1fr) "side foot" auto / clamp(288px, 28cqw, 380px) minmax(0, 1fr);
+	min-width: 0;
+	min-height: 0;
+	border-top: 1px solid var(--line);
+}
+
+:is(.prof-catalogue, .cat-window > .modal-body) {
+	container: cat / size;
+}
+
+.cat-side {
+	grid-area: side;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 0;
+	padding-top: 14px;
+	border-right: 1px solid var(--line);
+}
+
+.cat-side > :is(.cat-modes, .cat-search) {
+	flex: none;
+	width: auto;
+	margin-inline: 14px;
+}
+
+.cat-modes button {
+	gap: 7px;
+	min-width: 0;
+	height: 36px;
+}
+
+.cat-modes button span {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.75;
+}
+
+.cat-search {
+	min-height: 40px;
+}
+
+.cat-list {
+	flex: 1;
+	min-height: 0;
+	padding: 0 8px 16px 14px;
+	overflow-y: auto;
+	scroll-padding-block: 40px 16px;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.cat-list h4 {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	margin: 0 -8px 0 -14px;
+	padding: 10px 14px 6px;
+	background: var(--ground);
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.modal .cat-list h4 {
+	background: var(--panel);
+}
+
+.cat-list ul,
+.cat-strip ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cat-list li {
+	position: relative;
+	contain-intrinsic-size: auto 76px;
+	content-visibility: auto;
+}
+
+.cat-row {
+	display: grid;
+	grid-template: "shot name" auto "shot text" auto / 100px minmax(0, 1fr);
+	align-content: center;
+	gap: 2px 12px;
+	width: 100%;
+	min-height: 76px;
+	padding: 8px;
+	border-radius: calc(12px * var(--round));
+	color: var(--text);
+	text-align: left;
+	transition: background 120ms var(--ease);
+}
+
+.cat-row:has(+ .cat-tick) {
+	padding-right: 44px;
+}
+
+.cat-row > .page-preview {
+	grid-area: shot;
+	align-self: center;
+}
+
+.cat-row:hover {
+	background: var(--field);
+}
+
+.cat-row[aria-current="true"] {
+	background: color-mix(in oklab, var(--tint) 20%, var(--field));
+}
+
+:is(.cat-row, .cat-thumb, .cat-tick):focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: -2px;
+}
+
+.cat-row-name {
+	grid-area: name;
+	align-self: end;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	font-weight: 500;
+}
+
+.cat-row-name > .icon {
+	flex: none;
+	color: var(--text-2);
+}
+
+.cat-row-name > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cat-row-text {
+	grid-area: text;
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.35;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+.cat-tick {
+	position: absolute;
+	inset: 0 0 0 auto;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	border-radius: calc(12px * var(--round));
+}
+
+.cat-tick .icon {
+	box-sizing: content-box;
+	padding: 3px;
+	border-radius: calc(7px * var(--round));
+	background: var(--panel);
+	box-shadow: 0 0 0 1px var(--text-2);
+	color: transparent;
+	transition: background 120ms var(--ease);
+}
+
+.cat-tick:hover .icon {
+	color: var(--text-2);
+}
+
+.cat-strip .cat-tick .icon {
+	color: var(--text);
+}
+
+.cat .cat-tick[aria-checked="true"] .icon {
+	background: var(--accent);
+	box-shadow: none;
+	color: var(--on-accent);
+}
+
+.cat-none {
+	display: grid;
+	justify-items: center;
+	gap: 14px;
+	padding: 32px 12px;
+	color: var(--text-2);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.cat-none p {
+	margin: 0;
+}
+
+.cat-none .btn {
+	color: var(--text);
+}
+
+.cat-main {
+	grid-area: main;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	min-height: 0;
+	padding: 18px 24px 16px;
+	overflow: hidden auto;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.cat-head {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 14px;
+}
+
+.cat-head > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.cat-head .cat-opens {
+	display: flex;
+	gap: 5px;
+	margin-top: 4px;
+	font-size: 12px;
+}
+
+.cat-opens > .icon {
+	flex: none;
+	margin-top: 1px;
+}
+
+.cat-pick > .icon {
+	box-sizing: content-box;
+	padding: 2px;
+	border-radius: calc(6px * var(--round));
+	background: var(--panel);
+	box-shadow: 0 0 0 1px var(--text-2);
+	color: transparent;
+}
+
+.cat-pick[aria-checked="true"] > .icon {
+	background: var(--accent);
+	box-shadow: none;
+	color: var(--on-accent);
+}
+
+.cat-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: calc(12px * var(--round));
+	background: color-mix(in oklab, var(--tint) 22%, var(--raise));
+}
+
+.cat-head h3 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.cat-head p {
+	margin: 2px 0 0;
+	color: var(--text-2);
+	text-wrap: pretty;
+}
+
+.cat-back {
+	display: none;
+}
+
+.cat-autos {
+	display: grid;
+	flex: none;
+	gap: 6px;
+}
+
+.cat-autos ul {
+	display: grid;
+	gap: 2px;
+	max-height: 84px;
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	list-style: none;
+}
+
+.cat-autos li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 13px;
+}
+
+.cat-autos li .icon,
+.cat-autos li strong {
+	flex: none;
+}
+
+.cat-autos li .hint {
+	overflow: hidden;
+	margin: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cat-stage {
+	position: relative;
+	display: grid;
+	flex: 1 1 0;
+	place-content: center;
+	min-height: 220px;
+}
+
+.cat-stage > .hub-frame {
+	overflow: hidden;
+	box-shadow: 0 0 0 1px var(--line);
+}
+
+.cat-stage .hub > .page-preview {
+	align-self: center;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.cat-stage .page {
+	animation: cat-page 180ms var(--ease);
+}
+
+@keyframes cat-page {
+	from {
+		opacity: 0;
+	}
+}
+
+.cat-caption {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px 12px;
+	min-height: 24px;
+	margin: 0;
+	color: var(--text-2);
+	text-align: center;
+	text-wrap: balance;
+}
+
+.cat-caption strong {
+	margin-right: 4px;
+	color: var(--text);
+	font-weight: 600;
+}
+
+.cat-made {
+	flex: none;
+	padding: 3px 10px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	font-size: 12px;
+}
+
+.cat-made.off {
+	display: none;
+}
+
+.cat-strip {
+	display: flex;
+	flex: none;
+	align-items: flex-end;
+	gap: 20px;
+	max-width: 100%;
+	margin: 0 auto;
+	padding: 4px;
+	overflow-x: auto;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.cat-strip ul {
+	display: flex;
+	gap: 10px;
+}
+
+.cat-strip > div {
+	padding-left: 20px;
+	border-left: 1px solid var(--line);
+}
+
+.cat-strip h4 {
+	margin: 0 0 6px 6px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.cat-strip li {
+	position: relative;
+	flex: none;
+	width: 128px;
+}
+
+.cat-thumb {
+	display: grid;
+	gap: 4px;
+	width: 100%;
+	padding: 5px 5px 6px;
+	border-radius: calc(12px * var(--round));
+	color: var(--text-2);
+	font-size: 12px;
+	text-align: left;
+	transition: background 120ms var(--ease);
+}
+
+.cat-thumb > span {
+	padding-inline: 3px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cat-thumb:hover {
+	background: var(--field);
+	color: var(--text);
+}
+
+.cat-thumb[aria-current="true"] {
+	background: color-mix(in oklab, var(--tint) 20%, var(--field));
+	color: var(--text);
+}
+
+.cat-strip .cat-tick {
+	inset: 0 0 auto auto;
+	width: 40px;
+	height: 40px;
+}
+
+.cat-foot {
+	grid-area: foot;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 24px;
+	border-top: 1px solid var(--line);
+}
+
+.cat-foot .hint {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+	min-width: 0;
+	margin: 0;
+}
+
+.cat-foot [role="status"] {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.cat-foot [role="alert"] {
+	flex-basis: 100%;
+	color: var(--accent-hi);
+	font-weight: 500;
+}
+
+.cat-foot .btn {
+	height: 44px;
+	max-width: 100%;
+}
+
+.cat-foot .btn[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+/* The catalogue has its own way back, so on a small window it takes the place of the menu beside it. */
+@media (max-width: 1100px) {
+	.studio:has(.prof-catalogue) {
+		grid-template-columns: 0 minmax(0, 1fr);
+	}
+
+	.studio:has(.prof-catalogue) > .studio-nav {
+		display: none;
+	}
+}
+
+@media (max-height: 680px) {
+	.cat-main {
+		gap: 10px;
+		padding-block: 12px;
+	}
+
+	.cat-stage {
+		min-height: 140px;
+	}
+}
+
+@container cat (max-width: 1250px) {
+	.cat-row {
+		grid-template-columns: 84px minmax(0, 1fr);
+	}
+}
+
+@media (max-height: 480px) {
+	.cat-window > .modal-head {
+		padding-block: 6px;
+	}
+}
+
+@container cat (max-width: 700px) or (max-height: 380px) {
+	.prof-catalogue:has(> .cat.open) > header {
+		display: none;
+	}
+
+	.cat {
+		grid-template: "main" minmax(0, 1fr) "foot" auto / minmax(0, 1fr);
+	}
+
+	.cat-side {
+		grid-area: main;
+		border-right: 0;
+	}
+
+	.cat.open > .cat-side,
+	.cat:not(.open) > .cat-main,
+	.cat:not(.open, .picking) > .cat-foot {
+		display: none;
+	}
+
+	.cat-main {
+		padding: 12px 16px;
+	}
+
+	.cat-head {
+		flex-wrap: wrap;
+		gap: 8px 12px;
+	}
+
+	.cat-back {
+		display: inline-flex;
+		margin-left: -10px;
+	}
+
+	.cat-back + .cat-icon {
+		display: none;
+	}
+
+	.cat-pick {
+		margin-left: auto;
+	}
+
+	.cat-head > div {
+		flex: 1 1 100%;
+		order: 1;
+	}
+
+	.cat-stage {
+		flex: none;
+		aspect-ratio: 1024 / 600;
+		width: 100%;
+		min-height: 0;
+		max-height: max(200px, calc(100cqh - 130px));
+	}
+
+	/* The label comes a moment after the page. Its line is kept, so the pages under it stay in place. */
+	.cat-made.off {
+		display: block;
+		visibility: hidden;
+	}
+
+	.cat-strip {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+		margin: 0;
+		overflow: visible;
+	}
+
+	.cat-strip ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+	}
+
+	.cat-strip li {
+		width: auto;
+	}
+
+	.cat-strip > div {
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	.cat-foot {
+		flex-wrap: wrap;
+		padding: 10px 16px;
+	}
+
+	.cat-foot .hint {
+		flex-basis: 100%;
+	}
+
+	.cat-foot .btn.primary {
+		flex: 1;
+	}
+}
+
+/* A phone on its side: the title and the actions keep one row each, the page gets the rest. */
+@container cat (min-width: 560px) and (max-height: 380px) {
+	.cat-head {
+		flex-wrap: nowrap;
+	}
+
+	.cat-head > div {
+		flex: 1;
+		order: 0;
+	}
+
+	.cat-head p {
+		display: none;
+	}
+
+	.cat-stage {
+		max-height: max(120px, calc(100cqh - 130px));
+	}
+
+	.cat-foot {
+		flex-wrap: nowrap;
+	}
+
+	.cat-foot .hint {
+		flex-basis: 0;
+	}
+
+	.cat-foot .btn.primary {
+		flex: none;
+	}
+}
+
+.cat.ghost i {
+	flex: none;
+	height: 68px;
+	margin: 0 14px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	animation: cat-wait 1.4s ease-in-out infinite alternate;
+}
+
+.cat.ghost .cat-side {
+	overflow: hidden;
+}
+
+.cat.ghost .cat-main i {
+	margin: 0;
+	width: min(360px, 100%);
+	height: 44px;
+}
+
+.cat.ghost .cat-main i.wide {
+	flex: 1;
+	width: 100%;
+}
+
+@keyframes cat-wait {
+	to {
+		opacity: 0.45;
+	}
+}
+
+.cat-state {
+	display: grid;
+	flex: 1;
+	align-content: center;
+	justify-items: center;
+	gap: 10px;
+	padding: 24px;
+	text-align: center;
+}
+
+.cat-state :is(h3, p) {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.cat-state .btn {
+	margin-top: 6px;
+}
+
+.page-preview {
+	display: block;
+	width: 100%;
+	border-radius: calc(8px * var(--round));
+	background: var(--ground);
+	box-shadow: 0 0 0 1px var(--line);
+	fill: var(--tile);
+}
+
+.page-preview :is(.pp-bold, .pp-icon, text) {
+	fill: var(--text);
+	opacity: 0.82;
+}
+
+.page-preview .pp-soft {
+	fill: var(--text-2);
+	opacity: 0.6;
+}
+
+.page-preview .pp-tint {
+	fill: var(--accent);
+}
+
+.page-preview .pp-track {
+	fill: var(--line);
+}
+
+.page-preview .pp-line {
+	fill: none;
+	stroke: var(--accent-hi);
+	stroke-width: 9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.page-preview text {
+	font-weight: 600;
+	text-anchor: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cat-row,
+	.cat-thumb,
+	.cat-tick .icon {
+		transition: none;
+	}
+
+	.cat-stage .page,
+	.cat.ghost i {
+		animation: none;
+	}
+}
+

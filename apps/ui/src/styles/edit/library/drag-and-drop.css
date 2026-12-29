@@ -1,0 +1,65 @@
+.seq-name {
+	margin-top: 8px;
+}
+
+.seq-name input {
+	flex: 1;
+	min-width: 0;
+}
+
+.auto-tabs {
+	width: max-content;
+	margin-bottom: 14px;
+}
+
+.lib-carry {
+	position: fixed;
+	z-index: 50;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border-radius: calc(10px * var(--round));
+	background: var(--raise);
+	box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.35 * var(--depth)));
+	font-size: 13px;
+	pointer-events: none;
+	translate: 12px 12px;
+}
+
+.ed-drop {
+	z-index: 6;
+	display: grid;
+	place-items: center;
+	border: 2px dashed var(--accent-hi);
+	border-radius: var(--r, 16px);
+	background: color-mix(in oklab, var(--tint) 14%, transparent);
+	color: var(--accent-hi);
+	pointer-events: none;
+}
+
+.ed-drop.bad {
+	border-color: var(--warn);
+	background: color-mix(in oklab, var(--warn) 12%, transparent);
+	color: var(--warn);
+}
+
+.key-text {
+	display: grid;
+	gap: 6px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--line);
+}
+
+.key-text .act-inline {
+	gap: 6px;
+}
+
+.key-text .act-inline > input,
+.key-text .act-inline > .var-field,
+.key-text .act-inline > .select {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+}
+

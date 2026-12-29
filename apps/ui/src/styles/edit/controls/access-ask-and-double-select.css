@@ -1,0 +1,30 @@
+.access-allow {
+	display: inline-flex;
+	gap: 4px;
+}
+.ed:not(.no-right) > .access-ask {
+	right: calc(min(var(--right-width, 388px), (100vw - 280px) / 2) + 16px);
+}
+@media (max-width: 1179px) {
+	.ed:not(.no-right) > .access-ask {
+		right: auto;
+		left: 16px;
+	}
+}
+
+.select-two {
+	display: grid;
+	line-height: 1.25;
+}
+
+.select-sub {
+	overflow: hidden;
+	color: var(--text-2);
+	font:
+		11px ui-monospace,
+		"Cascadia Mono",
+		Consolas,
+		monospace;
+	text-overflow: ellipsis;
+}
+
