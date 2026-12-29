@@ -10,6 +10,7 @@ import { listShareComments, readableShare, shareRating } from "../../../server/s
 import { KINDS, isRisky, ratingText, readStars } from "../../../server/shares/shares";
 import { Comments } from "../../components/store/Comments";
 import { Gallery } from "../../components/store/Gallery";
+import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
 import { count, crumbs, date, seo } from "../../seo";
@@ -206,23 +207,8 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				<Link to={k.path}>{theme ? t("common.themes") : t("common.widgets")}</Link>
 			</nav>
 
-			{share.notice && (
-				<div className={`banner notice-${share.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
-					<Icon name={share.noticeLevel === "info" ? "info" : "megaphone"} />
-					<div>
-						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{share.notice}</span>
-					</div>
-				</div>
-			)}
-			{share.blocked && (
-				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
-					<Icon name="forbid" />
-					<div>
-						{rich("store.the_moderators_turned_this_listing_off", [<strong key={0} />])}
-						{share.blockReason && <span className="pre"> {share.blockReason}</span>}
-					</div>
-				</div>
-			)}
+			{share.notice && <ModeratorNotice level={share.noticeLevel} text={share.notice} />}
+			{share.blocked && <TurnedOff reason={share.blockReason}>{rich("store.the_moderators_turned_this_listing_off", [<strong key={0} />])}</TurnedOff>}
 
 			{d.review && (
 				<div className={`banner notice-${d.review.status === "waiting" ? "info" : "danger"}`} style={{ marginBottom: 16 }} role="note">
@@ -240,15 +226,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					<h1>{share.title}</h1>
 					<p className="lede">{share.summary}</p>
 					<div className="by">
-						<Link to={`/u/${d.author.username}`}>
-							{d.author.avatarUrl && <img className="avatar" src={d.author.avatarUrl} width="24" height="24" alt="" referrerPolicy="no-referrer" />}
-							{d.author.username}
-							{d.author.verified && (
-								<span className="verified">
-									<Icon name="verified" size={16} label={t("store.verified")} />
-								</span>
-							)}
-						</Link>
+						<AuthorLink author={d.author} />
 						<span>
 							<Icon name="download" size={16} />
 							{t(share.downloads === 1 ? "store.one_download" : "store.n_downloads", count(share.downloads))}

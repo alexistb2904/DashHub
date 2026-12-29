@@ -8,6 +8,7 @@ import { publishedTitles } from "../../../server/extensions/catalog";
 import { renderMarkdown } from "../../../server/markdown";
 import { syncPack } from "../../../server/profiles/packs";
 import { Gallery } from "../../components/store/Gallery";
+import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/profile";
@@ -117,23 +118,8 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 				<Link to="/profiles">{t("common.profiles")}</Link>
 			</nav>
 
-			{pack.notice && (
-				<div className={`banner notice-${pack.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
-					<Icon name={pack.noticeLevel === "info" ? "info" : "megaphone"} />
-					<div>
-						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{pack.notice}</span>
-					</div>
-				</div>
-			)}
-			{pack.blocked && (
-				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
-					<Icon name="forbid" />
-					<div>
-						{rich("store.the_moderators_turned_this_listing_off_2", [<strong key={0} />])}
-						{pack.blockReason && <span className="pre"> {pack.blockReason}</span>}
-					</div>
-				</div>
-			)}
+			{pack.notice && <ModeratorNotice level={pack.noticeLevel} text={pack.notice} />}
+			{pack.blocked && <TurnedOff reason={pack.blockReason}>{rich("store.the_moderators_turned_this_listing_off_2", [<strong key={0} />])}</TurnedOff>}
 
 			<header className="ext-head">
 				<img className="ext-key logo" src={pack.images[0]} alt="" width="88" height="88" referrerPolicy="no-referrer" />
@@ -141,17 +127,7 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 					<h1>{pack.title}</h1>
 					<p className="lede">{pack.summary}</p>
 					<div className="by">
-						{d.author?.username && (
-							<Link to={`/u/${d.author.username}`}>
-								{d.author.avatarUrl && <img className="avatar" src={d.author.avatarUrl} width="24" height="24" alt="" referrerPolicy="no-referrer" />}
-								{d.author.username}
-								{d.author.verified && (
-									<span className="verified">
-										<Icon name="verified" size={16} label={t("store.verified")} />
-									</span>
-								)}
-							</Link>
-						)}
+						{d.author?.username && <AuthorLink author={d.author} />}
 						<span>
 							<Icon name="download" size={16} />
 							{t(pack.downloads === 1 ? "store.one_download" : "store.n_downloads", count(pack.downloads))}

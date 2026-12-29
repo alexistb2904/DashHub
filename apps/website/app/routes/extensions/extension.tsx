@@ -13,6 +13,7 @@ import { syncExtension } from "../../../server/extensions/sync";
 import { ExtensionIcon } from "../../components/ui/AppIcon";
 import { Comments } from "../../components/store/Comments";
 import { Gallery } from "../../components/store/Gallery";
+import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/store/Install";
 import { count, crumbs, date, seo } from "../../seo";
@@ -218,24 +219,9 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 				</div>
 			)}
 
-			{ext.notice && (
-				<div className={`banner notice-${ext.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
-					<Icon name={ext.noticeLevel === "info" ? "info" : "megaphone"} />
-					<div>
-						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{ext.notice}</span>
-					</div>
-				</div>
-			)}
+			{ext.notice && <ModeratorNotice level={ext.noticeLevel} text={ext.notice} />}
 
-			{ext.blocked && (
-				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
-					<Icon name="forbid" />
-					<div>
-						{rich("store.downloads_are_paused_while_the_moderators", [<strong key={0} />])}
-						{ext.blockReason && <span className="pre"> {ext.blockReason}</span>}
-					</div>
-				</div>
-			)}
+			{ext.blocked && <TurnedOff reason={ext.blockReason}>{rich("store.downloads_are_paused_while_the_moderators", [<strong key={0} />])}</TurnedOff>}
 
 			<header className="ext-head">
 				<ExtensionIcon ext={ext} className="ext-key" />
@@ -244,15 +230,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 					<p className="lede">{ext.summary}</p>
 					<div className="by">
 						{d.author ? (
-							<Link to={`/u/${d.author.username}`}>
-								{d.author.avatarUrl && <img className="avatar" src={d.author.avatarUrl} width="24" height="24" alt="" referrerPolicy="no-referrer" />}
-								{d.author.username}
-								{d.author.verified && (
-									<span className="verified">
-										<Icon name="verified" size={16} label={t("store.verified")} />
-									</span>
-								)}
-							</Link>
+							<AuthorLink author={d.author} />
 						) : (
 							<span>{t("store.included_with_dashhub")}</span>
 						)}
