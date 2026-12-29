@@ -89,12 +89,16 @@ def _mac_output():
                 return
             fmt = CMAudioFormatDescriptionGetStreamBasicDescription(CMSampleBufferGetFormatDescription(sample))
             buf = CMSampleBufferGetDataBuffer(sample)
-            if not buf or not fmt or fmt.mSampleRate != RATE or fmt.mChannelsPerFrame != 2 or not (fmt.mFormatFlags & 1):
+            if not buf or not fmt:
+                return
+            # By place: pyobjc gives a plain tuple when its CoreAudio package is not installed, and an exception here ends the server.
+            rate, _, flags, _, _, _, channels, *_ = fmt
+            if rate != RATE or channels != 2 or not flags & 1:
                 return
             error, data = CMBlockBufferCopyDataBytes(buf, 0, count * 8, None)
             if not error:
                 samples = array("f", data)
-                pair = zip(samples[:count], samples[count:]) if fmt.mFormatFlags & 32 else zip(samples[::2], samples[1::2])
+                pair = zip(samples[:count], samples[count:]) if flags & 32 else zip(samples[::2], samples[1::2])
                 self.receive(list(pair))
 
     return DashHubAudioOutput
