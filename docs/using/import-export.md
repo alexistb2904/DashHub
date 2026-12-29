@@ -31,9 +31,10 @@ The names of your buttons and the messages your automations show stay in the fil
 
 These stay off until you approve them:
 
-- actions that run commands, open apps, sleep or shut down the PC, or type text
+- actions that run commands, open apps, act on windows, lock, sleep or shut down the PC, type text or press keyboard shortcuts
 - actions that call the network
-- actions on any Home Assistant device or service
+- any action of Home Assistant, Google Home or MQTT
+- actions that post, moderate, restart or delete something in another service, such as a Twitch message, a Docker container or a torrent
 - actions from extensions you don't have
 - automations that hold one of these. Those their author had turned off stay off too
 
