@@ -1,4 +1,3 @@
-import { useEffect } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { glide } from "../../core/motion";
@@ -7,6 +6,7 @@ import { api, say } from "../../core/store";
 import { loadSetup, pilotOf, setupOverview, setupView } from "../machines";
 import { CAN_LABEL, openScreen } from "./ScreenDialog";
 import { Menu, Select } from "../ui";
+import { usePolling } from "../usePolling";
 
 export type Device = {
 	id: string;
@@ -145,11 +145,7 @@ export function reach(section: string, input?: string) {
 }
 
 export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: boolean }) {
-	useEffect(() => {
-		loadSetup();
-		const id = setInterval(() => document.visibilityState === "visible" && loadSetup(), 4000);
-		return () => clearInterval(id);
-	}, []);
+	usePolling(loadSetup, 4000);
 	const view = setupView.value;
 	const ov = setupOverview.value;
 	if (!view || !ov) return <p class="hint">{t("editor.loading")}</p>;

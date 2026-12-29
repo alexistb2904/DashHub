@@ -10,6 +10,7 @@ import { DirectConnection } from "./DirectConnection";
 import { ReportProblem } from "../help/ReportProblem";
 import { CAN_LABEL, openScreen, screenSummary } from "./ScreenDialog";
 import { Group, Modal, Setting, Switch, Waiting } from "../ui";
+import { usePolling } from "../usePolling";
 
 const RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest";
 
@@ -354,11 +355,7 @@ export function OldTablets() {
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const load = () => api<OldTabletsState>("GET", "/api/admin/old-tablets").then(setState, () => {});
-	useEffect(() => {
-		void load();
-		const timer = window.setInterval(() => !document.hidden && void load(), 4000);
-		return () => clearInterval(timer);
-	}, []);
+	usePolling(load, 4000);
 	const toggle = async (on: boolean) => {
 		setSaving(true);
 		setError("");

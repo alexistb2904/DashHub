@@ -13,6 +13,7 @@ import { Sequences } from "./Sequences";
 import { blocking, CATEGORIES, TEMPLATES, usesOf, type Category, type Template } from "./templates";
 import type { Automation } from "./Triggers";
 import { Toast } from "../ui";
+import { usePolling } from "../usePolling";
 import { Webhooks } from "./Webhooks";
 import { WidgetSetup } from "../extensions/WidgetSetup";
 
@@ -26,13 +27,7 @@ function useActivity() {
 		api<Activity>("GET", "/api/admin/automations/activity")
 			.then(setActivity)
 			.catch(() => {});
-	useEffect(() => {
-		void load();
-		const id = setInterval(() => {
-			if (!document.hidden) void load();
-		}, 3000);
-		return () => clearInterval(id);
-	}, []);
+	usePolling(load, 3000);
 	return { activity, reload: load };
 }
 

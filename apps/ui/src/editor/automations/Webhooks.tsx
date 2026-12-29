@@ -10,6 +10,7 @@ import { formatValue } from "../fields/variables";
 import { LOOPBACK } from "../machines";
 import { addPreset, currentPage, dialog } from "../model";
 import { Select } from "../ui";
+import { usePolling } from "../usePolling";
 
 type Call = { at: number; method: string; path: string; from: string; status: number; error: string };
 type Pushed = { value?: unknown; at?: number };
@@ -28,17 +29,11 @@ export function showPushed(key: string) {
 
 function useCalls() {
 	const [calls, setCalls] = useState<Call[]>([]);
-	useEffect(() => {
-		const load = () =>
-			api<Call[]>("GET", "/api/admin/push/calls")
-				.then(setCalls)
-				.catch(() => {});
-		void load();
-		const id = setInterval(() => {
-			if (!document.hidden) void load();
-		}, 3000);
-		return () => clearInterval(id);
-	}, []);
+	const load = () =>
+		api<Call[]>("GET", "/api/admin/push/calls")
+			.then(setCalls)
+			.catch(() => {});
+	usePolling(load, 3000);
 	return calls;
 }
 
