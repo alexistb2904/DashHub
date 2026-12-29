@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { canModerate, getUser } from "../auth";
 import { PRIVATE, json } from "../api";
 import { cached, forget, limited } from "../cache";
-import { db, shareComments, shareRatings, shares, users } from "../db";
+import { containing, db, shareComments, shareRatings, shares, users } from "../db";
 import { shareDownloads } from "../downloads/downloads";
 import { env } from "../env";
 import { KINDS, type Kind, type Sort } from "./shares";
@@ -14,7 +14,7 @@ export const SHARE_PAGE = 48;
 /** Without a page, the first 120. With one, a row more than the page holds when another page follows. */
 export const listShares = (kind: Kind, q: string, sort: Sort, page = 0) =>
 	cached(`share:list:${kind}:${sort}:${page}:${q.toLowerCase()}`, TTL, () => {
-		const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+		const like = containing(q);
 		return db
 			.select({
 				id: shares.id,

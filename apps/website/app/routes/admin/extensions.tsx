@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, ilike, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { Form, Link } from "react-router";
 import { requireModerator } from "../../../server/auth";
-import { db, extensions, users } from "../../../server/db";
+import { containing, db, extensions, users } from "../../../server/db";
 import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, query } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Status } from "../../status";
@@ -43,7 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 	if (flag === "notice") filters.push(isNotNull(extensions.notice));
 	if (flag === "errors") filters.push(isNotNull(extensions.syncError), eq(extensions.builtin, false));
 	if (q) {
-		const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+		const like = containing(q);
 		filters.push(or(ilike(extensions.title, like), ilike(extensions.slug, like), ilike(users.username, like), ilike(extensions.repoUrl, like)));
 	}
 	const where = and(...filters);

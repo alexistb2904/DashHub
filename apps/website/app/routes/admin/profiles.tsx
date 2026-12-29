@@ -2,7 +2,7 @@ import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Form, Link, data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { db, packs, users } from "../../../server/db";
+import { containing, db, packs, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { syncPack } from "../../../server/profiles/packs";
 import { Ago, Head, UserCell, n } from "../../components/admin/ui";
@@ -16,7 +16,7 @@ type Result = { ok?: string; error?: string; field?: string };
 export async function loader({ request }: Route.LoaderArgs) {
 	const me = await requireModerator(request);
 	const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 80) ?? "";
-	const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+	const like = containing(q);
 	const rows = await db
 		.select({
 			id: packs.id,

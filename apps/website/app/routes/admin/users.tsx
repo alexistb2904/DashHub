@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import { Form, Link } from "react-router";
 import { requireAdmin } from "../../../server/auth";
-import { db, users } from "../../../server/db";
+import { containing, db, users } from "../../../server/db";
 import { Ago, Head, Pager, RoleBadge, Tabs, UserCell, n, query } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/users";
@@ -28,7 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 	if (view === "admin" || view === "moderator" || view === "user") filters.push(eq(users.role, view));
 	if (view === "verified") filters.push(eq(users.verified, true));
 	if (view === "banned") filters.push(eq(users.banned, true));
-	if (q) filters.push(ilike(users.username, `%${q.replace(/[%_\\]/g, "\\$&")}%`));
+	if (q) filters.push(ilike(users.username, containing(q)));
 	const where = and(...filters);
 	const order: Record<Sort, SQL> = {
 		joined: desc(users.createdAt),

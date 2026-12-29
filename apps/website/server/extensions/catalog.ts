@@ -1,6 +1,6 @@
 import { cached } from "../cache";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { comments, db, extensions, likes, releases, users } from "../db";
+import { comments, containing, db, extensions, likes, releases, users } from "../db";
 
 export { CATEGORIES, SORTS, categoryName, type Sort } from "../../app/categories";
 import type { Sort } from "../../app/categories";
@@ -45,7 +45,7 @@ async function queryCards(opts: CardQuery) {
 	const page = Math.max(1, opts.page ?? 1);
 	const filters = [eq(extensions.status, "published")];
 	if (opts.q) {
-		const like = `%${opts.q.replace(/[%_\\]/g, "\\$&")}%`;
+		const like = containing(opts.q);
 		filters.push(
 			or(ilike(extensions.title, like), ilike(extensions.summary, like), ilike(extensions.slug, like), sql`array_to_string(${extensions.tags}, ' ') ilike ${like}`)!
 		);

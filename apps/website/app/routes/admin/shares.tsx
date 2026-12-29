@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Form, Link, data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { db, shares, users } from "../../../server/db";
+import { containing, db, shares, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { forgetShares } from "../../../server/shares/share-store";
 import { type Draft, KINDS, acceptCode } from "../../../server/shares/shares";
@@ -19,7 +19,7 @@ type Result = { ok?: string; error?: string; field?: string };
 export async function loader({ request }: Route.LoaderArgs) {
 	const me = await requireModerator(request);
 	const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 80) ?? "";
-	const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+	const like = containing(q);
 	const rows = await db
 		.select({
 			id: shares.id,
