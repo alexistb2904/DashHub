@@ -179,6 +179,60 @@ def service():
     assert "is a link" in run(root, "--unit", str(unit), "--apply")
 
 
+def before_the_checkout():
+    """What install.sh does: the preview of a tag that is not checked out yet, then each half on its own."""
+    root = TMP / "before"
+    write(root / "server/dashhub/__init__.py", "")
+    write(root / ".gitignore", ".venv/\n__pycache__/\n")
+    commit = lambda: [subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True) for args in
+                      (("add", "."), ("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "t"))]
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    commit()
+    subprocess.run(["git", "-C", str(root), "tag", "old"], check=True)
+    subprocess.run(["git", "-C", str(root), "mv", "server", "server.tmp"], check=True)
+    (root / "apps").mkdir()
+    subprocess.run(["git", "-C", str(root), "mv", "server.tmp", "apps/server"], check=True)
+    for file in (".gitignore", "apps/website/.gitignore"):
+        write(root / file, (ROOT / file).read_text("utf-8"))
+    commit()
+    subprocess.run(["git", "-C", str(root), "tag", "new"], check=True)
+    subprocess.run(["git", "-C", str(root), "checkout", "-q", "old"], check=True)
+    write(root / "server/.venv/bin/python")
+    write(root / "market/.env", "PASSWORD=hunter2")
+    write(root / "server/notes.txt")
+    unit = TMP / "before-unit/dashhub-server.service"
+    text = f"[Service]\nWorkingDirectory={root}/server\nExecStart={root}/server/.venv/bin/python -m dashhub\n"
+    write(unit, text)
+    before = tree(root)
+
+    out = run(TMP, "--root", str(root), "--to", "new", "--unit", str(unit))
+    assert tree(root) == before and unit.read_text("utf-8") == text
+    assert f"+ WorkingDirectory={root}/apps/server\n" in out and "server/.venv/bin/python stays as it is" in out
+    assert "market/.env would move to apps/website/.env" in out and "hunter2" not in out
+    assert "  server/notes.txt" in out and "server/dashhub/__init__.py" not in out, "what the checkout replaces is not a leftover"
+    assert "--apply to do it" not in out and "systemctl" not in out
+
+    for args, why in ((("--to", "old"), "has no apps/server/dashhub"), (("--to", "missing"), "has no apps/server/dashhub"),
+                      (("--to", "new", "--apply"), 2), (("--only", "files", "--apply", "--clean"), 2)):
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                run(TMP, "--root", str(root), "--unit", str(unit), *args)
+        except SystemExit as stop:
+            assert stop.code == why or str(why) in str(stop.code), (args, stop.code)
+        else:
+            raise AssertionError(f"{args} is refused")
+    assert tree(root) == before and unit.read_text("utf-8") == text
+
+    subprocess.run(["git", "-C", str(root), "checkout", "-q", "new"], check=True)
+    run(TMP, "--root", str(root), "--unit", str(unit), "--only", "service", "--apply")
+    assert unit.read_text("utf-8") == text.replace(f"WorkingDirectory={root}/server", f"WorkingDirectory={root}/apps/server")
+    assert (root / "market/.env").exists()
+    moved = unit.read_text("utf-8")
+    out = run(TMP, "--root", str(root), "--unit", str(unit), "--only", "files", "--apply")
+    assert "Service" not in out and unit.read_text("utf-8") == moved
+    assert (root / "apps/website/.env").read_text("utf-8") == "PASSWORD=hunter2" and not (root / "market/.env").exists()
+
+
 def too_early():
     try:
         run(TMP / "nothing")
@@ -194,6 +248,7 @@ try:
     links()
     if os.name != "nt":
         service()
+        before_the_checkout()
     too_early()
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
