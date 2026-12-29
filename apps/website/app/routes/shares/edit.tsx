@@ -5,9 +5,10 @@ import { log } from "../../../server/admin/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, shares } from "../../../server/db";
+import { freeSlug } from "../../../server/listing";
 import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";
 import { imageAllowed, rawImage } from "../../../server/markdown";
-import { forgetShares, freeShareSlug } from "../../../server/shares/share-store";
+import { forgetShares } from "../../../server/shares/share-store";
 import { announceShareReview, later } from "../../../server/announcements/webhooks";
 import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, kindOfCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares/shares";
 import { Icon } from "../../components/ui/Icon";
@@ -119,9 +120,10 @@ export async function action({ params, request }: Route.ActionArgs) {
 		});
 		await log(user.id, "edit", { type: "share", id: share.id, label: share.slug });
 	} else {
+		const slug = await freeSlug(title, kind, async (name) => !!(await db.query.shares.findFirst({ where: eq(shares.slug, name), columns: { id: true } })));
 		[saved] = await db
 			.insert(shares)
-			.values({ ...values, ...firstCode(sent, canModerate(user)), kind, slug: await freeShareSlug(title, kind), authorId: user.id })
+			.values({ ...values, ...firstCode(sent, canModerate(user)), kind, slug, authorId: user.id })
 			.returning();
 		await log(user.id, "submit", { type: "share", id: saved.id, label: saved.slug });
 	}

@@ -1,9 +1,10 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
 import { canModerate, getUser } from "../../../server/auth";
-import { db, extensions, packs, users } from "../../../server/db";
+import { db, packs, users } from "../../../server/db";
 import { env } from "../../../server/env";
+import { publishedTitles } from "../../../server/extensions/catalog";
 import { renderMarkdown } from "../../../server/markdown";
 import { syncPack } from "../../../server/profiles/packs";
 import { Gallery } from "../../components/store/Gallery";
@@ -27,12 +28,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const [{ pack, author }, user] = await Promise.all([find(params.slug), getUser(request)]);
 	const owner = !!user && user.id === pack.authorId;
 	const wanted = [...new Set([...pack.files.flatMap((f) => f.requires), ...pack.dependencies.flatMap((x) => (x.kind === "extension" ? [x.slug] : []))])];
-	const found = wanted.length
-		? await db
-				.select({ slug: extensions.slug, title: extensions.title, builtin: extensions.builtin })
-				.from(extensions)
-				.where(and(inArray(extensions.slug, wanted), eq(extensions.status, "published")))
-		: [];
+	const found = await publishedTitles(wanted);
 	const { files, ...rest } = pack;
 	return {
 		pack: { ...rest, syncError: owner || canModerate(user) ? pack.syncError : null },

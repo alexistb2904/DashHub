@@ -1,5 +1,5 @@
 import { cached } from "../cache";
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { comments, containing, db, extensions, likes, releases, users } from "../db";
 
 export { CATEGORIES, SORTS, categoryName, type Sort } from "../../app/categories";
@@ -80,6 +80,14 @@ export async function getExtension(slug: string) {
 		.limit(1);
 	return row ?? null;
 }
+
+export const publishedTitles = async (slugs: string[]) =>
+	slugs.length
+		? db
+				.select({ slug: extensions.slug, title: extensions.title, builtin: extensions.builtin })
+				.from(extensions)
+				.where(and(inArray(extensions.slug, slugs), eq(extensions.status, "published")))
+		: [];
 
 export const listReleases = (extensionId: number) => db.select().from(releases).where(eq(releases.extensionId, extensionId)).orderBy(desc(releases.publishedAt));
 

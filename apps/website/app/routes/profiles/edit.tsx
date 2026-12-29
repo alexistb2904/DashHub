@@ -5,9 +5,10 @@ import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
 import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";
+import { freeSlug } from "../../../server/listing";
 import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";
 import { imageAllowed, rawImage } from "../../../server/markdown";
-import { freeSlug, readPack } from "../../../server/profiles/packs";
+import { readPack } from "../../../server/profiles/packs";
 import { DependencyField } from "../../components/forms/DependencyField";
 import { Icon } from "../../components/ui/Icon";
 import { ImageField } from "../../components/forms/ImageField";
@@ -108,9 +109,10 @@ export async function action({ params, request }: Route.ActionArgs) {
 		[saved] = await db.update(packs).set(values).where(eq(packs.id, pack.id)).returning();
 		await log(user.id, "edit", { type: "pack", id: pack.id, label: pack.slug });
 	} else {
+		const slug = await freeSlug(title, "profile", async (name) => !!(await db.query.packs.findFirst({ where: eq(packs.slug, name), columns: { id: true } })));
 		[saved] = await db
 			.insert(packs)
-			.values({ ...values, repoUrl: read!.url, slug: await freeSlug(title), authorId: user.id })
+			.values({ ...values, repoUrl: read!.url, slug, authorId: user.id })
 			.returning();
 		await log(user.id, "submit", { type: "pack", id: saved.id, label: saved.slug });
 		later(announcePack(saved.id));

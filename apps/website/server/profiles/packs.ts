@@ -65,17 +65,3 @@ export async function syncPack(pack: Pack) {
 			.where(eq(packs.id, pack.id));
 	}
 }
-
-export async function freeSlug(title: string) {
-	const base =
-		title
-			.toLowerCase()
-			.normalize("NFKD")
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-|-$/g, "")
-			.slice(0, 48) || "profile";
-	for (let i = 1; ; i++) {
-		const slug = i === 1 ? base : `${base}-${i}`;
-		if (!(await db.query.packs.findFirst({ where: eq(packs.slug, slug), columns: { id: true } }))) return slug;
-	}
-}

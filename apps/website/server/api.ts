@@ -1,10 +1,8 @@
 import { getUser, canModerate } from "./auth";
 import { cached, limited, tooMany } from "./cache";
 import { advise } from "./extensions/compat";
-import { getExtension, listReleases } from "./extensions/catalog";
+import { getExtension, listReleases, publishedTitles } from "./extensions/catalog";
 import { dashhub } from "./releases/dashhub";
-import { and, eq, inArray } from "drizzle-orm";
-import { db, extensions } from "./db";
 import { env } from "./env";
 
 export const json = (data: unknown, init: ResponseInit = {}) =>
@@ -32,12 +30,7 @@ async function loadInstallInfo(slug: string, app: string | null) {
 	const [rels, info, found] = await Promise.all([
 		listReleases(ext.id),
 		dashhub(),
-		needed.length
-			? db
-					.select({ slug: extensions.slug, title: extensions.title })
-					.from(extensions)
-					.where(and(inArray(extensions.slug, needed), eq(extensions.status, "published")))
-			: [],
+		publishedTitles(needed),
 	]);
 	const version = app ?? info.versions[0] ?? rels[0]?.dashhub ?? "0.0.0";
 	const advice = advise(rels, version, info.breaks);

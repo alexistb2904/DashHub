@@ -86,20 +86,6 @@ export async function shareRating(shareId: number) {
 
 export const forgetShares = () => forget("share:");
 
-export async function freeShareSlug(title: string, kind: Kind) {
-	const base =
-		title
-			.toLowerCase()
-			.normalize("NFKD")
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-|-$/g, "")
-			.slice(0, 48) || kind;
-	for (let i = 1; ; i++) {
-		const slug = i === 1 ? base : `${base}-${i}`;
-		if (!(await db.query.shares.findFirst({ where: eq(shares.slug, slug), columns: { id: true } }))) return slug;
-	}
-}
-
 type Row = Awaited<ReturnType<typeof listShares>>[number];
 
 export const apiItem = (r: Row) => ({

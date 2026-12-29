@@ -1,8 +1,8 @@
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { useEffect } from "react";
 import { data, useFetcher, useLocation, useNavigate } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
-import { getExtension, hasLiked, listComments, listReleases, visible } from "../../../server/extensions/catalog";
+import { getExtension, hasLiked, listComments, listReleases, publishedTitles, visible } from "../../../server/extensions/catalog";
 import { categoryName } from "../../categories";
 import { dashhub } from "../../../server/releases/dashhub";
 import { log } from "../../../server/admin/audit";
@@ -31,12 +31,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		listComments(ext.id),
 		user ? hasLiked(user.id, ext.id) : false,
 		dashhub(),
-		needed.length
-			? db
-					.select({ slug: extensions.slug, title: extensions.title })
-					.from(extensions)
-					.where(and(inArray(extensions.slug, needed), eq(extensions.status, "published")))
-			: [],
+		publishedTitles(needed),
 	]);
 	const owner = !!user && user.id === ext.authorId;
 	return {

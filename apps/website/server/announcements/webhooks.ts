@@ -2,6 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { CATEGORIES } from "../../app/categories";
 import english from "../../app/locales/en/store.json";
 import { listReleases } from "../extensions/catalog";
+import { github } from "../releases/dashhub";
 import { db, extensions, packs, settings, shares, users } from "../db";
 import {
 	COMPONENTS_V2,
@@ -124,12 +125,6 @@ export const later = (task: Promise<unknown>) => void task.catch((e) => console.
 export type GithubRelease = { tag: string; name: string; body: string; url: string; publishedAt: string };
 
 type RawRelease = { tag_name: string; name: string | null; body: string | null; html_url: string; draft: boolean; prerelease: boolean; published_at: string | null };
-
-const github = (path: string) =>
-	fetch(`https://api.github.com/repos/${env.dashhubRepo}/${path}`, {
-		headers: { "user-agent": "dashhub-market", ...(env.githubToken ? { authorization: `Bearer ${env.githubToken}` } : {}) },
-		signal: AbortSignal.timeout(10_000),
-	});
 
 const published = (r: RawRelease) => !r.draft && !r.prerelease && !!r.published_at;
 const shaped = (r: RawRelease): GithubRelease => ({ tag: r.tag_name, name: r.name || r.tag_name, body: releaseNotes(r.body ?? ""), url: r.html_url, publishedAt: r.published_at! });

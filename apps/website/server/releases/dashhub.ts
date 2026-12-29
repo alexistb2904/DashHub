@@ -9,6 +9,13 @@ let cache: Info | null = null;
 let loading: Promise<Info> | null = null;
 const FRESH = 5 * 60 * 1000;
 
+/** Asks GitHub about the repository of DashHub. */
+export const github = (path: string) =>
+	fetch(`https://api.github.com/repos/${env.dashhubRepo}/${path}`, {
+		headers: { "user-agent": "dashhub-market", ...(env.githubToken ? { authorization: `Bearer ${env.githubToken}` } : {}) },
+		signal: AbortSignal.timeout(10_000),
+	});
+
 // A Companion release, new notes or a macOS repair replace latest.json under the same tag, so the upload date counts too.
 async function loadManifest(releases: Release[]): Promise<Manifest | null> {
 	const previous = cache?.manifest ?? null;
@@ -32,10 +39,7 @@ async function load(): Promise<Info> {
 			.then((r) => (r.ok ? r.json() : { breaks: [] }))
 			.then((j: { breaks?: Break[] }) => (j.breaks ?? []).filter((b) => VERSION.test(b.version)))
 			.catch(() => cache?.breaks ?? []),
-		fetch(`https://api.github.com/repos/${env.dashhubRepo}/releases?per_page=100`, {
-			headers: { "user-agent": "dashhub-market", ...(env.githubToken ? { authorization: `Bearer ${env.githubToken}` } : {}) },
-			signal: AbortSignal.timeout(10_000),
-		})
+		github("releases?per_page=100")
 			.then((r) => (r.ok ? r.json() : null))
 			.then((list: Release[] | null) => list?.filter((r) => !r.draft && !r.prerelease && VERSION.test(r.tag_name)) ?? null)
 			.catch(() => null),
