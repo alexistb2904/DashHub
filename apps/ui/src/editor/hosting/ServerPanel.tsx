@@ -5,7 +5,7 @@ import { Icon } from "../../core/icons";
 import { api, say } from "../../core/store";
 import { GRANT_HINT, GRANT_LABEL, Screens, type Grants, type Overview, type ScreensTab } from "../screens/DeviceMap";
 import { Group, Setting, Switch } from "../ui";
-import { allows, Fold, Log, POWER_LABEL, reason, ROLE_LABEL, roleOf, Status, when, type Entry, type Rights } from "./shared";
+import { allows, Fold, HostConfirm, Log, POWER_LABEL, reason, ROLE_LABEL, roleOf, Status, when, type Entry, type Rights } from "./shared";
 
 type LinkedPC = {
 	id: string;
@@ -390,17 +390,7 @@ function PCRow({ pc, order, roles, version, onChange }: { pc: LinkedPC; order: s
 			</div>
 			{pc.pending && <p class="hint host-warn">{t("hosting.pc_pending", { what: t(POWER_LABEL[pc.pending.what] ?? "hosting.power_shutdown") })}</p>}
 			{asking && (
-				<div class="host-confirm" role="alert">
-					<span>{t("hosting.remove_confirm", { name: pc.name })}</span>
-					<div class="row">
-						<button type="button" class="btn danger" onClick={() => void remove()}>
-							{t("hosting.remove")}
-						</button>
-						<button type="button" class="btn ghost" onClick={() => setAsking(false)}>
-							{t("hosting.cancel")}
-						</button>
-					</div>
-				</div>
+				<HostConfirm text={t("hosting.remove_confirm", { name: pc.name })} label={t("hosting.remove")} danger onYes={() => void remove()} onNo={() => setAsking(false)} />
 			)}
 			{again && (
 				<div class="host-pair" role="region" aria-label={t("hosting.relink")}>

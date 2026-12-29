@@ -101,3 +101,19 @@ export function Fold({ id, title, hint, count, children }: { id?: string; title:
 		</details>
 	);
 }
+
+export function HostConfirm({ text, label, danger, busy, onYes, onNo }: { text: string; label: string; danger?: boolean; busy?: boolean; onYes: () => void; onNo: () => void }) {
+	return (
+		<div class="host-confirm" role="alert">
+			<span>{text}</span>
+			<div class="row">
+				<button type="button" class={`btn ${danger ? "danger" : "primary"}`} disabled={busy} onClick={onYes}>
+					{label}
+				</button>
+				<button type="button" class="btn ghost" onClick={onNo}>
+					{t("hosting.cancel")}
+				</button>
+			</div>
+		</div>
+	);
+}

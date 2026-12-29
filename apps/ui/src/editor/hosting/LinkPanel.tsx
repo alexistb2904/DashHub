@@ -4,7 +4,7 @@ import { Icon } from "../../core/icons";
 import { api, say } from "../../core/store";
 import type { Device, Grants, Overview, ScreensTab } from "../screens/DeviceMap";
 import { Group, Setting, Switch } from "../ui";
-import { allows, Fold, Log, POWER_LABEL, PRESET_LABEL, reason, ROLE_LABEL, roleOf, Status, type Entry, type Rights } from "./shared";
+import { allows, Fold, HostConfirm, Log, POWER_LABEL, PRESET_LABEL, reason, ROLE_LABEL, roleOf, Status, type Entry, type Rights } from "./shared";
 
 type Screen = Device & { pages: "server" | "pc"; own: boolean };
 
@@ -517,30 +517,10 @@ function ServerCard({ view, refresh }: { view: LinkView; refresh: () => void }) 
 			</div>
 			{!editable && online && <p class="hint">{t("hosting.edit_server_off")}</p>}
 			{sending && (
-				<div class="host-confirm" role="alert">
-					<span>{t("hosting.send_pages_confirm", { server })}</span>
-					<div class="row">
-						<button type="button" class="btn primary" disabled={busy} onClick={() => void send().then(() => setSending(false))}>
-							{t("hosting.send_pages")}
-						</button>
-						<button type="button" class="btn ghost" onClick={() => setSending(false)}>
-							{t("hosting.cancel")}
-						</button>
-					</div>
-				</div>
+				<HostConfirm text={t("hosting.send_pages_confirm", { server })} label={t("hosting.send_pages")} busy={busy} onYes={() => void send().then(() => setSending(false))} onNo={() => setSending(false)} />
 			)}
 			{asking && (
-				<div class="host-confirm" role="alert">
-					<span>{t("hosting.unlink_confirm", { server })}</span>
-					<div class="row">
-						<button type="button" class="btn danger" onClick={() => void unlink()}>
-							{t("hosting.unlink")}
-						</button>
-						<button type="button" class="btn ghost" onClick={() => setAsking(false)}>
-							{t("hosting.cancel")}
-						</button>
-					</div>
-				</div>
+				<HostConfirm text={t("hosting.unlink_confirm", { server })} label={t("hosting.unlink")} danger onYes={() => void unlink()} onNo={() => setAsking(false)} />
 			)}
 		</section>
 	);
