@@ -7,8 +7,8 @@ import { api, say, state } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
 import { Logo } from "./Market";
 import { Modal } from "../ui";
-import { updateSharedWidget } from "../code/WidgetCode";
 import { updateSharedTheme } from "../themes/themeState";
+import { updateSharedWidget } from "../library/WidgetStore";
 
 type ExtensionUpdate = {
 	slug: string;

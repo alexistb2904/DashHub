@@ -6,10 +6,10 @@ import { restartAndOpen } from "../../core/server";
 import { say } from "../../core/store";
 import { rank } from "../search";
 import { count, Downloads, Tags } from "../library/Shelf";
+import { WidgetStore } from "../library/WidgetStore";
 import { ThemeStore } from "../themes/Themes";
 import { themesWanted } from "../themes/themeState";
 import { Modal } from "../ui";
-import { WidgetStore } from "../code/WidgetCode";
 
 const SHELVES = { extensions: ["puzzle", "editor.extensions"], themes: ["palette", "settings.themes"], widgets: ["grid", "editor.widgets"] } as const;
 

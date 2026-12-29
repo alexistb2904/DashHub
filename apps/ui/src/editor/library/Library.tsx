@@ -8,6 +8,7 @@ import { actionMeta, deck, hosting, platformOf, plugins, say, type PluginInfo, t
 import { cpuTemperatureSetup } from "../../widgets/cpuTemperature";
 import { CORE_WIDGETS } from "../../widgets/definitions";
 import { qualifyLabels } from "../catalog";
+import { WidgetStore } from "./WidgetStore";
 import { alphabetical, bySection } from "./groups";
 import { machineList, pcNames } from "../machines";
 import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, newWidget, onThisPc, pageOn, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "../model";
@@ -16,7 +17,7 @@ import { fuzzy } from "../search";
 import { ShelfRefresh } from "./Shelf";
 import { useStored } from "./stored";
 import { badgeOf, noteOf, shot } from "../StreamDeck";
-import { pasteCode, WidgetStore } from "../code/WidgetCode";
+import { pasteCode } from "../code/WidgetCode";
 import { missingFields, WidgetSetup } from "../extensions/WidgetSetup";
 import { tileStyle } from "../../hub/PageGrid";
 
