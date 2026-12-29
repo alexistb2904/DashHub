@@ -34,7 +34,8 @@ FREE = {"vars": 1, "push": 1, "timer": 1, "homeassistant.state": 2, "homeassista
         "hue.on": 1, "hue.brightness": 1, "elgato.on": 1, "elgato.brightness": 1, "windows.running": 1, "windows.audio": 1,
         "obs.current": 1, "obs.muted": 1, "obs.volume": 1, "obs.visible": 2, "obs.filters": 2, "network.targets": 1}
 # The PC built-in is one class per OS under the same id: its keys may come from any of them.
-EXTRA_SOURCES = {"windows": ["dashhub/platform/windows/builtin.py", "dashhub/platform/macos/builtin.py", "dashhub/platform/linux/builtin.py"],
+EXTRA_SOURCES = {"windows": ["dashhub/platform/windows/builtin.py", "dashhub/platform/macos/builtin.py", "dashhub/platform/linux/builtin.py",
+                             "dashhub/platform/pc/computer.py"],
                  "system": ["dashhub/platform/macos/hardware.py"]}
 
 errors = []

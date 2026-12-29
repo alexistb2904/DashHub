@@ -3,7 +3,6 @@ import os
 import shlex
 
 import psutil
-from aiohttp import web
 
 from .. import elevate, xdg
 from ...core import i18n
@@ -12,10 +11,8 @@ from . import input as linput
 from . import dbus
 from ..appwatch import AppWatch
 from ..focus import whole
-from ..capture import Capture
-from ...api import Plugin, action, button, control, field, slider
-from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
-from ..pc.windowing import PRESETS as WINDOW_PRESETS
+from ...api import action, control, field
+from ..pc.computer import Computer, device_choices
 
 SETTINGS_PAGES = [["", "core.home"], ["sound", "core.sound"], ["display", "core.display"], ["bluetooth", "core.bluetooth_devices"],
                   ["network", "core.network"], ["windowsupdate", "core.system_updates"], ["nightlight", "core.night_light"],
@@ -151,27 +148,8 @@ def _launch(*cmd):
     xdg.spawn(list(cmd))
 
 
-class Linux(PcIntegration, Capture, Plugin):
-    id = "windows"
+class Linux(Computer):
     keywords = ["Linux"]
-    name = "core.computer"
-    icon = "monitor"
-    description = "core.apps_volume_power_system_shortcuts_and"
-    interval = 2
-    settings = PC_SETTINGS
-    presets = [
-        slider("core.pc_volume", "volume", "windows.volume", keywords=["son", "volume", "audio", "sound"]),
-        button("core.shut_down", "power", "windows.power", what="shutdown"),
-        button("core.restart", "power", "windows.power", what="restart"),
-        button("core.sign_out", "user", "windows.power", what="signout"),
-        button("core.volume", "volume", "windows.volume_step", step=5, keywords=["son", "volume", "augmenter", "plus fort", "sound", "louder"]),
-        button("core.volume_2", "volume", "windows.volume_step", step=-5, keywords=["son", "volume", "baisser", "moins fort", "sound", "quieter"]),
-        button("core.sound_output", "headphones", "windows.audio_device", device="", other=""),
-        button("core.app", "app", "windows.app", mode="toggle", path="", process=""),
-        button("core.folder_or_website", "folder", "windows.open", target=""),
-        button("core.command", "terminal", "windows.command", cmd=""),
-        *WINDOW_PRESETS,
-    ]
 
     async def start(self):
         self.apps = AppWatch(process_of, running_processes)
@@ -199,15 +177,6 @@ class Linux(PcIntegration, Capture, Plugin):
                 pass
         return await self.pc_poll(out)
 
-    async def stop(self):
-        await self.pc_stop()
-
-    def routes(self):
-        return [("GET", "audio_devices", self._audio_devices), *self.pc_routes()]
-
-    async def _audio_devices(self, req):
-        return web.json_response(await self.audio_devices(req.query.get("kind")))
-
     async def audio_defaults(self):
         speaker = await pulse.default("sink")
         found = {"pc": next((n for n in await pulse.nodes("sinks") if n["name"] == speaker), None),
@@ -217,9 +186,7 @@ class Linux(PcIntegration, Capture, Plugin):
     async def audio_devices(self, kind=None):
         outputs, inputs = [[(n["name"], n["description"] or n["name"]) for n in await pulse.nodes(nodes) if not n["monitor"]]
                            for nodes in ("sinks", "sources")]
-        groups = (("output", outputs, "core.outputs", "speaker"), ("input", inputs, "core.microphones", "mic"))
-        return [{"value": value, "label": label, "group": i18n.t(group), "icon": icon}
-                for name, devices, group, icon in groups if kind in (None, name) for value, label in devices]
+        return device_choices(outputs, inputs, kind)
 
     @control("volume", "core.windows_master_volume", icon="volume", value="windows.volume", muted="windows.muted", tap="windows.mute")
     async def volume(self, value):
