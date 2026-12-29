@@ -221,6 +221,50 @@ async def listing():
     assert pc.follow is None
 
 
+def monitors():
+    keys = windowing.monitor_keys([{**MAIN, "id": "b", "name": "LG Ultra"}, {**LEFT, "id": "a", "name": "LG Ultra"}])
+    assert keys == {"a": "lg_ultra", "b": "lg_ultra_2"}, "two monitors of one model keep their own name"
+    full = window("1", "game.exe", rect=(0, 0, 2560, 1392), state="max", active=True)
+    small = window("2", "note.exe", rect=(-1800, 500, 400, 300))
+    said = windowing.desktops(SCREENS, [full, window("3", "back.exe"), small])
+    assert said == {"big": {"name": "Big", "visible": False, "windows": 2, "focused": True, "app": "game.exe"},
+                    "small": {"name": "Small", "visible": True, "windows": 1, "focused": False, "app": "note.exe"}}, said
+    for gone in ({**full, "state": "min"}, {**full, "under": True}):
+        assert windowing.desktops(SCREENS, [gone])["big"] == {"name": "Big", "visible": True, "windows": 0, "focused": False, "app": ""}
+
+
+async def followed():
+    host = Host()
+    pc = Pc(host, None)
+    pc.config = {}
+    desk = Desk(window("21", "zed.exe", active=True))
+    windowing.backend = lambda: desk
+    windowing.SETTLE = 0.01
+    await pc.start()
+    try:
+        host.shown = True
+        pc.windowing_sync()
+        assert pc.follow is None, "nothing is read while nothing asks for it"
+        host.shown, host.usage.words = False, frozenset({"windows_desktops"})
+        pc.windowing_sync()
+        assert pc.follow is None, "nor for a widget no screen shows"
+        host.usage.unseen = frozenset({"windows"})
+        pc.windowing_sync()
+        await until(lambda: host.state.get("windows_desktops"))
+        assert host.state["windows_desktops"]["big"]["visible"] and "windows_open" not in host.state, "an automation needs no screen"
+        desk.windows = [window("22", "game.exe", rect=(0, 0, 2560, 1392))]
+        await until(lambda: desk.wake)
+        desk.wake()
+        await until(lambda: not host.state["windows_desktops"]["big"]["visible"])
+        host.usage.words = frozenset()
+        desk.wake()
+        await until(lambda: pc.follow.done())
+        pc.windowing_sync()
+        assert host.state["windows_desktops"] is None
+    finally:
+        await pc.stop()
+
+
 async def pickers():
     host = Host()
     pc = Pc(host, None)
@@ -286,12 +330,14 @@ def declared():
 async def main():
     await actions()
     await listing()
+    await followed()
     await pickers()
 
 
 geometry()
 layouts()
 declared()
+monitors()
 asyncio.run(main())
 
 print("window layout: ok")

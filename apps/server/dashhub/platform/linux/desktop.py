@@ -6,13 +6,12 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from .. import xdg
+from ..pc.windowing import seen
 from . import windowing
 
 SUPPORTED = ("x11", "kwin", "sway", "hyprland")
 LIBRARY = "gtk-layer-shell"
 FOLDERS = ("/usr/lib", "/usr/lib64", "/usr/lib/x86_64-linux-gnu", "/usr/lib/aarch64-linux-gnu", "/usr/local/lib")
-# Tiling window managers leave a gap around windows, and sway does not count their title bar.
-GAP = 40
 EVERY = 5
 GNOME_LOOK = {"wallpaper": "tile", "centered": "center", "scaled": "fit", "stretched": "stretch", "zoom": "fill", "spanned": "span"}
 KDE_LOOK = {"0": "stretch", "1": "fit", "2": "fill", "3": "tile", "6": "center"}
@@ -112,21 +111,6 @@ async def monitors():
     # shortcut: GDK_SCALE is the only scale read on X11, ask GTK for its own when someone sets it elsewhere.
     scale = max(1, int(os.environ.get("GDK_SCALE") or 1)) if windowing.KIND == "x11" else 1
     return [{**m, "scale": scale, "wallpaper": looks.get(m["id"]) or PLAIN} for m in found]
-
-
-def seen(area, windows):
-    """What of a monitor no window hides, without the thin strips a tiling window manager leaves."""
-    left = [area]
-    for x, y, w, h in windows:
-        parts = []
-        for a, b, c, d in left:
-            top, bottom, near, far = max(b, y), min(b + d, y + h), max(a, x), min(a + c, x + w)
-            if top >= bottom or near >= far:
-                parts.append((a, b, c, d))
-                continue
-            parts += [(a, b, c, top - b), (a, bottom, c, b + d - bottom), (a, top, near - a, bottom - top), (far, top, a + c - far, bottom - top)]
-        left = [part for part in parts if part[2] > GAP and part[3] > GAP]
-    return left
 
 
 def watch(told):

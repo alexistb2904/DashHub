@@ -7,8 +7,13 @@ import time
 
 from ...core import i18n
 from ...api import action, button, field
+from ...displays.screens import _slug
 
 WIDGET = "windows.open_windows"
+DESKTOPS = "windows_desktops"
+DESKTOPS_EVERY, DESKTOPS_SPACING = 5, 0.3
+# Tiling window managers leave a gap around windows, and sway does not count their title bar.
+GAP = 40
 MAX_SHOWN, MAX_TITLE = 40, 80
 MAX_LAYOUTS, MAX_SAVED, MAX_NAME = 30, 60, 60
 SETTLE, SPACING = 0.2, 1.0
@@ -70,6 +75,42 @@ def inside(rect, work):
 
 def monitor_of(rect, monitors):
     return max(monitors, key=lambda m: (overlap(rect, m["area"]), m["primary"]))
+
+
+def seen(area, windows):
+    """What of a monitor no window hides, without the thin strips a tiling window manager leaves."""
+    left = [area]
+    for x, y, w, h in windows:
+        parts = []
+        for a, b, c, d in left:
+            top, bottom, near, far = max(b, y), min(b + d, y + h), max(a, x), min(a + c, x + w)
+            if top >= bottom or near >= far:
+                parts.append((a, b, c, d))
+                continue
+            parts += [(a, b, c, top - b), (a, bottom, c, b + d - bottom), (a, top, near - a, bottom - top), (far, top, a + c - far, bottom - top)]
+        left = [part for part in parts if part[2] > GAP and part[3] > GAP]
+    return left
+
+
+def monitor_keys(monitors):
+    out = {}
+    for m in sorted(monitors, key=lambda m: m["id"]):
+        base = key = _slug(m["name"]) or "monitor"
+        n = 2
+        while key in out.values():
+            key, n = f"{base}_{n}", n + 1
+        out[m["id"]] = key
+    return out
+
+
+def desktops(monitors, windows):
+    keys, out = monitor_keys(monitors), {}
+    windows = [w for w in windows if w["state"] != "min" and not w.get("under")]
+    for m in monitors:
+        mine = [w for w in windows if monitor_of(w["on"], monitors) is m]
+        out[keys[m["id"]]] = {"name": m["name"], "visible": bool(seen(m["work"], [w["on"] for w in windows])), "windows": len(mine),
+                              "focused": any(w["active"] for w in mine), "app": mine[0]["app"] if mine else ""}
+    return out
 
 
 def pick_monitor(choice, monitors, here):
@@ -196,10 +237,19 @@ class Windowing:
         usage, watched = getattr(self.host, "usage", None), getattr(self.host, "watched", None)
         return bool(usage and watched and WIDGET in usage.types and watched())
 
+    def _desktops_read(self):
+        usage = getattr(self.host, "usage", None)
+        return bool(usage and (usage.editing() or usage.reads("windows", DESKTOPS, strict=True)))
+
+    def _desktops_wanted(self):
+        return self._desktops_read() and (self.host.watched() or "windows" in self.host.usage.unseen)
+
     def windowing_sync(self):
         if self.host.state.get("windows_open") and WIDGET not in self.host.usage.types:
             self.publish(None, part="open")
-        if self._shown() and (self.follow is None or self.follow.done()):
+        if self.host.state.get(DESKTOPS) and not self._desktops_read():
+            self.publish(None, part="desktops")
+        if (self._shown() or self._desktops_wanted()) and (self.follow is None or self.follow.done()):
             self.follow = asyncio.create_task(self._follow())
 
     def windowing_stop(self):
@@ -210,7 +260,7 @@ class Windowing:
 
     async def _follow(self):
         loop, woken = asyncio.get_running_loop(), asyncio.Event()
-        close, every = None, 30
+        close, every = None, DESKTOPS_EVERY
 
         def wake():
             if not woken.is_set():
@@ -218,29 +268,35 @@ class Windowing:
 
         try:
             system = backend()
-            every = system.REFRESH
             close = system.watch(wake)
-            while self._shown():
+            while (widget := self._shown()) | (monitors := self._desktops_wanted()):
+                every = min(system.REFRESH, getattr(system, "MOVES", DESKTOPS_EVERY)) if monitors else system.REFRESH
                 woken.clear()
                 read = loop.time()
-                await self._list(system)
+                await self._list(system, widget, monitors)
                 try:
                     await asyncio.wait_for(woken.wait(), every)
-                    await asyncio.sleep(max(SETTLE, read + SPACING - loop.time()))
+                    await asyncio.sleep(max(SETTLE, read + (DESKTOPS_SPACING if monitors else SPACING) - loop.time()))
                 except asyncio.TimeoutError:
                     pass
         except RuntimeError as e:
-            self.publish({"list": [], "note": self._said(e)}, part="open")
+            if self._shown():
+                self.publish({"list": [], "note": self._said(e)}, part="open")
             await asyncio.sleep(every)
         finally:
             if close:
                 close()
 
-    async def _list(self, system):
+    async def _list(self, system, widget, read):
         try:
-            _, windows = await system.snapshot()
+            monitors, windows = await system.snapshot()
         except RuntimeError as e:
-            self.publish({"list": [], "note": self._said(e)}, part="open")
+            if widget:
+                self.publish({"list": [], "note": self._said(e)}, part="open")
+            return
+        if read:
+            self.publish(desktops(monitors, windows), part="desktops")
+        if not widget:
             return
         windows = windows[:MAX_SHOWN]
         self.window_exes = {w["app"]: w["exe"] for w in windows}

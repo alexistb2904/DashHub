@@ -32,6 +32,8 @@ Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Severa
 
 On `system.focus`, `==` and `!=` ignore a final `.exe` or `.app`. `system.open.<app>` is true while an app is open, in front or not. The name is in lower case, without `.exe` or `.app`, and `_` takes the place of any other dot: `system.open.cs2`. DashHub only looks for the apps that a condition names.
 
+`windows_desktops.<monitor>` describes each monitor of the PC: `visible` (some of the desktop shows), `windows` (how many are open there), `focused` (the active window is on it), `app` and `name`. The key is the name of the monitor in lower case, with `_` for anything but letters and digits, and `_2` for a second monitor of the same name.
+
 ## Variables
 
 ```json

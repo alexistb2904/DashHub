@@ -19,6 +19,8 @@ from ..pc.windowing import inside
 
 ON_TOP = True
 REFRESH = 30
+# The shell tells when a window opens, closes or comes to the front, not when it moves. A look takes about a millisecond.
+MOVES = 1
 PER_MONITOR_V2 = -4
 FRAME_BOUNDS, CLOAKED = 9, 14
 ACCESS_DENIED = 5
@@ -113,10 +115,14 @@ def _borders(hwnd):
 
 
 def _handles():
-    out = []
+    out, under, desktop = [], set(), []
 
     def visit(hwnd, _):
         if not win32gui.IsWindowVisible(hwnd):
+            return True
+        # "Show desktop" (Win+D) raises the desktop over the windows and does not minimize them.
+        if win32gui.GetClassName(hwnd) in ("Progman", "WorkerW") and win32gui.FindWindowEx(hwnd, 0, "SHELLDLL_DefView", None):
+            desktop.append(hwnd)
             return True
         extended = win32gui.GetWindowLong(hwnd, win32con.GWL_EXSTYLE)
         if not extended & win32con.WS_EX_APPWINDOW and (extended & (win32con.WS_EX_TOOLWINDOW | win32con.WS_EX_NOACTIVATE)
@@ -124,10 +130,12 @@ def _handles():
             return True
         if win32gui.GetWindowText(hwnd) and win32gui.GetClassName(hwnd).lower() not in SHELL and not _cloaked(hwnd):
             out.append(hwnd)
+            if desktop:
+                under.add(hwnd)
         return True
 
     win32gui.EnumWindows(visit, None)
-    return out
+    return out, under
 
 
 @functools.lru_cache(maxsize=256)
@@ -196,7 +204,7 @@ def _snapshot():
     monitors, front, out = _monitors(), win32gui.GetForegroundWindow(), []
     # A dialog in front stands for the window it belongs to.
     fronts = {front, win32gui.GetAncestor(front, win32con.GA_ROOTOWNER)} if front else set()
-    handles = _handles()
+    handles, under = _handles()
     for hwnd in handles:
         try:
             app, exe, name = _owner(hwnd)
@@ -207,7 +215,7 @@ def _snapshot():
             rect = seen if state == "normal" else _normal(hwnd, win32gui.GetWindowPlacement(hwnd)[4], monitors)
             out.append({"id": str(hwnd), "app": app, "exe": exe, "name": name, "title": title, "cls": win32gui.GetClassName(hwnd),
                         "state": state, "top": bool(win32gui.GetWindowLong(hwnd, win32con.GWL_EXSTYLE) & win32con.WS_EX_TOPMOST),
-                        "active": hwnd in fronts, "rect": rect, "on": rect if state == "min" else seen})
+                        "active": hwnd in fronts, "under": hwnd in under, "rect": rect, "on": rect if state == "min" else seen})
         except win32gui.error:
             continue
     for key in [k for k in _owners if k[0] not in handles]:

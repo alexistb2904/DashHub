@@ -39,7 +39,7 @@ async def mixer():
 
     controls.apps, controls.set_app_mute, controls.set_app_volume = apps, set_mute, set_volume
     host = Host()
-    host.usage = type("Usage", (), {"reads": lambda self, pid, *keys, strict=False: "mixer" in keys, "changed": lambda self: None})()
+    host.usage = type("Usage", (), {"reads": lambda self, pid, *keys, strict=False: "mixer" in keys, "changed": lambda self: None, "editing": lambda self: False})()
     plugin = Pc(host, None)
     try:
         await plugin.start()

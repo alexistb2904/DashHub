@@ -64,10 +64,14 @@ class Desk:
 
 class Usage:
     def __init__(self):
-        self.types = frozenset()
+        self.types = self.unseen = frozenset()
+        self.words, self.edited = frozenset(), False
 
-    def reads(self, *_, **__):
-        return False
+    def editing(self):
+        return self.edited
+
+    def reads(self, _, *keys, strict=False):
+        return strict and not self.words.isdisjoint(keys)
 
     def changed(self):
         pass
