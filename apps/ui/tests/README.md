@@ -4,7 +4,7 @@ Run them from the root of the repository.
 
 ## unit/
 
-Plain asserts on modules of `apps/ui/src`, in Node 22.18 or newer. `oldColors.test.mjs` needs `pnpm --dir apps/ui install`.
+Plain asserts on modules of `apps/ui/src`, in Node 22.18 or newer. `oldColors.test.mjs` and `useLatest.test.mjs` need `pnpm --dir apps/ui install`.
 
 ```sh
 node --test "apps/ui/tests/unit/*.test.mjs"

@@ -4,6 +4,7 @@ import { Icon } from "../core/icons";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { editing, guess, send, live as state, type Widget } from "../core/store";
 import { Empty } from "./core";
+import { useLatest } from "./useLatest";
 
 type Channel = { app: string; name: string; volume: number; muted: boolean };
 
@@ -15,25 +16,10 @@ function AppIcon({ app }: { app: string }) {
 
 function Row({ w, c }: { w: Widget; c: Channel }) {
 	const [local, setLocal] = useState<number | null>(null);
-	const flight = useRef<{ busy: boolean; next: number | null }>({ busy: false, next: null });
 	const hold = useRef(0);
 	const value = local ?? c.volume;
 
-	// One request at a time, the latest value wins, as on the slider.
-	const push = (v: number) => {
-		const f = flight.current;
-		if (f.busy) {
-			f.next = v;
-			return;
-		}
-		f.busy = true;
-		send(`/api/do/${w.id}`, { do: "windows.app_volume", app: c.app, level: Math.round(v * 100) }).finally(() => {
-			f.busy = false;
-			const next = f.next;
-			f.next = null;
-			if (next !== null) push(next);
-		});
-	};
+	const push = useLatest((v) => send(`/api/do/${w.id}`, { do: "windows.app_volume", app: c.app, level: Math.round(v * 100) }));
 	useEffect(() => {
 		if (local !== null && Math.abs(c.volume - local) < 0.02) setLocal(null);
 	}, [c.volume, local]);

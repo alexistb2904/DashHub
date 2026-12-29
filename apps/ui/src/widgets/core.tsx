@@ -14,6 +14,7 @@ import { cpuTemperatureSetup } from "./cpuTemperature";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
 import { ringPlan } from "./ringPlan";
+import { useLatest } from "./useLatest";
 
 const HOLD_MS = 600;
 const DOUBLE_MS = 250;
@@ -344,33 +345,18 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 			: false;
 	const [local, setLocal] = useState<number | null>(null);
 	const drag = useRef<{ from: number; value: number; moved: boolean; x: number; y: number } | null>(null);
-	const flight = useRef<{ busy: boolean; next: number | null }>({ busy: false, next: null });
 	const hold = useRef(0);
 	const knob = w.design === "knob";
 	const vertical = knob || w.direction === "v" || (w.direction !== "h" && w.h >= w.w);
 	const swipes = vertical && w.swipePages !== false;
 	const value = local ?? remote;
 
-	// One request at a time, the latest value wins: a slow device never gets an older value after the last one.
-	const push = (v: number) => {
-		const f = flight.current;
-		if (f.busy) {
-			f.next = v;
-			return;
-		}
-		f.busy = true;
-		api("POST", `/api/control/${w.id}${popup ? "?hold=1" : ""}`, { value: v })
-			.catch((e) => {
-				say(e.message);
-				setLocal(null);
-			})
-			.finally(() => {
-				f.busy = false;
-				const next = f.next;
-				f.next = null;
-				if (next !== null) push(next);
-			});
-	};
+	const push = useLatest((v) =>
+		api("POST", `/api/control/${w.id}${popup ? "?hold=1" : ""}`, { value: v }).catch((e) => {
+			say(e.message);
+			setLocal(null);
+		})
+	);
 	const set = (v: number, final: boolean) => {
 		const next = v < 0.01 ? 0 : v > 0.99 ? 1 : v;
 		sent.current = next;
