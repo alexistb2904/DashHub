@@ -4,6 +4,7 @@ import { ink, legible, textInk } from "../core/appearance";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
+import { calm } from "../core/motion";
 import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { actionMeta, aimedId, api, now as clockNow, controlMeta, everyPage, editing, guess, playSound, say, send, live as state, type Rule } from "../core/store";
@@ -14,7 +15,6 @@ import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
 import { ringPlan } from "./ringPlan";
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOLD_MS = 600;
 const DOUBLE_MS = 250;
 

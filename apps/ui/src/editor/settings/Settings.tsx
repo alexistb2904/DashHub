@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { OldEngine } from "../../core/engine";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
+import { glide } from "../../core/motion";
 import { actionMeta, api, deck, desktopOptions, editingServer, hosting, linkInfo, plugins } from "../../core/store";
 import { useAccess } from "../screens/Access";
 import { AssistantSettings } from "../assistant/AssistantSettings";
@@ -173,7 +174,7 @@ export function reveal(find: () => HTMLElement | null | undefined, done?: () => 
 		if (!el) return;
 		const fold = el.closest("details");
 		if (fold) fold.open = true;
-		el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+		el.scrollIntoView({ block: "center", behavior: glide() });
 		el.querySelector<HTMLElement>(
 			".set-control input, .set-control select, .set-control textarea, .set-control button, .field input, .field select, .field textarea, .field button"
 		)?.focus({ preventScroll: true });

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { photoUrl } from "../core/appearance";
 import { t } from "../core/i18n";
+import { calm } from "../core/motion";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { api, editing, editingServer } from "../core/store";
 import { Empty } from "./core";
 import { useShown } from "./useShown";
 
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ORIGINS = ["30% 35%", "70% 60%", "45% 70%", "60% 30%"];
 
 const ready = (url?: string) => {

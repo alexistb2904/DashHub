@@ -6,6 +6,7 @@ import { OldEngine } from "../core/engine";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
+import { glide } from "../core/motion";
 import { editorColor, getSettings, restartAndOpen, saveSettings, type SettingsView } from "../core/server";
 import { asLook } from "../core/theme";
 import { api, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
@@ -54,8 +55,6 @@ const LABELS: Record<Step, string> = {
 
 const PLACE_KEY = "dashhub.setup.place";
 const BROWSER: Mode[] = ["phone", "iphone", "web"];
-
-const glide = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
 function Welcome({ ctx }: { ctx: Ctx }) {
 	const s = ctx.view.settings;

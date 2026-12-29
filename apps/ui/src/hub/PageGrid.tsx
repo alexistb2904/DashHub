@@ -4,6 +4,7 @@ import { ink, onPhoto, textInk } from "../core/appearance";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookOf, testAll } from "../core/logic";
+import { calm } from "../core/motion";
 import { widgetFor } from "../core/registry";
 import {
 	aimOf,
@@ -233,13 +234,13 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 	useLayoutEffect(() => {
 		// Measuring a page that is not drawn would force its layout: it forgets its sizes and skips the animation.
 		if (!live) return void sizes.current.clear();
-		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const still = calm();
 		const next = new Map<string, [number, number, number, number]>();
 		for (const el of Array.from(grid.current?.children ?? []) as HTMLElement[]) {
 			const now: [number, number, number, number] = [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
 			const before = sizes.current.get(el.dataset.id ?? "");
 			next.set(el.dataset.id ?? "", now);
-			if (!before || calm || el.classList.contains("gone") || now[2] * now[3] <= before[2] * before[3]) continue;
+			if (!before || still || el.classList.contains("gone") || now[2] * now[3] <= before[2] * before[3]) continue;
 			const [l, t, w, h] = now;
 			const inset = `inset(${before[1] - t}px ${l + w - before[0] - before[2]}px ${t + h - before[1] - before[3]}px ${before[0] - l}px round 14px)`;
 			el.animate([{ clipPath: inset }, { clipPath: "inset(0px 0px 0px 0px round 14px)" }], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });

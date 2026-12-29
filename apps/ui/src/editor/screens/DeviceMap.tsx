@@ -1,6 +1,7 @@
 import { useEffect } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
+import { glide } from "../../core/motion";
 import { getSettings, saveSettings } from "../../core/server";
 import { api, say } from "../../core/store";
 import { loadSetup, pilotOf, setupOverview, setupView } from "../machines";
@@ -139,7 +140,7 @@ function Sources({ device, pcs, edit }: SourcesProps) {
 }
 
 export function reach(section: string, input?: string) {
-	document.getElementById(section)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+	document.getElementById(section)?.scrollIntoView({ block: "start", behavior: glide() });
 	if (input) document.getElementById(input)?.focus({ preventScroll: true });
 }
 
