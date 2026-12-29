@@ -5,6 +5,7 @@ import tempfile
 import time
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 SERVER = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
@@ -45,6 +46,25 @@ def themes_on_keys():
     assert keytheme.from_oklch(light, chroma, hue) == "#86393f"
 
 
+def songs_let_go():
+    host = SimpleNamespace(state={}, deck={"theme": {}}, actions={}, controls={}, plugins={}, widget_meta=lambda t: None)
+
+    def play(song):
+        host.state["media"] = {"has": True, "title": song, "artist": "A", "playing": True, "pos": 0, "at": time.time(), "dur": 200}
+        keyart.COVERS[f"media:{song}|A"] = keyart.Image.new("RGB", (192, 192), (200, 40, 40))
+        return keyart.draw(keyart.signature(host, {"id": "pl", "type": "media.player", "w": 8, "h": 4, "look": "styled"}), 4, 2, 72)
+
+    made_from_covers = keyart._blurred, keyart._record, keyart._small_record
+    play("one")
+    assert keyart._blurred.cache_info().currsize
+    keyart.forget()
+    assert keyart._blurred.cache_info().currsize, "the cover is still shown"
+    with patch.object(keyart.time, "monotonic", return_value=time.monotonic() + 61):
+        keyart.forget()
+        assert not any(cache.cache_info().currsize for cache in made_from_covers), "the pictures made from a cover go with it"
+        assert play("two").size == (288, 144) and keyart._blurred.cache_info().currsize == 1
+
+
 nye = {"id": "nye", "type": "timer", "mode": "date", "label": "NYE", "until": (time.time() + 3 * 86400 + 600) * 1000}
 idle = type("Idle", (), {"state": {}})()
 faces = keyart._timer(idle, nye, 2, 1)["faces"]
@@ -56,4 +76,5 @@ nye["until"] = 1000
 assert keyart._timer(idle, nye, 1, 1)["on"] and keyart._timer(idle, {**nye, "until": None}, 1, 1)["on"] is False
 
 themes_on_keys()
+songs_let_go()
 print("key drawing: ok")

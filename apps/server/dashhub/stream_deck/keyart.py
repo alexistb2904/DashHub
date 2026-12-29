@@ -851,9 +851,13 @@ def _wanted(key, url=None):
 
 def forget():
     # The covers no key asked for in the last minute.
-    for key in [k for k, at in SEEN.items() if time.monotonic() - at > 60]:
+    old = [k for k, at in SEEN.items() if time.monotonic() - at > 60]
+    for key in old:
         del SEEN[key]
         COVERS.pop(key, None)
+    if old:
+        for pictures in (_blurred, _record, _small_record):
+            pictures.cache_clear()
 
 
 def _player(host, w, wide, high):
