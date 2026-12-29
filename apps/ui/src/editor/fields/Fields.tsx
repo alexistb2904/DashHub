@@ -1791,8 +1791,6 @@ export function IconField({ value, set, bare }: { value: string; set: (v: string
 	);
 }
 
-// ---- Folders
-
 type Folders = { path: string; parent: string | null; folders: { name: string; path: string }[]; photos: number };
 
 function FolderField({ id, value, set }: { id: string; value: string; set: (v: string) => void }) {
@@ -1970,8 +1968,6 @@ export function FolderDialog({ start, current, photos, onPick, onClose }: { star
 		</Modal>
 	);
 }
-
-// ---- Photos
 
 const PHOTO_MAX = 5_000_000;
 const PHOTO_TYPES = "image/png,image/jpeg,image/webp,image/gif";

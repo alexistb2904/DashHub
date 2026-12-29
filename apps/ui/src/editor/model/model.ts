@@ -33,8 +33,6 @@ export const onSurface = (p: Page) => (p.target ?? "screens") === surface.value;
 export const isKeys = (page?: { target?: string } | null) => page?.target === "streamdeck";
 export const isDesktop = (page?: { target?: string } | null) => page?.target === "desktop";
 
-// ---- The desktop
-
 /** A monitor as the computer has it now. `area` and `work` are in the system's units, `scale` of them in a CSS pixel. */
 export type Monitor = {
 	id: string;
@@ -795,8 +793,6 @@ export function machineOptions(only?: string[] | null): Option[] {
 	];
 	return only ? all.filter((o) => only.includes(o.value)) : all;
 }
-
-// ---- Theme fonts
 
 const FONT_TYPES = /\.(woff2|woff|ttf|otf)$/i;
 const FONT_BYTES = 5_000_000;

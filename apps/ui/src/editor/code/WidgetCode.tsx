@@ -403,8 +403,6 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 	);
 }
 
-// ---- Widget store
-
 async function sharedCode(slug: string, preview = false) {
 	const got = await fetchShare(slug, preview).catch(() => Promise.reject(new Error(t("editor.widget_store_failed"))));
 	return { text: JSON.stringify(got.data, null, 2), share: got.share };

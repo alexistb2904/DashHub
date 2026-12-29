@@ -21,7 +21,7 @@ import { Modal, Switch } from "../controls/ui";
 import { themesWanted } from "../themes/Themes";
 import { ExtensionVision } from "../vision/Vision";
 
-
+// A running extension writes these texts, so an http:// address is one to open here, not an example as in the help of a field.
 export const linked = (text: string) =>
 	text.split(/(https?:\/\/[^\s"<>]+[^\s"<>.,;:!?)])/).map((part, i) =>
 		i % 2 ? (

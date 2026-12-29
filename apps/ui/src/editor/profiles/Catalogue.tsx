@@ -48,8 +48,6 @@ export function forYou(data: CatalogueData) {
 	return [...[everyday, ...found.filter((p) => !p.program)].filter(Boolean).slice(0, 3), ...found.filter((p) => p.program).slice(0, 2)];
 }
 
-/* ---- Drawing of a page */
-
 const W = 940,
 	H = 576,
 	GAP = 8;
@@ -187,8 +185,6 @@ export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 	);
 }
 
-/* ---- The page itself, with the widgets of the screens */
-
 // The moment the examples were taken. Their dates move with the clock, so that they read as today's.
 const TAKEN = 1796421240;
 const LIVE = new Set(["at", "since", "started", "time", "ts", "last", "updated"]);
@@ -260,7 +256,6 @@ const owner = (w: Widget): string => (w.type.includes(".") ? w.type.split(".")[0
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const NOTHING = { id: "", from: [] as string[] };
 
-/** One page as the screens draw it, with the theme, the navigation bar and real widgets. */
 /** The page of a template with something to show in each widget, once what it needs is there. */
 export function useExamples(item: Template, stage: { current: HTMLDivElement | null }) {
 	// The page on screen, and the extensions that show examples on it.
@@ -309,6 +304,7 @@ export function useExamples(item: Template, stage: { current: HTMLDivElement | n
 	return { page, ready: shown.id === item.id };
 }
 
+/** One page as the screens draw it, with the theme, the navigation bar and real widgets. */
 export function PageStage({ item, pages, caption }: { item: Template; pages: Template[]; caption: boolean }) {
 	const stage = useRef<HTMLDivElement>(null);
 	const [scale, setScale] = useState(0);
@@ -387,8 +383,6 @@ export function PageStage({ item, pages, caption }: { item: Template; pages: Tem
 		</>
 	);
 }
-
-/* ---- The catalogue */
 
 function Tick({ name, on, icon = "check", tabIndex, onToggle }: { name: string; on: boolean; icon?: string; tabIndex?: number; onToggle: () => void }) {
 	return (

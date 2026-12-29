@@ -349,13 +349,12 @@ export const linkInfo = signal<LinkInfo | null>(null);
  * `busy` while the editor holds changes not saved yet: until then it keeps its own pages over the ones that arrive. */
 export const deckRev: { value: string | null; busy: boolean } = { value: null, busy: false };
 export const editingServer = typeof location !== "undefined" && new URLSearchParams(location.search).get("deck") === "server";
-/** The tutorial: the editor runs on made-up pages that never leave this window. */
 /** The page of the desktop this window shows, in the windows the desktop app puts over the wallpaper. */
 export const desktopPage = typeof location !== "undefined" && location.pathname === "/desktop" ? new URLSearchParams(location.search).get("page") : null;
-/** A click never gives a desktop window the keyboard: it is asked for when there is something to type in. */
 const LIVE_AFTER_TOUCH = 3000;
 let touchedAt = -LIVE_AFTER_TOUCH;
 if (desktopPage) addEventListener("pointerdown", () => (touchedAt = performance.now()), true);
+/** A click never gives a desktop window the keyboard: it is asked for when there is something to type in. */
 export const askKeyboard = () => {
 	if (desktopPage) void api("POST", "/api/desktop/keyboard", { page: desktopPage }).catch(() => {});
 };
@@ -374,6 +373,7 @@ export type DesktopOptions = {
 export const desktopOptions = signal<DesktopOptions | null>(null);
 /** Goes up when the monitors or the desktop windows change. */
 export const desktopChanged = signal(0);
+/** The tutorial: the editor runs on made-up pages that never leave this window. */
 export const practicing = typeof location !== "undefined" && new URLSearchParams(location.search).has("tour");
 
 export function openSheet(component: ComponentType<any>, props: Record<string, any> = {}) {
@@ -663,10 +663,10 @@ async function load(url: string | null | undefined, from: string) {
 	}
 }
 
-/** Loads what draws the widgets of extensions that are off, without turning them on. */
 /** The extensions still off whose widgets the catalogue draws. */
 export const lent = signal<string[]>([]);
 
+/** Loads what draws the widgets of extensions that are off, without turning them on. */
 export async function borrowWidgets(ids: string[]) {
 	if (!ids.length) return;
 	const found = await api<Record<string, { strings: Record<string, string>; files: string[] }>>("GET", `/api/admin/catalogue/widgets?ids=${ids}`);

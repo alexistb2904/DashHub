@@ -892,6 +892,7 @@ export function allWidgets(): WidgetMeta[] {
 
 export const html = htm.bind(h);
 
+// The public API of the extensions, described in docs/PLUGIN_API.md. A name in it is never removed.
 (window as any).DashHub = {
 	h,
 	html,

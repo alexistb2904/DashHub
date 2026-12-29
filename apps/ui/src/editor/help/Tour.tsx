@@ -22,7 +22,6 @@ const reset = () => {
 const SAMPLE = { city: "Paris", temperature: 21.4, humidity: 48, wind: { speed: 12, direction: "NW" } };
 const keep = (path?: string) => (path ? path.split(".").reduce<any>((value, name) => value?.[name], SAMPLE) : SAMPLE);
 
-/** What the PC would answer, without anything reaching it. */
 // The practice recorder types an example, a little at a time.
 const TYPED = [
 	{ at: 0.4, held: ["ctrl"], key: "c", hold: 0.08 },
@@ -36,6 +35,7 @@ function recording() {
 	return { on: passed < 3.6, failed: false, full: false, steps: TYPED.filter((s) => s.at < passed) };
 }
 
+/** What the PC would answer, without anything reaching it. */
 async function pretend(url: string, body: any) {
 	const extension = /^\/api\/admin\/plugin\/([^/?]+)$/.exec(url)?.[1];
 	if (extension && typeof body.enabled === "boolean") switched.value = { ...switched.value, [extension]: body.enabled };
