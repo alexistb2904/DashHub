@@ -1,4 +1,4 @@
-"""What single tiles and pages of the screens do. Run by test_ui.py."""
+"""The hub: tiles, waiting requests, page swipes and the live stream. Run by test_ui.py."""
 import json
 import threading
 import urllib.request
@@ -180,6 +180,17 @@ def check_hold_slider(page, base):
         assert page.request.put(writes, data=before).ok
         open_loaded(page, f"{base}/")
     print("sliders: replacement names both sliders, and Shift+Enter opens and focuses the slider without a tap")
+
+
+def check_guess(page):
+    guessed = page.evaluate("""async () => {
+      const { guess, state } = window.DashHub;
+      guess(["_guess", "on"], true, new Promise((r) => setTimeout(() => r(false), 50)));
+      const atOnce = state.value._guess?.on;
+      await new Promise((r) => setTimeout(r, 150));
+      return [atOnce, state.value._guess?.on ?? "gone"];
+    }""")
+    assert guessed == [True, "gone"], f"an optimistic guess shows at once and goes when the action fails: {guessed}"
 
 
 SWIPE_WIDGETS = """() => {
