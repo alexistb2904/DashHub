@@ -72,10 +72,26 @@ export function WidgetTile({ p }: { p: Preview }) {
 	);
 }
 
+const AT_ONCE = 3;
+const waiting = new Set<() => void>();
+const running = new Set<() => void>();
+function pump() {
+	for (const start of waiting) {
+		if (running.size >= AT_ONCE) return;
+		waiting.delete(start);
+		running.add(start);
+		start();
+	}
+}
+const leave = (start: () => void) => (waiting.delete(start), running.delete(start), pump());
+
 // The widget itself, drawn by the real Hub in /demo/widget.html over the still drawing, which stays until the frame has drawn it.
 // Custom HTML runs there the way DashHub runs shared code: in a frame of its own with no origin, no network and no WebRTC.
 // A card (`still`) runs its frame only while it is on screen, so a long catalog draws just what is in view.
+// The bar follows the real steps of the frame, and its CSS keeps it creeping between two of them. It gives up after GIVE_UP and leaves the drawing.
 // The author's picture, when there is one, stays under the frame for widgets the demo cannot draw (web pages, plugins).
+const GIVE_UP = 30_000;
+const STEPS = { idle: 0, wait: 0.2, frame: 0.6, code: 0.92, over: 1 };
 export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widget?: unknown; slug?: string; still?: boolean; image?: string }) {
 	const box = useRef<HTMLSpanElement>(null);
 	const frame = useRef<HTMLIFrameElement>(null);
@@ -85,13 +101,16 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 	const name = useId();
 	const [mounted, setMounted] = useState(false);
 	const [drawn, setDrawn] = useState(false);
+	const [step, setStep] = useState<keyof typeof STEPS>("idle");
+	const [start] = useState(() => () => (setMounted(true), setStep("frame")));
 	latest.current = widget;
 	useEffect(() => {
 		const onMessage = async (e: MessageEvent) => {
 			const win = frame.current?.contentWindow;
 			if (e.origin !== location.origin || !win || e.data?.dashhub !== "preview" || e.data.frame !== name) return;
-			if (!e.data.ready) return setDrawn(e.data.drawn === true);
+			if (!e.data.ready) return (setStep("over"), setDrawn(e.data.drawn === true));
 			ready.current = true;
+			setStep("code");
 			const data =
 				latest.current ??
 				(fetched.current ??= slug
@@ -102,20 +121,37 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 						)?.data?.widget
 					: null);
 			if (data) win.postMessage({ widget: data, code: true }, location.origin);
+			else setStep("over");
 		};
 		addEventListener("message", onMessage);
-		if (!still) setMounted(true);
+		if (!still) start();
 		const seen = new IntersectionObserver(
 			(entries) => {
 				const on = entries[entries.length - 1].isIntersecting;
-				if (!on) ((ready.current = false), setDrawn(false));
-				setMounted(on);
+				if (on) {
+					if (running.has(start) || frame.current) return;
+					setStep("wait");
+					waiting.add(start);
+					return pump();
+				}
+				ready.current = false;
+				setDrawn(false);
+				setMounted(false);
+				setStep("idle");
+				leave(start);
 			},
 			{ rootMargin: "100px" }
 		);
 		if (still && box.current) seen.observe(box.current);
-		return () => (removeEventListener("message", onMessage), seen.disconnect());
+		return () => (removeEventListener("message", onMessage), seen.disconnect(), leave(start));
 	}, []);
+	const loading = step === "frame" || step === "code";
+	useEffect(() => {
+		if (step === "over") leave(start);
+		if (!loading) return;
+		const timer = setTimeout(() => setStep("over"), GIVE_UP);
+		return () => clearTimeout(timer);
+	}, [step]);
 	useEffect(() => {
 		if (ready.current && widget) frame.current?.contentWindow?.postMessage({ widget, code: true }, location.origin);
 	}, [widget]);
@@ -131,6 +167,12 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 					sandbox={"allow-scripts allow-same-origin"}
 					{...(still ? { tabIndex: -1, "aria-hidden": true } : {})}
 				/>
+			)}
+			{step !== "idle" && (
+				<span className={`widget-loading${step === "over" ? " over" : ""}`} aria-hidden={still || step === "over" || undefined}>
+					{!still && <span>{t("store.loading_the_preview")}</span>}
+					<i style={{ "--p": STEPS[step] } as React.CSSProperties} />
+				</span>
 			)}
 		</span>
 	);

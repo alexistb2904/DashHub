@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { untrusted } from "../demo/untrusted.ts";
+import { extensionsOf, untrusted } from "../demo/untrusted.ts";
 
 test("a shared Custom HTML widget is previewed shared, with nothing its author granted", () => {
 	const w = untrusted(
@@ -67,4 +67,9 @@ test("long lists and texts are cut before the Hub draws them, the code of a Cust
 	assert.equal(w.children[0].zones.length, 50);
 	assert.equal(w.children[0].label.length, 2000);
 	assert.equal(w.children[1].html.length, 9000);
+});
+
+test("a preview only loads the extensions its widgets come from", () => {
+	const w = untrusted({ type: "stack", children: [{ type: "weather.now" }, { type: "steam.friends" }, { type: "clock" }] })!;
+	assert.deepEqual([...extensionsOf(w)], ["stack", "weather", "games", "clock"]);
 });

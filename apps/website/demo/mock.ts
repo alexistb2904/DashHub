@@ -50,6 +50,17 @@ const manifest = {
 	})),
 };
 
+let coded: Set<string> | null = null;
+export const onlyCodeOf = (ids: Iterable<string>) => (coded = new Set(ids));
+const manifestNow = () =>
+	coded
+		? {
+				...manifest,
+				shared: manifest.plugins.some((p: any) => p.script && coded!.has(p.id)) ? manifest.shared : [],
+				plugins: manifest.plugins.map((p: any) => (coded!.has(p.id) ? p : { ...p, script: null, style: null })),
+			}
+		: manifest;
+
 const savedDeck = () => {
 	try {
 		return JSON.parse(localStorage.getItem(KEY) ?? "null");
@@ -643,7 +654,7 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
 	const id = p.split("/").pop()!;
 	const told = Object.entries(shot?.routes ?? {}).find(([key]) => key.split("?")[0] === p && url.search.includes(key.split("?")[1] ?? ""));
 	if (told) return told[1];
-	if (p === "/api/manifest") return manifest;
+	if (p === "/api/manifest") return manifestNow();
 	if (p === "/api/ping") return {};
 	if (p === "/api/admin/deck" || p === "/api/admin/deck/restore") {
 		const restoring = p.endsWith("/restore");
@@ -766,7 +777,7 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
 			})),
 		};
 	}
-	if (p === "/api/admin/themes") return [];
+	if (p === "/api/admin/themes") return (await import("../../server/dashhub/assets/themes.json")).default;
 	if (p === "/api/admin/speakers")
 		return [
 			{ value: "screens", label: "Every screen", icon: "monitor" },

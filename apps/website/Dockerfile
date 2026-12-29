@@ -24,6 +24,7 @@ RUN cd apps/ui && pnpm install --frozen-lockfile
 COPY apps/ui apps/ui
 COPY HUB_CREATOR.md THEME_CREATOR.md ./
 COPY apps/website/demo apps/website/demo
+COPY apps/server/dashhub/assets/themes.json apps/server/dashhub/assets/
 COPY apps/website/public/logo.svg apps/website/public/
 COPY plugins plugins
 COPY --from=manifest /out/ apps/website/demo/capture/
@@ -38,7 +39,7 @@ COPY apps/website/package.json apps/website/pnpm-lock.yaml apps/website/
 RUN cd apps/website && pnpm install --frozen-lockfile
 COPY apps/website apps/website
 COPY docs docs
-COPY --from=demo /src/apps/website/demo/dist/assets apps/website/public/demo/assets
+COPY --from=demo /src/apps/website/demo/dist/assets apps/website/public/assets
 COPY --from=demo /src/apps/website/demo/dist/hub.html /src/apps/website/demo/dist/editor.html /src/apps/website/demo/dist/widget.html apps/website/public/demo/
 # Forms are refused behind the HTTPS proxy unless the build knows the public address.
 ARG PUBLIC_URL

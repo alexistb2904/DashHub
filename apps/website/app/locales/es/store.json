@@ -429,6 +429,7 @@
 	"store.done": "Listo",
 	"store.aa": "Aa",
 	"store.live_preview_of_the_widget": "Vista previa en vivo del widget",
+	"store.loading_the_preview": "Cargando la vista previa…",
 	"store.edit_name": "Editar {0}",
 	"store.picture_n": "Imagen {0}",
 	"store.remove_picture_n": "Quitar la imagen {0}",

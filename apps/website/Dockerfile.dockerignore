@@ -19,3 +19,4 @@ apps/website/demo/dist
 apps/website/build
 apps/website/.react-router
 apps/website/public/demo
+apps/website/public/assets

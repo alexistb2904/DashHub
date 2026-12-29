@@ -1,7 +1,7 @@
 // One shared widget, drawn by the real Hub code on demo data for the site's widget pages and cards.
 // The page that frames it, as widget.html#name, sends { widget } once this page says it is ready, and hears back whether it could be drawn.
 import "./font.css";
-import "./mock";
+import { onlyCodeOf } from "./mock";
 import "../../ui/src/core/legacy";
 import { render } from "preact";
 import "../../ui/src/styles/deck.css";
@@ -17,7 +17,7 @@ import "../../ui/src/widgets/pc";
 import { useTheme } from "../../ui/src/core/appearance";
 import { widgetFor } from "../../ui/src/core/registry";
 import { connect, deck, loadPlugins, type Widget } from "../../ui/src/core/store";
-import { untrusted } from "./untrusted";
+import { extensionsOf, untrusted } from "./untrusted";
 import { tileStyle } from "../../ui/src/hub/PageGrid";
 
 // WebKit can name the parent itself as the source of a message sent later, so each message carries the name the parent gave this frame.
@@ -36,12 +36,18 @@ function View({ w }: { w: Widget }) {
 	);
 }
 
-await loadPlugins().catch(console.error);
-connect();
-
-addEventListener("message", (e) => {
+let connected = false;
+let last = 0;
+addEventListener("message", async (e) => {
 	if (e.origin !== location.origin || !e.data || !("widget" in e.data)) return;
 	const w = untrusted(e.data.widget, e.data.code === true) as Widget | null;
+	const turn = ++last;
+	if (w) {
+		onlyCodeOf(extensionsOf(w));
+		await loadPlugins().catch(console.error);
+		if (turn !== last) return;
+		if (!connected) ((connected = true), connect());
+	}
 	if (!w || !widgetFor(w.type)) return tell({ drawn: false });
 	render(<View w={w} />, document.getElementById("app")!);
 	const wait = setInterval(() => deck.value && (clearInterval(wait), requestAnimationFrame(() => tell({ drawn: true }))), 50);

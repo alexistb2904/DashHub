@@ -429,6 +429,7 @@
 	"store.done": "Terminé",
 	"store.aa": "Aa",
 	"store.live_preview_of_the_widget": "Aperçu en direct du widget",
+	"store.loading_the_preview": "Chargement de l'aperçu…",
 	"store.edit_name": "Modifier {0}",
 	"store.picture_n": "Image {0}",
 	"store.remove_picture_n": "Retirer l'image {0}",

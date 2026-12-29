@@ -429,6 +429,7 @@
 	"store.done": "Done",
 	"store.aa": "Aa",
 	"store.live_preview_of_the_widget": "Live preview of the widget",
+	"store.loading_the_preview": "Loading the preview…",
 	"store.edit_name": "Edit {0}",
 	"store.picture_n": "Picture {0}",
 	"store.remove_picture_n": "Remove picture {0}",

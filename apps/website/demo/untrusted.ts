@@ -61,3 +61,6 @@ export function untrusted(raw: unknown, code = false): Item | null {
 	});
 	return widget;
 }
+
+export const extensionsOf = (widget: Item) =>
+	new Set<string>([widget, ...(widget.children ?? [])].map((item) => item.type.split(".")[0]).map((id) => (id === "steam" ? "games" : id)));

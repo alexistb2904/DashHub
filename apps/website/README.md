@@ -111,7 +111,7 @@ Copy `.env.example` to `.env`, set `DATABASE_URL=postgres://postgres:dev@localho
 
 ```sh
 pnpm install
-pnpm demo        # builds the live Hub and editor for the landing page into public/demo
+pnpm demo        # builds the live Hub and editor for the landing page into public/demo and public/assets
 pnpm dev
 ```
 
