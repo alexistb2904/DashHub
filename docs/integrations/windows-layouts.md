@@ -26,7 +26,7 @@ The **Open windows** widget lists what's open, with the icon of each app. Tap a 
 2. Run **Save the window layout** with a name, like `Work`.
 3. Add a button with **Restore a window layout** and pick that name.
 
-Turn on **Open the apps that are closed** to have DashHub start the missing apps first. Each one gets up to 25 seconds to show its window. If a screen is unplugged, its windows go to the main one, at the same place. A layout holds the apps and the positions of their windows. Titles aren't saved, only a scrambled fingerprint that tells two windows of the same app apart. You can keep 30 layouts.
+Turn on **Open the apps that are closed** to have DashHub start the missing apps first. DashHub waits up to 25 seconds for their windows. If a screen is unplugged, its windows go to the main one, at the same place. A layout holds the apps and the positions of their windows. Titles aren't saved, only a scrambled fingerprint that tells two windows of the same app apart. You can keep 30 layouts. **Delete a window layout** removes one.
 
 ## What each system allows
 

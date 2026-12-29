@@ -8,9 +8,9 @@ order: 190
 
 Turn the **Universal remote** extension on, then turn on your TV, box or amplifier. The devices DashHub recognizes show up in the settings of the extension: press **Add** next to one and follow what its screen says.
 
-If yours isn't there, press **Add a device**. DashHub looks at every machine on your network for about ten seconds and lists them under **IP address**. Pick yours: when DashHub recognizes it, the kind of device and its name are filled in. You can also type the address yourself.
+If yours isn't there, press **Add a device**. DashHub looks at the machines on your network for a few seconds and lists them under **IP address**. Pick yours: when DashHub recognizes it, the kind of device and its name are filled in. You can also type the address yourself.
 
-The **Universal remote** page is ready to use. For your own page, add **Full remote**, **Arrows**, **Group of buttons** or **Apps or inputs**, and choose the device in each one. A full remote can send the sound to your amplifier (**Sound goes to**) and turn it on and off with the TV (**Also turn on and off**). Keys and automations get the same buttons.
+The catalogue has a ready-made page called **Universal remote**: open it with **+** after the page tabs, then **Add pages from the catalogue**. For your own page, add **Full remote**, **Arrows**, **Group of buttons** or **Apps or inputs**, and choose the device in each one. A full remote can send the sound to your amplifier (**Sound goes to**) and turn it on and off with the TV (**Also turn on and off**). Keys and automations get the same buttons.
 
 ## What each device can do
 
@@ -22,7 +22,7 @@ The **Universal remote** page is ready to use. For your own page, add **Full rem
 | Apple TV | Type one or two codes shown on the TV | On or off, app, what plays | Buttons and volume depend on the model and on what the Apple TV is plugged into. |
 | Roku | Nothing to accept | Input, app, play or pause, and on or off for a Roku TV | Volume, channels and power exist only on a Roku TV. |
 | Denon, Marantz | Nothing to accept | On or off, volume, input | Turn on network control in standby on the amplifier, or DashHub can't turn it on. |
-| Yamaha MusicCast | Nothing to accept | On or off, volume, input, play or pause | Turn on network standby to turn it on from DashHub. |
+| Yamaha MusicCast | Nothing to accept | On or off, volume, input, what plays | Turn on network standby to turn it on from DashHub. |
 | TV over HDMI (CEC) | Nothing to accept | On or off, when the TV answers | Needs the `cec-client` program and a machine whose HDMI port speaks CEC: a Raspberry Pi, or a PC with a USB-CEC adapter. Most PC graphics cards don't. |
 | Infrared or radio remote | Learn the buttons, or start from a brand | Nothing | Sent by a Broadlink box, or by an Android phone with an infrared emitter while DashHub Companion is open on it. Radio needs a Broadlink box that does radio. |
 

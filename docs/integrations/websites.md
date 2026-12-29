@@ -8,11 +8,11 @@ order: 360
 
 Shows whether your websites answer, how fast, and warns you when one goes down.
 
-1. Turn on **Websites** in **Editor → Extensions**.
+1. Open **Websites** in **Editor → Extensions**. It's on from the start.
 2. In **Sites to watch**, add one site per line: `https://example.com`, `Shop | shop.example.com`, or `Shop | shop.example.com | Add to cart` to also check that a word appears on the page.
 3. Add the **Website status** widget (or **Websites up** for one button, or **Website alert**, which only appears while a site is down).
 
-DashHub opens each site from your PC, like a browser would, and checks its security certificate twice a day so it can warn you before it expires. A site counts as down after two failed checks in a row. Only the site's name shows on the screens.
+DashHub asks each site for an answer from your PC every minute (**Check every (seconds)** changes that). It reads the security certificate twice a day. A widget with one site shows the days left, and a list shows them once there are fewer than 14. A site counts as down after two failed checks in a row. The screens show a site's name and its domain, not the rest of its address.
 
 ## Web pages on a tile
 
