@@ -8,14 +8,6 @@ const shifted = (ts, offset) => new Date((ts + (offset ?? 0)) * 1000);
 const clock = (ts, offset) => shifted(ts, offset).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 const nine = () => new Date(Date.UTC(2000, 0, 1, 9)).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
-function useTick(ms) {
-  const [, set] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
 function when(i, s) {
   const time = clock(i.when, i.offset);
   if (i.done) return t("reminders.done");
@@ -58,7 +50,6 @@ function AddSheet({ w, close }) {
 }
 
 function List({ w }) {
-  useTick(30000);
   const s = state.value.reminders;
   if (!s) return html`<${Empty} icon="bell" title=${t("reminders.reminders")} hint=${t("reminders.turn_it_on")} />`;
   const all = s.items ?? [];

@@ -5,9 +5,7 @@ The key and the token go in the Authorization header, never in an address.
 """
 
 import asyncio
-import os
 import re
-import sys
 import time
 from datetime import datetime, timedelta
 from urllib.parse import quote, urlsplit
@@ -17,7 +15,7 @@ from aiohttp import web
 
 from dashhub.core import i18n
 from dashhub.stream_deck import keyart
-from dashhub.platform import xdg
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, field, preset
 
 API = "https://api.trello.com/1"
@@ -33,13 +31,6 @@ TOKEN = re.compile(r"[A-Za-z0-9]{32,256}")
 COLOR = re.compile(r"[a-z_]{1,16}")
 CARD_FIELDS = "name,due,dueComplete,idList,idMembers,shortUrl,labels"
 BLANK = {"connected": False, "cards": [], "overdue": 0, "due_today": 0, "this_week": 0, "count": 0}
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def clock():

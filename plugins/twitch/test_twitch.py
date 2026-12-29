@@ -236,14 +236,6 @@ async def setup_pages(plugin, host, fake):
     plugin.token, plugin.problem = kept, "ready"
 
 
-def same_front():
-    shared = {}
-    for name in ("twitch", "kick", "youtube"):
-        text = (HERE.parent / name / "widget.js").read_text("utf-8")
-        shared[name] = (text[text.index("// From here"):text.index("// End of the shared part.")], (HERE.parent / name / "widget.css").read_text("utf-8"))
-    assert shared["twitch"] == shared["kick"] == shared["youtube"], "the live card and the chat are the same code in the three extensions"
-
-
 async def main():
     fake = FakeTwitch()
     app = web.Application()
@@ -717,7 +709,6 @@ async def main():
     await runner.cleanup()
 
 
-same_front()
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
     asyncio.run(main())

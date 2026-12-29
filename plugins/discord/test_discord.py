@@ -415,8 +415,7 @@ async def main():
     assert pub()["channel"] == "ana" and names() == ["ana", "Me"], pub()
     assert ("SUBSCRIBE", "dm", "SPEAKING_START") in calls
     opened = []
-    discord.os.startfile = opened.append
-    discord.xdg.spawn = lambda args: opened.append(args[-1])
+    discord.open_url = opened.append
     await plugin.open_call()
     assert opened == ["discord://-/channels/@me/dm"], opened
 

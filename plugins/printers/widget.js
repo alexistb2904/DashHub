@@ -5,14 +5,6 @@ const COMMANDS = { printing: [["pause", "pause"], ["cancel", "stop"]], paused: [
 const ARM_MS = 4000;
 const TWICE_MS = 500; // a double tap must not answer the question it opens
 
-function useTick(ms) {
-  const [, setTick] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
 // A callback ref, because the list only appears once a printer is set up.
 function useSize() {
   const [el, setEl] = hooks.useState(null);
@@ -114,7 +106,6 @@ function summary(list) {
 }
 
 function Status({ w }) {
-  useTick(30000);
   const [ref, size] = useSize();
   const s = state.value.printers;
   if (!s) return html`<${Empty} icon="layers" title=${t("printers.not_running")} hint=${t("printers.turn_it_on")} />`;
@@ -153,7 +144,6 @@ function Command({ w, p, what, icon }) {
 }
 
 function Details({ w }) {
-  useTick(30000);
   const list = chosen(w);
   return html`
     <div class="sheet-body printers-sheet">

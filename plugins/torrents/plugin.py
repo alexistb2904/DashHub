@@ -1,5 +1,4 @@
 import asyncio
-import ipaddress
 import json
 import math
 import re
@@ -11,6 +10,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
+from dashhub.toolkit.address import local
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
@@ -64,19 +64,6 @@ class ClientError(Exception):
     def __init__(self, kind):
         super().__init__(kind)
         self.kind = kind
-
-
-# The names a home router, mDNS or Tailscale gives out: any other name with a dot can lead outside, where http is read on the way.
-HOME_NAMES = (".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain", ".fritz.box", ".ts.net")
-TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
-
-
-def local(host):
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        return "." not in host or host.endswith(HOME_NAMES)
-    return ip.is_private or ip.is_loopback or ip.is_link_local or ip in TAILSCALE
 
 
 def server_url(text):

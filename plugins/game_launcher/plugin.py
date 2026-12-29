@@ -35,6 +35,7 @@ from aiohttp import web
 from dashhub.stream_deck import keyart
 from dashhub.media import photos
 from dashhub.platform import xdg
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 from dashhub.core.paths import read_json, write_json
 
@@ -675,13 +676,6 @@ def store_page(found, appid):
         "score": integer(score) or None, "shots": urls, "age": details.pegi(pegi),
         "features": details.features([c.get("id") for c in data.get("categories") or [] if isinstance(c, dict)], details.STEAM_FEATURES),
     }
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def start_program(path, args="", cwd=None):

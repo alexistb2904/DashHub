@@ -63,6 +63,13 @@ def spawn(args, shell=False, cwd=None):
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
+def open_url(url):
+    if sys.platform == "win32":
+        os.startfile(url)
+    else:
+        spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
+
+
 def run(args, timeout=5):
     out = subprocess.run(args, env=clean_env(), stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=timeout)
     if out.returncode:

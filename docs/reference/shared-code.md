@@ -74,3 +74,30 @@ studio.register("obs", {
 It registers `<id>.scenes`, `<id>.status`, `<id>.mixer` and `<id>.events`, plus `<id>.monitor` when `monitor` is true. The plugin declares those widgets itself. `off(s)` gives the empty state shown while the app isn't connected, `feed(s)` the one of an empty history.
 
 The widgets read the plugin's state: `<id>` (`connected`, `scenes`, `scene`, `streaming`, `recording`, `paused`, `mixer`, `volume`, `muted`), `<id>_stats`, `<id>_time` (`stream` and `record` as text) and `<id>_feed`. They run the plugin's `scene`, `mute` and `set_volume` actions. The monitor fetches a picture from the plugin's `shot` route, and the mixer reads `levels` when the state has `meters`.
+
+## The live card and the chat of a channel
+
+`plugins/_shared/channel.js` draws the live card and the chat that the Twitch, Kick and YouTube plugins share. New after 0.5.6.
+
+```js
+const { channel, t } = window.DashHub;
+
+channel.register("kick", {
+	text: { viewers: "kick.viewers", off: "kick.off_air", chat: "kick.live_chat" /* and the other keys below */ },
+	more: (s) => [["star", s.subscribers, "kick.subscribers"]],
+	quiet: (s) => (s.heard ? ["kick.no_messages_yet", "kick.chat_messages_show_up_here"] : ["kick.events_not_set_up"]),
+});
+```
+
+It registers `<id>.live` and `<id>.chat`. The plugin declares those widgets itself.
+
+| Key         | Meaning                                                                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`      | Text keys: `viewers`, `off`, `chat`, `write`, `latest`, `away`, `awayHint`, `delete`, `timeout`, `ban` and `sure` (asks for a second tap before a ban).                       |
+| `more(s)`   | The other numbers of the card: a list of `[icon, value, label]`. A `null` value is left out, and the first one takes the place of the viewers off air.                        |
+| `quiet(s)`  | Text keys of the empty chat: `[title, hint]`.                                                                                                                                 |
+| `seen`      | Optional. Address asked every 40 seconds while the chat is on screen, for a plugin that only reads the chat when someone looks at it.                                         |
+| `note(s)`   | Optional. A line over the chat, such as a pause.                                                                                                                              |
+| `writes(s)` | Optional. Return `false` to hide the button that writes a message.                                                                                                            |
+
+The widgets read the plugin's state: `<id>` (`connected`, `live`, `viewers`, `uptime`, `trend`, `title`, `game` or `category`, `moderate`) and `<id>_chat`, a list of messages with `id`, `user`, `name`, `text`, `color` and `tag`, newest last. They run the plugin's `chat` and `moderate` actions.

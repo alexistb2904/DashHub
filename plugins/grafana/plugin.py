@@ -1,5 +1,4 @@
 import asyncio
-import ipaddress
 import json
 import math
 import re
@@ -12,6 +11,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
+from dashhub.toolkit.address import server_url
 from dashhub.api import Plugin, action, field, preset, read_capped
 
 from . import query, shape
@@ -58,24 +58,6 @@ class GrafanaError(Exception):
     def __init__(self, kind, detail=""):
         super().__init__(kind)
         self.kind, self.detail = kind, detail
-
-
-def server_url(text):
-    text = str(text or "").strip().rstrip("/")
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return ""
-    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.query or parts.fragment:
-        return ""
-    if parts.scheme == "http":
-        try:
-            ip = ipaddress.ip_address(parts.hostname)
-        except ValueError:
-            return text
-        if not (ip.is_private or ip.is_loopback or ip.is_link_local):
-            return ""
-    return text
 
 
 def chosen(values):

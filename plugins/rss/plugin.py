@@ -1,9 +1,7 @@
 import asyncio
 import hashlib
 import html
-import os
 import re
-import sys
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -14,7 +12,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
-from dashhub.platform import xdg
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, button, field
 
 clock = time.time
@@ -27,13 +25,6 @@ MAX_TITLE = 200
 MAX_WAIT = 6 * 3600
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; DashHub feed reader)", "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5"}
 TAG = re.compile(r"<[^>]*>")
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def web_link(url, base=""):
