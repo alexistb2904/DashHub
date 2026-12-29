@@ -12,7 +12,6 @@ import { api, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugin
 import { AgentHooks } from "../editor/extensions/AgentHooks";
 import { addFromCatalogue, CatalogueState, forYou, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../editor/profiles/Catalogue";
 import { DeskPreview, MonitorMap, problem, useDesktop } from "../editor/Desktop";
-import { linked, QuickSettings } from "../editor/extensions/Extensions";
 import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../editor/model";
 import { attachAutomations, usable } from "../editor/automations/packAutomations";
 import { NavField, putNav } from "../editor/themes/NavField";
@@ -22,6 +21,7 @@ import { QuickLook, ThemeEditor } from "../editor/themes/ThemeEditor";
 import { AiLook, LookThumb } from "../editor/themes/Themes";
 import { applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, savedLooks, unasked } from "../editor/themes/themeState";
 import { DiscordGuide, Link } from "../editor/extensions/DiscordGuide";
+import { linked, QuickSettings } from "../editor/extensions/ExtensionDetail";
 import { type Grid } from "../editor/StreamDeck";
 import { ACCENTS, Modal, Switch, Toast } from "../editor/ui";
 import { ember } from "../widgets/core";
