@@ -50,6 +50,14 @@ class ScreenQueue(asyncio.Queue):
 
 # Long lists where one entry moves at a time. A screen that says it keeps them gets, for each entry it has, only its place.
 LONG_LISTS = {"agents": "sessions"}
+_marked = {}
+
+
+def _marks(key, items):
+    """By their text: an extension may complete an entry in place, and it would then equal itself. Every screen is given the same list."""
+    if _marked.get(key, (None,))[0] is not items:
+        _marked[key] = items, [hash(json.dumps(item, ensure_ascii=False)) for item in items]
+    return _marked[key][1]
 
 
 def _only_changed(state, known):
@@ -59,9 +67,9 @@ def _only_changed(state, known):
             continue
         before, items = known.pop(key, {}), (state[key] or {}).get(field)
         if not items:
+            _marked.pop(key, None)
             continue
-        # By their text: an extension may complete an entry in place, and it would then equal itself.
-        marks = [hash(json.dumps(item, ensure_ascii=False)) for item in items]
+        marks = _marks(key, items)
         known[key] = {mark: i for i, mark in enumerate(marks)}
         out = {**out, key: {**state[key], field: [before.get(mark, item) for mark, item in zip(marks, items)]}}
         long.append([key, field])

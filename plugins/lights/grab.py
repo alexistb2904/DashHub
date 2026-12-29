@@ -1,13 +1,13 @@
 import ctypes as c
 import uuid
 
-from PIL import Image
-
 WIDE, HIGH = 64, 36
 OK, TIMEOUT, FULL = 0, 0x887A0027, 0x887A0022
 
 
 def small(pixels, wide, high, pitch=0):
+    from PIL import Image
+
     return Image.frombuffer("RGB", (wide, high), pixels, "raw", "BGRX", pitch, 1).resize((WIDE, HIGH), Image.BOX)
 
 

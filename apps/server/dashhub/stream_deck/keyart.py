@@ -851,9 +851,13 @@ def _wanted(key, url=None):
 
 def forget():
     # The covers no key asked for in the last minute.
-    for key in [k for k, at in SEEN.items() if time.monotonic() - at > 60]:
+    old = [k for k, at in SEEN.items() if time.monotonic() - at > 60]
+    for key in old:
         del SEEN[key]
         COVERS.pop(key, None)
+    if old:
+        for pictures in (_blurred, _record, _small_record):
+            pictures.cache_clear()
 
 
 def _player(host, w, wide, high):
@@ -1060,7 +1064,7 @@ VIEWS = {"media.player": _player, "discord.controls": _discord_controls, "discor
 
 def _owner(host, kind):
     plugin = host.plugins.get(str(kind).partition(".")[0]) if "." in str(kind) else None
-    return plugin if plugin and callable(getattr(plugin, "stream_deck", None)) and host.enabled(plugin) else None
+    return plugin if plugin and host.enabled(plugin) and callable(getattr(plugin, "stream_deck", None)) else None
 
 
 def support(host):

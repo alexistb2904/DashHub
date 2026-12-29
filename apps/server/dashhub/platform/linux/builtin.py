@@ -4,7 +4,7 @@ import shlex
 
 import psutil
 
-from .. import elevate, xdg
+from .. import elevate, focus, xdg
 from ...core import i18n
 from . import pulse
 from . import input as linput
@@ -51,9 +51,10 @@ def flatpaks_running():
         return set()
 
 
-def running_processes():
-    names = {whole(p.info["name"]).lower() for p in psutil.process_iter(["name"])}
-    if any(a["flatpak"] for a in _app_list()):
+def running_processes(watched=None):
+    names = set(focus.programs().values())
+    # A Flatpak id always has a dot: when no watched name has one, asking Flatpak cannot change the answer.
+    if (watched is None or any("." in name for name in watched)) and any(a["flatpak"] for a in _app_list()):
         names |= flatpaks_running()
     return names
 
@@ -152,7 +153,7 @@ class Linux(Computer):
     keywords = ["Linux"]
 
     async def start(self):
-        self.apps = AppWatch(process_of, running_processes)
+        self.apps = AppWatch(process_of, lambda: running_processes(self.apps.watched))
         elevate.watch(self.host.deck)
         await self.pc_start()
 

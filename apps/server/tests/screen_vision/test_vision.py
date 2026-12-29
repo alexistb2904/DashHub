@@ -1,4 +1,5 @@
 import asyncio
+import os
 import sys
 import tempfile
 import threading
@@ -7,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import psutil
 from PIL import Image, ImageDraw
 
 SERVER = Path(__file__).resolve().parents[2]
@@ -166,7 +168,12 @@ class VisionTests(unittest.TestCase):
 
 
 class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
+    platform = "linux"
+
     def setUp(self):
+        system = patch("dashhub.screen_vision.service.sys.platform", self.platform)
+        system.start()
+        self.addCleanup(system.stop)
         self.service = VisionService()
         self.addAsyncCleanup(self.service.close)
         temp = tempfile.TemporaryDirectory()
@@ -176,6 +183,18 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
     def plugin(self, name="test", capture=True, enabled=True):
         return SimpleNamespace(id=name, opt_in=True, config={"vision_capture": capture}, folder=None,
                                host=SimpleNamespace(enabled=lambda plugin: enabled, data=self.data, vision=self.service))
+
+    def light_worker(self):
+        """The light worker always answers, by its pipe or by its input and output, and the OCR one stays as it is."""
+        start, request, answer = self.service._start_stdio, self.service._request_stdio, {"red":{"value":True}}
+
+        async def start_stdio(attr, command, cwd=None):
+            return await start(attr, command, cwd) if attr == "_ocr" else None
+
+        async def request_stdio(process, monitor, specs):
+            return await request(process, monitor, specs) if process else {"result": answer}
+
+        return patch.multiple(self.service, _exchange=lambda _: answer, _start_stdio=start_stdio, _request_stdio=request_stdio)
 
     async def test_permission_and_lazy_worker(self):
         with patch("dashhub.screen_vision.packs.ocr_command") as pack:
@@ -188,7 +207,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_ocr_error_and_lite_never_asks_for_pack(self):
         with patch("dashhub.screen_vision.packs.ocr_command", side_effect=OCRPackRequired) as pack, \
-                patch.object(self.service,"_exchange",return_value={"red":{"value":True}}):
+                self.light_worker():
             await self.service.read(self.plugin(), COLOR)
             pack.assert_not_called()
             with self.assertRaises(OCRPackRequired) as exc:
@@ -199,7 +218,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_ocr_process_reused_and_expires_while_lite_is_active(self):
         with patch("dashhub.screen_vision.packs.ocr_command", return_value=[sys.executable,"-u","-c",FAKE_WORKER]) as pack, \
                 patch("dashhub.screen_vision.service.IDLE_SECONDS", .15), \
-                patch.object(self.service, "_exchange", return_value={"red":{"value":True}}):
+                self.light_worker():
             light, ocr = self.plugin("light"), self.plugin("ocr")
             await self.service.prepare_ocr(ocr)
             self.assertIsNone(self.service._ocr)
@@ -220,7 +239,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_slow_ocr_never_blocks_lite_and_cancellation_kills_it(self):
         path = self.data / "processing"
         with patch("dashhub.screen_vision.packs.ocr_command",return_value=[sys.executable,"-u","-c",FAKE_WORKER,str(path)]), \
-                patch.object(self.service, "_exchange", return_value={"red":{"value":True}}):
+                self.light_worker():
             reader = asyncio.create_task(self.service.read(self.plugin("ocr"),OCR,hz=20))
             self.addAsyncCleanup(self._cancel_and_join, reader)
             for _ in range(500):
@@ -255,7 +274,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cooldown_does_not_block_another_extension(self):
         slow, fast = self.plugin("slow"), self.plugin("fast")
-        with patch.object(self.service, "_exchange", return_value={"red":{"value":True}}):
+        with self.light_worker():
             await self.service.read(slow,COLOR,hz=1)
             queued = asyncio.create_task(self.service.read(slow,COLOR,hz=1))
             try:
@@ -281,7 +300,7 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 loop.call_soon_threadsafe(second.set)
             return {}
 
-        with patch.object(self.service, "_exchange", side_effect=exchange):
+        with patch("dashhub.screen_vision.service.sys.platform", "darwin"), patch.object(self.service, "_exchange", side_effect=exchange):
             a = asyncio.create_task(self.service.read(self.plugin("first"),COLOR))
             b = None
             try:
@@ -297,6 +316,44 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 results = await asyncio.gather(a,*([b] if b else []),return_exceptions=True)
             self.assertIsInstance(results[0],asyncio.CancelledError)
             self.assertTrue(second.is_set())
+
+    async def test_cancelled_read_ends_its_worker_and_the_next_one_starts_another(self):
+        path, start = self.data / "processing", self.service._start_stdio
+
+        async def fake(attr, command, cwd=None):
+            return await start(attr, [sys.executable, "-u", "-c", FAKE_WORKER, *([] if path.exists() else [str(path)])], cwd)
+
+        with patch("dashhub.screen_vision.service.sys.platform", "linux"), patch.object(self.service, "_start_stdio", fake):
+            reader = asyncio.create_task(self.service.read(self.plugin("first"), COLOR))
+            self.addAsyncCleanup(self._cancel_and_join, reader)
+            for _ in range(500):
+                if path.exists():
+                    break
+                await asyncio.sleep(.02)
+            process = self.service._lite_subprocess
+            reader.cancel()
+            await asyncio.sleep(0)
+            reader.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await asyncio.wait_for(reader, 2)
+            self.assertIsNotNone(process.returncode)
+            result = await asyncio.wait_for(self.service.read(self.plugin("next"), COLOR), 5)
+            self.assertEqual(result["red"]["value"], 123)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "the real worker of Linux")
+    async def test_real_worker_starts_from_any_folder_and_leaves_no_process(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.data)
+        with patch("dashhub.screen_vision.service.sys.platform", "linux"), patch("dashhub.screen_vision.service.IDLE_SECONDS", .15):
+            try:
+                self.assertIn("red", await self.service.read(self.plugin(), COLOR))
+            except RuntimeError as error:
+                # Without a screen, the worker itself says so.
+                self.assertNotIn("closed without a response", str(error))
+            worker = self.service._lite_subprocess
+            self.assertEqual([p.pid for p in psutil.Process().children()], [worker.pid])
+            await asyncio.wait_for(worker.wait(), 5)
+            self.assertEqual(psutil.Process().children(), [])
 
     async def test_wayland_rejected_before_fetch_or_worker(self):
         with patch("dashhub.screen_vision.service.sys.platform","linux"), patch.dict("os.environ",{"XDG_SESSION_TYPE":"wayland"}):
@@ -317,6 +374,11 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await anext(watch),states[0])
             self.assertEqual(await anext(watch),states[2])
             await watch.aclose()
+
+
+class VisionPipeLifecycleTests(VisionLifecycleTests):
+    """macOS, and Windows from the sources, still reach the light worker by a pipe of multiprocessing."""
+    platform = "darwin"
 
 
 if __name__ == "__main__":

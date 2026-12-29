@@ -27,7 +27,7 @@ sys.path.insert(0, 'apps/server')
 from dashhub import appearance
 from dashhub.host import Host
 
-appearance.read = lambda: {"os": "test"}
+appearance.read = lambda *_: {"os": "test"}
 
 discover = Host.discover
 

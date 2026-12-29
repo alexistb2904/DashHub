@@ -8,6 +8,7 @@ import sys
 import time
 from collections import OrderedDict
 from contextlib import suppress
+from pathlib import Path
 
 from .aspect import aspect_key
 
@@ -269,13 +270,19 @@ class VisionService:
         async with self._lock:
             self._assert_open(plugin)
             self._cancel_idle()
-            if sys.platform == "win32" and getattr(sys, "frozen", False):
+            frozen = getattr(sys, "frozen", False)
+            # shortcut: macOS keeps multiprocessing until a Mac shows that the permission to record the screen covers this process too.
+            if sys.platform.startswith("linux") or (sys.platform == "win32" and frozen):
+                command = [sys.executable] if frozen else [sys.executable, "-m", "dashhub"]
                 try:
                     async with asyncio.timeout(TIMEOUT):
-                        process = await self._start_stdio("_lite_subprocess", [sys.executable, "--vision-worker"])
+                        process = await self._start_stdio("_lite_subprocess", [*command, "--vision-worker"],
+                                                            None if frozen else Path(__file__).resolve().parents[2])
                         response = await self._request_stdio(process, monitor, specs)
-                except BaseException:
+                except BaseException as exc:
                     await self._drain(asyncio.create_task(self._dispose_stdio("_lite_subprocess")))
+                    if isinstance(exc, TimeoutError):
+                        raise TimeoutError("Vision worker timed out") from None
                     raise
                 finally:
                     if self._lite_subprocess is not None:
@@ -317,7 +324,7 @@ class VisionService:
         command = await asyncio.to_thread(ocr_command, data)
         return await self._start_stdio("_ocr", command)
 
-    async def _start_stdio(self, attr, command):
+    async def _start_stdio(self, attr, command, cwd=None):
         process = getattr(self, attr)
         if process is not None and process.returncode is None:
             return process
@@ -332,7 +339,7 @@ class VisionService:
             else:
                 env["LD_LIBRARY_PATH"] = original
         options = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
-        spawn = asyncio.create_task(asyncio.create_subprocess_exec(*command, env=env, limit=OCR_REPLY_LIMIT,
+        spawn = asyncio.create_task(asyncio.create_subprocess_exec(*command, env=env, cwd=cwd, limit=OCR_REPLY_LIMIT,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=subprocess.DEVNULL, **options))
         try:
             process = await asyncio.shield(spawn)
