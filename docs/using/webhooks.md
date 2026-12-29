@@ -82,10 +82,10 @@ Every screen showing the deck switches. Screens showing the editor don't move.
 ## Run a sequence
 
 ```sh
-curl -X POST "http://127.0.0.1:<port>/api/run/Lights off"
+curl -X POST "http://127.0.0.1:<port>/api/run/Lights%20off"
 ```
 
-Give the sequence's name or id. From the PC, any sequence runs. From another machine, only the ones you tick under **Sequences other programs can run** in the extension's settings; the others answer 404, the same as a name that doesn't exist. A sequence does what its steps say, so tick only the ones you would let anyone on your network start.
+Give the sequence's name or id. Write a space as `%20`, or use the sequence's id. From the PC, any sequence runs. From another machine, only the ones you tick under **Sequences other programs can run** in the extension's settings; the others answer 404, the same as a name that doesn't exist. A sequence does what its steps say, so tick only the ones you would let anyone on your network start.
 
 ## From another machine
 
