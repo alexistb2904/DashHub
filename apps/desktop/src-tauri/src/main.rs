@@ -76,8 +76,12 @@ struct State {
 }
 
 fn main() {
+    // NVIDIA's own driver can leave the window blank without this. It costs the desktop widgets: WebKit then only keeps what
+    // changed last in a transparent window. The WebKit inside the AppImage may not fit the drivers of the computer either.
     #[cfg(target_os = "linux")]
-    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none()
+        && (std::path::Path::new("/proc/driver/nvidia/version").exists() || std::env::var_os("APPIMAGE").is_some())
+    {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
     tauri::Builder::default()

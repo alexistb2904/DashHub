@@ -71,4 +71,5 @@ DashHub picks up the permission within five seconds, and a keyboard or mouse plu
 
 - Settings, pages and log: `~/.local/share/com.dashhub.desktop/` (`dashhub.log` there)
 - Start at login: `~/.config/autostart/DashHub.desktop`, managed by the **Start DashHub when you sign in** setting
-- If the window stays blank on an NVIDIA card, DashHub already sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`. Try `WEBKIT_DISABLE_COMPOSITING_MODE=1 dashhub` too.
+- If the window stays blank on an NVIDIA card, DashHub already sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` there and in the AppImage. Try `WEBKIT_DISABLE_COMPOSITING_MODE=1 dashhub` too. On any other card, start it once with `WEBKIT_DISABLE_DMABUF_RENDERER=1 dashhub`.
+- If parts of the desktop widgets disappear while you use them, that same setting is the cause. Try `WEBKIT_DISABLE_DMABUF_RENDERER=0 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 dashhub`.
