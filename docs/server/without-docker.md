@@ -6,7 +6,13 @@ order: 150
 
 # Install the server without Docker
 
-From a checkout on a Linux machine with Python 3.11 or newer and Node 22:
+You need a Linux machine with Git, Python 3.11 or newer and Node 22. On Debian, Ubuntu and Raspberry Pi OS, also install what Python needs to make its environment and to build a package that is not ready-made for every machine, such as an ARM one:
+
+```sh
+sudo apt install python3-venv python3-dev gcc
+```
+
+Then:
 
 ```sh
 sudo useradd --system --home /var/lib/dashhub dashhub

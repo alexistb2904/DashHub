@@ -52,7 +52,7 @@ The tests run on Node without a build step, so a module they reach needs the `.t
 To build the image by hand, from the repository root:
 
 ```sh
-docker build -f apps/website/Dockerfile -t dashhub-market .
+docker build -f apps/website/Dockerfile --build-arg PUBLIC_URL=https://<your domain> -t dashhub-market .
 docker run -p 3000:3000 --env-file apps/website/.env dashhub-market
 ```
 
@@ -85,9 +85,9 @@ The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET`
 
 - **Member**: likes, comments, submits extensions, edits their own.
 - **Moderator**: reviews submissions (messages to the author, internal notes, publish, ask for changes, refuse), hides listings, edits and locks them, pauses downloads, sets a notice on an extension, deletes comments, sees the statistics.
-- **Admin**: everything a moderator does, plus managing users (roles, verified badge, suspension, renaming, deletion) and deleting extensions.
+- **Admin**: everything a moderator does, plus managing users (roles, verified badge, suspension, renaming, deletion) and deleting extensions, profiles, themes and widgets.
 
-Every moderation and admin action goes to the activity log at `/admin/activity`.
+Every moderation action and every change to an account goes to the activity log at `/admin/activity`. Webhook changes, changelogs and replies to app feedback do not.
 
 Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The **Reviews** webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review, and widgets whose HTML code is new or changed. Use a private Discord channel for review notifications.
 
