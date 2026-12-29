@@ -1,6 +1,6 @@
 import { effect } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { autoAccent, light, photoUrl } from "../core/appearance";
+import { autoAccent, coverUrl, light, photoUrl } from "../core/appearance";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookIndex, lookOf, resolve } from "../core/logic";
@@ -303,7 +303,7 @@ function HtmlTile(props: WidgetProps) {
 // The picture of the current track, for a page that names `media.cover`. A frame without an origin can't load it from DashHub, so it gets a small copy.
 function useCover(wanted: boolean) {
 	const media = (state.value as any).media;
-	const url = wanted && media?.has && media.title ? `/p/media/art?t=${encodeURIComponent(`${media.title}|${media.artist ?? ""}`)}` : "";
+	const url = wanted && media?.has && media.title ? coverUrl(media) : "";
 	const [cover, setCover] = useState<string>();
 	useEffect(() => {
 		if (!url) return setCover(undefined);

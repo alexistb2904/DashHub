@@ -61,6 +61,9 @@ export function photoUrl(name: unknown, width = 0, height = width) {
 	return `/photos/${name}${width && w && h && !matchMedia("(dynamic-range: high)").matches ? `?w=${w}&h=${h}` : ""}`;
 }
 
+/** The cover of a track. One address for all its uses, or the browser would load the same picture again. */
+export const coverUrl = (media: { title: string; artist?: string | null }) => `/p/media/art?t=${encodeURIComponent(`${media.title}|${media.artist ?? ""}`)}`;
+
 // The veil is exactly the dim the owner picked, so 0% shows the photo as is. The text shadow keeps light text readable.
 export function onPhoto(name: unknown, dim: number) {
 	const url = photoUrl(name, SCREEN);
@@ -212,7 +215,7 @@ const autoSource = computed(() => {
 	const th = deck.value?.theme;
 	if (editing.value || !th?.auto) return "";
 	const media = (state.value as any).media;
-	if (th.auto === "music" && media?.has && media.title) return `/p/media/art?t=${encodeURIComponent(`${media.title}|${media.artist ?? ""}`)}`;
+	if (th.auto === "music" && media?.has && media.title) return coverUrl(media);
 	return photoUrl(th.image) ?? "";
 });
 effect(() => {

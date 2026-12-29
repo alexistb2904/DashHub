@@ -1,5 +1,5 @@
 import { useMemo } from "preact/hooks";
-import { ink, onPhoto, paint, photoUrl } from "../core/appearance";
+import { coverUrl, ink, onPhoto, paint, photoUrl } from "../core/appearance";
 import { hourMinute } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, live as state, type Idle, type Saver } from "../core/store";
@@ -8,8 +8,6 @@ import { shuffled, Slideshow } from "../widgets/Gallery";
 import { PHOTO_DIM } from "../widgets/definitions";
 import { PageGrid } from "./PageGrid";
 import { SleepFace, sleepShows } from "./SleepFace";
-
-const art = (m: { title: string; artist: string }) => `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}`;
 
 export function background(idle: Idle) {
 	if (photoUrl(idle.image)) return onPhoto(idle.image, idle.dim ?? PHOTO_DIM);
@@ -33,7 +31,7 @@ function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
 			<div class="saver-cards">
 				{playing && (
 					<div class="saver-card">
-						<img src={art(playing)} alt="" width={44} height={44} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+						<img src={coverUrl(playing)} alt="" width={44} height={44} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
 						<span>
 							<b>{playing.title}</b>
 							<small>{playing.artist}</small>
