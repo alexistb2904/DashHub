@@ -52,7 +52,7 @@ Helpers in `widgets/definitions.ts`: `text(key, label, extra)`, `bool(key, label
 - Kinds (`apps/ui/src/editor/fields/Fields.tsx`): `text textarea code number datetime secret select variant modes bool range multi remote path condition icon image images videos folder folders sound app process keys list paths entries page api actions rules labels control bgcolor inkcolor`.
 - MUST: a value from a known set (zones, devices, speakers, apps) is `select` with `custom: true`, or `remote` with `url` returning `[{value, label, icon?, group?}]` (e.g. `/api/admin/speakers`). NEVER a bare `text`.
 - A state path is kind `path` (has the variable picker). Text keys named `text title body value` get the `{var}` button automatically.
-- Do NOT redeclare shared fields: the editor appends `TEXT_SIZE`, `TEXT_FIT`, `BACKGROUND`, `TILE_STYLE`, `INK`, `BACKGROUND_PHOTO`, `SHOW_WHEN` (`Editor.tsx` ~l.612).
+- Do NOT redeclare shared fields: the editor appends `TEXT_SIZE`, `TEXT_FIT`, `BACKGROUND`, `TILE_STYLE`, `INK`, `BACKGROUND_PHOTO`, `SHOW_WHEN` (`apps/ui/src/editor/Inspector.tsx`).
 
 ## Sizing
 
