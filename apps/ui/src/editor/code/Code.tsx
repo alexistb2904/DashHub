@@ -10,7 +10,7 @@ import { copyWidgetCode } from "./WidgetCode";
 import { customSheet } from "../../core/theme";
 import { Modal, Select } from "../ui";
 import { PageGrid, tileStyle } from "../../hub/PageGrid";
-import { variableOptions } from "../fields/variables";
+import { useVariables } from "../fields/variables";
 import { useSettled } from "../useSettled";
 
 const INDENT = "  ";
@@ -339,6 +339,7 @@ function CodeModal({
 	onClose: () => void;
 	css?: boolean;
 }) {
+	const variables = useVariables();
 	const area = useRef<HTMLTextAreaElement>(null);
 	const gutter = useRef<HTMLDivElement>(null);
 	const canPreview = css || Boolean(values.type);
@@ -411,7 +412,8 @@ function CodeModal({
 								label={t("editor.code_insert_variable")}
 								placeholder={t("editor.code_insert_variable")}
 								search
-								options={variableOptions}
+								fold
+								options={variables}
 								onChange={insert}
 							/>
 							<button type="button" class="btn" onClick={format}>

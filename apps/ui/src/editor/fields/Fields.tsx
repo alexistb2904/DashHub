@@ -32,7 +32,7 @@ import { RemoteField, RemoteList } from "./RemoteField";
 import { VideosField, VideoStatus } from "./VideoFields";
 import { SpotField } from "../logic/Recorder";
 import { ScreensField } from "./ScreensField";
-import { formatValue, TemplateInput, VarButton, variableOptions, VariableSelect } from "./variables";
+import { formatValue, TemplateInput, VarButton, useVariables, VariableSelect } from "./variables";
 import { ColorPop, Select, Switch, Track, type Option } from "../ui";
 
 export type Values = Record<string, any>;
@@ -202,6 +202,7 @@ export function rangeText(x: Range, v: number) {
 }
 
 function FieldRow({ field: f, values, onChange }: { field: Field; values: Values; onChange: Change }) {
+	const variables = useVariables();
 	const value = values[f.key] ?? f.default;
 	const set = (v: unknown) => onChange({ [f.key]: v });
 	const id = `f-${useId().replace(/[^a-z0-9]/gi, "")}`;
@@ -433,7 +434,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 			control = <ListField value={value ?? []} set={set} options={(f.source ? (resolve(state.value, f.source) ?? []) : []).map((s: string) => ({ value: s, label: s }))} />;
 			break;
 		case "paths":
-			control = <ListField value={value ?? []} options={variableOptions} set={set} />;
+			control = <ListField value={value ?? []} options={variables} set={set} />;
 			break;
 		case "entries":
 			control = (
@@ -785,6 +786,7 @@ export function ListField({ value, options, set }: { value: string[]; options: O
 				placeholder={t("editor.add")}
 				onChange={(v) => v && !value.includes(v) && set([...value, v])}
 				search
+				fold={typeof options === "function"}
 				options={() => (typeof options === "function" ? options() : options).filter((o) => !value.includes(o.value))}
 			/>
 		</>

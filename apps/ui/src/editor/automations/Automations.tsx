@@ -6,7 +6,7 @@ import { Icon } from "../../core/icons";
 import { actionMeta, api, deck, say, type Action } from "../../core/store";
 import { RemoteList } from "../fields/RemoteField";
 import { ago, Duration } from "../fields/time";
-import { InMacro, TemplateInput } from "../fields/variables";
+import { InMacro, Near, nearOf, TemplateInput } from "../fields/variables";
 import { CondList, UntilFields, untilConds, untilKind, type UntilKind } from "../logic/Conditions";
 import { ActionList, root } from "../logic/Logic";
 import { machineLabel, machineOf, myPc, onServer, pcName, pcOf } from "../machines";
@@ -674,34 +674,36 @@ export function AutomationsTab({
 				</button>
 			</div>
 			<InMacro.Provider value={true}>
-				{!selected ? (
-					start
-				) : guided ? (
-					<Guide
-						key={selected.id}
-						a={selected}
-						run={activity.running.includes(selected.id)}
-						step={guided.step}
-						onStep={(step) => (guide.value = { id: selected.id, step })}
-						onChange={replace}
-						onRan={reload}
-						onClose={() => open(selected.id)}
-					/>
-				) : (
-					<Flow
-						key={selected.id}
-						a={selected}
-						run={activity.running.includes(selected.id)}
-						last={lastOf(selected.id)}
-						onChange={replace}
-						onRan={reload}
-						onDuplicate={() => copy(selected)}
-						onRemove={() => {
-							save(items.filter((x) => x.id !== selected.id));
-							setPick(undefined);
-						}}
-					/>
-				)}
+				<Near.Provider value={nearOf(selected)}>
+					{!selected ? (
+						start
+					) : guided ? (
+						<Guide
+							key={selected.id}
+							a={selected}
+							run={activity.running.includes(selected.id)}
+							step={guided.step}
+							onStep={(step) => (guide.value = { id: selected.id, step })}
+							onChange={replace}
+							onRan={reload}
+							onClose={() => open(selected.id)}
+						/>
+					) : (
+						<Flow
+							key={selected.id}
+							a={selected}
+							run={activity.running.includes(selected.id)}
+							last={lastOf(selected.id)}
+							onChange={replace}
+							onRan={reload}
+							onDuplicate={() => copy(selected)}
+							onRemove={() => {
+								save(items.filter((x) => x.id !== selected.id));
+								setPick(undefined);
+							}}
+						/>
+					)}
+				</Near.Provider>
 			</InMacro.Provider>
 			{selected && !guided && (
 				<aside class="studio-palette" aria-label={t("editor.add_an_action")}>

@@ -167,6 +167,35 @@
 	background: var(--hover);
 }
 
+.select-fold {
+	min-height: 40px;
+	font-weight: 600;
+}
+
+.select-fold > .icon:last-child {
+	color: var(--text-2);
+	transition: transform 140ms var(--ease);
+}
+
+.select-fold[aria-expanded="false"] > .icon:last-child {
+	transform: rotate(-90deg);
+}
+
+.select-fold[aria-expanded="true"] {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--raise);
+}
+
+.select-fold[aria-expanded="true"].active {
+	background: linear-gradient(var(--hover), var(--hover)), var(--raise);
+}
+
+.select-opt.folded {
+	padding-left: 34px;
+}
+
 .select-opt.on {
 	color: var(--accent-hi);
 }

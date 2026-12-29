@@ -39,6 +39,7 @@ type SelectProps = {
 	label?: string;
 	id?: string;
 	search?: boolean;
+	fold?: boolean;
 	custom?: boolean;
 	adder?: boolean;
 	loading?: boolean;
@@ -167,6 +168,7 @@ export function Select(props: SelectProps) {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const [active, setActive] = useState(0);
+	const [unfolded, setUnfolded] = useState<string[]>([]);
 	const options = typeof props.options !== "function" ? props.options : open ? props.options() : NONE;
 	const searchable = props.search ?? (props.custom || options.length > 8);
 	const current = options.find((o) => o.value === value) ?? (value ? props.selected : undefined);
@@ -177,6 +179,19 @@ export function Select(props: SelectProps) {
 		const starts = (o: Option) => Number(o.label.toLowerCase().startsWith(q));
 		return found.some((o) => o.group) ? found : found.sort((a, b) => starts(b) - starts(a));
 	}, [options, query]);
+	const folds = !!props.fold && !query.trim() && new Set(shown.map((o) => o.group)).size > 1;
+	const rows = useMemo<(Option & { count?: number })[]>(() => {
+		if (!folds) return shown;
+		const groups = new Map<string, Option[]>();
+		for (const o of shown) {
+			const name = o.group ?? "";
+			if (!groups.has(name)) groups.set(name, []);
+			groups.get(name)!.push(o);
+		}
+		return [...groups].flatMap(([name, all]) =>
+			name ? [{ value: "", label: name, icon: all[0].icon ?? "variable", count: all.length }, ...(unfolded.includes(name) ? all : [])] : all
+		);
+	}, [shown, folds, unfolded]);
 	const extra = props.custom && query.trim() && !options.some((o) => o.value === query.trim()) ? query.trim() : null;
 
 	const ask = (q: string) => {
@@ -187,11 +202,12 @@ export function Select(props: SelectProps) {
 		onChange(v);
 		pop.current?.hidePopover();
 	};
+	const fold = (group: string) => setUnfolded(unfolded.includes(group) ? unfolded.filter((g) => g !== group) : [...unfolded, group]);
 	useEffect(() => {
 		setActive(
 			Math.max(
 				0,
-				shown.findIndex((o) => o.value === value)
+				rows.findIndex((o) => o.value === value && !o.count)
 			)
 		);
 		if (open) search.current?.focus();
@@ -201,7 +217,7 @@ export function Select(props: SelectProps) {
 		if (!open || !pop.current) return;
 		if (ANCHORS) keepOnScreen(pop.current);
 		else place(pop.current);
-	}, [open, shown]);
+	}, [open, rows]);
 	useEffect(() => {
 		list.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
 	}, [active, open]);
@@ -214,14 +230,18 @@ export function Select(props: SelectProps) {
 				if (!open) return;
 				if (e.key === "ArrowDown") {
 					e.preventDefault();
-					setActive(Math.min(active + 1, shown.length - 1));
+					setActive(Math.min(active + 1, rows.length - 1));
 				} else if (e.key === "ArrowUp") {
 					e.preventDefault();
 					setActive(Math.max(active - 1, 0));
 				} else if (e.key === "Enter") {
 					e.preventDefault();
-					if (shown[active]) pick(shown[active].value);
+					if (rows[active]?.count) fold(rows[active].label);
+					else if (rows[active]) pick(rows[active].value);
 					else if (extra) pick(extra);
+				} else if (rows[active]?.count && e.key === (unfolded.includes(rows[active].label) ? "ArrowLeft" : "ArrowRight")) {
+					e.preventDefault();
+					fold(rows[active].label);
 				}
 			}}>
 			<button
@@ -249,7 +269,8 @@ export function Select(props: SelectProps) {
 				onToggle={(e) => {
 					const on = e.newState === "open";
 					setOpen(on);
-					if (!on) ask("");
+					if (on) setUnfolded(props.selected?.group ? [props.selected.group] : []);
+					else ask("");
 				}}>
 				{open && searchable && (
 					<input
@@ -264,8 +285,27 @@ export function Select(props: SelectProps) {
 				{open && (
 					<div class="select-list" role="listbox" ref={list}>
 						{props.loading && <p class="select-empty">{t("editor.loading")}</p>}
-						{shown.map((o, i) => {
-							const head = o.group !== lastGroup ? o.group : undefined;
+						{rows.map((o, i) => {
+							if (o.count)
+								return (
+									<button
+										type="button"
+										key={`g-${o.label}`}
+										tabIndex={-1}
+										aria-expanded={unfolded.includes(o.label)}
+										class={`select-opt select-fold${i === active ? " active" : ""}`}
+										onPointerMove={() => i !== active && setActive(i)}
+										onClick={() => {
+											setActive(i);
+											fold(o.label);
+										}}>
+										<Icon name={o.icon} size={16} />
+										<span class="select-text">{o.label}</span>
+										<span class="select-hint">{o.count}</span>
+										<Icon name="chevron-down" size={14} />
+									</button>
+								);
+							const head = !folds && o.group !== lastGroup ? o.group : undefined;
 							lastGroup = o.group;
 							return (
 								<>
@@ -280,10 +320,10 @@ export function Select(props: SelectProps) {
 										role="option"
 										aria-selected={o.value === value}
 										tabIndex={-1}
-										class={`select-opt${i === active ? " active" : ""}${o.value === value ? " on" : ""}`}
+										class={`select-opt${i === active ? " active" : ""}${o.value === value ? " on" : ""}${folds && o.group ? " folded" : ""}`}
 										onPointerMove={() => i !== active && setActive(i)}
 										onClick={() => pick(o.value)}>
-										{o.icon && <Icon name={o.icon} size={16} />}
+										{o.icon && !folds && <Icon name={o.icon} size={16} />}
 										{o.sub ? (
 											<span class="select-text select-two">
 												{o.label}

@@ -131,7 +131,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 	const [query, setQuery] = useState("");
 	const [active, setActive] = useState(0);
 	const categories = useCategories();
-	const vars = useMemo(variableOptions, []);
+	const vars = useMemo(() => variableOptions(), []);
 	useLayoutEffect(() => {
 		try {
 			if (practicing) ref.current?.show();

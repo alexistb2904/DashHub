@@ -7,7 +7,7 @@ import { ActionList, root } from "../logic/Logic";
 import { Palette } from "../logic/ActionPalette";
 import { canRecord } from "../logic/Recorder";
 import { addToPage, mutate, tilesOf, uid } from "../model";
-import { InMacro } from "../fields/variables";
+import { InMacro, Near, nearOf } from "../fields/variables";
 
 const list = (): Sequence[] => deck.value?.sequences ?? [];
 const save = (next: Sequence[]) => mutate((d) => (d.sequences = next));
@@ -132,57 +132,59 @@ export function Sequences({
 				start
 			) : (
 				<InMacro.Provider value={true}>
-					<div class="flow" key={selected.id}>
-						<header class="flow-head">
-							<input
-								class="auto-name"
-								value={selected.name}
-								aria-label={t("sequences.sequence_name")}
-								onInput={(e) => replace({ ...selected, name: e.currentTarget.value })}
-							/>
-							<DeleteButton
-								sure={confirm}
-								onClick={() => {
-									if (!confirm) return setConfirm(true);
-									save(items.filter((x) => x.id !== selected.id));
-									setPick(undefined);
-									setConfirm(false);
-								}}
-							/>
-						</header>
-						{confirm && used > 0 && <span class="hint warn">{t("sequences.keys_that_call_it_will_show")}</span>}
-						<div class="flow-steps">
-							<Step icon="bolt" title={t("sequences.step_do")} hint={t("automate.sequence_hint")}>
-								<ActionList
-									actions={selected.actions}
-									onChange={(actions) => replace({ ...selected, actions })}
-									inSequence={selected.id}
-									record={recorded === selected.id}
+					<Near.Provider value={nearOf(selected)}>
+						<div class="flow" key={selected.id}>
+							<header class="flow-head">
+								<input
+									class="auto-name"
+									value={selected.name}
+									aria-label={t("sequences.sequence_name")}
+									onInput={(e) => replace({ ...selected, name: e.currentTarget.value })}
 								/>
-							</Step>
-							<Step
-								icon="play"
-								title={t("sequences.step_start")}
-								hint={used ? t(used === 1 ? "sequences.used_once" : "sequences.used_n_times", { n: used }) : t("sequences.not_used_yet")}>
-								{by.length > 0 && (
-									<div class="chips">
-										{by.map((a) => (
-											<button type="button" key={a.id} class="chip" onClick={() => onOpen(a.id)}>
-												<Icon name="bolt" size={14} />
-												{a.name || t("logic.untitled")}
-											</button>
-										))}
-									</div>
-								)}
-								<div class="kinds">
-									{card("button", "grid", () =>
-										addToPage({ type: "button", w: 2, h: 2, label: selected.name, icon: "play", actions: [{ do: "flow.call", sequence: selected.id }] })
+								<DeleteButton
+									sure={confirm}
+									onClick={() => {
+										if (!confirm) return setConfirm(true);
+										save(items.filter((x) => x.id !== selected.id));
+										setPick(undefined);
+										setConfirm(false);
+									}}
+								/>
+							</header>
+							{confirm && used > 0 && <span class="hint warn">{t("sequences.keys_that_call_it_will_show")}</span>}
+							<div class="flow-steps">
+								<Step icon="bolt" title={t("sequences.step_do")} hint={t("automate.sequence_hint")}>
+									<ActionList
+										actions={selected.actions}
+										onChange={(actions) => replace({ ...selected, actions })}
+										inSequence={selected.id}
+										record={recorded === selected.id}
+									/>
+								</Step>
+								<Step
+									icon="play"
+									title={t("sequences.step_start")}
+									hint={used ? t(used === 1 ? "sequences.used_once" : "sequences.used_n_times", { n: used }) : t("sequences.not_used_yet")}>
+									{by.length > 0 && (
+										<div class="chips">
+											{by.map((a) => (
+												<button type="button" key={a.id} class="chip" onClick={() => onOpen(a.id)}>
+													<Icon name="bolt" size={14} />
+													{a.name || t("logic.untitled")}
+												</button>
+											))}
+										</div>
 									)}
-									{card("auto", "bolt", () => onAutomate([{ do: "flow.call", sequence: selected.id }]))}
-								</div>
-							</Step>
+									<div class="kinds">
+										{card("button", "grid", () =>
+											addToPage({ type: "button", w: 2, h: 2, label: selected.name, icon: "play", actions: [{ do: "flow.call", sequence: selected.id }] })
+										)}
+										{card("auto", "bolt", () => onAutomate([{ do: "flow.call", sequence: selected.id }]))}
+									</div>
+								</Step>
+							</div>
 						</div>
-					</div>
+					</Near.Provider>
 				</InMacro.Provider>
 			)}
 			{selected && (

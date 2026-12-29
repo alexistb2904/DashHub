@@ -5,7 +5,7 @@ import { actionMeta, api, say, type Action, type Field } from "../../core/store"
 import { readManifest, settingValues, sharedPaths, type HtmlSetting } from "../../widgets/htmlManifest";
 import { editorPlugins } from "../catalog";
 import { Fields } from "../fields/Fields";
-import { variableOptions } from "../fields/variables";
+import { useVariables } from "../fields/variables";
 import { ActionList, summarize } from "../logic/Logic";
 import { readable } from "./WidgetCode";
 import { Select } from "../ui";
@@ -45,6 +45,7 @@ export function HtmlSettings({ field, values, onChange }: Props) {
 }
 
 export function HtmlPaths({ field, values, onChange }: Props) {
+	const variables = useVariables();
 	const { listed, found, denied } = sharedPaths(values);
 	const held: string[] = Array.isArray(values.denied) ? values.denied.filter((p: unknown) => typeof p === "string") : [];
 	const save = (paths: string[], deny: string[]) => onChange({ paths, denied: deny.length ? [...new Set(deny)] : undefined });
@@ -98,7 +99,8 @@ export function HtmlPaths({ field, values, onChange }: Props) {
 				search
 				placeholder={t("editor.add")}
 				onChange={(v) => v && share(v)}
-				options={() => variableOptions().filter((o) => !shown.includes(o.value))}
+				fold
+				options={() => variables().filter((o) => !shown.includes(o.value))}
 			/>
 			{field.help && <span class="hint">{field.help}</span>}
 		</div>

@@ -10,6 +10,10 @@ import { ago, DURATION, duration, isMoment } from "./time";
 
 /** Inside an automation or a sequence, where a value of the run can be used. */
 export const InMacro = createContext(false);
+export const Near = createContext<string[]>([]);
+export const nearOf = (node: unknown) => [
+	...new Set(Array.from((JSON.stringify(node) ?? "").matchAll(/"(?:type|do|control|path)":"([a-z]\w*)|\{([a-z]\w*)\./g), (m) => m[1] ?? m[2])),
+];
 const RUN = ["run.time", "run.minute", "run.seconds", "run.count", "run.last_time", "run.last_seconds", "run.name", "loop.times", "loop.seconds"];
 const runOptions = (): Option[] =>
 	RUN.map((path) => {
@@ -41,6 +45,8 @@ const word = (key: string, owner = "") => {
 	return known === name ? humanize(key) : known;
 };
 
+const MONITORS = "windows_desktops";
+
 const machineOf = (top: string): string | undefined => {
 	const node = state.value[top];
 	return (top === "server" || /^pc-[0-9a-f]{8}$/.test(top)) && node && typeof node === "object" && typeof node.name === "string" ? node.name : undefined;
@@ -50,6 +56,7 @@ export function varLabel(path: string): string {
 	const named = varNames.value.get(path);
 	if (named) return named;
 	const parts = path.split(".");
+	if (parts[0] === MONITORS && parts.length === 3) return `${state.value[MONITORS]?.[parts[1]]?.name ?? humanize(parts[1])} · ${word(parts[2], MONITORS)}`;
 	if (parts[0] === "vars" && parts.length > 1) return parts.slice(1).join(".");
 	if (parts[1] === "state" && parts.length > 2 && machineOf(parts[0])) return varLabel(parts.slice(2).join("."));
 	return parts.length > 1
@@ -61,6 +68,7 @@ export function varLabel(path: string): string {
 }
 
 function groupOf(top: string) {
+	if (top === MONITORS) return { name: t("logic.var_group_windows_desktops"), icon: "monitor" };
 	const ext = plugins.value.find((p) => p.id === top) ?? plugins.value.find((p) => top.startsWith(`${p.id}_`));
 	if (ext) return { name: ext.name, icon: ext.icon };
 	if (top === "vars") return { name: t("logic.your_variables") };
@@ -83,7 +91,8 @@ export function formatValue(v: unknown, path?: string): string {
 }
 
 function variablePaths() {
-	const keys = paths(state.value);
+	// The monitors have variables of their own, under windows_desktops.
+	const keys = paths(state.value).filter((path) => !(path.startsWith("screens.") && state.value.screens[path.split(".")[1]]?.desktop));
 	const current = state.value.activity?.app;
 	if (typeof current === "string" && current) {
 		const key = `activity.app_seconds.${encodeURIComponent(current).replaceAll(".", "%2E")}`;
@@ -99,7 +108,19 @@ function variableOption(path: string): Option {
 }
 
 /** Every reading, named and formatted: a long list, so ask for it only while it shows. */
-export const variableOptions = (): Option[] => variablePaths().map(variableOption);
+export const variableOptions = (near: string[] = []): Option[] => {
+	const first = [...near, "vars"].map((top) => groupOf(top).name);
+	const rank = (o: Option) => (first.includes(o.group!) ? first.indexOf(o.group!) : first.length);
+	const { compare } = new Intl.Collator(locale());
+	return variablePaths()
+		.map(variableOption)
+		.sort((a, b) => rank(a) - rank(b) || compare(a.group!, b.group!));
+};
+
+export function useVariables() {
+	const near = useContext(Near);
+	return () => variableOptions(near);
+}
 
 function useVarSearch(options: () => Option[]) {
 	const [query, setQuery] = useState("");
@@ -122,16 +143,18 @@ export function VariableSelect({
 	extra?: Option[];
 }) {
 	const macro = useContext(InMacro);
+	const variables = useVariables();
 	const own = macro ? runOptions() : [];
 	const given = [...extra, ...own].find((o) => o.value === value);
 	const typed = value && !given && !variablePaths().includes(value) ? [{ value, label: varLabel(value), sub: value, group: t("logic.typed_variable") }] : [];
-	const options = () => [...extra, ...typed, ...own, ...variableOptions()];
+	const options = () => [...extra, ...typed, ...own, ...variables()];
 	return (
 		<Select
 			id={id}
 			value={value}
 			custom
 			search
+			fold
 			{...useVarSearch(options)}
 			selected={given ?? typed[0] ?? (value ? variableOption(value) : undefined)}
 			placeholder={placeholder ?? t("editor.choose_a_variable")}
@@ -142,6 +165,7 @@ export function VariableSelect({
 
 export function VarButton({ target, value, set }: { target: { current: HTMLInputElement | HTMLTextAreaElement | null }; value: string; set: (v: string) => void }) {
 	const macro = useContext(InMacro);
+	const variables = useVariables();
 	return (
 		<span class="var-insert">
 			<Select
@@ -149,7 +173,8 @@ export function VarButton({ target, value, set }: { target: { current: HTMLInput
 				adder
 				search
 				custom
-				{...useVarSearch(() => [...(macro ? runOptions() : []), ...variableOptions()])}
+				fold
+				{...useVarSearch(() => [...(macro ? runOptions() : []), ...variables()])}
 				placeholder="{ }"
 				label={t("logic.insert_a_variable")}
 				onChange={(path) => {

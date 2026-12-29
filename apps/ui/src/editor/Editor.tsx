@@ -55,6 +55,7 @@ import {
 	placeWidgets,
 	undo,
 } from "./model";
+import { Near, nearOf } from "./fields/variables";
 import { Profiles } from "./profiles/Profiles";
 import { reopen as openDialog, Settings, settingsJump } from "./settings/Settings";
 import { DeckSetup, firstPage, openScreens, openStreamDeck, presets } from "./StreamDeck";
@@ -713,7 +714,9 @@ export function Editor() {
 						<SharedLook page={page} last={widget} />
 					</SeveralPanel>
 				) : widget ? (
-					<WidgetPanel key={widget.id} page={page} w={widget} />
+					<Near.Provider value={[...nearOf(widget), ...(isDesktop(page) ? ["windows_desktops", "screens", "screen"] : [])]}>
+						<WidgetPanel key={widget.id} page={page} w={widget} />
+					</Near.Provider>
 				) : isDesktop(page) ? (
 					<DesktopPanel page={page} />
 				) : (
