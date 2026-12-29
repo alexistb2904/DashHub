@@ -1,0 +1,754 @@
+.pt {
+  --pt-bg: var(--ground);
+  --pt-card: var(--tile);
+  --pt-ink: var(--text);
+  --pt-soft: var(--text-2);
+  --pt-food: #f2a65a;
+  --pt-joy: #ff7a83;
+  --pt-rest: #e9c04f;
+  --pt-water: #62b0f2;
+  --pt-tree: #6cc27a;
+  --pt-shop: #b394f0;
+  --pt-gift: #f08fb8;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: calc(var(--pt-top) + 10px) 12px 12px;
+  overflow: hidden;
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  font: 500 15px/1.35 var(--font);
+  text-align: start;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pt-lost {
+  --pt-bg: #000;
+  --pt-card: #1b1819;
+  --pt-ink: #f5eeea;
+  --pt-soft: #b5aaa5;
+  padding-right: calc(12px + var(--safe-r, 0px));
+  padding-bottom: calc(12px + var(--safe-b, 0px));
+  padding-left: calc(12px + var(--safe-l, 0px));
+}
+
+.pt-idle {
+  --pt-bg: #000;
+  gap: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.pt-tile {
+  --pt-bg: transparent;
+  --pt-card: var(--raise);
+  gap: 0;
+  padding: 0;
+}
+
+.pt-full .pt-panel {
+  /* The sheet has its own close button in that corner. */
+  padding-right: 60px;
+}
+
+.pt[data-layout="side"] {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(272px, 34%, 400px);
+}
+
+.pt-full[data-layout="side"] .pt-panel {
+  padding-top: 64px;
+  padding-right: 0;
+}
+
+.pt-full[data-layout="stack"] {
+  padding-top: 72px;
+}
+
+.pt-full[data-layout="stack"] .pt-panel {
+  padding-right: 0;
+}
+
+.pt[data-layout="stack"]:is([data-view="shop"], [data-view="help"], [data-view="weather"]) {
+  grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.pt :is(h2, h3, p, ol) {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.pt button {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.pt :focus-visible {
+  outline: 2px solid var(--pt-ink);
+  outline-offset: 2px;
+}
+
+.pt-px {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.pt-scene {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(18px * var(--round, 1));
+  background: #0c0f1c;
+  touch-action: manipulation;
+}
+
+.pt-scene:focus {
+  outline: none;
+}
+
+.pt:is(.pt-idle, .pt-tile) .pt-scene {
+  border-radius: 0;
+}
+
+.pt-scene > canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.pt[data-view="play"] .pt-scene {
+  touch-action: none;
+}
+
+.pt-open {
+  position: absolute;
+  inset: 0;
+}
+
+.pt-say {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 16px !important;
+  border-radius: 999px;
+  background: rgb(18 14 16 / 0.9);
+  color: #fff6ee;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 180ms,
+    transform 180ms;
+}
+
+.pt-say.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.pt-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  transition: opacity 600ms ease;
+}
+
+.still > .pt-panel {
+  opacity: 0;
+}
+
+.pt-id,
+.pt-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.pt-id > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 5px 10px;
+  min-width: 0;
+}
+
+.pt-id h2 {
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-id span {
+  color: var(--pt-soft);
+  white-space: nowrap;
+}
+
+.pt-id .pt-xp {
+  grid-column: 1 / -1;
+}
+
+.pt-xp,
+.pt-need > i {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(128 118 114 / 0.28);
+}
+
+.pt-xp b,
+.pt-need b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone, var(--pt-shop));
+  transform-origin: left;
+  transition: transform 500ms ease-out;
+}
+
+.pt-head h2 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pt-card);
+}
+
+.pt-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pt-coins i {
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid #c98a1e;
+  border-radius: 50%;
+  background: #ffd257;
+}
+
+.pt :is(.pt-id, .pt-head) > .pt-coins {
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: var(--pt-card);
+  font-size: 16px;
+}
+
+.pt-needs {
+  display: grid;
+  flex: none;
+  gap: 10px;
+}
+
+.pt-need {
+  display: grid;
+  grid-template-columns: 20px minmax(56px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+
+.pt-need.food {
+  --tone: var(--pt-food);
+}
+
+.pt-need.joy {
+  --tone: var(--pt-joy);
+}
+
+.pt-need.rest {
+  --tone: var(--pt-rest);
+}
+
+.pt-need .icon {
+  color: var(--tone);
+}
+
+.pt-need > i {
+  height: 9px;
+  border-radius: 5px;
+}
+
+.pt-need.low span {
+  font-weight: 700;
+}
+
+.pt-need.low > i {
+  box-shadow: 0 0 0 2px var(--pt-bg), 0 0 0 3.5px var(--tone);
+}
+
+.pt[data-layout="stack"] .pt-needs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pt[data-layout="stack"] .pt-need {
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 6px 7px;
+}
+
+.pt[data-layout="stack"] .pt-need > i {
+  grid-column: 1 / -1;
+}
+
+.pt-acts {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pt[data-layout="side"] .pt-acts {
+  flex: 0 1 300px;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.pt-act {
+  --tone: var(--pt-soft);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  min-height: 72px;
+  padding: 8px 4px;
+  border-radius: calc(14px * var(--round, 1));
+  background: var(--pt-card);
+  text-align: center;
+  transition: transform 120ms;
+}
+
+.pt-act:active,
+.pt-item:active {
+  transform: scale(0.96);
+}
+
+.pt-act.food {
+  --tone: var(--pt-food);
+}
+
+.pt-act.joy {
+  --tone: var(--pt-joy);
+}
+
+.pt-act.rest {
+  --tone: var(--pt-rest);
+}
+
+.pt-act.water {
+  --tone: var(--pt-water);
+}
+
+.pt-act.tree {
+  --tone: var(--pt-tree);
+}
+
+.pt-act.shop {
+  --tone: var(--pt-shop);
+}
+
+.pt-act.gift {
+  --tone: var(--pt-gift);
+}
+
+.pt-act .icon {
+  color: var(--tone);
+}
+
+.pt-act > span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-act.wanted {
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
+
+.pt-act[aria-disabled] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(128 118 114 / 0.3);
+  color: var(--pt-soft);
+}
+
+.pt-act[aria-disabled] .icon {
+  color: inherit;
+}
+
+.pt-act small {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: var(--tone);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pt-tabs {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: calc(13px * var(--round, 1));
+  background: var(--pt-card);
+}
+
+.pt-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 6px;
+  border-radius: calc(10px * var(--round, 1));
+  color: var(--pt-soft);
+}
+
+.pt-tabs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pt-tabs [aria-pressed="true"] {
+  background: var(--pt-ink);
+  color: var(--pt-bg);
+  font-weight: 650;
+}
+
+.pt-scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.pt-scroll h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.pt-scroll section + section {
+  margin-top: 18px;
+}
+
+.pt-scroll h3 small {
+  color: var(--pt-food);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pt-items,
+.pt-foods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.pt-foods {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.pt-item {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 4px;
+  border-radius: calc(14px * var(--round, 1));
+  background: var(--pt-card);
+  font-size: 14px !important;
+  transition: transform 120ms;
+}
+
+.pt-item > .pt-px {
+  width: 60px;
+  height: 60px;
+}
+
+.pt-foods .pt-item > .pt-px {
+  width: 50px;
+  height: 50px;
+}
+
+.pt-item > span:not(.pt-coins) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--pt-soft);
+  white-space: nowrap;
+}
+
+.pt-item.on {
+  box-shadow: inset 0 0 0 2px var(--pt-tree);
+}
+
+.pt-item .pt-worn {
+  color: var(--pt-tree) !important;
+  font-weight: 650;
+}
+
+.pt-item.locked > .pt-px {
+  opacity: 0.32;
+}
+
+.pt-item.dear > :is(.pt-px, .pt-coins) {
+  opacity: 0.55;
+}
+
+.pt-help section {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pt-help .icon {
+  margin-top: 1px;
+  color: var(--pt-shop);
+}
+
+.pt-help p {
+  margin-top: 5px;
+  color: var(--pt-soft);
+}
+
+.pt-now {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.pt-now b {
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.pt-weather ol {
+  margin-top: 14px;
+  list-style: none;
+}
+
+.pt-weather li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px 44px 40px;
+  align-items: center;
+  min-height: 46px;
+  border-top: 1px solid rgb(128 118 114 / 0.25);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.pt-weather li span {
+  text-align: start;
+}
+
+.pt-weather li span::first-letter {
+  text-transform: uppercase;
+}
+
+.pt-weather small {
+  color: var(--pt-soft);
+  font-size: inherit;
+}
+
+.pt-end {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 14px 0;
+  text-align: center;
+}
+
+.pt-end > b {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pt-end p {
+  color: var(--pt-soft);
+}
+
+.pt-end div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pt-btn {
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 22px;
+  border-radius: calc(14px * var(--round, 1));
+  background: var(--pt-card);
+  font-weight: 600 !important;
+}
+
+.pt-btn.main {
+  background: #ff7a83;
+  color: #2c070b;
+}
+
+/* A widget keeps its room for the scene: icons alone, and the full panel opens on the whole screen. */
+.pt-tile .pt-panel {
+  gap: 9px;
+  padding: 10px;
+}
+
+.pt-tile .pt-id h2 {
+  font-size: 17px;
+}
+
+.pt-tile .pt-id > div {
+  gap: 3px 8px;
+}
+
+.pt-tile .pt-round {
+  width: 38px;
+  height: 38px;
+}
+
+.pt-tile[data-layout="stack"] .pt-id {
+  display: none;
+}
+
+.pt-tile[data-layout="stack"] .pt-need {
+  grid-template-columns: 18px minmax(0, 1fr);
+}
+
+.pt-tile[data-layout="stack"] .pt-need > span {
+  display: none;
+}
+
+.pt-tile[data-layout="stack"] .pt-need > i {
+  grid-column: auto;
+}
+
+.pt-tile[data-layout="stack"] .pt-acts {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pt-tile[data-layout="stack"] .pt-act {
+  min-height: 44px;
+  padding: 4px 2px;
+}
+
+.pt-tile[data-layout="stack"] .pt-act > span {
+  display: none;
+}
+
+.pt-tile[data-layout="stack"] .pt-act small {
+  top: 1px;
+  right: 3px;
+  font-size: 12px;
+}
+
+.pt-tile .pt-foods .pt-item > .pt-px {
+  width: 30px;
+  height: 30px;
+}
+
+/* A phone lying down or a low tile: everything in the height of two rows of keys. */
+.pt[data-short] .pt-panel {
+  gap: 9px;
+}
+
+.pt[data-short] .pt-needs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pt[data-short] .pt-need {
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+
+.pt[data-short] .pt-need > span {
+  display: none;
+}
+
+.pt[data-short] .pt-act {
+  gap: 3px;
+  min-height: 52px;
+  padding: 5px 4px;
+}
+
+.pt[data-short] .pt-item > .pt-px {
+  width: 40px;
+  height: 40px;
+}
+
+.pt-full[data-short] .pt-panel {
+  padding-top: 0;
+  padding-right: 60px;
+}
+
+@media (min-width: 1000px) and (min-height: 560px) {
+  .pt:not(.pt-tile) {
+    font-size: 17px;
+  }
+
+  .pt:not(.pt-tile) .pt-act {
+    min-height: 88px;
+  }
+
+  .pt:not(.pt-tile) :is(.pt-act > span, .pt-item) {
+    font-size: 16px !important;
+  }
+
+  .pt:not(.pt-tile) .pt-panel {
+    gap: 18px;
+  }
+
+  .pt:not(.pt-tile) .pt-id h2 {
+    font-size: 25px;
+  }
+}

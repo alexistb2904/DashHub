@@ -324,3 +324,63 @@ def check_live_stream(browser, base):
     finally:
         page.close()
     print("live stream: a silent one is opened again, an error page of a proxy is never loaded")
+
+
+def check_lost_screen(browser, base):
+    context = browser.new_context(viewport={"width": 1024, "height": 600}, has_touch=True)
+    page = context.new_page()
+    page.goto(base)
+    page.wait_for_function("window.DashHub?.deck.value && window.DashHub.plugins.value.length > 0")
+    page.wait_for_function("""() => { const { deck } = window.DashHub;
+      if (deck.value.idle.lost !== "pet") deck.value = { ...deck.value, idle: { ...deck.value.idle, lost: "pet" } };
+      return window.dashhubLost(); }""", timeout=15000)
+    page.get_by_role("button", name="Feed", exact=True).click()
+    page.get_by_role("button", name="Apple").click()
+    page.wait_for_function("JSON.parse(localStorage.getItem('dashhub.pet')).mine.food > 85")
+    page.evaluate("window.dashhubBack()")
+    page.get_by_text("The PC is back", exact=True).wait_for(timeout=15000)
+    page.wait_for_timeout(1500)
+    assert page.locator(".pt-lost").is_visible(), "the pet left while someone was playing"
+    page.get_by_role("button", name="Resume", exact=True).click()
+    page.locator(".lost").wait_for(state="detached", timeout=10000)
+    page.wait_for_function("window.dashhubLost()")
+    page.get_by_role("button", name="Quit", exact=True).click()
+    page.locator(".lost .sleep time").wait_for(timeout=5000)
+    quit_app = page.get_by_role("button", name="Quit", exact=True).bounding_box()
+    middle = (quit_app["x"] + quit_app["width"] / 2, quit_app["y"] + quit_app["height"] / 2)
+    page.evaluate("""() => { window.closes = window.clicks = 0; window.close = () => { window.closes++; };
+      document.addEventListener("click", () => window.clicks++, true); }""")
+    page.route("**/api/ping*", lambda route: route.abort())
+    page.touchscreen.tap(*middle)
+    page.locator(".lost-black.rests").wait_for(timeout=5000)
+    page.touchscreen.tap(*middle)
+    page.locator(".lost-black:not(.rests)").wait_for(timeout=5000)
+    page.wait_for_timeout(500)
+    assert page.evaluate("[window.closes, window.clicks]") == [1, 1], "the touch that wakes the screen pressed Quit"
+    page.touchscreen.tap(*middle)
+    page.locator(".lost-black.rests").wait_for(timeout=5000)
+    page.unroute("**/api/ping*")
+    page.evaluate("window.dashhubBack()")
+    page.wait_for_function("window.DashHub.online.value")
+    page.wait_for_timeout(1500)
+    assert page.locator(".lost-black").is_visible(), "the pages came back after Quit"
+    page.touchscreen.tap(*middle)
+    page.locator(".lost").wait_for(state="detached", timeout=10000)
+    page.wait_for_timeout(500)
+    assert page.evaluate("[window.closes, window.clicks]") == [2, 2], "the touch that wakes the screen pressed a widget"
+    context.close()
+    print("lost screen: the pet eats, stays until Resume, Quit goes to the clock, then to black until a touch that presses nothing")
+
+
+def check_pet_saver(browser, base):
+    context = browser.new_context(viewport={"width": 1024, "height": 600}, reduced_motion="reduce")
+    page = context.new_page()
+    page.goto(base)
+    page.wait_for_function("window.DashHub?.deck.value && window.DashHub.plugins.value.length > 0")
+    page.wait_for_function("""() => { const { deck } = window.DashHub;
+      if (deck.value.idle.mode !== "pet") deck.value = { ...deck.value, idle: { ...deck.value.idle, mode: "pet", night: null, seconds: 1 } };
+      return document.querySelector(".saver .pt"); }""", timeout=15000)
+    page.mouse.click(500, 300)
+    page.locator(".saver").wait_for(state="detached", timeout=900)
+    context.close()
+    print("pet screensaver: it leaves at once with reduced motion")

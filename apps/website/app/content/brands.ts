@@ -138,6 +138,7 @@ const GLYPHS: Record<string, string> = {
 	nas: "disk",
 	network: "wifi",
 	notes: "note",
+	pet: "pet",
 	notifications: "bell",
 	osc: "pulse",
 	presentation: "tv",

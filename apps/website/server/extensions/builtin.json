@@ -492,6 +492,24 @@
   "description": "Put a phone next to your keyboard and it follows the match. In Counter-Strike 2 it shows your health, armor, money, round and K/D/A, and **Value** tiles can add the score or your ammo. In Dota 2 and League of Legends it shows your health, mana, gold, level and K/D/A.\n\nThe same values can light up a key or start an automation, for example when your health gets low.\n\n## Set it up\n\n1. In **Editor → Extensions**, open **Game** and turn on **Game state**.\n2. Add the **Game state** widget. For Counter-Strike 2 and Dota 2, tap it on the PC and press **Set up**. DashHub writes one small settings file in the game's folder.\n3. For Dota 2, add `-gamestateintegration` to its launch options in Steam. Restart the game.\n\nLeague of Legends needs no setup. The data comes from the games themselves and stays on your PC.\n\n[All the values you can use](https://github.com/alexistb2904/DashHub/blob/main/docs/integrations/game-state.md)"
  },
  {
+  "slug": "pet",
+  "title": "Pet",
+  "summary": "A small pet that lives on your screens. Feed it, play with it, grow its tree and furnish its house. It also keeps you company while the PC is off.",
+  "category": "games",
+  "tags": [
+   "virtual pet",
+   "tamagotchi",
+   "screensaver",
+   "mini game"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/pet",
+  "since": "0.5.8",
+  "images": [
+   "/shots/pet.jpg"
+  ],
+  "description": "A small red key with a sprout on its head lives in a house with a tree. It is the same pet on all your screens: a phone, a Nest Hub or a widget on your PC.\n\nThe sky follows the time and the weather of your city. The pet takes an umbrella in the rain, hides in its bed during a storm and dances when music plays. The house is decorated for Christmas, Halloween, Easter and its own birthday.\n\nPlay the game, pick the apples and open the gift of the day to earn coins. They buy hats, furniture, a larger house, and objects that show something real, such as a thermometer of your city or the weather of the next days.\n\n## Set it up\n\n1. In **Editor → Extensions**, turn on **Pet** and add its widget to a page.\n2. To see it when nobody touches the screen, or while the PC is off, choose **Pet** in **Settings → Standby**.\n\nThe weather needs the Weather extension. The pet is saved on your PC.\n\n[How to earn coins and gain levels](https://github.com/alexistb2904/DashHub/blob/main/docs/integrations/pet.md)"
+ },
+ {
   "slug": "github",
   "title": "GitHub",
   "summary": "Your pull requests with their reviews and checks, the CI of your repositories, notifications, assigned issues and contributions, with buttons that re-run a failed CI or start a workflow.",

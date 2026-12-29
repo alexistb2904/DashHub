@@ -135,6 +135,7 @@ One page per app, device or family.
 | [Games and Steam](integrations/games.md) | List the games installed on this PC, start them in one tap and see your Steam friends. |
 | [Game servers](integrations/game-servers.md) | Show how many people play on your Minecraft Java and Steam game servers. |
 | [Game state](integrations/game-state.md) | Show your match in Counter-Strike 2, Dota 2 or League of Legends. |
+| [Pet](integrations/pet.md) | Look after a small pet that lives on your screens, and learn how to earn coins, gain levels and furnish its house. |
 | [Sim racing](integrations/sim-racing.md) | Turn a phone or tablet into a racing dash with revs, gaps, tyres, fuel and a track map. |
 | [Sim racing games and their setup](integrations/sim-racing-games.md) | How to set up each racing game, what DashHub changes in it, and what each game shares. |
 | [Sim racing values](integrations/sim-racing-values.md) | Every value a racing game can send to your widgets and automations. |
