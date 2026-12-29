@@ -11,8 +11,8 @@ import threading
 import time
 from pathlib import Path
 
-from ..dashboard import tiles
 from ..core.paths import DATA, read_json, write_json
+from .folders import MAX_FOLDER, FolderFiles  # noqa: F401
 
 FOLDER = DATA / "photos"
 MAX_BYTES = 5_000_000
@@ -132,64 +132,19 @@ def prune(force=False):
                 path.unlink()
 
 
-# A gallery can show a folder of this machine, subfolders included. Its photos get names of 32 hex digits, made from
-# the file's place, size and time, so a changed file gets a new name. A file past MAX_BYTES is sent shrunk.
+# A gallery can show a folder of this machine. A file past MAX_BYTES is sent shrunk.
 FOLDER_NAME = re.compile(r"[0-9a-f]{32}\.(?:webp|jpg|png|gif)")
 EXTS = {".jpg": "jpg", ".jpeg": "jpg", ".png": "png", ".gif": "gif", ".webp": "webp"}
 CACHE = DATA / "photo-cache"
-MAX_FOLDER, MAX_VISITS, MAX_CACHE = 3000, 50_000, 4000
-SCAN_SECONDS, CACHE_SECONDS = 60, 30 * 86400
+MAX_CACHE, CACHE_SECONDS = 4000, 30 * 86400
 EDGES = (3840, 2560, 1920, 1280)
 # Past this a PNG, GIF or WebP takes hundreds of MB to decode. A JPEG is decoded at a fraction of its size.
 MAX_PIXELS = 50_000_000
-_scans, _failed = {}, set()
-_scanning, _shrinking = threading.Lock(), threading.Lock()
+_failed, _shrinking = set(), threading.Lock()
 
 
-def folders(cfg):
-    out = set()
-    for w in tiles.every(cfg):
-        folder = w.get("folder") if w.get("type") == "gallery" and w.get("source") == "folder" else None
-        if isinstance(folder, str) and folder.strip():
-            out.add(folder.strip())
-    return out
-
-
-def scan(folder):
-    """{name: path} of the photos in a folder and its subfolders, in folder order. Blocking: call it in a thread."""
-    root = os.path.realpath(os.path.expanduser(folder))
-    with _scanning:
-        hit = _scans.get(root)
-        if hit and time.monotonic() - hit[0] < SCAN_SECONDS:
-            return hit[1]
-        found = _walk(root)
-        _scans[root] = (time.monotonic(), found)
-        return found
-
-
-def _walk(root):
-    found, visits = {}, 0
-    for top, dirs, files in os.walk(root):
-        dirs[:] = sorted((d for d in dirs if not d.startswith(".")), key=str.lower)
-        visits += len(files) + len(dirs)
-        for file in sorted(files, key=str.lower):
-            ext = EXTS.get(os.path.splitext(file)[1].lower())
-            if not ext or file.startswith("."):
-                continue
-            path = os.path.join(top, file)
-            try:
-                info = os.stat(path)
-            except OSError:
-                continue
-            if not info.st_size or not os.path.isfile(path):
-                continue
-            mark = f"{root}\0{os.path.relpath(path, root)}\0{info.st_size}\0{info.st_mtime_ns}"
-            found[f"{hashlib.sha256(os.fsencode(mark)).hexdigest()[:32]}.{ext if info.st_size <= MAX_BYTES else 'jpg'}"] = path
-            if len(found) >= MAX_FOLDER:
-                break
-        if len(found) >= MAX_FOLDER or visits >= MAX_VISITS:
-            break
-    return found
+in_folders = FolderFiles("gallery", EXTS, lambda ext, size: ext if size <= MAX_BYTES else "jpg")
+folders, scan = in_folders.of, in_folders.scan
 
 
 def shrink(path):
@@ -270,36 +225,27 @@ def folder_file(name, roots):
     Blocking: call it in a thread."""
     if not (isinstance(name, str) and FOLDER_NAME.fullmatch(name)):
         return None
-    for root in roots:
-        path = scan(root).get(name)
-        if path is None:
-            continue
-        real = os.path.realpath(os.path.expanduser(root))
-        # A link or junction in the folder must not lead to a file outside it.
-        try:
-            if os.path.commonpath([os.path.realpath(path), real]) != real:
-                return None
-        except ValueError:
+    path = in_folders.path(name, roots)
+    if path is None:
+        return None
+    ext = name.rsplit(".", 1)[1]
+    try:
+        if os.path.getsize(path) <= MAX_BYTES:
+            with open(path, "rb") as f:
+                return path if kind(f.read(16)) == ext else None
+    except OSError:
+        return None
+    # One decode at a time, and a file that failed once is not decoded again.
+    with _shrinking:
+        if out := cached(name):
+            return out
+        data = None if name in _failed else shrink(path)
+        if data is None:
+            _failed.add(name)
             return None
-        ext = name.rsplit(".", 1)[1]
-        try:
-            if os.path.getsize(path) <= MAX_BYTES:
-                with open(path, "rb") as f:
-                    return Path(path) if kind(f.read(16)) == ext else None
-        except OSError:
-            return None
-        # One decode at a time, and a file that failed once is not decoded again.
-        with _shrinking:
-            if out := cached(name):
-                return out
-            data = None if name in _failed else shrink(path)
-            if data is None:
-                _failed.add(name)
-                return None
-            _write(CACHE / name, data)
-        prune()
-        return CACHE / name
-    return None
+        _write(CACHE / name, data)
+    prune()
+    return CACHE / name
 
 
 def keep(name, data):

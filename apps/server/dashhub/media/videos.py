@@ -11,13 +11,12 @@ import re
 import shutil
 import subprocess
 import sys
-import threading
 import time
 import uuid
 from pathlib import Path
 
-from ..dashboard import tiles
 from ..core.paths import DATA, read_json, write_json
+from .folders import FolderFiles
 
 FOLDER = DATA / "videos"
 CACHE = DATA / "video-cache"
@@ -37,12 +36,10 @@ SCALE = f"scale='if(gte(iw,ih),min({EDGE},trunc(iw/2)*2),-2)':'if(gte(iw,ih),-2,
 PROBE_SECONDS, CONVERT_SECONDS = 60, 4 * 3600
 UNUSED_SECONDS, CACHE_SECONDS, PART_SECONDS = 7 * 86400, 30 * 86400, 86400
 MAX_CACHE_BYTES = 20 * 1024 ** 3
-MAX_FOLDER, MAX_VISITS, SCAN_SECONDS = 3000, 50_000, 60
 PRUNE_EVERY = 3600
 NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 _pruned = 0.0
-_plain, _failed, _jobs, _scans = set(), set(), {}, {}
-_scanning = threading.Lock()
+_plain, _failed, _jobs = set(), set(), {}
 _one, _probing = asyncio.Lock(), asyncio.Semaphore(2)
 _formats = {}
 MAX_JOBS = 8
@@ -247,63 +244,15 @@ async def receive(stream, ext):
     return name
 
 
-# A video widget can show a folder of this machine, subfolders included. Its videos get names of 32 hex digits, made
-# from the file's place, size and time, so a changed file gets a new name.
-def folders(cfg):
-    out = set()
-    for w in tiles.every(cfg):
-        folder = w.get("folder") if w.get("type") == "video" and w.get("source") == "folder" else None
-        if isinstance(folder, str) and folder.strip():
-            out.add(folder.strip())
-    return out
-
-
-def scan(folder):
-    """{name: path} of the videos in a folder and its subfolders, in folder order. Blocking: call it in a thread."""
-    root = os.path.realpath(os.path.expanduser(folder))
-    with _scanning:
-        hit = _scans.get(root)
-        if hit and time.monotonic() - hit[0] < SCAN_SECONDS:
-            return hit[1]
-        found, visits = {}, 0
-        for top, dirs, files in os.walk(root):
-            dirs[:] = sorted((d for d in dirs if not d.startswith(".")), key=str.lower)
-            visits += len(files) + len(dirs)
-            for file in sorted(files, key=str.lower):
-                ext = EXTS.get(os.path.splitext(file)[1].lower())
-                path = os.path.join(top, file)
-                try:
-                    info = None if not ext or file.startswith(".") else os.stat(path)
-                except OSError:
-                    continue
-                if info is None or not info.st_size or not os.path.isfile(path):
-                    continue
-                mark = f"{root}\0{os.path.relpath(path, root)}\0{info.st_size}\0{info.st_mtime_ns}"
-                found[f"{hashlib.sha256(os.fsencode(mark)).hexdigest()[:32]}.{ext}"] = path
-                if len(found) >= MAX_FOLDER:
-                    break
-            if len(found) >= MAX_FOLDER or visits >= MAX_VISITS:
-                break
-        _scans[root] = (time.monotonic(), found)
-        return found
+in_folders = FolderFiles("video", EXTS, lambda ext, size: ext)
+folders, scan = in_folders.of, in_folders.scan
 
 
 def folder_file(name, roots):
     """The file of a video of these folders, None when no folder has it. Blocking: call it in a thread."""
     if not (isinstance(name, str) and FOLDER_NAME.fullmatch(name)):
         return None
-    for root in roots:
-        path = scan(root).get(name)
-        if path is None:
-            continue
-        real = os.path.realpath(os.path.expanduser(root))
-        # A link or junction in the folder must not lead to a file outside it.
-        try:
-            inside = os.path.commonpath([os.path.realpath(path), real]) == real
-        except ValueError:
-            inside = False
-        return Path(path) if inside else None
-    return None
+    return in_folders.path(name, roots)
 
 
 def used():

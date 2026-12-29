@@ -168,7 +168,7 @@ def test_folder():
     bomb = Path(tempfile.mkdtemp()).resolve() / "bomb.png"
     Image.new("L", (8000, 7000)).save(bomb)
     assert photos.shrink(bomb) is None and photos.shrink(root / "trip" / "disguised.jpg") is None
-    photos._scans.clear()
+    photos.in_folders._scans.clear()
     disguised = next(n for n, p in photos.scan(str(root)).items() if p.endswith("disguised.jpg"))
     assert photos.folder_file(disguised, roots) is None, "only JPEG, PNG, GIF and WebP are decoded"
     outside = Path(tempfile.mkdtemp()).resolve()
@@ -183,7 +183,7 @@ def test_folder():
     except OSError:
         print("skipped: no junction or symlink here")
     else:
-        photos._scans.clear()
+        photos.in_folders._scans.clear()
         escaped = [n for n, p in photos.scan(str(root)).items() if p.endswith("private.png")]
         assert all(photos.folder_file(n, roots) is None for n in escaped), "a link must not lead out of the folder"
         os.rmdir(root / "link") if os.name == "nt" else os.unlink(root / "link")
