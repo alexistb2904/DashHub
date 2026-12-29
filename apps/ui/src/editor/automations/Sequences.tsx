@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { deck, say, type Action, type Sequence } from "../../core/store";
-import { Step, type Automation } from "./Automations";
+import { DeleteButton, Step, type Automation } from "./Automations";
 import { ActionList, root } from "../logic/Logic";
 import { Palette } from "../logic/ActionPalette";
 import { canRecord } from "../logic/Recorder";
@@ -134,20 +134,15 @@ export function Sequences({ pick, setPick, onTemplates, onAutomate, onOpen }: {
 								aria-label={t("sequences.sequence_name")}
 								onInput={(e) => replace({ ...selected, name: e.currentTarget.value })}
 							/>
-							<button
-								type="button"
-								class={`btn${confirm ? " danger" : " ghost"}`}
-								aria-label={t("editor.delete")}
-								title={t("editor.delete")}
+							<DeleteButton
+								sure={confirm}
 								onClick={() => {
 									if (!confirm) return setConfirm(true);
 									save(items.filter((x) => x.id !== selected.id));
 									setPick(undefined);
 									setConfirm(false);
-								}}>
-								<Icon name="trash" size={14} />
-								{confirm && t("editor.confirm")}
-							</button>
+								}}
+							/>
 						</header>
 						{confirm && used > 0 && <span class="hint warn">{t("sequences.keys_that_call_it_will_show")}</span>}
 						<div class="flow-steps">

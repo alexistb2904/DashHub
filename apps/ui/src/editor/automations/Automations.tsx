@@ -403,16 +403,7 @@ function Flow({ a, run, last, onChange, onRemove, onDuplicate, onRan }: {
 				<button type="button" class="mini" aria-label={t("editor.duplicate")} title={t("editor.duplicate")} onClick={onDuplicate}>
 					<Icon name="copy" size={16} />
 				</button>
-				<button
-					type="button"
-					class={`btn${confirm ? " danger" : " ghost"}`}
-					aria-label={t("editor.delete")}
-					title={t("editor.delete")}
-					onClick={() => (confirm ? onRemove() : setConfirm(true))}
-					onBlur={() => setConfirm(false)}>
-					<Icon name="trash" size={14} />
-					{confirm && t("editor.confirm")}
-				</button>
+				<DeleteButton sure={confirm} onClick={() => (confirm ? onRemove() : setConfirm(true))} onBlur={() => setConfirm(false)} />
 			</div>
 			{last?.errors.length ? <p class="flow-error">{runError(last.errors[0])}</p> : null}
 			<Where a={a} />
@@ -673,6 +664,16 @@ export function AutomationsTab({ activity, reload, pick, setPick, onTemplate, on
 				</aside>
 			)}
 		</div>
+	);
+}
+
+/** The first click asks, the second one deletes. */
+export function DeleteButton({ sure, onClick, onBlur }: { sure: boolean; onClick: () => void; onBlur?: () => void }) {
+	return (
+		<button type="button" class={`btn${sure ? " danger" : " ghost"}`} aria-label={t("editor.delete")} title={t("editor.delete")} onClick={onClick} onBlur={onBlur}>
+			<Icon name="trash" size={14} />
+			{sure && t("editor.confirm")}
+		</button>
 	);
 }
 

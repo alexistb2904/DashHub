@@ -3,7 +3,7 @@ import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { getSettings, saveSettings } from "../../core/server";
 import { api, deck, say, state, type ApiSource } from "../../core/store";
-import { Empty } from "./Automations";
+import { DeleteButton, Empty } from "./Automations";
 import { addPreset, currentPage, mutate, uid } from "../model";
 import { RadioBar, Select, Setting, Switch } from "../ui";
 import { ago } from "../fields/time";
@@ -363,20 +363,15 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 						{t("automate.show_in_widget")}
 					</button>
 					<Switch checked={selected.enabled !== false} label={t("automate.api_enabled")} onChange={(v) => patch({ enabled: v, review: undefined, todo: undefined })} />
-					<button
-						type="button"
-						class={`btn${confirm ? " danger" : " ghost"}`}
-						aria-label={t("editor.delete")}
-						title={t("editor.delete")}
+					<DeleteButton
+						sure={confirm}
 						onClick={() => {
 							if (!confirm) return setConfirm(true);
 							answers.delete(selected.id);
 							save(items.filter((x) => x.id !== selected.id));
 							setPick(undefined);
-						}}>
-						<Icon name="trash" size={14} />
-						{confirm && t("editor.confirm")}
-					</button>
+						}}
+					/>
 				</header>
 
 				{selected.review && (
