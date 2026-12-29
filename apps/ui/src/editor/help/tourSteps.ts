@@ -1,7 +1,8 @@
 import { signal } from "@preact/signals";
 import { t } from "../../core/i18n";
 import { deck, pageIndex, plugins, type Deck, type Widget } from "../../core/store";
-import { guide, studioStart, type Automation } from "../automations/Automations";
+import { studioStart } from "../automations/AutomationStudio";
+import { guide, type Automation } from "../automations/Automations";
 import { closePalette, paletteKeys } from "../CommandPalette";
 import { addPage, addPreset, dialog, mutate, newWidget, panels, patchWidget, selected, steps as history, uid } from "../model";
 import { settingsJump } from "../settings/Settings";

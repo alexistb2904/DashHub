@@ -9,7 +9,6 @@ import { asLook } from "../core/theme";
 import { deck, desktopOptions, editingServer, enabledPlugins, hosting, linkInfo, pageIndex, plugins, practicing } from "../core/store";
 import { AccessAsks } from "./screens/Access";
 import { Assistant } from "./assistant/Assistant";
-import { AutomationStudio, studioStart } from "./automations/Automations";
 import { DialPanel, PagePanel, SharedLook, WidgetPanel } from "./Inspector";
 import { sortPages, Stage } from "./Stage";
 import { nameOf } from "./catalog";
@@ -65,6 +64,7 @@ import { Menu, Select, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./help/WhatsNew";
 import { ThemeButton, ThemeEditor } from "./themes/Themes";
 import { copyWidgetCode, parseCode, pasteCode, PasteCode } from "./code/WidgetCode";
+import { AutomationStudio, studioStart } from "./automations/AutomationStudio";
 
 type Side = "left" | "right";
 const PANEL_WIDTHS = "dashhub.editor.panelWidths";

@@ -4,13 +4,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, desktopOptions, enabledPlugins, pageIndex, practicing, say } from "../core/store";
-import { studioStart } from "./automations/Automations";
 import { itemWords, libraryAdd, useCategories } from "./library/Library";
 import { addPage, dialog, panels, redo, selected, showPanel, undo } from "./model";
 import { rank } from "./search";
 import { openSetting, reopen, settingEntries } from "./settings/Settings";
 import { openScreens, openStreamDeck } from "./StreamDeck";
 import { variableOptions } from "./fields/variables";
+import { studioStart } from "./automations/AutomationStudio";
 
 const mac = /Mac/.test(navigator.platform);
 export const paletteKeys = mac ? "⌘ K" : "Ctrl K";
