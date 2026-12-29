@@ -1,0 +1,10 @@
+{
+  "simple_player.name": "Simple player",
+  "simple_player.description": "A source for the player widget DashHub draws.",
+  "simple_player.toggle": "Play or pause",
+  "simple_player.next": "Next track",
+  "simple_player.prev": "Previous track",
+  "simple_player.seek": "Go to a position",
+  "simple_player.position": "Position in seconds",
+  "simple_player.nothing": "Nothing to play"
+}

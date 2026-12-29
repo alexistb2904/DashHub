@@ -89,7 +89,7 @@ def runtime_sources():
     return licenses
 
 
-# Keep the release-side limits in sync with the installer in vision_packs.py.
+# Keep the release-side limits in sync with the installer in apps/server/dashhub/screen_vision/packs.py.
 MAX_ARCHIVE = 384 * 1024 * 1024
 MAX_EXPANDED = 1024 * 1024 * 1024
 MAX_FILES = 12_000

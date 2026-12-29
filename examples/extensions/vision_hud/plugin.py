@@ -1,17 +1,19 @@
-"""Example: read three HUD counters from an opted-in owner's display."""
 from dashhub.api import Plugin, field
 from dashhub.vision_packs import OCRPackRequired
 from dashhub.vision_profiles import VisionCalibrationRequired
 
 
-class HudExample(Plugin):
-    id = "hud-example"
-    name = "HUD calibration example"
+class VisionHud(Plugin):
+    id = "vision_hud"
+    name = "vision_hud.name"
+    description = "vision_hud.description"
     icon = "eye"
     opt_in = True
     interval = 0.6
     always = True
-    settings = (field("vision_capture", "Allow local screen capture", kind="bool", default=False),)
+    reads = ()
+    settings = [field("vision_capture", "vision_hud.capture", kind="bool", default=False)]
+    # The owner draws these rectangles in "Calibrate zones". The extension never sees the rest of the screen.
     vision_zones = {
         "kills": {"label": "Kills", "kind": "digits", "threshold": .7},
         "grenades": {"label": "Grenades remaining", "kind": "digits", "threshold": .7},

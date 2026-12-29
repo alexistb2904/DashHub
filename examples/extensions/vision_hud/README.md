@@ -3,7 +3,8 @@
 This example publishes three on-screen numbers: kills, grenades remaining, and
 deaths. It does not inspect a game process or send game inputs.
 
-1. Copy this folder into your DashHub data directory under **extensions/**.
+1. Copy this folder, named `vision_hud`, into **extensions/** in your DashHub data
+   directory. The folder name must stay equal to the `id` in `plugin.py`.
 2. Restart DashHub, enable **HUD calibration example**, and turn on local
    screen capture for it.
 3. Install the optional OCR pack in **Settings → Vision**.

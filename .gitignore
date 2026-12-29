@@ -11,6 +11,8 @@ apps/website/demo/dist/
 
 # Bundled server build output (tools/bundle/build.py)
 tools/bundle/out/
+# Microsoft Store packages (deploy/msix/build-msix.ps1)
+deploy/msix/out/
 # macOS Now Playing helper built from a source checkout (plugins/media/mediaremote.py build)
 plugins/media/native/*.dylib
 
@@ -25,6 +27,8 @@ __pycache__/
 
 # Signing keys and GitHub Actions secrets (never commit)
 secrets/
+*.jks
+*.keystore
 
 # Promo video tooling, generated locally only
 promo/

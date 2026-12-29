@@ -1,0 +1,18 @@
+{
+	"format": "dashhub.profile",
+	"version": 1,
+	"profile": { "name": "Evening", "icon": "moon", "trigger": "manual" },
+	"pages": [
+		{
+			"id": "evening", "name": "Evening", "icon": "moon", "cols": 8, "rows": 5,
+			"widgets": [
+				{ "id": "clock", "type": "clock", "x": 0, "y": 0, "w": 6, "h": 4 },
+				{ "id": "calm", "type": "button", "x": 6, "y": 0, "w": 4, "h": 4, "label": "Calm evening", "icon": "moon", "actions": [{ "do": "flow.call", "sequence": "calm" }] },
+				{ "id": "play", "type": "button", "x": 10, "y": 0, "w": 2, "h": 2, "label": "Play", "icon": "play", "actions": [{ "do": "media.toggle" }] }
+			]
+		}
+	],
+	"sequences": [
+		{ "id": "calm", "name": "Calm evening", "actions": [{ "do": "media.toggle" }, { "do": "flow.delay", "ms": 500 }, { "do": "flow.notify", "title": "Good evening" }] }
+	]
+}
