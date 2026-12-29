@@ -205,7 +205,7 @@ def _microphone(volume=None, mute=None):
         _set_input(volume)
     if mute is not None:
         device = coreaudio.default_device(True)
-        # Gain first, as before (visible in System Settings); the input's own mute only for an input without gain.
+        # Gain first: System Settings shows it. The input's own mute only for an input without gain.
         if mic is not None and (device is None or coreaudio.can_set_volume(device, True) or not coreaudio.can_mute(device, True)):
             _set_input(0 if mute else _mic_previous)
             if not mute and coreaudio.mute(device, True):

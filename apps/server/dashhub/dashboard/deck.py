@@ -215,6 +215,7 @@ def clean(cfg):
 
 
 def migrate_clocks(cfg):
+    """An old deck wrote 24 hours into every clock. Without it, a clock follows the time format of the settings."""
     if cfg.get("clocks_follow"):
         return
     for widget in tiles.every(cfg):
@@ -224,7 +225,7 @@ def migrate_clocks(cfg):
 
 
 def migrate_holds(cfg):
-    # The editor used to leave the duration of a condition on a trigger changed to keys, where it now asks for a long press.
+    """An old deck may hold the duration of a condition on a `keys` or `click` trigger, where it would mean a long press."""
     if cfg.get("holds_press"):
         return
     for auto in cfg["automations"]:
@@ -232,8 +233,6 @@ def migrate_holds(cfg):
             auto["trigger"].pop("hold", None)
     cfg["holds_press"] = True
 
-
-# ---- The game library, before 0.4.4 part of the Steam extension ----
 
 GAMES_ID = re.compile(r"^steam\.(library|programs|launch|stop)$")
 GAMES_PATH = re.compile(r"^steam(\.(?:playing|running_id|running|last_game|games)|_librar(?:y|ies))(?=\.|$)")
@@ -267,21 +266,21 @@ def _games(node, name=None, paths=True):
 
 
 def migrate_games(cfg):
-    """The library widgets, the actions that start and stop a game and the readings about the game being played moved
-    from "steam" to "games". Friends stay with Steam."""
+    """Decks saved before 0.4.4: the library widgets, the actions that start and stop a game and the readings about the
+    game being played go from "steam" to "games". Friends stay with Steam."""
     for key in ("pages", "desktop", "sequences", "automations", "profiles"):
         _games(cfg.get(key))
     # An API's path is a path in its own answer, not a reading.
     _games(cfg.get("apis"), paths=False)
 
 
-# ---- HTTP actions, before 0.3.1 ----
-
 HTTP_ACTIONS = ("http.request", "http.get_json")
 HTTP_REF = re.compile(r"\bhttp\.(\w+)(?:\.(value|json|text|status|ok|at|error)\b)?")
 
 
 def migrate_http(cfg):
+    """Decks saved before 0.3.1 held a whole request in each HTTP action. It becomes one of the `apis`, run by its name,
+    and the {...} references to its answer follow."""
     apis = cfg["apis"] = cfg.get("apis") if isinstance(cfg.get("apis"), list) else []
     found, renamed = [], {}
 
@@ -531,7 +530,7 @@ def _widget(widget):
     widget.setdefault("id", new_id())
     if not devices.TARGET.fullmatch(str(widget.get("machine") or "")):
         widget.pop("machine", None)
-    # After 0.3.6 Custom HTML moved from the Webhooks extension to the core, and its web page mode to the Web page widget.
+    # Decks saved by 0.3.6 and older: Custom HTML was in the Webhooks extension, with the Web page widget as one of its modes.
     if widget.get("type") == "push.html":
         widget["type"] = "web" if widget.pop("mode", None) == "url" else "html"
 
@@ -583,7 +582,7 @@ def _profiles(cfg):
             apps = profile.get(key)
             profile[key] = [str(a).strip().lower()[:120] for a in apps if str(a).strip()][:40] if isinstance(apps, list) else []
         profile["anyFullscreen"] = profile.get("anyFullscreen") is True
-        # What a full screen profile was called before the bar had its own settings.
+        # An old deck says `immersive` for a profile whose bar comes with a swipe.
         if profile.pop("immersive", False) is True:
             profile.setdefault("bar", "swipe")
         _nav(profile)

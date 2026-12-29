@@ -551,7 +551,7 @@ def _png_side(data):
 
 
 async def sharpen_icons(app):
-    """Program icons used to be saved 32 pixels wide. Once, those get today's picture under the same name, so every button and page keeps its icon."""
+    """Icons of programs saved 32 pixels wide get today's picture under the same name, once, so every button and page keeps its icon."""
     done = ICONS / ".sharpened"
     if done.exists():
         return

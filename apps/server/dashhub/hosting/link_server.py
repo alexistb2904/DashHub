@@ -26,7 +26,7 @@ from ..dashboard import deck, tiles
 from ..displays import devices
 from ..core import i18n
 from ..extensions import market
-from . import permissions, pki, relay
+from . import permissions, relay
 from ..media import photos, videos
 from .admin_auth import CODE_ALPHABET, Limits
 from ..api import Plugin

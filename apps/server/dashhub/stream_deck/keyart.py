@@ -1187,7 +1187,7 @@ def _photo(name, wide, high, dim):
 def _wall(wall, wide, high, k):
     # One picture behind the whole Stream Deck. A part of it falls between the keys, as if it went on under the case.
     name, dim, col, row, cols, rows = wall
-    # Kept at the size of the keys, and enlarged only while one is drawn: at the size of the drawing it took nine times the memory.
+    # Kept at the size of the keys, and enlarged only while one is drawn, to save memory.
     one = k // SS
     step = round(one * 1.3)
     photo = _photo(name, (cols - 1) * step + one, (rows - 1) * step + one, dim)

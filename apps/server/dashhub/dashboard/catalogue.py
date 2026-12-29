@@ -1287,7 +1287,7 @@ PROGRAM_PAGES = (
         press(11, 6, 5, 2, "core.sc_highlight", "target", "shift+h"),
         press(11, 8, 5, 2, "core.sc_full_screen", "fullscreen", "p"),
     )),
-    # The marker, redo and the zoom are the keys of Audacity 4, which came out in September 2026. Redo is Ctrl+Y in Audacity 3 on Windows.
+    # The marker, redo and the zoom are the keys of Audacity 4. Redo is Ctrl+Y in Audacity 3 on Windows.
     Template("audacity", "Audacity", "core.tpl_audacity_hint", "mic-wave", (
         press(0, 0, 8, 4, "streamlabs.record", "record", "r", bg=LIVE), press(8, 0, 4, 4, "core.sc_play", "play", "space"),
         press(12, 0, 4, 4, "core.starter_marker", "bookmark", "ctrl+b"),
@@ -1302,7 +1302,7 @@ TEMPLATES = (*DAY_PAGES, *GAME_PAGES, *RACE_PAGES, *LIVE_PAGES, *SERVER_PAGES, *
 
 BY_ID = {t.id: t for t in TEMPLATES}
 
-# Template IDs of the first catalogue, still accepted by POST /api/admin/starter, and pages merged into another one since.
+# Old template ids, still accepted by POST /api/admin/starter.
 ALIASES = {"code": "github", "games": "game_library", "status": "services", "maker": "printer", "home": "home_overview",
            "call": "discord_voice", "week": "agenda", "pc_health": "performance", "alerts": "stream_stats", "record_standby": "capture",
            "github_inbox": "github", "low_light": "wind_down"}

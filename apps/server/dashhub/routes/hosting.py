@@ -19,7 +19,6 @@ from ..hosting import permissions, pki
 from ..media import photos
 from ..hosting.admin_auth import COOKIE, MIN_PASSWORD, SESSION_DAYS, network_allowed
 from ..dashboard.deck import walk
-from ..hosting.link_client import parse_link
 from ..hosting.link_server import _name
 from ..hosting.mirror import filled
 from ..core.paths import raw_settings, save_settings
