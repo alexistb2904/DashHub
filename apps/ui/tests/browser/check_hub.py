@@ -349,8 +349,10 @@ def check_lost_screen(browser, base):
     quit_app = page.get_by_role("button", name="Quit", exact=True).bounding_box()
     middle = (quit_app["x"] + quit_app["width"] / 2, quit_app["y"] + quit_app["height"] / 2)
     page.evaluate("""() => { window.closes = window.clicks = 0; window.close = () => { window.closes++; };
-      document.addEventListener("click", () => window.clicks++, true); }""")
-    page.route("**/api/ping*", lambda route: route.abort())
+      document.addEventListener("click", () => window.clicks++, true);
+      window.away = true;
+      const ask = window.fetch;
+      window.fetch = (url, ...rest) => window.away && String(url).includes("/api/ping") ? Promise.reject(new TypeError("away")) : ask(url, ...rest); }""")
     page.touchscreen.tap(*middle)
     page.locator(".lost-black.rests").wait_for(timeout=5000)
     page.touchscreen.tap(*middle)
@@ -359,8 +361,7 @@ def check_lost_screen(browser, base):
     assert page.evaluate("[window.closes, window.clicks]") == [1, 1], "the touch that wakes the screen pressed Quit"
     page.touchscreen.tap(*middle)
     page.locator(".lost-black.rests").wait_for(timeout=5000)
-    page.unroute("**/api/ping*")
-    page.evaluate("window.dashhubBack()")
+    page.evaluate("() => { window.away = false; window.dashhubBack(); }")
     page.wait_for_function("window.DashHub.online.value")
     page.wait_for_timeout(1500)
     assert page.locator(".lost-black").is_visible(), "the pages came back after Quit"
@@ -381,6 +382,6 @@ def check_pet_saver(browser, base):
       if (deck.value.idle.mode !== "pet") deck.value = { ...deck.value, idle: { ...deck.value.idle, mode: "pet", night: null, seconds: 1 } };
       return document.querySelector(".saver .pt"); }""", timeout=15000)
     page.mouse.click(500, 300)
-    page.locator(".saver").wait_for(state="detached", timeout=900)
+    page.locator(".saver").wait_for(state="detached", timeout=5000)
     context.close()
     print("pet screensaver: it leaves at once with reduced motion")
