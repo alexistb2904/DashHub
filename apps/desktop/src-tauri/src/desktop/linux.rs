@@ -1,9 +1,11 @@
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::ffi::{c_char, c_int, c_void, CStr};
+use std::time::Duration;
 
 use gtk::cairo::{RectangleInt, Region};
 use gtk::gdk::{self, prelude::*};
-use gtk::glib::translate::ToGlibPtr;
+use gtk::glib::{self, translate::ToGlibPtr};
 use gtk::prelude::*;
 use tauri::{AppHandle, WebviewWindow};
 
@@ -15,6 +17,8 @@ const TOP: c_int = 2;
 const EDGES: c_int = 4;
 const NO_KEYBOARD: c_int = 0;
 const KEYBOARD_ON_DEMAND: c_int = 2;
+/// What a page takes to draw again once it is shown.
+const DRAWN: Duration = Duration::from_millis(400);
 
 /// Read when it is needed, so DashHub starts where the library is missing. The server tells the user about it.
 struct LayerShell {
@@ -29,6 +33,8 @@ struct LayerShell {
 thread_local! {
     static SHELL: Option<LayerShell> = load();
     static WATCHED: RefCell<bool> = const { RefCell::new(false) };
+    /// The windows that keep their last picture, and whether they are still covered.
+    static KEPT: RefCell<HashMap<String, bool>> = RefCell::new(HashMap::new());
 }
 
 fn load() -> Option<LayerShell> {
@@ -149,10 +155,27 @@ pub fn keyboard(window: &WebviewWindow) {
     }
 }
 
-/// The server tells which monitors are covered, since it already follows the windows.
+/// The server tells which monitors are covered, since it already follows the windows. The window keeps its last picture, so
+/// the widgets are there as soon as the desktop is, before the page runs again.
+pub fn rest(window: &WebviewWindow) {
+    let Some(surface) = window.gtk_window().ok().and_then(|gtk| gtk.window()) else { return };
+    if KEPT.with_borrow_mut(|all| all.insert(window.label().to_string(), true)).is_none() {
+        surface.freeze_updates();
+    }
+    let _ = window.as_ref().hide();
+}
+
 pub fn wake(window: &WebviewWindow) {
     let _ = window.as_ref().show();
     redraw(window);
+    let kept = KEPT.with_borrow_mut(|all| all.get_mut(window.label()).map(|covered| *covered = false).is_some());
+    let Some(surface) = window.gtk_window().ok().and_then(|gtk| gtk.window()).filter(|_| kept) else { return };
+    let label = window.label().to_string();
+    glib::timeout_add_local_once(DRAWN, move || {
+        if KEPT.with_borrow_mut(|all| all.get(&label) == Some(&false) && all.remove(&label).is_some()) {
+            surface.thaw_updates();
+        }
+    });
 }
 
 /// WebKit loses parts of what it draws while a page starts or comes back, and then only draws again what changes. Once more a
@@ -170,7 +193,9 @@ fn redraw(window: &WebviewWindow) {
 
 pub fn expect(_: &WebviewWindow, _: Vec<Rect>) {}
 
-pub fn forget(_: &WebviewWindow) {}
+pub fn forget(window: &WebviewWindow) {
+    KEPT.with_borrow_mut(|all| all.remove(window.label()));
+}
 
 /// `changed` is told when the monitors or the panels may have moved.
 pub fn watch(app: &AppHandle, _: bool, changed: fn(&AppHandle)) {

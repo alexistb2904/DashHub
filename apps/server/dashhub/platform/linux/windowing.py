@@ -298,13 +298,28 @@ var said;
 try { said = JSON.stringify(answer()); } catch (e) { said = JSON.stringify({ failed: String(e) }); }
 callDBus("com.dashhub.Windows", "/Windows", "com.dashhub.Windows", "Answer", request.token, said);
 """
-_kwin = {"bus": None, "waiting": {}, "count": 0, "lock": None}
+
+# KWin tells it at once when a window may cover the desktop or leave it. A window that is dragged only counts where it is dropped.
+KWIN_WATCH = """
+function tell() { callDBus("com.dashhub.Windows", "/Windows", "com.dashhub.Windows", "Changed"); }
+function follow(w) {
+  if (!w || !w.normalWindow) return;
+  ["minimizedChanged", "maximizedChanged", "fullScreenChanged", "desktopsChanged", "interactiveMoveResizeFinished", "clientFinishUserMovedResized"]
+    .forEach(function (name) { if (w[name]) w[name].connect(tell); });
+}
+(workspace.windowAdded || workspace.clientAdded).connect(function (w) { follow(w); tell(); });
+(workspace.windowRemoved || workspace.clientRemoved).connect(tell);
+(workspace.windowActivated || workspace.clientActivated).connect(tell);
+workspace.currentDesktopChanged.connect(tell);
+(typeof workspace.windowList == "function" ? workspace.windowList() : workspace.clientList()).forEach(follow);
+"""
+KWIN_WATCH_NAME = "dashhub-windows-watch"
+KWIN_SCRIPTING = ("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
+_kwin = {"bus": None, "waiting": {}, "count": 0, "lock": None, "watched": None, "wakes": set()}
 
 
-async def _kwin_ask(**request):
+async def _kwin_bus():
     from dbus_fast.service import ServiceInterface, method
-
-    from ...core.paths import DATA
 
     bus = await dbus.bus()
     if _kwin["bus"] is not bus:
@@ -318,31 +333,61 @@ async def _kwin_ask(**request):
                 if waiting and not waiting.done():
                     waiting.set_result(said)
 
+            @method()
+            def Changed(self):  # noqa: N802
+                for wake in list(_kwin["wakes"]):
+                    wake()
+
         bus.export("/Windows", Windows())
         await bus.request_name("com.dashhub.Windows")
         _kwin["bus"], _kwin["lock"] = bus, asyncio.Lock()
+    return bus
+
+
+async def _kwin_ask(**request):
+    from ...core.paths import DATA
+
+    await _kwin_bus()
     async with _kwin["lock"]:
         _kwin["count"] += 1
         token = f"dashhub-windows-{_kwin['count']}"
         waiting = _kwin["waiting"][token] = asyncio.get_running_loop().create_future()
         file = Path(DATA) / "windows.kwin.js"
         await asyncio.to_thread(file.write_text, KWIN_SCRIPT.replace("REQUEST", json.dumps({**request, "token": token}), 1), "utf-8")
-        scripting = ("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
         try:
-            await dbus.call(*scripting, "loadScript", "ss", [str(file), token])
-            await dbus.call(*scripting, "start")
+            await dbus.call(*KWIN_SCRIPTING, "loadScript", "ss", [str(file), token])
+            await dbus.call(*KWIN_SCRIPTING, "start")
             said = json.loads(await asyncio.wait_for(waiting, 5))
         except asyncio.TimeoutError:
             raise RuntimeError("core.win_kwin_silent") from None
         finally:
             _kwin["waiting"].pop(token, None)
-            await dbus.call(*scripting, "unloadScript", "s", [token])
+            await dbus.call(*KWIN_SCRIPTING, "unloadScript", "s", [token])
     if isinstance(said, dict) and "failed" in said:
         print(f"computer: KWin: {said['failed']}", flush=True)
         raise RuntimeError("core.win_refused")
     if isinstance(said, str):
         raise RuntimeError(said)
     return said
+
+
+async def _kwin_watch(wake):
+    from ...core.paths import DATA
+
+    _kwin["wakes"].add(wake)
+    try:
+        bus = await _kwin_bus()
+        if _kwin["watched"] is bus:
+            return
+        _kwin["watched"] = bus
+        file = Path(DATA) / "windows-watch.kwin.js"
+        await asyncio.to_thread(file.write_text, KWIN_WATCH, "utf-8")
+        await dbus.call(*KWIN_SCRIPTING, "unloadScript", "s", [KWIN_WATCH_NAME])
+        await dbus.call(*KWIN_SCRIPTING, "loadScript", "ss", [str(file), KWIN_WATCH_NAME])
+        await dbus.call(*KWIN_SCRIPTING, "start")
+    except (OSError, RuntimeError) as e:
+        _kwin["watched"] = None
+        print(f"computer: KWin does not tell when a window moves: {e!r}", flush=True)
 
 
 def _kwin_read(found):
@@ -580,6 +625,13 @@ async def _listen(wake):
 
 
 def watch(wake):
+    if KIND == "kwin":
+        task = asyncio.create_task(_kwin_watch(wake))
+
+        def end():
+            task.cancel()
+            _kwin["wakes"].discard(wake)
+        return end
     if KIND not in ("x11", "sway", "hyprland"):
         return None
     task = asyncio.create_task(_listen(wake))

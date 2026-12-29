@@ -489,7 +489,8 @@ async def _lines(kind):
         finally:
             writer.close()
         return
-    args = {"x11": ("xprop", "-spy", "-root", "_NET_ACTIVE_WINDOW"), "sway": ("swaymsg", "-t", "subscribe", "-m", '["window"]')}.get(kind)
+    # An empty workspace on sway takes the focus from every window, and only the workspace says so.
+    args = {"x11": ("xprop", "-spy", "-root", "_NET_ACTIVE_WINDOW"), "sway": ("swaymsg", "-t", "subscribe", "-m", '["window", "workspace"]')}.get(kind)
     if not args or not shutil.which(args[0]):
         return
     from .xdg import die_with_parent

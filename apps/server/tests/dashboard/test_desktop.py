@@ -305,4 +305,30 @@ async def silent():
     assert told == [{"a"}, set(), {"a"}], "a desktop that does not answer once is still followed"
 
 asyncio.run(silent())
+
+
+async def uncovered():
+    told, wakes, reads = [], [], []
+    screen, window = {"id": "a", "work": (0, 0, 1920, 1080)}, {"rect": (0, 0, 1920, 1080), "state": "max"}
+
+    async def snapshot():
+        reads.append(1)
+        if len(reads) > 1:
+            return [screen], []
+        # The window closes while it is still being read.
+        wakes[0]()
+        return [screen], [window]
+
+    kept = linux.windowing
+    linux.windowing = SimpleNamespace(snapshot=snapshot, watch=wakes.append)
+    end = linux.watch(told.append)
+    for _ in range(100):
+        if len(told) > 1:
+            break
+        await asyncio.sleep(0.02)
+    end()
+    linux.windowing = kept
+    assert told == [{"a"}, set()], "what moves during a look is not left for the next one"
+
+asyncio.run(uncovered())
 print("ok")

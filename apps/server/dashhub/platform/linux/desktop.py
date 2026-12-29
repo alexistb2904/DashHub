@@ -136,6 +136,7 @@ def watch(told):
     async def look():
         before, failed = None, False
         while True:
+            wake.clear()
             try:
                 found, windows = await windowing.snapshot()
                 shown = [w["rect"] for w in windows if w["state"] != "min"]
@@ -149,7 +150,6 @@ def watch(told):
                     print(f"Desktop: the windows could not be read: {e!r}", flush=True)
                     told(set())
                 before, failed = None, True
-            wake.clear()
             try:
                 await asyncio.wait_for(wake.wait(), EVERY)
                 await asyncio.sleep(0.3)

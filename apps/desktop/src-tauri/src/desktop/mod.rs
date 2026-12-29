@@ -66,7 +66,7 @@ pub fn on_event(app: &AppHandle, event: &str, msg: &Value) {
                 let covered = msg["on"].as_bool().unwrap_or(false);
                 on_main(app, move || {
                     if covered {
-                        let _ = window.as_ref().hide();
+                        system::rest(&window);
                     } else {
                         system::wake(&window);
                     }

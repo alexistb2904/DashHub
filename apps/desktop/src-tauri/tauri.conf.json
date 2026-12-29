@@ -48,14 +48,14 @@
 		"linux": {
 			"deb": {
 				"depends": ["pulseaudio-utils"],
-				"recommends": ["wl-clipboard", "xclip", "libgtk-layer-shell0"],
+				"recommends": ["wl-clipboard", "xclip", "libgtk-layer-shell0", "x11-utils"],
 				"files": {
 					"/usr/lib/udev/rules.d/70-dashhub.rules": "../../../deploy/linux/70-dashhub.rules"
 				}
 			},
 			"rpm": {
 				"depends": ["pulseaudio-utils"],
-				"recommends": ["wl-clipboard", "xclip", "gtk-layer-shell"],
+				"recommends": ["wl-clipboard", "xclip", "gtk-layer-shell", "xprop"],
 				"files": {
 					"/usr/lib/udev/rules.d/70-dashhub.rules": "../../../deploy/linux/70-dashhub.rules"
 				}

@@ -104,6 +104,9 @@ pub fn keyboard(window: &WebviewWindow) {
 /// WebKit already rests a page that nobody can see.
 pub fn wake(_: &WebviewWindow) {}
 
+/// Only Linux is told by the server.
+pub fn rest(_: &WebviewWindow) {}
+
 pub fn expect(_: &WebviewWindow, _: Vec<Rect>) {}
 
 pub fn forget(window: &WebviewWindow) {

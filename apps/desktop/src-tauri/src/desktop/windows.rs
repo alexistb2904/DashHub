@@ -113,6 +113,9 @@ pub fn keyboard(window: &WebviewWindow) {
     }
 }
 
+/// Only Linux is told by the server.
+pub fn rest(_: &WebviewWindow) {}
+
 /// A page at rest does not say that a widget appears where nothing covers it, so its place counts before it shows.
 pub fn expect(window: &WebviewWindow, boxes: Vec<Rect>) {
     if let Some(s) = SURFACES.lock().unwrap().iter_mut().find(|s| s.label == window.label()) {
