@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { say } from "../../core/store";
+import { useSettled } from "../useSettled";
 
 export type SharedItem = {
 	slug: string;
@@ -51,11 +52,7 @@ async function load(kind: Kind, sort: Sort, q: string, page = 1, fresh = false) 
 /** What people shared on the site, a page at a time, through the DashHub server, which keeps each page a few minutes. */
 export function useShares(kind: Kind, sort: Sort, query: string) {
 	const typed = query.trim();
-	const [settled, setSettled] = useState(typed);
-	useEffect(() => {
-		const id = setTimeout(() => setSettled(typed), 300);
-		return () => clearTimeout(id);
-	}, [typed]);
+	const settled = useSettled(typed, 300);
 	// The search runs here once every page is loaded, and forgives typos. Until then only the site knows every share.
 	const partial = !!shelves.value[keyOf(kind, sort, "")]?.next;
 	const q = partial ? settled.toLowerCase() : "";

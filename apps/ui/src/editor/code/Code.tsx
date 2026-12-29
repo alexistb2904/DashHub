@@ -11,6 +11,7 @@ import { customSheet } from "../../core/theme";
 import { Modal, Select } from "../ui";
 import { PageGrid, tileStyle } from "../../hub/PageGrid";
 import { variableOptions } from "../fields/variables";
+import { useSettled } from "../useSettled";
 
 const INDENT = "  ";
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
@@ -240,11 +241,7 @@ function onKey(e: KeyboardEvent, set: (v: string) => void) {
 }
 
 export function Preview({ w }: { w: Widget }) {
-	const [shown, setShown] = useState(w);
-	useEffect(() => {
-		const id = window.setTimeout(() => setShown(w), 400);
-		return () => clearTimeout(id);
-	}, [w]);
+	const shown = useSettled(w, 400);
 	const Component = widgetFor(w.type);
 	if (!Component) return <p class="hint">{t("hub.extension_turned_off")}</p>;
 	return (
@@ -286,11 +283,7 @@ const onStage = (css: string) =>
 function CssPreview({ css }: { css: string }) {
 	const host = useRef<HTMLDivElement>(null);
 	const [root, setRoot] = useState<ShadowRoot | null>(null);
-	const [shown, setShown] = useState(css);
-	useEffect(() => {
-		const id = window.setTimeout(() => setShown(css), 300);
-		return () => clearTimeout(id);
-	}, [css]);
+	const shown = useSettled(css, 300);
 	useLayoutEffect(() => {
 		const shadow = host.current!.shadowRoot ?? host.current!.attachShadow({ mode: "open" });
 		for (const sheet of document.querySelectorAll('link[rel="stylesheet"], style')) shadow.appendChild(sheet.cloneNode(true));
