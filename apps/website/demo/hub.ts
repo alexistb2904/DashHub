@@ -4,8 +4,8 @@
 import "./font.css";
 import "./stage.css";
 import { dropApproval, pause, requestApproval, run, setPath, setTheme, stage, watchState } from "./mock";
-import { closeSheet, goToPage, now, pageIndex, shownPages } from "../../web/src/core/store";
-import "../../web/src/hub.tsx";
+import { closeSheet, goToPage, now, pageIndex, shownPages } from "../../ui/src/core/store";
+import "../../ui/src/hub.tsx";
 
 const SHARED = ["media", "discord", "sonar", "windows", "agents_approvals", "obs", "obs_time", "homeassistant_entities", "system", "pc"];
 

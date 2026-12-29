@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Template filled by packaging/build-msix.ps1. The values in braces come from identity.json and tauri.conf.json. -->
+<!-- Template filled by deploy/msix/build-msix.ps1. The values in braces come from identity.json and tauri.conf.json. -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -39,7 +39,7 @@
     </Application>
   </Applications>
   <Extensions>
-    <!-- Phones and Cast devices on the home network reach the server. The range is PORTS in server/dashhub/paths.py.
+    <!-- Phones and Cast devices on the home network reach the server. The range is PORTS in apps/server/dashhub/paths.py.
          Every profile, because Windows files most home networks under Public. The server still refuses devices that are not allowed. -->
     <desktop2:Extension Category="windows.firewallRules">
       <desktop2:FirewallRules Executable="server\dashhub-server.exe">

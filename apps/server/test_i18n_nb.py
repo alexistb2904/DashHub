@@ -7,8 +7,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "server"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "apps" / "server"))
 from dashhub import i18n
 
 
@@ -32,8 +32,8 @@ class NorwegianTests(unittest.TestCase):
             self.assertEqual(i18n.system_language(), "en")
 
     def test_catalogues_preserve_keys_and_placeholder_counts(self):
-        sources = (list((ROOT / "web/src/i18n/en").glob("*.json"))
-                   + [ROOT / "server/dashhub/locales/en.json"]
+        sources = (list((ROOT / "apps/ui/src/i18n/en").glob("*.json"))
+                   + [ROOT / "apps/server/dashhub/locales/en.json"]
                    + list(ROOT.glob("plugins/*/locales/en.json")))
         for source in sources:
             target = source.parents[1] / "nb" / source.name if source.parent.name == "en" else source.with_name("nb.json")

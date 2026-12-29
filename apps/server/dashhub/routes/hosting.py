@@ -143,7 +143,7 @@ font:13px/1.45 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:any
 </style></head>
 <body><main>{logo}<h1>{title}</h1>{content}</main></body></html>"""
 
-# The DashHub mark of web/src/core/logo.tsx, drawn once: keys slide out from the centre as in the app's boot screen.
+# The DashHub mark of apps/ui/src/core/logo.tsx, drawn once: keys slide out from the centre as in the app's boot screen.
 LOGO = ('<svg class="logo" width="52" height="52" viewBox="0 0 320 320" aria-hidden="true"><defs>'
         '<linearGradient id="b" x1="0" y1="0" x2=".16" y2="1"><stop offset="0" stop-color="#3b3f46"/><stop offset="1" stop-color="#292c33"/></linearGradient>'
         '<linearGradient id="r" x1="0" y1="0" x2=".1" y2="1"><stop offset="0" stop-color="#d52b3e"/><stop offset="1" stop-color="#cd2637"/></linearGradient>'

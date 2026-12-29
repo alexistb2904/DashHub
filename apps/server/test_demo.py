@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 # The site's Docker build runs this script on Linux and falls back to an old copy when it fails, so nobody would notice.
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class DemoExportTest(unittest.TestCase):
     def test_the_site_demo_gets_every_extension_and_page(self):
         with tempfile.TemporaryDirectory() as folder:
-            done = subprocess.run([sys.executable, str(ROOT / "market/demo/capture/gen-manifest.py"), str(Path(folder) / "manifest.en.json")],
+            done = subprocess.run([sys.executable, str(ROOT / "apps/website/demo/capture/gen-manifest.py"), str(Path(folder) / "manifest.en.json")],
                                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
             self.assertEqual(done.returncode, 0, done.stderr[-2000:])
             text = (Path(folder) / "manifest.en.json").read_text(encoding="utf-8")

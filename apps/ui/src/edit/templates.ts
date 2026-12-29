@@ -3,7 +3,7 @@ import { plugins, type Action, type PluginInfo } from "../core/store";
 import type { Automation } from "./Triggers";
 import type { Cond } from "./Logic";
 
-// Every action id, field and state path below is checked against the extensions by server/test_automation_templates.py.
+// Every action id, field and state path below is checked against the extensions by apps/server/test_automation_templates.py.
 // Name and description come from automate.tpl_<id> and automate.tpl_<id>_desc.
 
 export type Category = "macros" | "work" | "developer" | "streaming" | "gaming" | "media" | "home" | "system" | "wellbeing";

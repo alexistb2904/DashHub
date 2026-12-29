@@ -1,17 +1,17 @@
-// The real Hub, editor and single widget previews on demo data. `pnpm site` builds them from market/demo into market/demo/dist, and the market serves them at /demo.
+// The real Hub, editor and single widget previews on demo data. `pnpm site` builds them from apps/website/demo into apps/website/demo/dist, and the website serves them at /demo.
 import preact from "@preact/preset-vite";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import app from "./vite.config";
 
-const site = resolve(import.meta.dirname, "../market/demo");
+const site = resolve(import.meta.dirname, "../website/demo");
 
 export default defineConfig({
   root: site,
   base: "./",
   plugins: [
     preact(),
-    // market/demo sits outside web/, so its bare preact imports are resolved as if they came from web/.
+    // apps/website/demo sits outside apps/ui, so its bare preact imports are resolved as if they came from there.
     {
       name: "web-deps",
       enforce: "pre",
@@ -28,5 +28,5 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: { input: { editor: resolve(site, "editor.html"), hub: resolve(site, "hub.html"), widget: resolve(site, "widget.html") } },
   },
-  server: { fs: { allow: [resolve(import.meta.dirname, "..")] } },
+  server: { fs: { allow: [resolve(import.meta.dirname, "../..")] } },
 });

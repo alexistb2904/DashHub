@@ -9,7 +9,7 @@ screens without writing an extension:
     curl -X POST http://127.0.0.1:<port>/api/push -H "Content-Type: application/json" -d '{"cpu":41,"ram":63}'
     curl -X POST http://127.0.0.1:<port>/api/notify -H "Content-Type: application/json" -d '{"title":"Deploy","text":"Live"}'
 
-The routes live in server/dashhub/routes/push.py; this plugin keeps the values, publishes them under `push.<key>`
+The routes live in apps/server/dashhub/routes/push.py; this plugin keeps the values, publishes them under `push.<key>`
 and draws the Webhook value widget.
 """
 
@@ -182,7 +182,7 @@ class Push(Plugin):
     async def _save(self):
         await self.storage.set("values", self.values)
 
-    # Used by server/dashhub/routes/push.py.
+    # Used by apps/server/dashhub/routes/push.py.
 
     def webhook_key(self):
         return self.config.get("key") or ""

@@ -2225,7 +2225,7 @@
 	}
 }
 
-/* A low tile gives its height to three rows: the text and the buttons follow it, whatever the text size. web/test_player_sizes.py measures every layout. */
+/* A low tile gives its height to three rows: the text and the buttons follow it, whatever the text size. apps/ui/test_player_sizes.py measures every layout. */
 @container (min-height: 150.02px) and (max-height: 190px) {
 	.mp .mp-title {
 		font-size: min(calc(22px * var(--ts, 1)), 13cqh);

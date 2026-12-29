@@ -87,7 +87,7 @@ macOS ties the Accessibility permission to the app's designated requirement. An 
 
 What the owner has to do, once:
 
-1. Run `packaging/make-macos-signing-cert.sh --set-secrets` (needs OpenSSL and the GitHub CLI), or run it without `--set-secrets` and add the two repository secrets by hand: `MACOS_SIGNING_P12_BASE64` (the `.p12` file in base64) and `MACOS_SIGNING_P12_PASSWORD`. The certificate is self-signed, for code signing only, and valid for 30 years.
+1. Run `tools/release/make-macos-signing-cert.sh --set-secrets` (needs OpenSSL and the GitHub CLI), or run it without `--set-secrets` and add the two repository secrets by hand: `MACOS_SIGNING_P12_BASE64` (the `.p12` file in base64) and `MACOS_SIGNING_P12_PASSWORD`. The certificate is self-signed, for code signing only, and valid for 30 years.
 2. Keep the `.p12` and its password in a password manager. Never make a new certificate without need: a new one makes every user grant Accessibility again.
 
 With the secrets set, `release.yml` imports the certificate into a temporary keychain, signs the bundled server's Mach-O files with it (no hardened runtime, since a certificate without an Apple team would make library validation refuse the Python extension modules), lets Tauri sign the app with it, checks the designated requirement and deletes the keychain. Without the secrets the release stays ad hoc signed, with a warning in the log.
@@ -96,7 +96,7 @@ This certificate is not an Apple Developer ID, so Gatekeeper still blocks the fi
 
 ## Testing
 
-The shared `test.yml` workflow runs all server and extension tests, Chromium UI tests and dependency checks on Ubuntu, Windows, macOS ARM and Intel. `server/test_macos.py` has two parts: CoreAudio, SMC, `nowplaying-cli`, the Now Playing helper protocol and `system_profiler` parsing run against fakes on every OS; the native part (input, permissions, clipboard, audio actions with a mocked CoreAudio, media backends with mocked players) runs on macOS only and never changes the volume, the default device or the clipboard.
+The shared `test.yml` workflow runs all server and extension tests, Chromium UI tests and dependency checks on Ubuntu, Windows, macOS ARM and Intel. `apps/server/test_macos.py` has two parts: CoreAudio, SMC, `nowplaying-cli`, the Now Playing helper protocol and `system_profiler` parsing run against fakes on every OS; the native part (input, permissions, clipboard, audio actions with a mocked CoreAudio, media backends with mocked players) runs on macOS only and never changes the volume, the default device or the clipboard.
 
 `test-macos.yml` runs on Apple silicon and Intel runners: WebKit UI tests, the native tests, on Apple silicon a soundboard and microphone check through a BlackHole loopback device installed on the runner only, the Now Playing helper build and smoke run, the PyInstaller server and its startup, Rust compilation and an ad hoc signed DMG whose architecture and contents are checked. It publishes nothing.
 

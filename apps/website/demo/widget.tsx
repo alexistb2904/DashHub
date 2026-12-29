@@ -2,20 +2,20 @@
 // The page that frames it, as widget.html#name, sends { widget } once this page says it is ready, and hears back whether it could be drawn.
 import "./font.css";
 import "./mock";
-import "../../web/src/core/legacy";
+import "../../ui/src/core/legacy";
 import { render } from "preact";
-import "../../web/src/styles/deck.css";
-import "../../web/src/core/fit";
-import "../../web/src/widgets/core";
-import "../../web/src/widgets/Gallery";
-import "../../web/src/widgets/Mixer";
-import "../../web/src/widgets/Video";
-import "../../web/src/widgets/Stack";
-import "../../web/src/widgets/charts";
-import "../../web/src/widgets/pc";
-import { widgetFor } from "../../web/src/core/registry";
-import { connect, deck, loadPlugins, type Widget } from "../../web/src/core/store";
-import { tileStyle, useTheme } from "../../web/src/deck/Deck";
+import "../../ui/src/styles/deck.css";
+import "../../ui/src/core/fit";
+import "../../ui/src/widgets/core";
+import "../../ui/src/widgets/Gallery";
+import "../../ui/src/widgets/Mixer";
+import "../../ui/src/widgets/Video";
+import "../../ui/src/widgets/Stack";
+import "../../ui/src/widgets/charts";
+import "../../ui/src/widgets/pc";
+import { widgetFor } from "../../ui/src/core/registry";
+import { connect, deck, loadPlugins, type Widget } from "../../ui/src/core/store";
+import { tileStyle, useTheme } from "../../ui/src/deck/Deck";
 import { untrusted } from "./untrusted";
 
 // WebKit can name the parent itself as the source of a message sent later, so each message carries the name the parent gave this frame.

@@ -1,4 +1,4 @@
-// The film's fictional data set, shared by the mock server (server.mjs) and the web demo (market/demo).
+// The film's fictional data set, shared by the mock server (server.mjs) and the web demo (apps/website/demo).
 // Nova, Mika, Juno and Rafa are the puppets of promo/skit, their pictures are in public/home/avatars. The songs come from songs.ts.
 // Thursday, December 3, 21:34 local time: the product is a night desk tool.
 export const T0 = new Date('2026-12-03T21:34:00').getTime() / 1000;

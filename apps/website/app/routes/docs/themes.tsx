@@ -126,7 +126,7 @@ export default function ThemesGuide() {
 			<p>{rich("docs-themes.for_people_who_write_css_under", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</p>
 			<p>
 				{rich("docs-themes.the_names_you_can_style_are", [
-					<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/web/src/styles/deck.css" />,
+					<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/apps/ui/src/styles/deck.css" />,
 					<code key={1} />,
 				])}
 			</p>

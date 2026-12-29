@@ -41,7 +41,7 @@ const oldColors = {
 // The server picks its port on its first run and moves when it is busy, so each request reads the one it saved.
 const target = () => {
   try {
-    return `http://127.0.0.1:${JSON.parse(readFileSync(resolve(process.env.DASHHUB_DATA || resolve(import.meta.dirname, "../data"), "settings.json"), "utf8")).port || 47615}`;
+    return `http://127.0.0.1:${JSON.parse(readFileSync(resolve(process.env.DASHHUB_DATA || resolve(import.meta.dirname, "../../data"), "settings.json"), "utf8")).port || 47615}`;
   } catch {
     return "http://127.0.0.1:47615";
   }
@@ -65,5 +65,5 @@ export default defineConfig({
     target: "chrome95",
     rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), edit: resolve(import.meta.dirname, "edit.html"), setup: resolve(import.meta.dirname, "setup.html"), desktop: resolve(import.meta.dirname, "desktop.html") } },
   },
-  server: { fs: { allow: [resolve(import.meta.dirname, "..")] }, proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos", "/sounds/", "/videos/", "^/(app|login|healthz|overlay|old-tablet(\\.apk)?|manifest\\.webmanifest)(\\?|$)", "/overlay/"].map((path) => [path, SERVER])) },
+  server: { fs: { allow: [resolve(import.meta.dirname, "../..")] }, proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos", "/sounds/", "/videos/", "^/(app|login|healthz|overlay|old-tablet(\\.apk)?|manifest\\.webmanifest)(\\?|$)", "/overlay/"].map((path) => [path, SERVER])) },
 });

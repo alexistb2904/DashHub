@@ -18,7 +18,7 @@ class PcFinderTest {
         listOf("https://192.168.1.55/", "http://my-pc.lan:8765/", "http://8.8.8.8/", "nothing").forEach { assertFalse(it, followable(it)) }
     }
 
-    // The same values are checked against the PC's code in server/test_known_devices.py.
+    // The same values are checked against the PC's code in apps/server/test_known_devices.py.
     @Test
     fun acceptsOnlyTheProofOfThePairedPc() {
         val token = "t".repeat(43)

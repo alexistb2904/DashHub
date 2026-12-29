@@ -1,15 +1,15 @@
 #!/bin/sh
 # Installs DashHub, built from this repository, into ~/.local for the current user, without root.
-# Requires: python packaging/build.py, then cargo tauri build (or --bundles deb) in desktop/src-tauri.
+# Requires: python tools/bundle/build.py, then cargo tauri build (or --bundles deb) in apps/desktop/src-tauri.
 # --udev also installs the udev rule (SteelSeries headsets over hidraw, /dev/uinput), with sudo.
 # --uninstall removes the app (settings stay in ~/.local/share/com.dashhub.desktop).
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 prefix=${PREFIX:-$HOME/.local}
 binary="$repo/desktop/src-tauri/target/release/dashhub"
 server="$repo/desktop/src-tauri/resources/server"
-rules="$repo/packaging/linux/70-dashhub.rules"
+rules="$repo/deploy/linux/70-dashhub.rules"
 
 stop_running() {
     if pgrep -x dashhub >/dev/null 2>&1; then
@@ -29,8 +29,8 @@ if [ "${1:-}" = "--uninstall" ]; then
     exit 0
 fi
 
-[ -x "$binary" ] || { echo "Missing $binary: run cargo tauri build in desktop/src-tauri." >&2; exit 1; }
-[ -x "$server/dashhub-server" ] || { echo "Missing $server: run python packaging/build.py." >&2; exit 1; }
+[ -x "$binary" ] || { echo "Missing $binary: run cargo tauri build in apps/desktop/src-tauri." >&2; exit 1; }
+[ -x "$server/dashhub-server" ] || { echo "Missing $server: run python tools/bundle/build.py." >&2; exit 1; }
 
 stop_running
 mkdir -p "$prefix/bin" "$prefix/lib/DashHub" "$prefix/share/applications" "$prefix/share/icons/hicolor/128x128/apps" \

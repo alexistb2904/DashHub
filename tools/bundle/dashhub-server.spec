@@ -9,14 +9,14 @@ import sys
 from pathlib import Path
 from PyInstaller.config import CONF
 
-ROOT = Path(SPECPATH).parent
-SERVER = ROOT / "server"
+ROOT = Path(SPECPATH).parents[1]
+SERVER = ROOT / "apps" / "server"
 PLUGINS = ROOT / "plugins"
-WEB = ROOT / "web" / "dist"
-ICON = ROOT / "desktop" / "src-tauri" / "icons" / "icon.ico"
+WEB = ROOT / "apps" / "ui" / "dist"
+ICON = ROOT / "apps" / "desktop" / "src-tauri" / "icons" / "icon.ico"
 
 if not (WEB / "index.html").exists():
-    raise SystemExit("web/dist is missing: run pnpm build in web/ first (or packaging/build.py without --skip-web).")
+    raise SystemExit("apps/ui/dist is missing: run pnpm build in apps/ui/ first (or tools/bundle/build.py without --skip-web).")
 
 
 def tree(source, target):
@@ -104,7 +104,7 @@ if sys.platform == "darwin":
     helper = mediaremote.build(Path(CONF["workpath"]) / "mediaremote" / mediaremote.DYLIB_NAME)
     binaries.append((str(helper), "plugins/media/native"))
 if sys.platform.startswith("linux"):
-    datas.append((str(ROOT / "packaging" / "linux" / "70-dashhub.rules"), "linux"))
+    datas.append((str(ROOT / "deploy" / "linux" / "70-dashhub.rules"), "linux"))
 datas.append((str(SERVER / "dashhub" / "remix.json"), "dashhub"))
 datas.append((str(SERVER / "dashhub" / "themes.json"), "dashhub"))
 datas.append((str(SERVER / "dashhub" / "themes_retired.json"), "dashhub"))
@@ -123,7 +123,7 @@ if is_module("transcribe_cpp_native"):
     binaries += engine_binaries
     hidden = sorted({*hidden, "transcribe_cpp", *engine_modules})
 
-release_conf = json.loads((ROOT / "desktop" / "src-tauri" / "tauri.conf.json").read_text("utf-8"))
+release_conf = json.loads((ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json").read_text("utf-8"))
 
 
 def version_info(description, file):
@@ -139,9 +139,9 @@ def version_info(description, file):
               vi.VarFileInfo([vi.VarStruct("Translation", [0x0409, 1200])])])
 
 
-# The engine of the Clips extension (native/clip). Linux records with GPU Screen Recorder instead.
+# The engine of the Clips extension (engines/clip). Linux records with GPU Screen Recorder instead.
 if sys.platform in ("win32", "darwin"):
-    clip = ROOT / "native" / "clip"
+    clip = ROOT / "engines" / "clip"
     subprocess.run(["cargo", "build", "--release", "--locked"], cwd=clip, check=True)
     name = "dashhub-clip.exe" if sys.platform == "win32" else "dashhub-clip"
     engine = Path(shutil.copy2(clip / "target" / "release" / name, CONF["workpath"]))
@@ -163,12 +163,12 @@ trust_config.write_text(json.dumps({
 datas.append((str(trust_config), "."))
 
 a = Analysis(
-    [str(ROOT / "packaging" / "dashhub_server.py")],
+    [str(ROOT / "tools" / "bundle" / "dashhub_server.py")],
     pathex=[str(SERVER)],
     datas=datas,
     binaries=binaries,
     hiddenimports=hidden,
-    runtime_hooks=[str(ROOT / "packaging" / "pyi_rth_script.py")],
+    runtime_hooks=[str(ROOT / "tools" / "bundle" / "pyi_rth_script.py")],
     excludes=["tkinter", *sorted(ocr_only)],
     noarchive=False,
 )
@@ -176,7 +176,7 @@ preview_modules = {"mss", "PIL.JpegImagePlugin"}
 missing = preview_modules - {name for name, *_ in a.pure}
 if missing:
     raise SystemExit(f"Vision preview dependencies missing from the bundle: {', '.join(sorted(missing))}. "
-                     "Install server/requirements.txt in the build environment.")
+                     "Install apps/server/requirements.txt in the build environment.")
 
 # Detect accidental reintroduction through native library hooks or extension data.
 for entry, *_ in [*a.datas, *a.binaries, *a.pure]:
@@ -184,7 +184,7 @@ for entry, *_ in [*a.datas, *a.binaries, *a.pure]:
     module = normalized.replace("/", ".").split(".", 1)[0]
     if (normalized.endswith(".onnx") or module in ocr_only
             or "opencv" in normalized or "onnxruntime" in normalized
-            or "external-plugins/" in normalized or "dashhub-ocr" in normalized):
+            or "engines/ocr/" in normalized or "external-plugins/" in normalized or "dashhub-ocr" in normalized):
         raise SystemExit(f"Base server unexpectedly contains an OCR pack component: {entry}")
 version = version_info("DashHub server", "dashhub-server.exe") if sys.platform == "win32" else None
 

@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "server"), str(HERE), str(HERE.parent)]
+sys.path[:0] = [str(HERE.parents[1] / "apps" / "server"), str(HERE), str(HERE.parent)]
 
 home = tempfile.mkdtemp()
 os.environ.update(HOME=home, USERPROFILE=home)
@@ -626,7 +626,7 @@ async def real_scripts():
 
     async def run(sid, event="PreToolUse", script="approval_hook.py", args=("claude", port), start=("-I",), code=0, model="Opus", **more):
         first = [str(HERE / script)] if start == ("-I",) else [f"agents/{script}"]
-        proc = await asyncio.create_subprocess_exec(sys.executable, *start, *first, *args, cwd=HERE.parents[1] / "server",
+        proc = await asyncio.create_subprocess_exec(sys.executable, *start, *first, *args, cwd=HERE.parents[1] / "apps" / "server",
                                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         data = {"session_id": sid, "hook_event_name": event, "tool_name": "Read", "tool_input": {}, "model": {"display_name": model}, **more}
         out, err = await asyncio.wait_for(proc.communicate(json.dumps(data, ensure_ascii=False).encode()), 30)
@@ -646,7 +646,7 @@ async def real_scripts():
 
     # The packaged server: its runtime hook runs these two scripts itself and leaves any other path to run_script.
     code = "import sys; hook, sys._MEIPASS = sys.argv[1:3]; del sys.argv[1:3]; exec(open(hook, encoding='utf-8').read()); print('server')"
-    frozen = ("-c", code, str(HERE.parents[1] / "packaging" / "pyi_rth_script.py"), str(HERE.parents[1]), "--script")
+    frozen = ("-c", code, str(HERE.parents[1] / "tools" / "bundle" / "pyi_rth_script.py"), str(HERE.parents[1]), "--script")
     assert json.loads(await run("no", "PermissionRequest", start=frozen)) == decided("deny", message="no")
     assert await run("line", script="statusline.py", args=(port,), start=frozen) == "Opus" and len(asked) == 8
     for start in (("-I",), frozen):
@@ -655,7 +655,7 @@ async def real_scripts():
     for start in (("-I",), frozen):
         assert await run("picked", "Stop", args=("claude", port, "answer"), start=start, code=2) == "Décoder"
         assert await run("plain", "Stop", args=("claude", port, "answer"), start=start) == ""
-    outside = "../../server/dashhub/paths.py"
+    outside = "../../apps/server/dashhub/paths.py"
     assert await run("other", script=outside, start=frozen) == "server"
     assert (await run("other", script=outside, start=("-m", "dashhub", "--script"), code=1)).startswith("Unknown script")
 

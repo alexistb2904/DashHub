@@ -1,4 +1,4 @@
-# A page arranged for one screen: size reported by the screen, preview, own layout, rotation, sync. Needs web/dist (pnpm build) and Playwright.
+# A page arranged for one screen: size reported by the screen, preview, own layout, rotation, sync. Needs apps/ui/dist (pnpm build) and Playwright.
 # DASHHUB_TEST_SCREENSHOTS=<dir> saves pictures.
 import json
 import os

@@ -14,7 +14,7 @@ from pathlib import Path
 import aiohttp
 import psutil
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def port():
@@ -36,7 +36,7 @@ async def measure(root, mode, seconds):
         (data / "plugins" / "activity.json").write_text(json.dumps({"mode": mode, "file_history": mode == "advanced"}))
         home = data / "home"
         home.mkdir()
-        env = {**os.environ, "PYTHONPATH": str(root / "server"), "DASHHUB_DATA": temp,
+        env = {**os.environ, "PYTHONPATH": str(root / "apps" / "server"), "DASHHUB_DATA": temp,
                "HOME": str(home), "USERPROFILE": str(home), "CODEX_HOME": str(home / ".codex"),
                "XDG_DATA_HOME": str(home / "data"), "XDG_CONFIG_HOME": str(home / "config")}
         proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "dashhub", "--managed", cwd=root, env=env,

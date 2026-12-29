@@ -30,7 +30,7 @@
   "updates.check": "立即检查",
   "updates.update_now": "更新",
   "updates.restart": "重启以更新",
-  "updates.reason_sources": "DashHub 是从源码安装的。要更新，请执行 git pull 并重新运行 packaging/install-linux.sh。",
+  "updates.reason_sources": "DashHub 是从源码安装的。要更新，请执行 git pull 并重新运行 tools/local-install/install-linux.sh。",
   "updates.reason_development": "开发版本：不支持自动更新。",
   "updates.reason_unmanaged": "服务器在没有 DashHub 应用的情况下运行。更新需要通过应用进行。",
   "updates.reason_config": "此版本未配置更新。",

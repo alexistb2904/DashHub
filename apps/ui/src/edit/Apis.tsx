@@ -635,7 +635,7 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 	);
 }
 
-// Mirrors LIMITS in server/dashhub/builtin/feeds.py: default, lowest, highest, unit.
+// Mirrors LIMITS in apps/server/dashhub/builtin/feeds.py: default, lowest, highest, unit.
 const LIMITS: [key: string, def: number, lo: number, hi: number, unit: string][] = [
 	["answer_mb", 4, 1, 200, "mb"],
 	["value_kb", 150, 10, 10000, "kb"],

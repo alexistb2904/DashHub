@@ -9,16 +9,18 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SECONDS = 180
 BROWSER_SECONDS = 900
-tests = [ROOT / name for name in sys.argv[1:]] or sorted((ROOT / "server").glob("test_*.py")) + sorted((ROOT / "plugins").glob("*/test_*.py"))
+UI = ROOT / "apps" / "ui"
+tests = [ROOT / name for name in sys.argv[1:]] or sorted((ROOT / "apps" / "server").glob("test_*.py")) + sorted((ROOT / "plugins").glob("*/test_*.py"))
+assert tests, "No test found"
 # A browser suite keeps several cores busy: more than two at once miss their delays on a CI runner.
-WORKERS = min(2 if any(t.parent.name == "web" for t in tests) else 4, os.cpu_count() or 1)
+WORKERS = min(2 if any(UI in t.parents for t in tests) else 4, os.cpu_count() or 1)
 
 
 def run(test):
-    limit = BROWSER_SECONDS if test.parent.name == "web" else SECONDS
+    limit = BROWSER_SECONDS if UI in test.parents else SECONDS
     start = time.time()
     with tempfile.TemporaryDirectory(prefix="dashhub-ci-", ignore_cleanup_errors=True) as data, tempfile.TemporaryFile() as output:
         env = {**os.environ, "DASHHUB_DATA": data, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "PYTHONFAULTHANDLER": "1"}

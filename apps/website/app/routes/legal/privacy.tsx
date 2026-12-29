@@ -177,7 +177,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 
 				<h2>{t("legal.changes")}</h2>
 				<p>
-					{rich("legal.well_update_this_page_when_what", [<a key={0} href="https://github.com/alexistb2904/DashHub/commits/main/market/app/routes/legal/privacy.tsx" />])}
+					{rich("legal.well_update_this_page_when_what", [<a key={0} href="https://github.com/alexistb2904/DashHub/commits/main/apps/website/app/routes/legal/privacy.tsx" />])}
 					.
 				</p>
 			</article>

@@ -26,8 +26,8 @@ const COLS = 16,
 	ROWS = 10;
 const LONG = "A very long name that never seems to end, Supercalifragilisticexpialidocious";
 
-const demo = import.meta.glob("../../market/demo/capture/data.mjs", { eager: true }) as Record<string, { initialState: () => Record<string, unknown> }>;
-const shots = import.meta.glob("../../market/demo/shots/*.json", { eager: true, import: "default" }) as Record<
+const demo = import.meta.glob("../../website/demo/capture/data.mjs", { eager: true }) as Record<string, { initialState: () => Record<string, unknown> }>;
+const shots = import.meta.glob("../../website/demo/shots/*.json", { eager: true, import: "default" }) as Record<
 	string,
 	{ page: Page; state?: Record<string, unknown>; routes?: Record<string, unknown> }
 >;

@@ -30,7 +30,7 @@
   "updates.check": "지금 확인",
   "updates.update_now": "업데이트",
   "updates.restart": "다시 시작해서 업데이트",
-  "updates.reason_sources": "DashHub를 소스에서 설치했어요. 업데이트하려면 git pull 후 packaging/install-linux.sh를 다시 실행하세요.",
+  "updates.reason_sources": "DashHub를 소스에서 설치했어요. 업데이트하려면 git pull 후 tools/local-install/install-linux.sh를 다시 실행하세요.",
   "updates.reason_development": "개발 빌드: 자동 업데이트 없음.",
   "updates.reason_unmanaged": "DashHub 앱 없이 서버가 실행 중이에요. 업데이트는 앱을 통해 진행돼요.",
   "updates.reason_config": "이 빌드에는 업데이트가 설정돼 있지 않아요.",

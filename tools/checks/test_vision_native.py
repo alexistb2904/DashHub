@@ -14,8 +14,8 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, ProxyHandler, Request
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "server"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "apps" / "server"))
 STATUS_PATH = "/api/admin/vision/ocr"
 HTTP = build_opener(ProxyHandler({}))
 
@@ -64,7 +64,7 @@ def verify_base_payload(executable):
         rel = path.relative_to(executable.parent).as_posix().lower()
         parts = rel.replace("/", ".").split(".")
         assert not (rel.endswith(".onnx") or {"cv2", "onnxruntime", "rapidocr_onnxruntime", "numpy"}.intersection(parts)
-                    or "opencv" in rel or "onnxruntime" in rel or "external-plugins/" in rel
+                    or "opencv" in rel or "onnxruntime" in rel or "engines/ocr/" in rel or "external-plugins/" in rel
                     or "dashhub-ocr" in rel), f"Heavy OCR component in lean base: {rel}"
 
 

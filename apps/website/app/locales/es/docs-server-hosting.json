@@ -14,7 +14,7 @@
 	"docs-server-hosting.file_to_use": "Archivo que usar",
 	"docs-server-hosting.cast": "Cast",
 	"docs-server-hosting.linux_at_home_with_docker_pi": "Linux en casa con Docker (Pi, NAS, home lab)",
-	"docs-server-hosting.packaging_docker_compose_yaml_see_start": "<0>packaging/docker/compose.yaml</0>, mira <1>Empieza en 10 minutos</1>",
+	"docs-server-hosting.packaging_docker_compose_yaml_see_start": "<0>deploy/docker/compose.yaml</0>, mira <1>Empieza en 10 minutos</1>",
 	"docs-server-hosting.yes": "Sí",
 	"docs-server-hosting.docker_desktop_on_windows_or_macos": "Docker Desktop en Windows o macOS, o un NAS sin red del host",
 	"docs-server-hosting.yes_on_the_network_of_dashhub": "Sí, en la red de <0>DASHHUB_ADDRESS</0>",

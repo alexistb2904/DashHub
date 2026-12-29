@@ -2,7 +2,7 @@
 
 Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`.
 Depth: [../PLUGIN_API.md](../PLUGIN_API.md) (reference), [../PLUGINS.md](../PLUGINS.md) (tour).
-Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `discover()` (loader), `web/src/core/registry.ts` (`window.DashHub`).
+Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
 
@@ -27,7 +27,7 @@ Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `d
 | Attr | Default | Notes |
 |---|---|---|
 | `id`, `name`, `description` | `""` | name/description are locale keys |
-| `icon` | `"puzzle"` | core icon (`web/src/core/remix.ts`, PLUGIN_API.md#icons) |
+| `icon` | `"puzzle"` | core icon (`apps/ui/src/core/remix.ts`, PLUGIN_API.md#icons) |
 | `interval` | `None` | seconds between `poll()`, `None` = push only |
 | `always` | `False` | poll with no screen |
 | `on_demand` | `False` | poll only while something uses it. Off if it watches events itself |
@@ -111,7 +111,7 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 - `active`: state path lighting the button (`{field}` substituted). `select`: lit on press, never off. `guess=False`: lit only once the state says so, for a press that may be refused or needs a next step. `short`: library button. `hidden`: only own widgets.
 - Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise: screen shows `"<label>: <msg>"`, write msg for users.
 
-`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `server/dashhub/pc/integration.py`.
+`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `apps/server/dashhub/pc/integration.py`.
 
 `button(label, icon, do, icon_on=None, **params)`, `slider(label, icon, control, w=2, h=6, **params)`, `preset(label, icon, type, /, w=2, h=2, **props)`.
 
@@ -157,7 +157,7 @@ async def devices(self, req):
 
 - Flat `locales/<lang>.json`, keys `<id>.<short_english>`, `{name}` placeholders. Langs: `de en es fr id it ja ko nb nl pl pt ru tr uk zh`.
 - Keys, never text, in name, description, labels, help, choices. Runtime: `self.t()`, JS `t()`. Missing key: English, then the key.
-- Check: `python server/test_i18n.py` (bundled: same keys as en, every `t("...")` exists, none unused).
+- Check: `python apps/server/test_i18n.py` (bundled: same keys as en, every `t("...")` exists, none unused).
 
 ## OS-specific
 
@@ -204,7 +204,7 @@ registerWidget("counter.big", Big);
 
 ## Testing
 
-`plugins/<id>/test_<id>.py`: plain script, asserts, no pytest. `packaging/test_all.py` runs each in its own process (temp `DASHHUB_DATA`, 180 s).
+`plugins/<id>/test_<id>.py`: plain script, asserts, no pytest. `tools/checks/test_all.py` runs each in its own process (temp `DASHHUB_DATA`, 180 s).
 
 ```python
 import asyncio, importlib.util, os, sys, tempfile
@@ -239,7 +239,7 @@ asyncio.run(main())
 print("counter: ok")
 ```
 
-- Run with `server/.venv` python (MUST, system cryptography too old): `server/.venv/Scripts/python plugins/<id>/test_<id>.py` (Windows) or `server/.venv/bin/python`. All: `packaging/test_all.py`.
+- Run with `apps/server/.venv` python (MUST, system cryptography too old): `apps/server/.venv/Scripts/python plugins/<id>/test_<id>.py` (Windows) or `apps/server/.venv/bin/python`. All: `tools/checks/test_all.py`.
 - Fake `self.http`, OS APIs, hardware. NEVER call real services.
 - CI = Ubuntu, Windows, macOS 15, macOS 15 Intel. MUST: temp dirs via `Path(tempfile.mkdtemp()).resolve()` and compare resolved paths, pin `mod.sys.platform` when code branches on it (OS-only plugin: skip elsewhere), waits in seconds on the final state, wide margins on measured numbers, long distinctive fixture secrets (`token=abc123xyz`).
 
@@ -265,5 +265,5 @@ A change to `dashhub.api`, `window.DashHub` or the loader that breaks existing p
 - Private routes check `req.remote`/`req["role"]`, private state `redact()`.
 - All text in locales, `en.json` complete, `test_i18n.py` passes.
 - CSS prefixed, theme vars only. `status()` says what to set up.
-- `test_<id>.py` passes with `server/.venv` python and follows CI rules.
+- `test_<id>.py` passes with `apps/server/.venv` python and follows CI rules.
 - Data leaves the PC only when needed, stated in the setting help.

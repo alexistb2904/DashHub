@@ -8,8 +8,8 @@ import { Modal, PathStep } from "./ui";
 type About = "theme" | "profile";
 
 const GUIDES: Record<About, () => Promise<{ default: string }>> = {
-	theme: () => import("../../../THEME_CREATOR.md?raw"),
-	profile: () => import("../../../HUB_CREATOR.md?raw"),
+	theme: () => import("../../../../THEME_CREATOR.md?raw"),
+	profile: () => import("../../../../HUB_CREATOR.md?raw"),
 };
 
 function promptOf(about: About, guide: string, start: string) {

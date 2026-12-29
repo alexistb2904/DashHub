@@ -30,7 +30,7 @@
   "updates.check": "Проверить",
   "updates.update_now": "Обновить",
   "updates.restart": "Перезапустить и обновить",
-  "updates.reason_sources": "DashHub установлен из исходного кода. Чтобы обновить его, выполните git pull и снова запустите packaging/install-linux.sh.",
+  "updates.reason_sources": "DashHub установлен из исходного кода. Чтобы обновить его, выполните git pull и снова запустите tools/local-install/install-linux.sh.",
   "updates.reason_development": "Сборка для разработки: без автоматических обновлений.",
   "updates.reason_unmanaged": "Сервер работает без приложения DashHub. Обновления устанавливаются через приложение.",
   "updates.reason_config": "В этой сборке обновления не настроены.",

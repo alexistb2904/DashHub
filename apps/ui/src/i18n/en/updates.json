@@ -30,7 +30,7 @@
 	"updates.check": "Check now",
 	"updates.update_now": "Update",
 	"updates.restart": "Restart to update",
-	"updates.reason_sources": "DashHub was installed from source. To update it, git pull and run packaging/install-linux.sh again.",
+	"updates.reason_sources": "DashHub was installed from source. To update it, git pull and run tools/local-install/install-linux.sh again.",
 	"updates.reason_development": "Development build: no automatic updates.",
 	"updates.reason_unmanaged": "The server is running without the DashHub app. Updates go through the app.",
 	"updates.reason_config": "Updates aren't set up in this build.",

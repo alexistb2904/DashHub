@@ -5,23 +5,23 @@ import { T0, cover, initialState } from "./capture/data.mjs";
 import { lyricsUrl, readLrc, SONGS, track } from "./songs";
 import { HOUSE, LAMP, REEL_PAGES, STAGE_PAGES, WIDE_PAGES } from "./stage";
 import { lang, words } from "./words";
-import { lookup } from "../../web/src/core/logic";
+import { lookup } from "../../ui/src/core/logic";
 import qr from "./qr.svg";
-import { actionMeta, controlMeta, now, type Deck, type Widget } from "../../web/src/core/store";
+import { actionMeta, controlMeta, now, type Deck, type Widget } from "../../ui/src/core/store";
 
 // Each language is a file of its own, so a visitor only loads theirs.
 const manifests = import.meta.glob<{ default: any }>("./capture/manifest.*.json");
-const sharedFiles = import.meta.glob<{ default: Record<string, string> }>("../../plugins/_shared/locales/{en,fr,es}.json");
+const sharedFiles = import.meta.glob<{ default: Record<string, string> }>("../../../plugins/_shared/locales/{en,fr,es}.json");
 const [{ default: manifestFile }, { default: sharedStrings }] = await Promise.all([
   (manifests[`./capture/manifest.${lang}.json`] ?? manifests["./capture/manifest.en.json"])(),
-  sharedFiles[`../../plugins/_shared/locales/${lang}.json`](),
+  sharedFiles[`../../../plugins/_shared/locales/${lang}.json`](),
 ]);
 
 const KEY = "dashhub-demo-deck-2";
 const channel = new BroadcastChannel("dashhub-demo");
 
-const files = import.meta.glob(["../../plugins/*/widget.{js,css}", "../../plugins/_shared/*.{js,css}"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
-const ext = (url: string | null) => url && files[`../../plugins/${url.replace(/^\/ext\//, "").replace(/^games\//, "game_launcher/")}`];
+const files = import.meta.glob(["../../../plugins/*/widget.{js,css}", "../../../plugins/_shared/*.{js,css}"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
+const ext = (url: string | null) => url && files[`../../../plugins/${url.replace(/^\/ext\//, "").replace(/^games\//, "game_launcher/")}`];
 const shared = Object.entries(files).filter(([path]) => path.includes("/_shared/"));
 // ?shot=obs shows only shots/obs.json: one page, the state it needs, answers to its /p/ requests ("/p/x?panel=2" for one query) and pictures for its <img> URLs (made by the local promo tooling). The site only ships the one the landing page uses.
 type Shot = { page: any; state?: Record<string, any>; routes?: Record<string, unknown>; images?: Record<string, string> };

@@ -30,7 +30,7 @@
   "updates.check": "Sprawdź teraz",
   "updates.update_now": "Aktualizuj",
   "updates.restart": "Uruchom ponownie, aby zaktualizować",
-  "updates.reason_sources": "DashHub zainstalowano ze źródeł. Aby go zaktualizować, wykonaj git pull i ponownie uruchom packaging/install-linux.sh.",
+  "updates.reason_sources": "DashHub zainstalowano ze źródeł. Aby go zaktualizować, wykonaj git pull i ponownie uruchom tools/local-install/install-linux.sh.",
   "updates.reason_development": "Wersja deweloperska: bez automatycznych aktualizacji.",
   "updates.reason_unmanaged": "Serwer działa bez aplikacji DashHub. Aktualizacje odbywają się przez aplikację.",
   "updates.reason_config": "W tej wersji aktualizacje nie są skonfigurowane.",

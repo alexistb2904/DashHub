@@ -1,7 +1,7 @@
 # DashHub Server for Linux Docker hosts (home labs, NAS and Raspberry Pi).
 # Start from the repository root: docker compose up -d --build
 # Host networking preserves local Cast discovery. Use docker-compose-coolify.yaml
-# for Coolify or packaging/docker/compose.bridge.yaml for bridge networking.
+# for Coolify or deploy/docker/compose.bridge.yaml for bridge networking.
 services:
   dashhub:
     build:

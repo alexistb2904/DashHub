@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("weather_plugin", HERE / "plugin.py")
 weather = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(weather)

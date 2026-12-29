@@ -21,7 +21,7 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
    - GitHub: Settings, Developer settings, OAuth Apps. Callback URL: `https://<your domain>/auth/github/callback`.
    - Discord: Developer Portal, your application, OAuth2. Redirect: `https://<your domain>/auth/discord/callback`. The site only asks for the `identify` scope.
 3. In Coolify, add a resource from this Git repository with the **Docker Compose** build pack:
-   - Base directory: `/` (the build needs `web/`, `market/demo` and `plugins/` for the live demo on the landing page)
+   - Base directory: `/` (the build needs `web/`, `apps/website/demo` and `plugins/` for the live demo on the landing page)
    - Docker Compose location: `/market/docker-compose.yaml`
    - Give the `market` service its domain, on port `3000`.
 
@@ -36,8 +36,8 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 To build the image by hand, from the repository root:
 
 ```sh
-docker build -f market/Dockerfile -t dashhub-market .
-docker run -p 3000:3000 --env-file market/.env dashhub-market
+docker build -f apps/website/Dockerfile -t dashhub-market .
+docker run -p 3000:3000 --env-file apps/website/.env dashhub-market
 ```
 
 ## Environment variables
@@ -63,7 +63,7 @@ docker run -p 3000:3000 --env-file market/.env dashhub-market
 | `BREAKS_URL` | no | Where the list of breaking API changes is read from |
 | `PORT` | no | 3000 in the image |
 
-The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET` setting (`server/dashhub/market.py`). Its default must match `PUBLIC_URL`.
+The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET` setting (`apps/server/dashhub/market.py`). Its default must match `PUBLIC_URL`.
 
 ## Roles
 

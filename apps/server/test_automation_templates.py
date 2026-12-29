@@ -1,4 +1,4 @@
-"""The automation and sequence templates (web/src/edit/templates.ts) only use what the extensions really offer.
+"""The automation and sequence templates (apps/ui/src/edit/templates.ts) only use what the extensions really offer.
 
 Checks every action id and its parameters against the actions the extensions declare (with the choices of select
 fields), every state path against the keys the extensions publish, trigger kinds, condition operators, times,
@@ -15,16 +15,16 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
 from dashhub.host import Host  # noqa: E402
 from dashhub.logic import OPS  # noqa: E402
 
-SOURCE = (ROOT / "web/src/edit/templates.ts").read_text(encoding="utf-8")
-LOCALES = {lang: json.loads((ROOT / f"web/src/i18n/{lang}/automate.json").read_text(encoding="utf-8")) for lang in ("en", "fr")}
-ICONS = set(re.findall(r'^\s*"?([a-z0-9-]+)"?:', (ROOT / "web/src/core/remix.ts").read_text(encoding="utf-8"), re.M))
+SOURCE = (ROOT / "apps/ui/src/edit/templates.ts").read_text(encoding="utf-8")
+LOCALES = {lang: json.loads((ROOT / f"apps/ui/src/i18n/{lang}/automate.json").read_text(encoding="utf-8")) for lang in ("en", "fr")}
+ICONS = set(re.findall(r'^\s*"?([a-z0-9-]+)"?:', (ROOT / "apps/ui/src/core/remix.ts").read_text(encoding="utf-8"), re.M))
 TRIGGERS = {"time", "interval", "when", "change", "timer", "start", "keys", "click"}
 CATEGORIES = {"macros", "work", "developer", "streaming", "gaming", "media", "home", "system", "wellbeing"}
 CORE_ROOTS = {"vars", "states", "timer", "run", "loop"}

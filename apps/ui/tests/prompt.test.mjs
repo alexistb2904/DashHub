@@ -10,10 +10,10 @@ assert.deepEqual(JSON.parse(jsonIn(`Here it is:\n\n\`\`\`json\n${code}\n\`\`\`\n
 assert.deepEqual(JSON.parse(jsonIn(`Your theme: ${code} Enjoy!`)), theme);
 assert.equal(jsonIn("no code here"), "");
 for (const name of ["HUB_CREATOR.md", "THEME_CREATOR.md"]) {
-	const guide = readFileSync(new URL(`../../${name}`, import.meta.url), "utf8");
+	const guide = readFileSync(new URL(`../../../${name}`, import.meta.url), "utf8");
 	assert.ok(forTheAi(guide).startsWith("## For the AI assistant"), name);
 	assert.ok(!/\]\((?!https:|#)/.test(guide), `${name}: a link must work outside the repository`);
 }
-const example = asLook(JSON.parse(/```json\r?\n([\s\S]*?)```/.exec(readFileSync(new URL("../../THEME_CREATOR.md", import.meta.url), "utf8"))[1]));
+const example = asLook(JSON.parse(/```json\r?\n([\s\S]*?)```/.exec(readFileSync(new URL("../../../THEME_CREATOR.md", import.meta.url), "utf8"))[1]));
 assert.ok(example?.dark && example.light, "the example of the theme guide is a valid theme");
 console.log("prompt ok");

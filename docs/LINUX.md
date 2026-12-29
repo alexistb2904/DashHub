@@ -33,7 +33,7 @@ The `.deb` and `.rpm` packages install the udev rule for you. Unplug and replug 
 
 ### Updates
 
-The AppImage, `.deb` and `.rpm` update themselves: DashHub downloads a new version in the background, checks its signature, and installs it when you click **Restart to update** in Settings or in the tray menu. The `.deb` and `.rpm` ask for your password through pkexec. A copy installed with `packaging/install-linux.sh` doesn't update itself: `git pull` and run the script again.
+The AppImage, `.deb` and `.rpm` update themselves: DashHub downloads a new version in the background, checks its signature, and installs it when you click **Restart to update** in Settings or in the tray menu. The `.deb` and `.rpm` ask for your password through pkexec. A copy installed with `tools/local-install/install-linux.sh` doesn't update itself: `git pull` and run the script again.
 
 ### One-time step for the AppImage
 
@@ -63,15 +63,15 @@ DashHub picks up the permission within five seconds, and a keyboard or mouse plu
 
 ```sh
 git clone <this repository> && cd DashHub
-python -m venv server/.venv && server/.venv/bin/pip install -r server/requirements.txt pyinstaller
-server/.venv/bin/python packaging/build.py          # needs pnpm, or npx
-cd desktop/src-tauri && cargo tauri build --bundles deb && cd ../..
-sh packaging/install-linux.sh --udev                  # installs in ~/.local, without root (sudo only for the rule)
+python -m venv apps/server/.venv && apps/server/.venv/bin/pip install -r apps/server/requirements.txt pyinstaller
+apps/server/.venv/bin/python tools/bundle/build.py          # needs pnpm, or npx
+cd apps/desktop/src-tauri && cargo tauri build --bundles deb && cd ../..
+sh tools/local-install/install-linux.sh --udev                  # installs in ~/.local, without root (sudo only for the rule)
 ```
 
-`sh packaging/build-install-linux.sh --udev` does the last three lines in one go, from the current state of the repository.
+`sh tools/local-install/build-install-linux.sh --udev` does the last three lines in one go, from the current state of the repository.
 
-On Arch and Manjaro, the build needs `webkit2gtk-4.1 libayatana-appindicator librsvg rust nodejs`. `sh packaging/install-linux.sh --uninstall` removes the app.
+On Arch and Manjaro, the build needs `webkit2gtk-4.1 libayatana-appindicator librsvg rust nodejs`. `sh tools/local-install/install-linux.sh --uninstall` removes the app.
 
 ## What each integration uses
 

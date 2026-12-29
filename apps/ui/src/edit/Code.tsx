@@ -256,7 +256,7 @@ export function Preview({ w }: { w: Widget }) {
 }
 
 // The screens' own stylesheet, to read before overriding it.
-const DECK_CSS = "https://github.com/alexistb2904/DashHub/blob/main/web/src/styles/deck.css";
+const DECK_CSS = "https://github.com/alexistb2904/DashHub/blob/main/apps/ui/src/styles/deck.css";
 const CSS_SNIPPETS: [string, string][] = [
 	["--accent-raw", "var(--accent-raw)"],
 	["--ground", "var(--ground)"],

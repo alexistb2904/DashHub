@@ -4,12 +4,12 @@
 # run install-linux.sh alone. Needs the tools listed in docs/BUILD.md.
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 python=${PYTHON:-python3}
 [ -x "$repo/server/.venv/bin/python" ] && python="$repo/server/.venv/bin/python"
 
 echo "Building the web pages and the server"
-(cd "$repo" && "$python" packaging/build.py)
+(cd "$repo" && "$python" tools/bundle/build.py)
 
 echo "Building the app"
 cd "$repo/desktop/src-tauri"
@@ -20,4 +20,4 @@ else
     pnpm dlx @tauri-apps/cli@2 build --no-bundle
 fi
 
-exec sh "$repo/packaging/install-linux.sh" "$@"
+exec sh "$repo/tools/local-install/install-linux.sh" "$@"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the viewer without Gradle. With DASHHUB_ANDROID_KEYSTORE and DASHHUB_ANDROID_KEYSTORE_PASSWORD it signs the APK that
-# DashHub serves (server/dashhub/old-tablet.apk). Without them it signs with a throwaway key, only to check the build.
+# DashHub serves (apps/server/dashhub/old-tablet.apk). Without them it signs with a throwaway key, only to check the build.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

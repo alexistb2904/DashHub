@@ -9,7 +9,7 @@
 # Run it once, keep the result in a password manager, and do not make a new one without need: a new certificate means
 # every Mac user grants Accessibility again.
 #
-#   packaging/make-macos-signing-cert.sh [--out DIR] [--set-secrets]
+#   tools/release/make-macos-signing-cert.sh [--out DIR] [--set-secrets]
 #
 # Writes DIR/dashhub-macos-signing.p12 and DIR/dashhub-macos-signing.password (DIR defaults to a new temporary folder).
 # With --set-secrets it also stores them as the repository secrets MACOS_SIGNING_P12_BASE64 and

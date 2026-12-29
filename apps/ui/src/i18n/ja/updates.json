@@ -30,7 +30,7 @@
   "updates.check": "今すぐ確認",
   "updates.update_now": "更新",
   "updates.restart": "再起動して更新",
-  "updates.reason_sources": "DashHub はソースからインストールされています。更新するには git pull を実行し、もう一度 packaging/install-linux.sh を実行してください。",
+  "updates.reason_sources": "DashHub はソースからインストールされています。更新するには git pull を実行し、もう一度 tools/local-install/install-linux.sh を実行してください。",
   "updates.reason_development": "開発ビルド: 自動更新はありません。",
   "updates.reason_unmanaged": "サーバーが DashHub アプリなしで動作しています。アップデートはアプリ経由で行われます。",
   "updates.reason_config": "このビルドではアップデートが設定されていません。",

@@ -15,7 +15,7 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = str(Path(tempfile.mkdtemp()).resolve())
 spec = importlib.util.spec_from_file_location("todoist_plugin", HERE / "plugin.py")
 mod = importlib.util.module_from_spec(spec)

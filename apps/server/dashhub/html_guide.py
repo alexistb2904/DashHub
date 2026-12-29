@@ -77,12 +77,12 @@ BEFORE YOU SEND: every press number has its action, every path was seen in get_s
 MANIFEST = re.compile(r"<script\b[^>]{0,300}application/json[^>]{0,300}>.*?(?:</script\s*>|\Z)", re.I | re.S)
 NAMED = re.compile(r"""["'`]([a-z_][\w-]*(?:\.[\w%-]+)+)["'`]""", re.I)
 PRESS = re.compile(r"\bdashhub\.press\(\s*(\d*)")
-# Given to the page by the hub itself (web/src/widgets/core.tsx), so the state never holds it.
+# Given to the page by the hub itself (apps/ui/src/widgets/core.tsx), so the state never holds it.
 MADE_BY_HUB = {"media.cover"}
 
 
 def named(code):
-    """The state paths a page reads: the ones it writes whole between quotes, as web/src/widgets/htmlManifest.ts finds them."""
+    """The state paths a page reads: the ones it writes whole between quotes, as apps/ui/src/widgets/htmlManifest.ts finds them."""
     return {name for name in NAMED.findall(MANIFEST.sub("", code)) if name not in MADE_BY_HUB}
 
 

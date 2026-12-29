@@ -4,7 +4,7 @@
 # DASHHUB_ANDROID_KEYSTORE_PASSWORD secrets: the download page and the PC's ADB install both fetch it from the release.
 # Runs on a version tag (v0.1.0 for example) or by hand from the Actions tab, and only builds once test.yml passes.
 #
-# macOS: with the MACOS_SIGNING_P12_BASE64/MACOS_SIGNING_P12_PASSWORD secrets (packaging/make-macos-signing-cert.sh)
+# macOS: with the MACOS_SIGNING_P12_BASE64/MACOS_SIGNING_P12_PASSWORD secrets (tools/release/make-macos-signing-cert.sh)
 # the app is signed with DashHub's own self-signed certificate, so Accessibility survives updates; without them it is
 # signed ad hoc (signingIdentity "-" in tauri.conf.json). Neither is notarized. Gatekeeper
 # blocks the first launch until the user clicks Open Anyway, or until you add the APPLE_CERTIFICATE,
@@ -83,7 +83,7 @@ jobs:
               env:
                   PYINSTALLER_COMPILE_BOOTLOADER: "1"
                   PIP_CACHE_DIR: ${{ runner.temp }}/pip
-              run: python -m pip install -r server/requirements.txt pyinstaller ${{ runner.os == 'Windows' && '--no-binary pyinstaller' || '' }}
+              run: python -m pip install -r apps/server/requirements.txt pyinstaller ${{ runner.os == 'Windows' && '--no-binary pyinstaller' || '' }}
 
             - uses: pnpm/action-setup@v5
               with:
@@ -92,9 +92,9 @@ jobs:
               with:
                   node-version: 22
                   cache: pnpm
-                  cache-dependency-path: web/pnpm-lock.yaml
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
             - name: Web interface
-              working-directory: web
+              working-directory: apps/ui
               run: |
                   pnpm install --frozen-lockfile
                   pnpm build
@@ -103,15 +103,15 @@ jobs:
             - uses: Swatinem/rust-cache@v2
               with:
                   workspaces: |
-                      desktop/src-tauri
-                      native/clip
+                      apps/desktop/src-tauri
+                      engines/clip
                   save-if: ${{ github.ref == 'refs/heads/main' }}
 
             - name: Bundled server (PyInstaller)
               env:
                   DASHHUB_RELEASES_REPO: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
                   DASHHUB_OCR_PUBLIC_KEY: ${{ vars.DASHHUB_OCR_PUBLIC_KEY }}
-              run: python packaging/build.py --skip-web
+              run: python tools/bundle/build.py --skip-web
 
             - name: Build and verify the optional native OCR pack
               if: ${{ !inputs.replace_macos && vars.DASHHUB_OCR_PUBLIC_KEY != '' }}
@@ -124,8 +124,8 @@ jobs:
                   python -m venv "$RUNNER_TEMP/ocr-venv"
                   worker_python="$RUNNER_TEMP/ocr-venv/bin/python"
                   if [ "$RUNNER_OS" = Windows ]; then worker_python="$RUNNER_TEMP/ocr-venv/Scripts/python.exe"; fi
-                  "$worker_python" external-plugins/ocr/build.py install
-                  "$worker_python" external-plugins/ocr/build.py build --tag "$OCR_TAG" --out "$RUNNER_TEMP/ocr-pack"
+                  "$worker_python" engines/ocr/build.py install
+                  "$worker_python" engines/ocr/build.py build --tag "$OCR_TAG" --out "$RUNNER_TEMP/ocr-pack"
             - name: Stage optional OCR assets
               if: ${{ !inputs.replace_macos && vars.DASHHUB_OCR_PUBLIC_KEY != '' }}
               uses: actions/upload-artifact@v6
@@ -149,7 +149,7 @@ jobs:
                   if [ "$RELEASES" = alexistb2904/DashHub ]; then site='"https://dashhub.alexistb.com/api/v1/latest.json",'; fi
                   printf '{"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"endpoints":[%s"https://github.com/%s/releases/latest/download/latest.json"]}}}' "$site" "$RELEASES" > "$GITHUB_WORKSPACE/release.conf.json"
                   if [ "$RUNNER_OS" = Linux ]; then
-                    libs=$(find "$GITHUB_WORKSPACE/desktop/src-tauri/resources/server/_internal" -maxdepth 1 -type d -name '*.libs' | paste -sd: -)
+                    libs=$(find "$GITHUB_WORKSPACE/apps/desktop/src-tauri/resources/server/_internal" -maxdepth 1 -type d -name '*.libs' | paste -sd: -)
                     echo "LD_LIBRARY_PATH=$libs" >> "$GITHUB_ENV"
                     # linuxdeploy embeds it in the AppImage, for AppImageUpdate and similar tools.
                     echo "LDAI_UPDATE_INFORMATION=gh-releases-zsync|${RELEASES%%/*}|${RELEASES##*/}|latest|DashHub_*_amd64.AppImage.zsync" >> "$GITHUB_ENV"
@@ -162,10 +162,10 @@ jobs:
                   expected="${{ matrix.os == 'macos-15-intel' && 'x86_64' || 'arm64' }}"
                   test "$(uname -m)" = "$expected"
                   test "$(python -c 'import platform; print(platform.machine())')" = "$expected"
-                  /usr/bin/lipo desktop/src-tauri/resources/server/dashhub-server -verify_arch "$expected"
+                  /usr/bin/lipo apps/desktop/src-tauri/resources/server/dashhub-server -verify_arch "$expected"
 
             # macOS ties the Accessibility permission to the app's signature. With DashHub's own certificate
-            # (packaging/make-macos-signing-cert.sh, secrets MACOS_SIGNING_P12_BASE64 and MACOS_SIGNING_P12_PASSWORD), every
+            # (tools/release/make-macos-signing-cert.sh, secrets MACOS_SIGNING_P12_BASE64 and MACOS_SIGNING_P12_PASSWORD), every
             # release has the same designated requirement and users keep the permission across updates. Without the secrets
             # the app stays ad hoc signed, as before, and each update asks for Accessibility again.
             - name: Stable macOS signing identity
@@ -198,7 +198,7 @@ jobs:
                   # The bundled server posts the keyboard and mouse events and may be listed in Accessibility on its own: same
                   # certificate for its Mach-O files, the executable last. No hardened runtime: with a certificate that has no
                   # Apple team, library validation would refuse the Python extension modules.
-                  server=desktop/src-tauri/resources/server
+                  server=apps/desktop/src-tauri/resources/server
                   find "$server" -type f ! -path "$server/dashhub-server" -print0 | while IFS= read -r -d '' file; do
                     if file -b "$file" | grep -q 'Mach-O'; then
                       codesign --force --sign "$identity" --keychain "$kc" --timestamp=none "$file" \
@@ -225,7 +225,7 @@ jobs:
                   # APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
                   # APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
               with:
-                  projectPath: desktop
+                  projectPath: apps/desktop
                   tauriScript: pnpm dlx @tauri-apps/cli@2
                   args: --config ${{ github.workspace }}/release.conf.json
                   owner: ${{ steps.updates.outputs.owner }}
@@ -245,8 +245,8 @@ jobs:
                   RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
               run: |
                   sudo apt-get install -y zsync
-                  version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
-                  cd desktop/src-tauri/target/release/bundle/appimage
+                  version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
+                  cd apps/desktop/src-tauri/target/release/bundle/appimage
                   file="DashHub_${version}_amd64.AppImage"
                   zsyncmake -u "$file" -o "$file.zsync" "$file"
                   gh release upload "v$version" "$file.zsync" --clobber -R "$RELEASES"
@@ -256,7 +256,7 @@ jobs:
               if: runner.os == 'macOS'
               shell: bash
               run: |
-                  app="$GITHUB_WORKSPACE/desktop/src-tauri/target/release/bundle/macos/DashHub.app"
+                  app="$GITHUB_WORKSPACE/apps/desktop/src-tauri/target/release/bundle/macos/DashHub.app"
                   server="$app/Contents/Resources/server/dashhub-server"
 
                   /usr/bin/lipo "$server" -verify_arch "$(uname -m)"
@@ -303,9 +303,9 @@ jobs:
                   RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
                   TAG: ${{ inputs.replace_macos }}
               run: |
-                  version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+                  version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
                   [ "v$version" = "$TAG" ] || { echo "This checkout builds $version, not $TAG"; exit 1; }
-                  bundle=desktop/src-tauri/target/release/bundle
+                  bundle=apps/desktop/src-tauri/target/release/bundle
                   arch=aarch64
                   if [ "$(uname -m)" = x86_64 ]; then arch=x64; fi
                   mkdir "$RUNNER_TEMP/up" && cd "$RUNNER_TEMP/up"
@@ -355,14 +355,14 @@ jobs:
                   DASHHUB_OCR_SIGNING_PRIVATE_KEY: ${{ secrets.DASHHUB_OCR_SIGNING_PRIVATE_KEY }}
               run: |
                   set -euo pipefail
-                  version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+                  version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
                   tag="v$version"
                   test "$(gh release view "$tag" -R "$RELEASES" --json isDraft --jq .isDraft)" = true
                   for target in windows-x64 linux-x64 macos-arm64 macos-x64; do
                     test -f "ocr-packs/dashhub-ocr-$target.json"
                     test -f "ocr-packs/dashhub-ocr-$target.zip"
                   done
-                  python3 external-plugins/ocr/build.py sign --out ocr-packs
+                  python3 engines/ocr/build.py sign --out ocr-packs
                   gh release upload "$tag" -R "$RELEASES" --clobber ocr-packs/dashhub-ocr-*
 
             - uses: actions/setup-java@v5
@@ -384,8 +384,8 @@ jobs:
                   DASHHUB_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DASHHUB_ANDROID_KEYSTORE_PASSWORD }}
               run: |
                   set -euo pipefail
-                  version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
-                  code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' companion/app/build.gradle.kts)
+                  version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
+                  code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' apps/android/app/build.gradle.kts)
                   tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
                   apk="$RUNNER_TEMP/DashHub-Companion.apk"
                   previous=$(gh release list -R "$RELEASES" --exclude-drafts --limit 30 --json tagName -q '.[].tagName' | grep -vx "v$version" | head -1 || true)
@@ -405,12 +405,12 @@ jobs:
                     printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$DASHHUB_ANDROID_KEYSTORE"
                     # Maven Central sometimes answers 429 Too Many Requests: wait and try again before failing.
                     for attempt in 1 2 3; do
-                      (cd companion && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease) && break
+                      (cd apps/android && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease) && break
                       [ "$attempt" = 3 ] && exit 1
                       echo "Gradle failed (attempt $attempt), retrying in $((attempt * 60)) s."
                       sleep $((attempt * 60))
                     done
-                    cp companion/app/build/outputs/apk/release/app-release.apk "$apk"
+                    cp apps/android/app/build/outputs/apk/release/app-release.apk "$apk"
                   fi
                   "$tools/apksigner" verify --print-certs "$apk"
                   badging=$("$tools/aapt2" dump badging "$apk" | sed -n '/^package: /p')
@@ -435,7 +435,7 @@ jobs:
                   ANDROID_APK_SHA256: ${{ steps.companion.outputs.sha256 }}
               run: |
                   set -euo pipefail
-                  version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+                  version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
                   mkdir updater && cd updater
                   gh release download "v$version" -R "$RELEASES" -p '*.sig'
                   python3 - "$version" "$RELEASES" > latest.json <<'EOF'
@@ -477,7 +477,7 @@ jobs:
                   RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
               run: |
                   set -euo pipefail
-                  version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+                  version=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
                   mkdir "$RUNNER_TEMP/sums" && cd "$RUNNER_TEMP/sums"
                   gh release download "v$version" -R "$RELEASES"
                   rm -f latest.json SHA256SUMS.txt

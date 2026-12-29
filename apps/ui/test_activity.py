@@ -18,7 +18,7 @@ FAILED = json.loads((ROOT / "plugins" / "activity" / "locales" / "en.json").read
 
 
 def seed(data):
-    sys.path.insert(0, str(ROOT / "server"))
+    sys.path.insert(0, str(ROOT / "apps" / "server"))
     sys.path.insert(0, str(ROOT / "plugins"))
     from activity.store import ActivityStore, Session
     from dashhub.storage import Storage
@@ -313,7 +313,7 @@ def main():
         base = f"http://127.0.0.1:{port}"
         home = data / "home"
         home.mkdir()
-        env = dict(os.environ, PYTHONPATH=str(ROOT / "server"), DASHHUB_DATA=str(data),
+        env = dict(os.environ, PYTHONPATH=str(ROOT / "apps" / "server"), DASHHUB_DATA=str(data),
                    HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(home / ".codex"),
                    XDG_DATA_HOME=str(home / "data"), XDG_CONFIG_HOME=str(home / "config"))
         with (data / "fixture-log.txt").open("w+", encoding="utf-8") as log:

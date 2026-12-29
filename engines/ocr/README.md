@@ -13,8 +13,8 @@ Use a clean Python 3.11+ environment for this native pack; on Linux/macOS:
 
 ```sh
 python3 -m venv .venv-ocr
-.venv-ocr/bin/python external-plugins/ocr/build.py install
-.venv-ocr/bin/python external-plugins/ocr/build.py build --out dist-ocr
+.venv-ocr/bin/python engines/ocr/build.py install
+.venv-ocr/bin/python engines/ocr/build.py build --out dist-ocr
 ```
 
 On Windows use `.venv-ocr\Scripts\python.exe`. The two commands install the pinned

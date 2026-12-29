@@ -17,7 +17,7 @@ import { StarProject } from "./WhatsNew";
 type Checks = { automations: number; system: number; focus: number };
 type Speed = Checks & { id: "minimal" | "light" | "balanced" | "fast" | "custom"; profile?: string };
 
-// Mirrors CHECKS and CUSTOM_RANGE in server/dashhub/deck.py and the screen's own check in deck/Deck.tsx.
+// Mirrors CHECKS and CUSTOM_RANGE in apps/server/dashhub/deck.py and the screen's own check in deck/Deck.tsx.
 const PRESETS: Speed[] = [
 	{ id: "minimal", profile: "≈ 5", automations: 3, system: 5, focus: 2 },
 	{ id: "light", profile: "≈ 2", automations: 1, system: 2, focus: 1 },

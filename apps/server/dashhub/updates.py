@@ -23,7 +23,7 @@ def parse(version):
 
 def server_version():
     try:
-        return (BUNDLE / "server" / "VERSION").read_text().strip()
+        return (BUNDLE / "apps" / "server" / "VERSION").read_text().strip()
     except OSError:
         return ""
 

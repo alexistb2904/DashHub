@@ -30,7 +30,7 @@
 	"updates.check": "Comprobar ahora",
 	"updates.update_now": "Actualizar",
 	"updates.restart": "Reiniciar para actualizar",
-	"updates.reason_sources": "DashHub se instaló desde el código fuente. Para actualizarlo, haz git pull y vuelve a ejecutar packaging/install-linux.sh.",
+	"updates.reason_sources": "DashHub se instaló desde el código fuente. Para actualizarlo, haz git pull y vuelve a ejecutar tools/local-install/install-linux.sh.",
 	"updates.reason_development": "Versión de desarrollo: sin actualizaciones automáticas.",
 	"updates.reason_unmanaged": "El servidor se ejecuta sin la app DashHub. Las actualizaciones pasan por la app.",
 	"updates.reason_config": "Las actualizaciones no están configuradas en esta versión.",

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { CATEGORIES } from "../app/categories.ts";
 import builtin from "./builtin.json" with { type: "json" };
 
-const root = new URL("../../", import.meta.url);
+const root = new URL("../../../", import.meta.url);
 
 test("every bundled extension has a store page that is ready to read", () => {
 	assert.equal(new Set(builtin.map((e) => e.slug)).size, builtin.length);

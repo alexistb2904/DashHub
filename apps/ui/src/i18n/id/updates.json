@@ -30,7 +30,7 @@
   "updates.check": "Periksa sekarang",
   "updates.update_now": "Perbarui",
   "updates.restart": "Mulai ulang untuk memperbarui",
-  "updates.reason_sources": "DashHub dipasang dari kode sumber. Untuk memperbaruinya, jalankan git pull dan packaging/install-linux.sh lagi.",
+  "updates.reason_sources": "DashHub dipasang dari kode sumber. Untuk memperbaruinya, jalankan git pull dan tools/local-install/install-linux.sh lagi.",
   "updates.reason_development": "Build pengembangan: tanpa pembaruan otomatis.",
   "updates.reason_unmanaged": "Server berjalan tanpa aplikasi DashHub. Pembaruan dilakukan melalui aplikasi.",
   "updates.reason_config": "Pembaruan tidak diatur di build ini.",

@@ -1,8 +1,8 @@
 """Opt-in real Vision smoke tests and benchmark on a disposable X11 display.
 
 Example (never use a display containing real/private windows):
-  DISPLAY=:101 ./venv/bin/python server/bench_vision_hud.py --allow-isolated-display --json out.json
-  DISPLAY=:101 ./venv/bin/python server/bench_vision_hud.py --allow-isolated-display --server-cmd /path/to/packaged/executable --smoke-only
+  DISPLAY=:101 ./venv/bin/python apps/server/bench_vision_hud.py --allow-isolated-display --json out.json
+  DISPLAY=:101 ./venv/bin/python apps/server/bench_vision_hud.py --allow-isolated-display --server-cmd /path/to/packaged/executable --smoke-only
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
 import psutil
 import tkinter as tk
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 PLUGIN = r'''
 import asyncio
@@ -225,7 +225,7 @@ class Server:
         if args.server_cmd:
             cmd = shlex.split(args.server_cmd)
         else:
-            env["PYTHONPATH"] = str(ROOT / "server")
+            env["PYTHONPATH"] = str(ROOT / "apps" / "server")
             cmd = [sys.executable,"-m","dashhub"]
         self.started = time.perf_counter()
         logfile = (data/f"server-{time.time_ns()}.log").open("wb")

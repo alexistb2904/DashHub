@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dashhub.storage import Storage
 
-module_path = Path(__file__).resolve().parents[1] / "plugins/activity/store.py"
+module_path = Path(__file__).resolve().parents[2] / "plugins/activity/store.py"
 spec = importlib.util.spec_from_file_location("test_activity_store_module", module_path)
 store_module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = store_module

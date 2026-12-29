@@ -15,7 +15,7 @@ import aiohttp
 
 from activity_x11_smoke import library
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 xid, ptr, int_, uint = C.c_ulong, C.c_void_p, C.c_int, C.c_uint
 
 
@@ -59,7 +59,7 @@ def fixture_window(name, title):
 async def start(data):
     home = data / "home"
     home.mkdir(exist_ok=True)
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "server"), "DASHHUB_DATA": str(data),
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "apps" / "server"), "DASHHUB_DATA": str(data),
            "HOME": str(home), "USERPROFILE": str(home), "CODEX_HOME": str(home / ".codex"),
            "XDG_DATA_HOME": str(home / "data"), "XDG_CONFIG_HOME": str(home / "config")}
     packed = env.get("DASHHUB_TEST_EXE")

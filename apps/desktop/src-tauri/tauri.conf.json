@@ -56,14 +56,14 @@
         "depends": ["pulseaudio-utils"],
         "recommends": ["wl-clipboard", "xclip", "libgtk-layer-shell0"],
         "files": {
-          "/usr/lib/udev/rules.d/70-dashhub.rules": "../../packaging/linux/70-dashhub.rules"
+          "/usr/lib/udev/rules.d/70-dashhub.rules": "../../../deploy/linux/70-dashhub.rules"
         }
       },
       "rpm": {
         "depends": ["pulseaudio-utils"],
         "recommends": ["wl-clipboard", "xclip", "gtk-layer-shell"],
         "files": {
-          "/usr/lib/udev/rules.d/70-dashhub.rules": "../../packaging/linux/70-dashhub.rules"
+          "/usr/lib/udev/rules.d/70-dashhub.rules": "../../../deploy/linux/70-dashhub.rules"
         }
       }
     }

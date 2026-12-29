@@ -7,7 +7,7 @@ The ready-made pages go next to it in catalogue.en.json, with the profile each p
 import json, os, re, shutil, sys, tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("manifest.en.json")
 
 if sys.platform != "win32":
@@ -42,7 +42,7 @@ if sys.platform != "win32":
     winreg = importlib.import_module("winreg")
     winreg.OpenKey.side_effect = winreg.QueryValueEx.side_effect = OSError
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp(prefix="dashhub-promo-")
-sys.path.insert(0, str(ROOT / "server"))
+sys.path.insert(0, str(ROOT / "apps" / "server"))
 from dashhub import catalogue, i18n  # noqa: E402
 from dashhub.host import Host  # noqa: E402
 from dashhub.link_client import LinkClient  # noqa: E402
@@ -55,7 +55,7 @@ for plugin in host.plugins.values():
     plugin.status = lambda: None  # status() needs a started plugin
 on = {p.id: host.enabled(p) for p in host.plugins.values()}
 host.enabled = lambda plugin: True
-tauri = ROOT / "desktop" / "src-tauri" / "tauri.conf.json"
+tauri = ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json"
 version = json.loads(tauri.read_text(encoding="utf-8"))["version"] if tauri.exists() else ""
 # Some defaults hold a path of the PC that runs this. The demo is public, so its user name stays out.
 home = json.dumps(str(Path.home()))[1:-1]

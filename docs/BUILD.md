@@ -25,8 +25,8 @@ python -m dashhub
 This starts the server alone, with its data in `data/` at the root of the repository. Open `http://127.0.0.1:<port>/app` for the first-run assistant, then the editor. The port is in `data/settings.json`. The rest of this page builds the desktop app and the installers.
 
 ```
-server/dashhub/           the core: web server, action engine, extension loader, casting, translations
-server/dashhub/builtin/   Windows, keyboard, mouse, hardware, action chains
+apps/server/dashhub/           the core: web server, action engine, extension loader, casting, translations
+apps/server/dashhub/builtin/   Windows, keyboard, mouse, hardware, action chains
 plugins/                  one extension per folder (plugin.py, plus widget.js when it has a widget). _template/ is a starting point, _shared/ holds what several extensions use (the player, the streaming widgets)
 web/                      the interface: Hub, editor and assistant (Preact, Vite, TypeScript)
 desktop/                  the desktop app (Tauri): window and tray icon
@@ -36,7 +36,7 @@ data/                     your data in development, created on first launch (nev
 
 ## Requirements
 
-- Python 3.11, then `python -m pip install -r server/requirements.txt pyinstaller`
+- Python 3.11, then `python -m pip install -r apps/server/requirements.txt pyinstaller`
 - Node and pnpm 10 (for `web/`)
 - Rust stable
 - The Tauri CLI: `cargo install tauri-cli --version "^2" --locked`, or, without installing it, `pnpm dlx @tauri-apps/cli@2` in place of `cargo tauri`
@@ -49,25 +49,25 @@ data/                     your data in development, created on first launch (nev
 The steps are the same on Windows, macOS and Linux:
 
 ```sh
-python packaging/build.py          # pnpm build in web/, then PyInstaller
-cd desktop/src-tauri
+python tools/bundle/build.py          # pnpm build in web/, then PyInstaller
+cd apps/desktop/src-tauri
 cargo tauri build                  # app and installers
 ```
 
-`packaging/build.py --skip-web` reuses `web/dist` without rebuilding it. The bundled server (a `dashhub-server/` folder rather than a single file: it starts faster and antivirus software trusts it more) lands in `desktop/src-tauri/resources/server/`, which Tauri ships with the app. Plugin folders whose name starts with `_`, such as the template, are left out of the bundle.
+`tools/bundle/build.py --skip-web` reuses `apps/ui/dist` without rebuilding it. The bundled server (a `dashhub-server/` folder rather than a single file: it starts faster and antivirus software trusts it more) lands in `apps/desktop/src-tauri/resources/server/`, which Tauri ships with the app. Plugin folders whose name starts with `_`, such as the template, are left out of the bundle.
 
-What `cargo tauri build` produces, in `desktop/src-tauri/target/release/bundle/`:
+What `cargo tauri build` produces, in `apps/desktop/src-tauri/target/release/bundle/`:
 
 - Windows: `nsis/DashHub_0.1.0_x64-setup.exe` (per-user install, no admin rights). `cargo tauri build --bundles nsis` saves you from installing WiX for the `.msi`.
 - macOS: `macos/DashHub.app` and `dmg/DashHub_0.1.0_aarch64.dmg` on Apple Silicon or `dmg/DashHub_0.1.0_x64.dmg` on Intel, ad-hoc signed. The release workflow builds both natively, including the bundled Python executable and architecture-specific updater signatures.
-- Linux: `deb/`, `rpm/` and `appimage/`. The `.deb` and `.rpm` install the udev rule `packaging/linux/70-dashhub.rules` (SteelSeries headsets over hidraw, `/dev/uinput`). `sh packaging/install-linux.sh` installs the local build into `~/.local` instead, without root (see [LINUX.md](LINUX.md)).
+- Linux: `deb/`, `rpm/` and `appimage/`. The `.deb` and `.rpm` install the udev rule `deploy/linux/70-dashhub.rules` (SteelSeries headsets over hidraw, `/dev/uinput`). `sh tools/local-install/install-linux.sh` installs the local build into `~/.local` instead, without root (see [LINUX.md](LINUX.md)).
 
 ## The clip engine
 
-On Windows and macOS, the **Clips** extension records with `native/clip`, a small Rust program. `packaging/build.py` compiles it and puts it in the server bundle. From a source checkout, build it once and DashHub finds it:
+On Windows and macOS, the **Clips** extension records with `engines/clip`, a small Rust program. `tools/bundle/build.py` compiles it and puts it in the server bundle. From a source checkout, build it once and DashHub finds it:
 
 ```sh
-cd native/clip && cargo build --release
+cd engines/clip && cargo build --release
 python smoke.py target/release/dashhub-clip    # .exe on Windows: records this screen for a few seconds and checks the file
 ```
 
@@ -78,7 +78,7 @@ Build it from its own folder, where `.cargo/config.toml` links the Visual C++ ru
 In a development build (`cargo run` or `cargo tauri dev`), the `DASHHUB_SERVER_CMD` variable starts the server from source, in `server/`:
 
 ```sh
-cd desktop/src-tauri
+cd apps/desktop/src-tauri
 DASHHUB_SERVER_CMD="python -m dashhub" DASHHUB_DATA=/tmp/dashhub-dev cargo run
 ```
 
@@ -104,13 +104,13 @@ Settings, pages, plugin configuration, icons and the log are in the app's data f
 - macOS: `~/Library/Application Support/com.dashhub.desktop/`
 - Linux: `~/.local/share/com.dashhub.desktop/`
 
-The Microsoft Store build keeps its data in its package folder and is built by `packaging/build-msix.ps1`: see [MSIX.md](MSIX.md).
+The Microsoft Store build keeps its data in its package folder and is built by `deploy/msix/build-msix.ps1`: see [MSIX.md](MSIX.md).
 
 The `DASHHUB_DATA` variable replaces it with another folder (handy for testing). The log is `dashhub.log` in that folder, and the tray menu's **Open the log** opens it directly.
 
 ## Releasing a version
 
-1. Set the same version number in `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml`.
+1. Set the same version number in `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/src-tauri/Cargo.toml`.
 2. Push a tag: `git tag v0.2.0 && git push origin v0.2.0`. You can also run the `release` workflow by hand from the Actions tab.
 3. `.github/workflows/release.yml` builds on Windows, macOS and Linux, signs the updates, and attaches the installers and `latest.json` to a draft release `v<version>`. Review the draft and publish it: installed apps only see the version once it's published.
 
@@ -128,9 +128,9 @@ What updates itself:
 - Linux: the AppImage, replaced in place. The `.deb` and `.rpm` too, with an administrator password prompt (pkexec).
 - macOS: the `.app`.
 
-An install made with `packaging/install-linux.sh`, or run from the repository, doesn't update itself: Settings says so, and `git pull` updates it.
+An install made with `tools/local-install/install-linux.sh`, or run from the repository, doesn't update itself: Settings says so, and `git pull` updates it.
 
-DashHub Server has its own version and releases (`server/VERSION`, tags `server-v*`): see [SERVER.md, Update](SERVER.md#update).
+DashHub Server has its own version and releases (`apps/server/VERSION`, tags `server-v*`): see [SERVER.md, Update](SERVER.md#update).
 
 ### Keys and secrets
 
@@ -165,6 +165,6 @@ cd desktop && npx @tauri-apps/cli@2 build --bundles appimage
 
 ## Installing on your own PC from the repository
 
-`packaging/build-install-windows.ps1` prepares `server/.venv` with the server dependencies and PyInstaller, builds the current repository (web, server, NSIS installer), and then runs `install-windows.ps1`. Run `install-windows.ps1` alone to reinstall the last build without rebuilding.
+`tools/local-install/build-install-windows.ps1` prepares `apps/server/.venv` with the server dependencies and PyInstaller, builds the current repository (web, server, NSIS installer), and then runs `install-windows.ps1`. Run `install-windows.ps1` alone to reinstall the last build without rebuilding.
 
-`packaging/install-windows.ps1` stops the old launch from the repository (the "DashHub" scheduled task), carries over the configuration from `data/` if the app has none yet, installs the latest built installer and starts the app. Run it in a normal Windows session (right click, Run with PowerShell). From a Microsoft Store app, Windows redirects AppData to that app's private storage, and the install would be invisible to the rest of the system.
+`tools/local-install/install-windows.ps1` stops the old launch from the repository (the "DashHub" scheduled task), carries over the configuration from `data/` if the app has none yet, installs the latest built installer and starts the app. Run it in a normal Windows session (right click, Run with PowerShell). From a Microsoft Store app, Windows redirects AppData to that app's private storage, and the install would be invisible to the rest of the system.

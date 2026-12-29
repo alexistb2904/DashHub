@@ -1,0 +1,22 @@
+# DashHub Server on a bridge network, for hosts where host networking isn't possible (Docker Desktop on
+# Windows or macOS, some NAS). Phones, browsers and the editor work. Cast can't discover TVs from inside the
+# bridge, so Cast is limited: see docs/SERVER.md.
+services:
+  dashhub:
+    image: ghcr.io/alexistb2904/dashhub-server:latest
+    container_name: dashhub
+    restart: unless-stopped
+    ports:
+      - "8770:8770"
+      - "8771:8771"
+    environment:
+      TZ: Europe/Paris
+      # The address of the Docker host on your network. Required on a bridge: screens and PCs use it.
+      DASHHUB_ADDRESS: 192.168.1.20
+      # A bridge hides the real client address, so allow administration from the bridge's own network.
+      DASHHUB_ADMIN_FROM: lan
+    volumes:
+      - dashhub-data:/data
+
+volumes:
+  dashhub-data:

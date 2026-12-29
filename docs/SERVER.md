@@ -20,7 +20,7 @@ You need a Linux machine with Docker on your home network. The published image r
 
    ```sh
    mkdir dashhub && cd dashhub
-   curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/packaging/docker/compose.yaml
+   curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
    docker compose up -d
    docker compose logs dashhub
    ```
@@ -46,7 +46,7 @@ You need a Linux machine with Docker on your home network. The published image r
    2. **Add a screen.** Scan the QR code or open the screens' address on a phone, a tablet or a TV browser, then allow it in Settings, Devices.
    3. **Check the time zone.** The server shows the zone it runs on. Press "It's right" if it is, or change `TZ` in `compose.yaml` and run `docker compose up -d` again.
 
-The file uses host networking, because Cast needs it to find your TVs. If host networking isn't available (Docker Desktop on Windows or macOS, some NAS systems), use `packaging/docker/compose.bridge.yaml` instead and read [Docker networking and Cast](#docker-networking-and-cast).
+The file uses host networking, because Cast needs it to find your TVs. If host networking isn't available (Docker Desktop on Windows or macOS, some NAS systems), use `deploy/docker/compose.bridge.yaml` instead and read [Docker networking and Cast](#docker-networking-and-cast).
 
 Data lives in the `dashhub-data` volume (`/data` in the container): settings, profiles, the admin password hash, the certificate authority and the linked PCs. Back up that volume to keep everything.
 
@@ -274,7 +274,7 @@ Cast needs two things from the network:
 
 With `network_mode: host`, both work with no extra setting. Host networking exposes both ports on the host's interfaces, so keep them private with your firewall.
 
-Without host networking, use `packaging/docker/compose.bridge.yaml`:
+Without host networking, use `deploy/docker/compose.bridge.yaml`:
 
 - Publish both ports with the same numbers on both sides (`8770:8770` and `8771:8771`).
 - Set `DASHHUB_ADDRESS` to the host's address on your network, so screens, PCs and the certificate use it.
@@ -294,7 +294,7 @@ A Stream Deck plugged into the server stays on day and night and works like on a
       - plugdev
 ```
 
-On the host, install `packaging/linux/70-dashhub.rules` in `/etc/udev/rules.d/` and reload udev.
+On the host, install `deploy/linux/70-dashhub.rules` in `/etc/udev/rules.d/` and reload udev.
 
 ### MIDI and HDMI-CEC on the server
 
@@ -336,9 +336,9 @@ sudo useradd --system --home /var/lib/dashhub dashhub
 sudo git clone https://github.com/alexistb2904/DashHub /opt/dashhub
 cd /opt/dashhub
 sudo python3 -m venv .venv
-sudo .venv/bin/pip install -r server/requirements.txt
+sudo .venv/bin/pip install -r apps/server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
-sudo cp packaging/linux/dashhub-server.service /etc/systemd/system/
+sudo cp deploy/linux/dashhub-server.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now dashhub-server
 journalctl -u dashhub-server -f
@@ -371,7 +371,7 @@ Without Docker:
 cd /opt/dashhub
 sudo git fetch --tags
 sudo git checkout server-v0.1.16
-sudo .venv/bin/pip install -r server/requirements.txt
+sudo .venv/bin/pip install -r apps/server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
 sudo systemctl restart dashhub-server
 ```

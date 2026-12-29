@@ -1,6 +1,6 @@
 """Opt-in end-to-end test of the PyInstaller server on an isolated X11 display.
 
-Usage: python packaging/verify_vision_bundle.py --isolated-display --ocr-assets PATH /path/to/dashhub-server
+Usage: python tools/checks/verify_vision_bundle.py --isolated-display --ocr-assets PATH /path/to/dashhub-server
 Needs an X11 test display, tkinter, aiohttp, Pillow and psutil. The HUD is synthetic;
 an optional, signed test asset is installed into a temp directory after the lean checks.
 """
@@ -235,7 +235,7 @@ async def run(exe, folder, hud, assets, monitor=1):
             print("Color and icon from the synthetic desktop through extension + SSE; no models", flush=True)
             if not assets:
                 return
-            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "server"))
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "server"))
             from vision_test_fixture import seed_signed_pack
             marker = await asyncio.to_thread(seed_signed_pack, folder, assets)
             await set_plugin(base,"hudocr",True,{k:regions[k] for k in ("score","name")})

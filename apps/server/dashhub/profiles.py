@@ -49,7 +49,7 @@ MESSAGES = {"flow.notify", "flow.pc_notify", "flow.desktop_message"}
 LONG_CODE = re.compile(r"(?=\S*\d)[\w+/=-]{16,}")
 ADDRESS = re.compile(r"://|\b\d{1,3}(?:\.\d{1,3}){3}\b")
 PATH_ROOT = re.compile(r'"path": "(\w+)\.')
-# The block a Custom HTML page declares its needs in, read the way web/src/widgets/htmlManifest.ts does.
+# The block a Custom HTML page declares its needs in, read the way apps/ui/src/widgets/htmlManifest.ts does.
 OPENER = re.compile(r"<script\b([^>]{0,300})>", re.I)
 CLOSER = re.compile(r"</script\s*>", re.I)
 MANIFEST_ID = re.compile(r"""(?:^|\s)id\s*=\s*(["']?)dashhub\1(?:\s|$)""", re.I)

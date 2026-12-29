@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-folder = Path(__file__).resolve().parents[1] / "plugins" / "activity"
+folder = Path(__file__).resolve().parents[2] / "plugins" / "activity"
 spec = importlib.util.spec_from_file_location("test_activity_pkg", folder / "plugin.py",
                                              submodule_search_locations=[str(folder)])
 module = importlib.util.module_from_spec(spec)

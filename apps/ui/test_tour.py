@@ -1,4 +1,4 @@
-# The tutorials, from the end of the setup to the last card. Needs web/dist (pnpm build) and Playwright.
+# The tutorials, from the end of the setup to the last card. Needs apps/ui/dist (pnpm build) and Playwright.
 # DASHHUB_TEST_BROWSER picks chromium (default), webkit or firefox. DASHHUB_TEST_SCREENSHOTS=<dir> saves pictures.
 import json
 import os

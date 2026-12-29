@@ -25,7 +25,7 @@ docker compose up -d --build`;
 const UPDATE_SYSTEMD = `cd /opt/dashhub
 sudo git fetch --tags
 sudo git checkout server-v0.1.16
-sudo .venv/bin/pip install -r server/requirements.txt
+sudo .venv/bin/pip install -r apps/server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
 sudo systemctl restart dashhub-server`;
 

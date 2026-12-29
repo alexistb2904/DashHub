@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "plugins")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "plugins")]
 
 from activity.agents import AgentActivity  # noqa: E402
 from agents import edits  # noqa: E402

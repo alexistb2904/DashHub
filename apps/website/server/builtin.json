@@ -338,7 +338,7 @@
    "webhook",
    "charts"
   ],
-  "repoUrl": "https://github.com/alexistb2904/DashHub/blob/main/server/dashhub/builtin/feeds.py",
+  "repoUrl": "https://github.com/alexistb2904/DashHub/blob/main/apps/server/dashhub/builtin/feeds.py",
   "images": [
    "/shots/api-requests.jpg"
   ],

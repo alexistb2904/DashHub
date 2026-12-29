@@ -23,7 +23,7 @@ from unittest import mock
 
 from dashhub.macos import coreaudio as ca, hardware as machardware, smc
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "plugins"))
 
 

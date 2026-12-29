@@ -192,7 +192,7 @@ EOF
   }
 
   # ---- agent hooks and data -----------------------------------------------------------------------------------------
-  data_dirs() { # the folders that hold settings, pages, caches and web data (see server/dashhub/paths.py)
+  data_dirs() { # the folders that hold settings, pages, caches and web data (see apps/server/dashhub/paths.py)
     if [ "$os" = macos ]; then
       printf '%s\n' "$HOME/Library/Application Support/$app_id" "$HOME/Library/Caches/$app_id" \
         "$HOME/Library/WebKit/$app_id" "$HOME/Library/HTTPStorages/$app_id" "$HOME/Library/Logs/$app_id" \
@@ -257,7 +257,7 @@ EOF
   desktop_file="${XDG_DATA_HOME:-$HOME/.local/share}/applications/dashhub.desktop"
   icon_file="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/128x128/apps/dashhub.png"
   autostart_file="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/DashHub.desktop"
-  local source_lib="$HOME/.local/lib/DashHub"   # packaging/install-linux.sh
+  local source_lib="$HOME/.local/lib/DashHub"   # tools/local-install/install-linux.sh
   local udev_rule="/etc/udev/rules.d/70-dashhub.rules"
   local installed_format="" installed_pkg="" installed_ver="" installed_appimage="" was_running=0
 
@@ -374,6 +374,10 @@ EOF
     caution 'Arch and openSUSE: libglvnd).'
   }
 
+  download_source() { # download_source path older-path, from the tag being installed: releases up to 0.5.6 have the older one
+    download_text "https://raw.githubusercontent.com/$repo/v$ver/$1" 2>/dev/null || download_text "https://raw.githubusercontent.com/$repo/v$ver/$2" 2>/dev/null
+  }
+
   offer_udev() { # the AppImage cannot install the rule the .deb and .rpm ship (see docs/LINUX.md)
     local d rule="$tmp/70-dashhub.rules"
     for d in /etc/udev/rules.d /usr/lib/udev/rules.d /lib/udev/rules.d; do
@@ -383,8 +387,7 @@ EOF
     step 'Keyboard, mouse and headset permissions (udev rule)'
     info 'DashHub presses keys and moves the mouse through /dev/uinput, and reads SteelSeries headsets over hidraw.'
     info 'A udev rule gives these two devices to the user at the computer, as Steam'"'"'s rules do for controllers.'
-    if ! download_text "https://raw.githubusercontent.com/$repo/v$ver/packaging/linux/70-dashhub.rules" >"$rule" 2>/dev/null \
-      || ! grep -q 'uinput' "$rule"; then
+    if ! download_source deploy/linux/70-dashhub.rules packaging/linux/70-dashhub.rules >"$rule" || ! grep -q 'uinput' "$rule"; then
       caution 'The rule could not be downloaded. See docs/LINUX.md, "One-time step for the AppImage".'
       return 0
     fi
@@ -425,7 +428,7 @@ EOF
     if [ "$pm" = brew ] || need_sudo "Installing $1" optional; then install_tools "$1"; fi
   }
 
-  offer_tools_linux() { # the list the setup assistant checks (server/dashhub/linux/deps.py), then what only some features use
+  offer_tools_linux() { # the list the setup assistant checks (apps/server/dashhub/linux/deps.py), then what only some features use
     local pm="$1" packages="" wayland=0 kde=0 ffmpeg=ffmpeg
     if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = wayland ]; then wayland=1; fi
     case "${XDG_CURRENT_DESKTOP:-}" in *KDE*) kde=1 ;; esac
@@ -484,7 +487,7 @@ EOF
     [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$1" ]
   }
 
-  remove_source_install() { # what packaging/install-linux.sh put in ~/.local
+  remove_source_install() { # what tools/local-install/install-linux.sh put in ~/.local
     [ -d "$source_lib" ] || return 0
     rm -rf "$source_lib"
     if [ -f "$bin_link" ] && [ ! -L "$bin_link" ]; then rm -f "$bin_link"; fi
@@ -493,10 +496,9 @@ EOF
   }
 
   write_desktop_entry() { # write_desktop_entry appimage-path
-    local exec_path="$1" icon_url
+    local exec_path="$1"
     mkdir -p "$(dirname "$desktop_file")" "$(dirname "$icon_file")"
-    icon_url="https://raw.githubusercontent.com/$repo/v$ver/desktop/src-tauri/icons/128x128.png"
-    if ! download_text "$icon_url" >"$tmp/dashhub.png" 2>/dev/null || [ ! -s "$tmp/dashhub.png" ]; then
+    if ! download_source apps/desktop/src-tauri/icons/128x128.png desktop/src-tauri/icons/128x128.png >"$tmp/dashhub.png" || [ ! -s "$tmp/dashhub.png" ]; then
       caution 'The icon could not be downloaded; the menu entry uses a generic one.'
     else
       install -m 644 "$tmp/dashhub.png" "$icon_file"
@@ -661,7 +663,7 @@ EOF
     esac
     ok "DashHub $ver installed"
     if [ "$fmt" != appimage ] && [ -d "$source_lib" ]; then
-      caution "A copy built from source is still in $source_lib: remove it with sh packaging/install-linux.sh --uninstall"
+      caution "A copy built from source is still in $source_lib: remove it with sh tools/local-install/install-linux.sh --uninstall"
     fi
     if [ "$fmt" = appimage ]; then offer_udev; fi
     offer_tools_linux "$pm"

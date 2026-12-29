@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ..paths import BUNDLE, FROZEN
 
-RULES = BUNDLE / ("linux" if FROZEN else "packaging/linux") / "70-dashhub.rules"
+RULES = BUNDLE / ("linux" if FROZEN else "deploy/linux") / "70-dashhub.rules"
 RULES_TARGET = "/etc/udev/rules.d/70-dashhub.rules"
 FAMILIES = {"debian": "debian", "ubuntu": "debian", "fedora": "fedora", "rhel": "fedora", "arch": "arch",
             "suse": "suse", "opensuse": "suse"}

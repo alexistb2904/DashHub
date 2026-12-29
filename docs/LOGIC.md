@@ -290,7 +290,7 @@ The listener only runs while an enabled automation has one of these triggers, an
 | Linux   | the event devices, read without grabbing them               | pointer motion is filtered by the kernel (4.4+). KDE Wayland also checks the active layout while the listener is enabled. |
 | macOS   | a listen-only event tap for key presses and button presses  | nothing while idle. macOS never calls it for pointer movement                                                               |
 
-`python server/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [LINUX.md](LINUX.md). macOS needs Accessibility, see [MACOS.md](MACOS.md). When DashHub cannot listen, the automation shows it as a failed run.
+`python apps/server/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [LINUX.md](LINUX.md). macOS needs Accessibility, see [MACOS.md](MACOS.md). When DashHub cannot listen, the automation shows it as a failed run.
 
 `POST /api/admin/automation/<id>/run` runs an automation right away (the editor's Run button). It skips `only` and `cooldown`. `GET /api/admin/automations/activity` returns the last 60 runs since startup (`id`, `name`, `at`, `ms`, `source` as `trigger` or `manual`, `errors`) and the ids of the ones running now.
 
@@ -307,7 +307,7 @@ The listener only runs while an enabled automation has one of these triggers, an
 
 A click runs that button's actions, as if they came after the notification in its list, and sets `flow.answer` (the button's text), `flow.question` (the title) and `flow.at` (when). An automation on `change` of `flow.at` sees every answer. After `timeout` seconds (5 to 600, 60 by default) a click no longer counts. Windows shows the buttons in its toast, Linux through the desktop's notification server, macOS in a small window of the DashHub app. A DashHub server can't send buttons that carry actions to a linked PC.
 
-The editor opens automations as a page of their own (`/edit#automations`), with sequences, a template gallery and the activity log. Templates live in `web/src/edit/templates.ts`. An automation made from one starts paused with `"review": true`.
+The editor opens automations as a page of their own (`/edit#automations`), with sequences, a template gallery and the activity log. Templates live in `apps/ui/src/edit/templates.ts`. An automation made from one starts paused with `"review": true`.
 
 ## Sequences
 

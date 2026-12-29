@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "plugins"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins"))
 
 from dashhub import power  # noqa: E402
 
@@ -46,7 +46,7 @@ async def main():
         pass
 
     import importlib.util
-    plugins = Path(__file__).resolve().parent.parent / "plugins"
+    plugins = Path(__file__).resolve().parents[2] / "plugins"
     spec = importlib.util.spec_from_file_location("network_plugin", plugins / "network" / "plugin.py")
     net = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(net)

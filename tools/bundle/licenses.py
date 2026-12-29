@@ -1,8 +1,8 @@
 """Collects the licenses of the libraries shipped with DashHub into one folder.
 
-python packaging/licenses.py [folder] [--web web/] [--no-desktop]
+python tools/bundle/licenses.py [folder] [--web apps/ui/] [--no-desktop]
 
-packaging/build.py and the Dockerfile run it, so the list always matches what is installed.
+tools/bundle/build.py and the Dockerfile run it, so the list always matches what is installed.
 README.md in the folder lists every library, and python.txt, web.txt and desktop.txt hold the texts.
 """
 import argparse
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pip._vendor.packaging.requirements import Requirement
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 LEGAL = re.compile(r"^(un)?licen[cs]e|^copying|^notice|^copyright", re.I)
 MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -47,7 +47,7 @@ def python_source(info):
 
 
 def python_packages():
-    found, todo = {}, [Requirement(line) for line in (ROOT / "server" / "requirements.txt").read_text("utf-8").splitlines()
+    found, todo = {}, [Requirement(line) for line in (ROOT / "apps" / "server" / "requirements.txt").read_text("utf-8").splitlines()
                        if line.strip() and not line.startswith("#")]
     while todo:
         need = todo.pop()
@@ -125,9 +125,9 @@ def fill(packages):
 def write(target, web, desktop=True):
     groups = [("python", "Python libraries", python_packages()), ("web", "Interface libraries and icons", web_packages(web))]
     if desktop:
-        groups.append(("desktop", "Desktop app libraries (Rust)", rust_packages(ROOT / "desktop" / "src-tauri" / "Cargo.toml")))
+        groups.append(("desktop", "Desktop app libraries (Rust)", rust_packages(ROOT / "apps" / "desktop" / "src-tauri" / "Cargo.toml")))
     if sys.platform in ("win32", "darwin"):
-        groups.append(("clips", "Clip recorder libraries (Rust)", rust_packages(ROOT / "native" / "clip" / "Cargo.toml")))
+        groups.append(("clips", "Clip recorder libraries (Rust)", rust_packages(ROOT / "engines" / "clip" / "Cargo.toml")))
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     lines = ["# Third-party licenses", "", "DashHub is under the MIT License and includes the libraries below, unmodified, each under its own license.",
@@ -150,8 +150,8 @@ def write(target, web, desktop=True):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", nargs="?", type=Path, default=ROOT / "packaging" / "build" / "licenses")
-    parser.add_argument("--web", type=Path, default=ROOT / "web")
+    parser.add_argument("folder", nargs="?", type=Path, default=ROOT / "tools" / "bundle" / "out" / "licenses")
+    parser.add_argument("--web", type=Path, default=ROOT / "apps" / "ui")
     parser.add_argument("--no-desktop", action="store_true", help="leave the Rust libraries out")
     args = parser.parse_args()
     write(args.folder, args.web, not args.no_desktop)

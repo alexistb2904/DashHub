@@ -5,7 +5,7 @@ from PyInstaller.utils.hooks import collect_data_files
 root = Path(SPECPATH)
 a = Analysis(
     [str(root / "worker.py")],
-    pathex=[str(root.parents[1] / "server")],
+    pathex=[str(root.parents[1] / "apps" / "server")],
     datas=collect_data_files("rapidocr_onnxruntime"),
     hiddenimports=[],
     excludes=["tkinter", "torch", "tensorflow", "matplotlib", "pandas", "pytest"],

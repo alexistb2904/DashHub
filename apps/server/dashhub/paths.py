@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 FROZEN = getattr(sys, "frozen", False)
-BUNDLE = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parents[2]
+BUNDLE = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parents[3]
 
 
 APP_ID = "com.dashhub.desktop"
@@ -49,7 +49,7 @@ FOLDERS = dict.fromkeys(("games", "steam", "epic", "gog", "xbox", "heroic", "lut
 
 def bundled(pid):
     return PLUGINS / FOLDERS.get(pid, pid)
-WEB = BUNDLE / "web" / "dist"
+WEB = BUNDLE / ("web/dist" if FROZEN else "apps/ui/dist")
 ICONS = DATA / "icons"
 SETTINGS = DATA / "settings.json"
 LOG = DATA / "dashhub.log"

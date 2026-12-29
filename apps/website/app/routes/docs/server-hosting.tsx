@@ -13,7 +13,7 @@ const TITLE = "docs-server-hosting.other_ways_to_host_dashhub_server";
 const DESCRIPTION = "docs-server-hosting.run_dashhub_server_on_a_docker";
 
 const bridge = () => `mkdir dashhub && cd dashhub
-curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/packaging/docker/compose.bridge.yaml
+curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.bridge.yaml
 # ${t("docs-server-hosting.set_address_and_tz_first")}
 docker compose -f compose.bridge.yaml up -d
 docker compose -f compose.bridge.yaml logs dashhub`;
@@ -32,16 +32,16 @@ const USB = `    devices:
     group_add:
       - plugdev`;
 
-const UDEV = `sudo cp packaging/linux/70-dashhub.rules /etc/udev/rules.d/
+const UDEV = `sudo cp deploy/linux/70-dashhub.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger`;
 
 const SYSTEMD = `sudo useradd --system --home /var/lib/dashhub dashhub
 sudo git clone https://github.com/alexistb2904/DashHub /opt/dashhub
 cd /opt/dashhub
 sudo python3 -m venv .venv
-sudo .venv/bin/pip install -r server/requirements.txt
+sudo .venv/bin/pip install -r apps/server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
-sudo cp packaging/linux/dashhub-server.service /etc/systemd/system/
+sudo cp deploy/linux/dashhub-server.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now dashhub-server
 journalctl -u dashhub-server -f`;
@@ -98,7 +98,7 @@ export default function ServerHostingGuide() {
 					<tr>
 						<td>{t("docs-server-hosting.docker_desktop_on_windows_or_macos")}</td>
 						<td>
-							<code>packaging/docker/compose.bridge.yaml</code>
+							<code>deploy/docker/compose.bridge.yaml</code>
 						</td>
 						<td>{rich("docs-server-hosting.yes_on_the_network_of_dashhub", [<code key={0} />])}</td>
 					</tr>
@@ -112,7 +112,7 @@ export default function ServerHostingGuide() {
 					<tr>
 						<td>{t("docs-server-hosting.linux_without_docker")}</td>
 						<td>
-							<code>packaging/linux/dashhub-server.service</code>
+							<code>deploy/linux/dashhub-server.service</code>
 						</td>
 						<td>{t("docs-server-hosting.yes")}</td>
 					</tr>

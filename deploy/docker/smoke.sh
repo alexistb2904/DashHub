@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the DashHub Server image with no screen and checks what a home lab relies on: it comes up healthy,
 # prints its setup code, keeps the editor behind HTTPS and a password, and keeps its data across a restart.
-# Usage: packaging/docker/smoke.sh [image]   (default dashhub-server:ci)
+# Usage: deploy/docker/smoke.sh [image]   (default dashhub-server:ci)
 set -euo pipefail
 IMAGE="${1:-dashhub-server:ci}"
 NAME="dashhub-smoke-$$"
@@ -45,7 +45,7 @@ jar=$(mktemp)
 [ "$(web -k -c "$jar" -H "Origin: https://127.0.0.1:$TLS" -H 'Content-Type: application/json' \
   -d "{\"code\":\"$code\",\"password\":\"a long smoke password\"}" "https://127.0.0.1:$TLS/api/login")" = "200" ] || fail "setup with the code failed"
 [ "$(web -k -b "$jar" "https://127.0.0.1:$TLS/api/admin/hosting")" = "200" ] || fail "the session does not open the admin API"
-version=$(tr -d '[:space:]' < "$(dirname "$0")/../../server/VERSION")
+version=$(tr -d '[:space:]' < "$(dirname "$0")/../../apps/server/VERSION")
 curl -fsk --noproxy '*' -b "$jar" "https://127.0.0.1:$TLS/api/admin/updates" | grep "\"current\": \"$version\"" >/dev/null || fail "the Updates tab does not show the server version $version"
 
 started=$(date +%s)

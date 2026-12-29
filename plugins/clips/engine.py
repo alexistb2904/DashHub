@@ -30,7 +30,7 @@ class Failed(Exception):
 
 
 def program():
-    built = [HERE / "native" / NAME] if FROZEN else [BUNDLE / "native" / "clip" / "target" / "release" / NAME]
+    built = [HERE / "native" / NAME] if FROZEN else [BUNDLE / "engines" / "clip" / "target" / "release" / NAME]
     return next((p for p in built if p.is_file()), None)
 
 

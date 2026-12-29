@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 BASE = Path(tempfile.mkdtemp()).resolve()
 os.environ.setdefault("DASHHUB_DATA", str(BASE))
 

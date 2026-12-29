@@ -7,7 +7,7 @@ function Get-Hash($file) { (Get-FileHash $file -Algorithm SHA256).Hash }
 
 if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) { Stop-Start "pnpm is missing. Install Node.js, then run: corepack enable" }
 
-$venv = "server\.venv"
+$venv = "apps\server\.venv"
 $py = "$venv\Scripts\python.exe"
 if (Test-Path $py) {
     $ok = & $py -c "import sys; print(sys.version_info >= (3, 11))" 2>$null
@@ -21,19 +21,19 @@ if (-not (Test-Path $py)) {
 }
 
 $stamp = "$venv\.requirements"
-$want = Get-Hash server\requirements.txt
+$want = Get-Hash apps\server\requirements.txt
 if (-not (Test-Path $stamp) -or (Get-Content $stamp) -ne $want) {
     Write-Step "Installing the server requirements"
-    & $py -m pip install --disable-pip-version-check -q -r server\requirements.txt
+    & $py -m pip install --disable-pip-version-check -q -r apps\server\requirements.txt
     if ($LASTEXITCODE) { Stop-Start "pip install failed" }
     Set-Content $stamp $want
 }
 
-$stamp = "web\node_modules\.lock"
-$want = Get-Hash web\pnpm-lock.yaml
+$stamp = "apps\ui\node_modules\.lock"
+$want = Get-Hash apps\ui\pnpm-lock.yaml
 if (-not (Test-Path $stamp) -or (Get-Content $stamp) -ne $want) {
     Write-Step "Installing the web dependencies"
-    pnpm --dir web install --frozen-lockfile
+    pnpm --dir apps/ui install --frozen-lockfile
     if ($LASTEXITCODE) { Stop-Start "pnpm install failed" }
     Set-Content $stamp $want
 }
@@ -41,5 +41,5 @@ if (-not (Test-Path $stamp) -or (Get-Content $stamp) -ne $want) {
 Write-Step "Starting the web app (live reload) and the server (restarts when its code changes). Ctrl+C stops both."
 Write-Host "    Hub:    http://localhost:5173/"
 Write-Host "    Editor: http://localhost:5173/edit.html"
-& $py server\dev.py
+& $py apps\server\dev.py
 exit $LASTEXITCODE

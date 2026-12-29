@@ -16,7 +16,7 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("dashhub_ext_printers", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 printers = importlib.util.module_from_spec(spec)

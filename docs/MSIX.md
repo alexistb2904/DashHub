@@ -5,10 +5,10 @@ The Store build is the same Tauri app and the same bundled Python server as the 
 ## Building
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1
+powershell -ExecutionPolicy Bypass -File deploy/msix/build-msix.ps1
 ```
 
-This builds `web/`, the server (PyInstaller) and the app (`cargo build --release`), then packs `packaging\build\msix\DashHub_<version>_x64.msix`. It needs what [BUILD.md](BUILD.md) lists, plus the Windows SDK for `makeappx.exe` and `signtool.exe`. The Tauri CLI is not needed.
+This builds `web/`, the server (PyInstaller) and the app (`cargo build --release`), then packs `deploy/msix/out\DashHub_<version>_x64.msix`. It needs what [BUILD.md](BUILD.md) lists, plus the Windows SDK for `makeappx.exe` and `signtool.exe`. The Tauri CLI is not needed.
 
 - `-SkipBuild` packs the last build without rebuilding it.
 - `-TestSign` also writes a signed copy for local installs (see below).
@@ -20,7 +20,7 @@ The Store refuses a version whose first number is 0 and keeps the fourth number 
 
 ### Identity
 
-The package identity must match Partner Center exactly. Copy `packaging\msix\identity.example.json` to `packaging\msix\identity.json` and paste the values from Partner Center, under Product management, Product identity:
+The package identity must match Partner Center exactly. Copy `deploy/msix/identity.example.json` to `deploy/msix/identity.json` and paste the values from Partner Center, under Product management, Product identity:
 
 | Key | Partner Center value |
 | --- | --- |
@@ -39,15 +39,15 @@ Without `identity.json` the script uses a test identity (`DashHub.LocalTest`, `C
 To install the test package, trust the certificate once in a PowerShell run as administrator, then install:
 
 ```powershell
-Import-Certificate -FilePath packaging\build\msix\DashHub-local-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
-Add-AppxPackage -Path packaging\build\msix\DashHub_1.3.9.0_x64_test-identity_test-signed.msix
+Import-Certificate -FilePath deploy/msix/out\DashHub-local-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+Add-AppxPackage -Path deploy/msix/out\DashHub_1.3.9.0_x64_test-identity_test-signed.msix
 ```
 
 Quit the installer build first: both builds share the single-instance lock and the port saved in the settings. To clean up, `Get-AppxPackage DashHub.LocalTest | Remove-AppxPackage`, then remove the certificate from `Cert:\LocalMachine\TrustedPeople`.
 
 ## What the Store build does differently
 
-The app knows it runs from a package because Windows gives it a package family name (`package_family` in `desktop/src-tauri/src/main.rs`). Nothing is decided at compile time, so the same `dashhub.exe` behaves as before outside a package.
+The app knows it runs from a package because Windows gives it a package family name (`package_family` in `apps/desktop/src-tauri/src/main.rs`). Nothing is decided at compile time, so the same `dashhub.exe` behaves as before outside a package.
 
 - Updates: the GitHub updater is off. The tray menu has no update entries and Settings, Updates says the Store handles them (`reason: "store"`).
 - Data: `%LOCALAPPDATA%\Packages\<family name>\LocalState\data`, by its real path, because Windows can redirect what a packaged app writes under `%APPDATA%`. Windows deletes this folder when the app is uninstalled.
@@ -87,5 +87,5 @@ Nothing was removed from the Store build. These are the places where a reviewer 
 - Agent hooks (Claude Code and others) hold the full path of `dashhub-server.exe`, which includes the package version. DashHub rewrites them at each start, so they are stale only between a Store update and the next start. They stay in the agents' settings after an uninstall, like with the installer.
 - WebView2. An MSIX cannot run the WebView2 installer the `.exe` ships. Windows 11 always has the runtime, Windows 10 has it on updated PCs. The manifest asks for Windows 10 2004 (19041) or later.
 - Installer and Store build side by side. They share the single-instance lock, the logon task name and the saved port, so only one runs at a time and the last one started owns the task. Their data folders are separate after the import.
-- Icons come from `desktop/src-tauri/icons` at one size each (44, 50 and 150 px), without a `resources.pri`. The Start menu scales them, so they can look soft on a high-density screen.
+- Icons come from `apps/desktop/src-tauri/icons` at one size each (44, 50 and 150 px), without a `resources.pri`. The Start menu scales them, so they can look soft on a high-density screen.
 - Languages: the manifest lists the 16 languages of the interface.

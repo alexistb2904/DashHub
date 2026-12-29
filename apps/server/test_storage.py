@@ -134,7 +134,7 @@ async def isolation(host):
 
 
 async def template(host):
-    folder = HERE.parent / "plugins" / "_template"
+    folder = HERE.parents[1] / "plugins" / "_template"
     spec = importlib.util.spec_from_file_location("dashhub_ext_template_test", folder / "plugin.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

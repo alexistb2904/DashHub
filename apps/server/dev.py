@@ -8,13 +8,13 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 WEB_PORT = 5173
 
 
 def sources():
     found = {}
-    for folder in (ROOT / "server" / "dashhub", ROOT / "plugins"):
+    for folder in (ROOT / "apps" / "server" / "dashhub", ROOT / "plugins"):
         for file in folder.rglob("*"):
             if file.suffix in (".py", ".json") and not file.name.startswith("test_"):
                 with contextlib.suppress(OSError):
@@ -31,7 +31,7 @@ def taken(port):
 
 
 def start():
-    return subprocess.Popen([sys.executable, "-m", "dashhub"], cwd=ROOT / "server")
+    return subprocess.Popen([sys.executable, "-m", "dashhub"], cwd=ROOT / "apps" / "server")
 
 
 def stop(process):
@@ -47,7 +47,7 @@ def stop(process):
 def main():
     if taken(WEB_PORT):
         sys.exit(f"Error: port {WEB_PORT} is already in use. Close the other start script or Vite, then try again.")
-    web = subprocess.Popen(["node", "node_modules/vite/bin/vite.js", "--port", str(WEB_PORT), "--strictPort"], cwd=ROOT / "web")
+    web = subprocess.Popen(["node", "node_modules/vite/bin/vite.js", "--port", str(WEB_PORT), "--strictPort"], cwd=ROOT / "apps" / "ui")
     server, seen, changed, stopped = start(), sources(), False, False
     try:
         while web.poll() is None:

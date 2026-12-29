@@ -12,7 +12,7 @@ from dashhub.builtin import system
 from dashhub.usage import Usage
 from dashhub.windows import gpu_temperature
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins"))
 from hwinfo import plugin as hwinfo
 
 

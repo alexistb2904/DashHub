@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "plugins")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "plugins")]
 
 from aiohttp import web  # noqa: E402
 
@@ -17,7 +17,7 @@ from activity import context, plugin as activity, sessions, store  # noqa: E402
 from dashhub.activity_native import IdleSample  # noqa: E402
 from dashhub.focus import Window  # noqa: E402
 
-FOLDER = HERE.parent / "plugins" / "activity"
+FOLDER = HERE.parents[1] / "plugins" / "activity"
 MIDNIGHT = dt.datetime(2025, 11, 19).timestamp()
 EDITOR, WEB, SHELL = (Window("code.exe", title="main.py - sample-site - Visual Studio Code", window_id="1"),
                       Window("chrome.exe", title="News - Google Chrome", window_id="2"), Window("explorer.exe", window_id="3"))

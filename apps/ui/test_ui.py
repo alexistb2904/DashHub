@@ -1,4 +1,4 @@
-# Needs web/dist (pnpm build) and Playwright with Chromium (default) or WebKit. Opt-in extensions are turned on, since one of them broke 0.3.0.
+# Needs apps/ui/dist (pnpm build) and Playwright with Chromium (default) or WebKit. Opt-in extensions are turned on, since one of them broke 0.3.0.
 import base64
 import json
 import re
@@ -15,7 +15,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def free_port():
@@ -24,7 +24,7 @@ def free_port():
         return s.getsockname()[1]
 
 
-VERSION = json.loads((ROOT / "desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
+VERSION = json.loads((ROOT / "apps/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
 
 
 def start(data, port, *, companion_lan=False, desktop=False):
@@ -33,7 +33,7 @@ def start(data, port, *, companion_lan=False, desktop=False):
     code = """
 import runpy
 import sys
-sys.path.insert(0, 'server')
+sys.path.insert(0, 'apps/server')
 from dashhub import appearance
 from dashhub.host import Host
 
@@ -1273,4 +1273,4 @@ if __name__ == "__main__":
     main()
     # The separate macOS WebKit job does not install Chromium.
     if len(sys.argv) == 1 or sys.argv[1] == "chromium":
-        subprocess.run([sys.executable, str(ROOT / "web" / "test_activity.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "apps" / "ui" / "test_activity.py")], check=True)

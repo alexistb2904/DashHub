@@ -3,26 +3,26 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 LIT = re.compile(r'''"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`([^`$\\\n]*)`''')
 CALL = re.compile(r"\bt\(([^()]*)")
 SOURCE = "en"
 # The experimental companion ships a smaller set of desktop translations; others use the English fallback.
 PARTIAL_WEB = {"android"}
-sys.path.insert(0, str(ROOT / "server"))
+sys.path.insert(0, str(ROOT / "apps" / "server"))
 from dashhub.i18n import LANGUAGES  # noqa: E402
 from dashhub.paths import FOLDERS  # noqa: E402
 
 OTHERS = tuple(code for code in LANGUAGES if code != SOURCE)
 
-web = sorted((ROOT / "web/src/i18n" / SOURCE).glob("*.json"))
-groups = [([ROOT / "server/dashhub/locales"], list((ROOT / "server/dashhub").rglob("*.py")))]
+web = sorted((ROOT / "apps/ui/src/i18n" / SOURCE).glob("*.json"))
+groups = [([ROOT / "apps/server/dashhub/locales"], list((ROOT / "apps/server/dashhub").rglob("*.py")))]
 groups += [([p / "locales"], list(p.rglob("*.py")) + list(p.rglob("*.js"))) for p in sorted((ROOT / "plugins").iterdir()) if (p / "locales").is_dir()]
 errors = []
 warnings = []
 # An extension without a catalog of its own (the Stream Deck) cannot clash with a web namespace.
 for ns in {f.stem for f in web} & ({p.name for p in (ROOT / "plugins").iterdir() if (p / "locales").is_dir()} | {"core", *FOLDERS}):
-    errors.append(f"web/src/i18n/*/{ns}.json uses the prefix of an extension or of the server")
+    errors.append(f"apps/ui/src/i18n/*/{ns}.json uses the prefix of an extension or of the server")
 
 
 def read(path):
@@ -36,7 +36,7 @@ def literals(files):
 
 
 catalogs = {}
-for ref in web + [ROOT / f"server/dashhub/locales/{SOURCE}.json"] + sorted(ROOT.glob(f"plugins/*/locales/{SOURCE}.json")):
+for ref in web + [ROOT / f"apps/server/dashhub/locales/{SOURCE}.json"] + sorted(ROOT.glob(f"plugins/*/locales/{SOURCE}.json")):
     keys = read(ref)
     ns = ref.stem if ref.parent.name == SOURCE else ("core" if ref.parts[-3] == "dashhub" else ref.parts[-3].lstrip("_"))
     # a folder that holds several extensions takes the keys of each
@@ -60,9 +60,9 @@ for ref in web + [ROOT / f"server/dashhub/locales/{SOURCE}.json"] + sorted(ROOT.
             errors.append(f"{other.relative_to(ROOT)}: {k} is not in English")
 
 web_keys = set().union(*(catalogs[f] for f in web))
-core_keys = catalogs[ROOT / f"server/dashhub/locales/{SOURCE}.json"]
+core_keys = catalogs[ROOT / f"apps/server/dashhub/locales/{SOURCE}.json"]
 plugin_keys = set().union(*(k for f, k in catalogs.items() if "plugins" in f.parts))
-scopes = [(list((ROOT / "web/src").rglob("*.ts*")), web_keys | plugin_keys), (list((ROOT / "server/dashhub").rglob("*.py")), core_keys)]
+scopes = [(list((ROOT / "apps/ui/src").rglob("*.ts*")), web_keys | plugin_keys), (list((ROOT / "apps/server/dashhub").rglob("*.py")), core_keys)]
 scopes += [(files, set(read(folders[0] / f"{SOURCE}.json")) | core_keys | web_keys) for folders, files in groups[1:]]
 
 sources = ""

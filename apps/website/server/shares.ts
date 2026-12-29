@@ -1,5 +1,5 @@
 import { t } from "../app/i18n.ts";
-// Checks for the themes and widgets people paste on the site. The theme rules copy readLook in web/src/core/theme.ts: keep them in step.
+// Checks for the themes and widgets people paste on the site. The theme rules copy readLook in apps/ui/src/core/theme.ts: keep them in step.
 export type Palette = { ground: string; tile: string; text: string; desk?: string };
 export type Theme = {
 	dashhub_theme: 1;
@@ -28,7 +28,7 @@ export type Theme = {
 };
 export type Widget = { dashhub_widget: 1; name: string; widget: { type: string; [key: string]: unknown }; needs?: string[] };
 export type Flags = { html: boolean; runs: string[]; risky: string[]; addresses?: string[] };
-// Same pattern as server/dashhub/widget_code.py: the addresses a widget names, listed before anyone adds it.
+// Same pattern as apps/server/dashhub/widget_code.py: the addresses a widget names, listed before anyone adds it.
 const ADDRESS = /(?:\b(?:https?|wss?):)?\/\/[^\s"'`<>()\\]{3,300}/gi;
 export type Kind = "theme" | "widget";
 
@@ -165,7 +165,7 @@ function palette(v: any): Palette | undefined | null {
 	return p.ground && p.tile && p.text ? ({ ...p, ...(desk ? { desk } : {}) } as Palette) : null;
 }
 
-// Copied from themeCss in web/src/core/theme.ts. Taken out until nothing is left to take: what a removal joins cannot form an address again.
+// Copied from themeCss in apps/ui/src/core/theme.ts. Taken out until nothing is left to take: what a removal joins cannot form an address again.
 const OUTSIDE = /\\|@import|https?:|ftp:|\b(?!data:)[a-z][\w+.-]*:\/+|\/\//gi;
 function themeCss(css: string) {
 	let out = css
@@ -223,7 +223,7 @@ export function readTheme(raw: unknown): Theme | string {
 	return look;
 }
 
-// Copied from server/dashhub/profiles.py: the actions that reach outside the deck.
+// Copied from apps/server/dashhub/profiles.py: the actions that reach outside the deck.
 const RISKY_ENDS = [".command", ".open", ".app", ".power", ".lock", ".sleep", ".close_window", ".recycle"];
 const RISKY = new Set([
 	...["keyboard.text", "keyboard.hotkey", "network.wake", "api.run", "api.refresh", "youtube.chat"],

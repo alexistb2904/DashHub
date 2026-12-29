@@ -30,7 +30,7 @@
   "updates.check": "Nu controleren",
   "updates.update_now": "Bijwerken",
   "updates.restart": "Opnieuw starten om bij te werken",
-  "updates.reason_sources": "DashHub is geïnstalleerd vanuit de broncode. Om bij te werken: git pull en voer packaging/install-linux.sh opnieuw uit.",
+  "updates.reason_sources": "DashHub is geïnstalleerd vanuit de broncode. Om bij te werken: git pull en voer tools/local-install/install-linux.sh opnieuw uit.",
   "updates.reason_development": "Ontwikkelversie: geen automatische updates.",
   "updates.reason_unmanaged": "De server draait zonder de DashHub-app. Updates gaan via de app.",
   "updates.reason_config": "Updates zijn niet ingesteld in deze versie.",

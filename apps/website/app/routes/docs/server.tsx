@@ -13,7 +13,7 @@ const TITLE = "docs-server.dashhub_server_keep_your_screens_on";
 const DESCRIPTION = "docs-server.run_dashhub_on_a_raspberry_pi";
 
 const START = `mkdir dashhub && cd dashhub
-curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/packaging/docker/compose.yaml
+curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
 docker compose up -d
 docker compose logs dashhub`;
 

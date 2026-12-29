@@ -8,7 +8,7 @@ hash_of() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum
 
 command -v pnpm >/dev/null || fail "pnpm is missing. Install Node.js, then run: corepack enable"
 
-venv=server/.venv
+venv=apps/server/.venv
 py=$venv/bin/python
 if [ -x "$py" ] && ! "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
   step "The Python environment is broken or too old, rebuilding it"
@@ -21,22 +21,22 @@ if [ ! -x "$py" ]; then
 fi
 
 stamp=$venv/.requirements
-want=$(hash_of server/requirements.txt)
+want=$(hash_of apps/server/requirements.txt)
 if [ "$(cat "$stamp" 2>/dev/null)" != "$want" ]; then
   step "Installing the server requirements"
-  "$py" -m pip install --disable-pip-version-check -q -r server/requirements.txt || fail "pip install failed"
+  "$py" -m pip install --disable-pip-version-check -q -r apps/server/requirements.txt || fail "pip install failed"
   echo "$want" > "$stamp"
 fi
 
-stamp=web/node_modules/.lock
-want=$(hash_of web/pnpm-lock.yaml)
+stamp=apps/ui/node_modules/.lock
+want=$(hash_of apps/ui/pnpm-lock.yaml)
 if [ "$(cat "$stamp" 2>/dev/null)" != "$want" ]; then
   step "Installing the web dependencies"
-  pnpm --dir web install --frozen-lockfile || fail "pnpm install failed"
+  pnpm --dir apps/ui install --frozen-lockfile || fail "pnpm install failed"
   echo "$want" > "$stamp"
 fi
 
 step "Starting the web app (live reload) and the server (restarts when its code changes). Ctrl+C stops both."
 echo "    Hub:    http://localhost:5173/"
 echo "    Editor: http://localhost:5173/edit.html"
-exec "$py" server/dev.py
+exec "$py" apps/server/dev.py

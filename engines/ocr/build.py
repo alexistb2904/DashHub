@@ -15,7 +15,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CONF = ROOT / "desktop" / "src-tauri" / "tauri.conf.json"
+CONF = ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json"
 WHEEL = ("https://files.pythonhosted.org/packages/ba/12/"
          "1e5497183bdbe782dbb91bad1d0d2297dba4d2831b2652657f7517bfc6df/"
          "rapidocr_onnxruntime-1.4.4-py3-none-any.whl"

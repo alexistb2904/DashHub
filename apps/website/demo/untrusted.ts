@@ -1,4 +1,4 @@
-// A widget from a share, made as harmless as DashHub makes pasted shared code (server/dashhub/widget_code.py check()),
+// A widget from a share, made as harmless as DashHub makes pasted shared code (apps/server/dashhub/widget_code.py check()),
 // then stricter still for a preview: Custom HTML runs shared with no origin allowed, no WebRTC and no actions.
 const DROP = ["id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused"];
 const COLORS = ["bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn"];

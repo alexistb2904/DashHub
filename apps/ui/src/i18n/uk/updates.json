@@ -30,7 +30,7 @@
   "updates.check": "Перевірити зараз",
   "updates.update_now": "Оновити",
   "updates.restart": "Перезапустити й оновити",
-  "updates.reason_sources": "DashHub установлено з вихідного коду. Щоб оновити, виконайте git pull і знову запустіть packaging/install-linux.sh.",
+  "updates.reason_sources": "DashHub установлено з вихідного коду. Щоб оновити, виконайте git pull і знову запустіть tools/local-install/install-linux.sh.",
   "updates.reason_development": "Збірка для розробки: без автоматичних оновлень.",
   "updates.reason_unmanaged": "Сервер працює без програми DashHub. Оновлення проходять через програму.",
   "updates.reason_config": "У цій збірці оновлення не налаштовано.",

@@ -4,8 +4,8 @@
 # app: Windows redirects AppData there and the install would be invisible everywhere else.
 
 $ErrorActionPreference = "Stop"
-$repo = Split-Path -Parent $PSScriptRoot
-$setup = Get-ChildItem (Join-Path $repo "desktop\src-tauri\target\release\bundle\nsis") -Filter "DashHub_*_x64-setup.exe" |
+$repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$setup = Get-ChildItem (Join-Path $repo "apps\desktop\src-tauri\target\release\bundle\nsis") -Filter "DashHub_*_x64-setup.exe" |
     Sort-Object LastWriteTime | Select-Object -Last 1
 if (-not $setup) { throw "Installer not found. Build the app first (see docs\BUILD.md)." }
 $data = Join-Path $env:APPDATA "com.dashhub.desktop"
@@ -44,7 +44,7 @@ Write-Host "4. Waiting for the installer to finish"
 # The installer returns while its copy of the old uninstaller still removes and replaces files.
 # Starting DashHub before that locks dashhub.exe, and the install ends up without its server folder.
 $server = Join-Path $env:LOCALAPPDATA "DashHub\server\dashhub-server.exe"
-$bundled = Join-Path $repo "desktop\src-tauri\resources\server\dashhub-server.exe"
+$bundled = Join-Path $repo "apps\desktop\src-tauri\resources\server\dashhub-server.exe"
 $built = if (Test-Path $bundled) { (Get-Item $bundled).LastWriteTime } else { $null }
 foreach ($wait in 1..90) {
     $running = Get-Process | Where-Object { $_.ProcessName -match "^(Un_?A|Au_)$" -or $_.ProcessName -eq $setup.BaseName }

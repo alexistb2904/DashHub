@@ -83,7 +83,7 @@ def release_config():
         if FROZEN:
             data = json.loads((BUNDLE / "vision-release.json").read_text("utf-8"))
         else:
-            conf = json.loads((BUNDLE / "desktop/src-tauri/tauri.conf.json").read_text("utf-8"))
+            conf = json.loads((BUNDLE / "apps/desktop/src-tauri/tauri.conf.json").read_text("utf-8"))
             data = {"app_version": conf["version"], "repo": os.getenv("DASHHUB_RELEASES_REPO", "alexistb2904/DashHub"),
                     "public_key": os.getenv("DASHHUB_OCR_PUBLIC_KEY", "")}
         version, repo = data["app_version"], data["repo"]

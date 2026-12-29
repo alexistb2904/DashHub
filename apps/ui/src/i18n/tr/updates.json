@@ -30,7 +30,7 @@
   "updates.check": "Şimdi denetle",
   "updates.update_now": "Güncelle",
   "updates.restart": "Yeniden başlat ve güncelle",
-  "updates.reason_sources": "DashHub kaynak koddan yüklendi. Güncellemek için git pull yap ve packaging/install-linux.sh'yi yeniden çalıştır.",
+  "updates.reason_sources": "DashHub kaynak koddan yüklendi. Güncellemek için git pull yap ve tools/local-install/install-linux.sh'yi yeniden çalıştır.",
   "updates.reason_development": "Geliştirme sürümü: otomatik güncelleme yok.",
   "updates.reason_unmanaged": "Sunucu DashHub uygulaması olmadan çalışıyor. Güncellemeler uygulama üzerinden yapılır.",
   "updates.reason_config": "Bu sürümde güncellemeler ayarlanmamış.",

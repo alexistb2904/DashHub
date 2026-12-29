@@ -8,7 +8,7 @@ Every file in `docs/` and what it is for. AI agents: start with the `ai/` files,
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | [ai/extension.md](ai/extension.md)                   | Build an extension (plugin) with the plugin API: Python backend, `widget.js`, `widget.css`, locales, `dashhub.json`, tests, publishing |
 | [ai/custom-html-widget.md](ai/custom-html-widget.md) | Write a custom HTML widget in the editor: sandbox, manifest, settings, state, actions, sharing                                         |
-| [ai/builtin-widget.md](ai/builtin-widget.md)         | Add a built-in widget to DashHub's own code in `web/src/widgets/`: every file to touch, tests, checks                                  |
+| [ai/builtin-widget.md](ai/builtin-widget.md)         | Add a built-in widget to DashHub's own code in `apps/ui/src/widgets/`: every file to touch, tests, checks                                  |
 
 ## Extensions and widgets (human docs)
 
@@ -18,7 +18,7 @@ Every file in `docs/` and what it is for. AI agents: start with the `ai/` files,
 | [PLUGIN_API.md](PLUGIN_API.md)                   | Plugin reference: every attribute, decorator, field kind and widget helper                                                          |
 | [plugin-api-breaks.json](plugin-api-breaks.json) | Log of breaking plugin API changes, read by the marketplace                                                                         |
 | [extension-union.md](extension-union.md)         | Design note: extensions across a server and its linked PCs, the `scope = "local" \| "network"` attribute (the note calls it `runs`) |
-| [OCR_PACK.md](OCR_PACK.md)                       | The optional OCR pack shipped apart from the installer (`external-plugins/ocr/`)                                                    |
+| [OCR_PACK.md](OCR_PACK.md)                       | The optional OCR pack shipped apart from the installer (`engines/ocr/`)                                                    |
 | [WEBHOOKS.md](WEBHOOKS.md)                       | Webhooks: put values, banners and pages on the screens from any program                                                             |
 | [LOGIC.md](LOGIC.md)                             | How buttons, conditions, states and automations are stored and run                                                                  |
 | [../plugins/\_template/](../plugins/_template/)  | Working plugin template to copy                                                                                                     |
@@ -59,5 +59,5 @@ Every file in `docs/` and what it is for. AI agents: start with the `ai/` files,
 
 ## Elsewhere
 
-- Public guides on the market site (custom HTML, widgets, publishing, API requests, MCP, themes, server): sources in `market/app/routes/docs/`.
+- Public guides on the market site (custom HTML, widgets, publishing, API requests, MCP, themes, server): sources in `apps/website/app/routes/docs/`.
 - Images used by these docs: `media/`.

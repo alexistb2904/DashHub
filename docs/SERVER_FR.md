@@ -10,7 +10,7 @@ Il te faut une machine Linux avec Docker sur ton réseau local. L'image tourne s
 
 ```sh
 mkdir dashhub && cd dashhub
-curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/packaging/docker/compose.yaml
+curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
 docker compose up -d
 docker compose logs dashhub
 ```

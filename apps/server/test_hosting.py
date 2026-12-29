@@ -23,7 +23,7 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 
 from dashhub import devices, permissions, pki  # noqa: E402
 from dashhub.admin_auth import AdminAuth, Limits, network_allowed  # noqa: E402

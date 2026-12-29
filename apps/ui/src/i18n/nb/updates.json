@@ -30,7 +30,7 @@
   "updates.check": "Sjekk nå",
   "updates.update_now": "Oppdatering",
   "updates.restart": "Start på nytt for å oppdatere",
-  "updates.reason_sources": "DashHub ble installert fra kilden. For å oppdatere den, git pull og kjør packaging/install-linux.sh igjen.",
+  "updates.reason_sources": "DashHub ble installert fra kilden. For å oppdatere den, git pull og kjør tools/local-install/install-linux.sh igjen.",
   "updates.reason_development": "Utviklingsbygg: ingen automatiske oppdateringer.",
   "updates.reason_unmanaged": "Serveren kjører uten DashHub-appen. Oppdateringer går gjennom appen.",
   "updates.reason_config": "Oppdateringer er ikke satt opp i denne versjonen.",

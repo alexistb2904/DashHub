@@ -1,12 +1,12 @@
 # Runs the same server, extension and Chromium tests natively on Windows, Linux and both Mac architectures.
-# with every built-in extension on (web/test_ui.py). Runs on every push to main and on pull requests.
+# with every built-in extension on (apps/ui/test_ui.py). Runs on every push to main and on pull requests.
 # release.yml calls it first, so a version tag never builds installers from code that fails here.
 name: test
 
 on:
     push:
         branches: [main]
-        paths-ignore: ["docs/**", "market/app/**", "market/server/**", "README.md"]
+        paths-ignore: ["docs/**", "apps/website/app/**", "apps/website/server/**", "README.md"]
     pull_request:
     workflow_call:
     workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
               env:
                   PIP_CACHE_DIR: ${{ runner.temp }}/pip
               run: |
-                  python -m pip install -r server/requirements.txt playwright pyinstaller
+                  python -m pip install -r apps/server/requirements.txt playwright pyinstaller
                   python -m pip check
                   python -m playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
             - uses: actions/cache/save@v6
@@ -64,9 +64,9 @@ jobs:
               with:
                   node-version: 22
                   cache: pnpm
-                  cache-dependency-path: web/pnpm-lock.yaml
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
             - name: Interface (type check and build)
-              working-directory: web
+              working-directory: apps/ui
               run: |
                   pnpm install --frozen-lockfile
                   pnpm build
@@ -76,25 +76,25 @@ jobs:
               run: sudo ifconfig lo0 alias 127.0.0.2 up && sudo ifconfig lo0 alias 127.0.0.3 up && sudo ifconfig lo0 alias 127.0.0.5 up
 
             - name: All server and extension regression tests
-              run: python packaging/test_all.py
+              run: python tools/checks/test_all.py
 
             - name: Hub and editor in a browser
               # PowerShell would only report the last command of the list.
               shell: bash
               run: |
-                  node --test "web/tests/*.test.mjs"
-                  python packaging/test_all.py web/test_ui.py web/test_tour.py web/test_layouts.py web/test_dynamic_lyrics.py web/test_player_sizes.py web/test_catalogue.py web/test_widget_setup.py
+                  node --test "apps/ui/tests/*.test.mjs"
+                  python tools/checks/test_all.py apps/ui/test_ui.py apps/ui/test_tour.py apps/ui/test_layouts.py apps/ui/test_dynamic_lyrics.py apps/ui/test_player_sizes.py apps/ui/test_catalogue.py apps/ui/test_widget_setup.py
 
             - name: Clip engine (Windows)
               if: runner.os == 'Windows'
-              working-directory: native/clip
+              working-directory: engines/clip
               run: cargo test --locked
             - name: Bundle server (Windows/Linux)
               if: runner.os != 'macOS'
-              run: python packaging/build.py --skip-web
+              run: python tools/bundle/build.py --skip-web
             - name: Packaged server lifecycle (Windows/Linux)
               if: runner.os != 'macOS'
-              run: python packaging/test_bundle.py
+              run: python tools/checks/test_bundle.py
             - name: Linux native Tauri dependencies
               if: runner.os == 'Linux'
               run: |
@@ -105,11 +105,11 @@ jobs:
             - uses: Swatinem/rust-cache@v2
               if: runner.os != 'macOS'
               with:
-                  workspaces: desktop/src-tauri
+                  workspaces: apps/desktop/src-tauri
                   save-if: ${{ github.ref == 'refs/heads/main' }}
             - name: Native Tauri compile check (Windows/Linux)
               if: runner.os != 'macOS'
-              working-directory: desktop/src-tauri
+              working-directory: apps/desktop/src-tauri
               run: cargo check --locked
 
     regression_gate:

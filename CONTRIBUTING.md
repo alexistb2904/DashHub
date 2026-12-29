@@ -27,8 +27,8 @@ Thanks for helping. Bug reports, translations, docs, extensions and code are all
 You need Python 3.11, Node.js with pnpm 10, and Rust only if you work on the desktop app. [docs/BUILD.md](docs/BUILD.md) has the details.
 
 ```sh
-python -m venv server/.venv
-server/.venv/bin/python -m pip install -r server/requirements.txt   # server\.venv\Scripts\python on Windows
+python -m venv apps/server/.venv
+apps/server/.venv/bin/python -m pip install -r apps/server/requirements.txt   # apps/server\.venv\Scripts\python on Windows
 pnpm --dir web install
 pnpm --dir web build
 cd server && .venv/bin/python -m dashhub
@@ -44,7 +44,7 @@ Run the checks for what you touched before you open a pull request. CI runs them
 
 | Area                  | Command                                                                    |
 | --------------------- | -------------------------------------------------------------------------- |
-| Server and extensions | `python packaging/test_all.py`, or a single `python server/test_<name>.py` |
+| Server and extensions | `python tools/checks/test_all.py`, or a single `python apps/server/test_<name>.py` |
 | Web app               | `pnpm --dir web check`                                                     |
 | Website               | `pnpm --dir market test` and `pnpm --dir market typecheck`                 |
 | Android app           | `./gradlew :app:testDebugUnitTest` in `companion/`                         |
@@ -56,7 +56,7 @@ New logic comes with a test. A server test is a plain Python script with asserts
 - **Code.** Keep the change small and follow the code around it. No comments or docstrings, except a line that explains a reason the code can't show.
 - **Text people read** (the interface, the docs, the site) is plain and short. Say what to do: "Enter a city to turn on the weather", not "No city".
 - **Settings with known values** are a select that also accepts a custom value, never a bare text field.
-- **Translations.** English is the source. A new string goes in every language: `web/src/i18n/<lang>/`, `server/dashhub/locales/`, `companion/app/src/main/res/values-<lang>/` and each extension's `locales/`. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
+- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
 - **The plugin API.** A breaking change is logged in [docs/plugin-api-breaks.json](docs/plugin-api-breaks.json), and `plugins/_template/dashhub.json` stays current.
 - **Privacy.** Data leaves the PC only when a feature needs it, and the setting's help text says so. Secrets go in `secret` fields, never in code or logs.
 

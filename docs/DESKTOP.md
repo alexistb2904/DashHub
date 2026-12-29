@@ -86,7 +86,7 @@ The server decides what goes where. It keeps one page per monitor under `desktop
 
 Desktop pages are left out of the profiles: changing profile changes the screens only.
 
-Each system has one file in `desktop/src-tauri/src/desktop/`:
+Each system has one file in `apps/desktop/src-tauri/src/desktop/`:
 
 - **Windows**: an ordinary window kept right above the desktop and cut to its widgets with `SetWindowRgn`. It is never attached to Explorer's own windows and no mouse hook is used.
 - **macOS**: a borderless panel one level above the desktop icons, on every Space. It takes the mouse only while the pointer is over a widget.

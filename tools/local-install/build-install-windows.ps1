@@ -3,7 +3,7 @@
 # Needs Python, Node with pnpm, and Rust (see docs\BUILD.md).
 
 $ErrorActionPreference = "Stop"
-$repo = Split-Path -Parent $PSScriptRoot
+$repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 
 function Invoke-Step($exe, [string[]]$arguments, $where) {
     Write-Host "+ $exe $arguments"
@@ -15,18 +15,18 @@ function Invoke-Step($exe, [string[]]$arguments, $where) {
 }
 
 Write-Host "Preparing the server build environment"
-$venv = Join-Path $repo "server\.venv"
+$venv = Join-Path $repo "apps\server\.venv"
 $python = Join-Path $venv "Scripts\python.exe"
 if (-not (Test-Path -LiteralPath $python)) {
     Invoke-Step "python" @("-m", "venv", $venv) $repo
 }
-Invoke-Step $python @("-m", "pip", "install", "-r", "server\requirements.txt", "pyinstaller") $repo
+Invoke-Step $python @("-m", "pip", "install", "-r", "apps\server\requirements.txt", "pyinstaller") $repo
 
 Write-Host "Building the web pages and the server"
-Invoke-Step $python @("packaging\build.py") $repo
+Invoke-Step $python @("tools\bundle\build.py") $repo
 
 Write-Host "Building the installer"
-$tauri = Join-Path $repo "desktop\src-tauri"
+$tauri = Join-Path $repo "apps\desktop\src-tauri"
 cmd /c "cargo tauri --version >nul 2>&1"
 if ($LASTEXITCODE -eq 0) {
     Invoke-Step "cargo" @("tauri", "build", "--bundles", "nsis") $tauri

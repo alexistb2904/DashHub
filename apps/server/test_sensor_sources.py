@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 import psutil
 from aiohttp import web
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins"))
 
 from dashhub.builtin import power
 from dashhub.usage import Usage
@@ -110,7 +110,7 @@ def aida():
 
 
 async def picker():
-    ext = plugin.Sensors(None, Path(__file__).resolve().parents[1] / "plugins" / "sensors")
+    ext = plugin.Sensors(None, Path(__file__).resolve().parents[2] / "plugins" / "sensors")
     ext.t = str
     ext.poll = AsyncMock(return_value={"items": {"disk_1": {"name": "SSD", "source": "Linux hwmon"}}})
     try:
@@ -129,7 +129,7 @@ async def only_named():
     found = {key: {"name": key, "value": 40, "unit": "°C", "source": "Test"} for key in (fan, core)}
     host = SimpleNamespace(plugins={}, clients=[], running=set(), hub=None, me=None, enabled=lambda p: True, kick=lambda *a: None)
     host.usage = Usage(host)
-    ext = plugin.Sensors(host, Path(__file__).resolve().parents[1] / "plugins" / "sensors")
+    ext = plugin.Sensors(host, Path(__file__).resolve().parents[2] / "plugins" / "sensors")
 
     async def shown(**tile):
         host.deck = {"pages": [{"widgets": [tile]}]}

@@ -12,7 +12,7 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "server"), str(HERE.parent)]
+sys.path[:0] = [str(HERE.parents[1] / "apps" / "server"), str(HERE.parent)]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 from dashhub.host import Host as Real  # noqa: E402
 from deezer import link  # noqa: E402

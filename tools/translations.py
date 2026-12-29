@@ -1,10 +1,10 @@
 """Export the texts a language is missing, and merge them back once translated.
 
-    python packaging/translations.py status
-    python packaging/translations.py export de out/de.json     # every English text missing in German, with the French as a hint
-    python packaging/translations.py merge de out/de.json      # writes the texts into each catalog
+    python tools/translations.py status
+    python tools/translations.py export de out/de.json     # every English text missing in German, with the French as a hint
+    python tools/translations.py merge de out/de.json      # writes the texts into each catalog
 
-English (`en.json`) is the reference everywhere. The catalogs are server/dashhub/locales/, web/src/i18n/<lang>/ and
+English (`en.json`) is the reference everywhere. The catalogs are apps/server/dashhub/locales/, apps/ui/src/i18n/<lang>/ and
 plugins/*/locales/. The export is one JSON object: {"<file>": {"<key>": {"en": "...", "fr": "..."}}}; the file to merge
 is the same object with each value replaced by the translated text. Placeholders such as {n} must stay as they are:
 the merge refuses a text that loses or invents one.
@@ -16,17 +16,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "server"))
+sys.path.insert(0, str(ROOT / "apps" / "server"))
 from dashhub.i18n import ALL_LANGUAGES  # noqa: E402
 
 PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}")
 
 
 def references():
-    yield ROOT / "server/dashhub/locales/en.json"
-    yield from sorted((ROOT / "web/src/i18n/en").glob("*.json"))
+    yield ROOT / "apps/server/dashhub/locales/en.json"
+    yield from sorted((ROOT / "apps/ui/src/i18n/en").glob("*.json"))
     yield from sorted(ROOT.glob("plugins/*/locales/en.json"))
-    yield from sorted(ROOT.glob("external-plugins/*/locales/en.json"))
 
 
 def target(ref, lang):

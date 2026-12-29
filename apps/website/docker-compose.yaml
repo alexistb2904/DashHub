@@ -1,8 +1,8 @@
 services:
     market:
         build:
-            context: ..
-            dockerfile: market/Dockerfile
+            context: ../..
+            dockerfile: apps/website/Dockerfile
             args:
                 PUBLIC_URL: ${PUBLIC_URL:?}
         restart: unless-stopped

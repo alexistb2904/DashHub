@@ -1,7 +1,7 @@
 # Optional DashHub OCR pack
 
 The same repository contains built-in extensions under **plugins/** and the
-official separately shipped component under **external-plugins/ocr/**. The latter
+official separately shipped component under **engines/ocr/**. The latter
 is not part of built-in discovery and is never copied into the normal installer.
 The Vision API, capture authorization, color/template matching, gauges and
 calibration stay in the standard package. OCR runs in its own local worker;
@@ -59,8 +59,8 @@ downloaded Python package is installed via the user's system pip.
 Use a dedicated X11 display with only the synthetic HUD. Start without the pack:
 
 ~~~sh
-python server/bench_vision_hud.py --allow-isolated-display --non-ocr-only --rates 5 20
-python packaging/verify_vision_bundle.py --isolated-display /path/to/dashhub-server
+python apps/server/bench_vision_hud.py --allow-isolated-display --non-ocr-only --rates 5 20
+python tools/checks/verify_vision_bundle.py --isolated-display /path/to/dashhub-server
 ~~~
 
 For OCR as well, use matching signed build artifacts in a local directory, a

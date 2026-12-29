@@ -1,6 +1,6 @@
 """Records this screen for a few seconds with the built engine and checks the file it writes.
 
-    python native/clip/smoke.py <dashhub-clip> [seconds] [json merged into the settings]
+    python engines/clip/smoke.py <dashhub-clip> [seconds] [json merged into the settings]
 
 Prints what the engine says, its cost, and where the clip is. Exits with 0 when macOS refuses the screen, as on a build server.
 """

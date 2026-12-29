@@ -25,17 +25,17 @@ jobs:
                       target: Windows x64
                       bundle: nsis
                       arch: x64
-                      binaries: desktop/src-tauri/target/release/bundle/nsis/*.exe
+                      binaries: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
                     - os: macos-15
                       target: macOS Apple Silicon
                       arch: arm64
                       bundle: dmg
-                      binaries: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+                      binaries: apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
                     - os: macos-15-intel
                       target: macOS Intel
                       arch: x64
                       bundle: dmg
-                      binaries: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+                      binaries: apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
         runs-on: ${{ matrix.os }}
         timeout-minutes: 50
         steps:
@@ -52,13 +52,13 @@ jobs:
             - name: Lightweight server and trust dependencies
               env:
                   PYINSTALLER_COMPILE_BOOTLOADER: ${{ runner.os == 'Windows' && '1' || '' }}
-              run: python -m pip install -r server/requirements.txt pyinstaller ${{ runner.os == 'Windows' && '--no-binary pyinstaller' || '' }}
+              run: python -m pip install -r apps/server/requirements.txt pyinstaller ${{ runner.os == 'Windows' && '--no-binary pyinstaller' || '' }}
 
             - name: Targeted Vision regressions
-              working-directory: server
+              working-directory: apps/server
               run: |
                   python -m unittest -v test_vision test_vision_display test_vision_profiles test_vision_studio test_vision_composition test_vision_packs
-                  python ../external-plugins/ocr/test_build.py
+                  python ../../engines/ocr/test_build.py
 
             - uses: pnpm/action-setup@v5
               with:
@@ -67,23 +67,23 @@ jobs:
               with:
                   node-version: 22
                   cache: pnpm
-                  cache-dependency-path: web/pnpm-lock.yaml
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
 
             - name: Build editor and calibration interface
-              working-directory: web
+              working-directory: apps/ui
               run: |
                   pnpm install --frozen-lockfile
                   pnpm build
 
             - name: Generate the disposable test trust key
               shell: bash
-              run: python packaging/test_vision_native.py keys "$RUNNER_TEMP/vision-key"
+              run: python tools/checks/test_vision_native.py keys "$RUNNER_TEMP/vision-key"
 
             - name: Build the lean native server
-              run: python packaging/build.py --skip-web
+              run: python tools/bundle/build.py --skip-web
 
             - name: Startup and shutdown of the lean compiled server
-              run: python packaging/test_bundle.py
+              run: python tools/checks/test_bundle.py
 
             - name: Build, reconstruct and test the optional native OCR worker
               shell: bash
@@ -95,26 +95,26 @@ jobs:
                   python -m venv "$RUNNER_TEMP/vision-ocr-venv"
                   worker_python="$RUNNER_TEMP/vision-ocr-venv/bin/python"
                   if [ "$RUNNER_OS" = Windows ]; then worker_python="$RUNNER_TEMP/vision-ocr-venv/Scripts/python.exe"; fi
-                  "$worker_python" external-plugins/ocr/build.py install
-                  "$worker_python" external-plugins/ocr/build.py build --out "$RUNNER_TEMP/vision-ocr-assets"
-                  python packaging/test_vision_native.py sign "$RUNNER_TEMP/vision-key" "$RUNNER_TEMP/vision-ocr-assets"
+                  "$worker_python" engines/ocr/build.py install
+                  "$worker_python" engines/ocr/build.py build --out "$RUNNER_TEMP/vision-ocr-assets"
+                  python tools/checks/test_vision_native.py sign "$RUNNER_TEMP/vision-key" "$RUNNER_TEMP/vision-ocr-assets"
 
             - name: Verify the signed pack against the frozen server
               shell: bash
               timeout-minutes: 5
               run: |
                   set -euo pipefail
-                  server="desktop/src-tauri/resources/server/dashhub-server"
+                  server="apps/desktop/src-tauri/resources/server/dashhub-server"
                   if [ "$RUNNER_OS" = Windows ]; then server="$server.exe"; fi
-                  python packaging/test_vision_native.py smoke "$server" "$RUNNER_TEMP/vision-ocr-assets"
+                  python tools/checks/test_vision_native.py smoke "$server" "$RUNNER_TEMP/vision-ocr-assets"
 
             - uses: dtolnay/rust-toolchain@stable
             - uses: Swatinem/rust-cache@v2
               with:
-                  workspaces: desktop/src-tauri
+                  workspaces: apps/desktop/src-tauri
 
             - name: Build the native Tauri installer
-              working-directory: desktop
+              working-directory: apps/desktop
               run: pnpm dlx @tauri-apps/cli@2 build --bundles ${{ matrix.bundle }}
 
             - name: Install NSIS silently for the current runner user and test its payload
@@ -123,7 +123,7 @@ jobs:
               timeout-minutes: 7
               run: |
                   $ErrorActionPreference = 'Stop'
-                  $installers = @(Get-ChildItem desktop/src-tauri/target/release/bundle/nsis -Filter *.exe -File)
+                  $installers = @(Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis -Filter *.exe -File)
                   if ($installers.Count -ne 1) { throw "Expected one NSIS setup executable, found $($installers.Count)" }
                   $destination = Join-Path $env:RUNNER_TEMP 'dashhub-vision-install'
                   $installer = $installers[0].FullName
@@ -135,7 +135,7 @@ jobs:
                     $process = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$destination") -Wait -PassThru
                     if ($process.ExitCode -ne 0) { throw "Install failed: $($process.ExitCode)" }
                     if (-not (Test-Path $server -PathType Leaf)) { throw "Missing installed server: $server" }
-                    python packaging/test_vision_native.py smoke "$server" "$assets"
+                    python tools/checks/test_vision_native.py smoke "$server" "$assets"
                     if ($LASTEXITCODE -ne 0) { throw "Installed server tests failed" }
                     "- PASS: NSIS installed and its shipped sidecar was exercised; compressed setup size $($installers[0].Length) bytes." | Add-Content $env:GITHUB_STEP_SUMMARY
                   } finally {
@@ -152,7 +152,7 @@ jobs:
               run: |
                   set -euo pipefail
                   shopt -s nullglob
-                  images=(desktop/src-tauri/target/release/bundle/dmg/*.dmg)
+                  images=(apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg)
                   [ "${#images[@]}" -eq 1 ]
                   mount=$(mktemp -d "$RUNNER_TEMP/dashhub-vision-dmg.XXXXXX")
                   /usr/bin/hdiutil verify "${images[0]}"
@@ -162,7 +162,7 @@ jobs:
                   server="$app/Contents/Resources/server/dashhub-server"
                   /usr/bin/lipo "$server" -verify_arch "$(uname -m)"
                   codesign --verify --deep --strict --verbose=2 "$app"
-                  python packaging/test_vision_native.py smoke "$server" "$RUNNER_TEMP/vision-ocr-assets"
+                  python tools/checks/test_vision_native.py smoke "$server" "$RUNNER_TEMP/vision-ocr-assets"
                   echo "- PASS: DMG mounted read-only and its shipped sidecar was exercised; compressed DMG size $(stat -f %z "${images[0]}") bytes." >> "$GITHUB_STEP_SUMMARY"
 
             - name: Save native test installer
@@ -178,6 +178,6 @@ jobs:
               timeout-minutes: 5
               run: |
                   set -euo pipefail
-                  server="desktop/src-tauri/resources/server/dashhub-server"
+                  server="apps/desktop/src-tauri/resources/server/dashhub-server"
                   if [ "$RUNNER_OS" = Windows ]; then server="$server.exe"; fi
-                  python packaging/test_vision_native.py capture "$server" "$RUNNER_TEMP/vision-ocr-assets"
+                  python tools/checks/test_vision_native.py capture "$server" "$RUNNER_TEMP/vision-ocr-assets"

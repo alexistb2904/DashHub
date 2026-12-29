@@ -10,7 +10,7 @@ from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("rss_plugin", HERE / "plugin.py")
 rss = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rss)
