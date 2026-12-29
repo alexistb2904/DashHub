@@ -95,6 +95,8 @@
     <string name="moving_clock">Jam bergerak</string>
     <string name="idle_black_hint">Tidak menampilkan apa pun. Paling hemat untuk layar OLED dan baterai.</string>
     <string name="idle_clock_hint">Menampilkan waktu, bergeser sedikit agar tidak ada piksel yang terus menyala.</string>
+    <string name="idle_page">Screensaver DashHub</string>
+    <string name="idle_page_hint">Dasbor tetap di layar dalam keadaan redup agar bisa menampilkan screensaver-nya sendiri.</string>
     <string name="dim_when_offline">Redupkan saat PC tidak tersedia</string>
     <string name="dim_offline_hint">Meredupkan layar saat PC mati atau di luar jangkauan.</string>
     <string name="oled_protection">Perlindungan OLED</string>

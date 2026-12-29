@@ -95,6 +95,8 @@
     <string name="moving_clock">Reloj móvil</string>
     <string name="idle_black_hint">No muestra nada. Lo mejor para las pantallas OLED y para la batería.</string>
     <string name="idle_clock_hint">Muestra la hora y se mueve un poco para que ningún píxel quede siempre encendido.</string>
+    <string name="idle_page">Salvapantallas de DashHub</string>
+    <string name="idle_page_hint">Deja el panel en pantalla, atenuado, para que muestre su propio salvapantallas.</string>
     <string name="dim_when_offline">Atenuar si el PC no está disponible</string>
     <string name="dim_offline_hint">Atenúa la pantalla mientras el PC está apagado o fuera de alcance.</string>
     <string name="oled_protection">Protección OLED</string>

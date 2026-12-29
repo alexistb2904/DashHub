@@ -77,7 +77,7 @@ Before these packages existed, most modules were directly in `dashhub`. Installe
 | --- | --- |
 | `entries/` | One file per page: the Hub, the editor, the setup, the desktop widgets |
 | `core/` | What every page uses: the live state, translations, the theme, icons, the widget registry. `core/layout/` places items on a page |
-| `hub/` | What a screen shows: the pages, the clock when the PC sleeps, the screen saver |
+| `hub/` | What a screen shows: the pages, what shows when the PC can't be reached, the screensaver |
 | `widgets/` | The core widgets |
 | `editor/` | The editor, one folder per feature: `library`, `fields`, `extensions`, `automations`, `themes`, `settings` and so on |
 | `setup/` | The setup assistant |

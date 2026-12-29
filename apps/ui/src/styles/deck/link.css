@@ -11,22 +11,60 @@
 	background: var(--ground);
 }
 
-.link > :not(.link-bar) {
-	position: relative;
+.lost {
+	display: block;
+	background: #000;
 }
 
-.link-bar {
+.lost-face {
 	position: absolute;
 	inset: 0;
-	background: var(--shell);
-	transform-origin: left;
-	animation: link-fill var(--every) linear forwards;
+	transition:
+		opacity 1200ms ease,
+		transform 2s var(--ease);
 }
 
-@keyframes link-fill {
-	from {
-		transform: scaleX(0);
+.lost-face > .link {
+	position: absolute;
+	z-index: auto;
+}
+
+/* An OLED panel wears where it stays bright: at rest everything is dark and moves a little each minute. */
+.lost.rests:not(.lost-clock) > .lost-face {
+	opacity: 0.32;
+}
+
+.lost-page > .lost-face {
+	padding-top: var(--lost-top);
+	background: var(--page, var(--ground));
+}
+
+.lost-bar {
+	position: absolute;
+	inset: 0 0 auto;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l));
+	background: #000;
+	color: #d8cfca;
+	transition: opacity 600ms ease;
+}
+
+@media (max-height: 640px) {
+	.lost-bar {
+		gap: 4px 8px;
+		padding-top: calc(6px + var(--safe-t));
 	}
+
+	.lost-bar .link-btn {
+		min-height: 48px;
+	}
+}
+
+.rests > .lost-bar,
+.lost-bar[inert] {
+	opacity: 0;
 }
 
 .link-time {
@@ -37,15 +75,11 @@
 }
 
 .link-msg {
+	grid-column: 1 / -1;
 	margin: 0;
-	font-size: calc(28px * var(--ts, 1));
-	color: var(--text-2);
-}
-
-.link-actions {
-	display: flex;
-	gap: 16px;
-	margin-top: 18px;
+	padding-bottom: 4px;
+	font-size: calc(15px * var(--ts, 1));
+	line-height: 1.2;
 }
 
 .link-btn {
@@ -123,9 +157,5 @@
 		animation-duration: 1ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0s !important;
-	}
-
-	.link-bar {
-		display: none;
 	}
 }

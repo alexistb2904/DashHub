@@ -84,7 +84,7 @@ export type Deck = {
 	desktop?: { pages: Page[] };
 	streamdeck?: { model: string; cols: number; rows: number; dials?: number; brightness: number; theme?: string; pin?: "hold"; sleep?: number };
 };
-export type Saver = "dim" | "clock" | "photos" | "page" | "black";
+export type Saver = "dim" | "clock" | "pet" | "photos" | "page" | "black";
 export type Idle = {
 	seconds: number;
 	level: number;
@@ -102,6 +102,11 @@ export type Idle = {
 	page?: string;
 	wake?: "home";
 	night?: { mode: Saver; from: string; to: string };
+	/** What shows while the PC does not answer. Absent, the clock. */
+	lost?: "pet" | "page" | "black";
+	lost_page?: string;
+	/** The widgets of that page that need the PC stay too, with their last values. */
+	lost_all?: boolean;
 };
 export type MachineInfo = { me: string; auto: string; bound: string[] };
 export type { Side };
@@ -173,6 +178,8 @@ export type WidgetMeta = {
 	keywords?: string[];
 	section?: string;
 	lyrics?: boolean;
+	/** It still says something true while the PC does not answer. */
+	offline?: boolean;
 	/** What the widget only works with, said when it is added. */ note?: string;
 };
 export type PluginInfo = {
@@ -282,6 +289,8 @@ export const link = signal<"up" | "down" | "sleep">("up");
 export const dimmed = signal(false);
 /** The screen saver hides the pages. */
 export const covered = signal(false);
+/** What shows while the PC is away brings the pages back itself, so they are joined again without loading anew. */
+export const lingering = signal(false);
 const asleep = computed(() => dimmed.value || link.value === "sleep");
 
 const CHOICE_KEY = "dashhub.profile";
@@ -748,7 +757,6 @@ export async function loadPlugins() {
 let clockOffset = (Date.now() - performance.now()) / 1000;
 export const now = () => performance.now() / 1000 + clockOffset;
 
-export const cycle = signal(0);
 export const PING_EVERY = 30;
 const SLEEP_PING_EVERY = 30;
 let muted = false;
@@ -788,7 +796,7 @@ async function checkLink(tap: boolean) {
 		displayFailover.recovered();
 		if (refusedAway) resume();
 		else if (!online.value && (link.value !== "up" || muted || (displayFailover.enabled && eventStreamClosed)) && (!displayFailover.enabled || !document.hidden))
-			return location.reload();
+			return rejoin();
 		muted = false;
 		link.value = "up";
 		if (lastHeard && performance.now() - lastHeard > SILENCE_MS) reopen();
@@ -797,7 +805,6 @@ async function checkLink(tap: boolean) {
 	} else if (link.value === "down") {
 		link.value = "sleep";
 	}
-	cycle.value++;
 	// A sleeping host can leave the old SSE socket looking open until its TCP timeout. Trust explicit pings here.
 	if (!ok && (status === 0 || status >= 500)) {
 		const moved = await displayFailover.missed(
@@ -844,6 +851,13 @@ function resume() {
 	void loadPlugins().catch(console.error);
 }
 
+function rejoin() {
+	if (!lingering.value) return location.reload();
+	reopen();
+	void loadPlugins().catch(console.error);
+	schedule();
+}
+
 async function reloadWhenBack(away: boolean) {
 	const status = await fetch("/api/ping", { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(5000) }).then(
 		// A redirect is a sign-in page: the reload has to reach it.
@@ -851,7 +865,8 @@ async function reloadWhenBack(away: boolean) {
 		() => 0
 	);
 	if (away && status >= 200 && status < 300) resume();
-	else if ((status >= 200 && status < 300) || status === 401 || status === 403) location.reload();
+	else if (status >= 200 && status < 300) rejoin();
+	else if (status === 401 || status === 403) location.reload();
 	else setTimeout(() => void reloadWhenBack(away), 5000);
 }
 

@@ -21,6 +21,18 @@ internal fun holdScreen(awake: String, charging: Boolean, battery: Int?, protect
     return wanted && (charging || !protection || (battery != null && battery > floor))
 }
 
+internal fun idleStyle(saved: String) = if (saved == "clock" || saved == "page") saved else "black"
+
+internal fun dimFor(hosted: Boolean, offline: Boolean, quietMs: Long, timeoutMs: Long): String? = when {
+    hosted && quietMs < 40_000 -> null
+    offline -> "offline"
+    timeoutMs > 0 && quietMs >= timeoutMs -> "idle"
+    else -> null
+}
+
+internal fun keepsPage(reason: String, hosted: Boolean, idleStyle: String, live: Boolean) =
+    reason != "thermal" && (hosted || (reason == "idle" && idleStyle == "page" && live))
+
 internal fun isExpandedPanel(availableDp: Int, fontScale: Float): Boolean =
     availableDp >= (680 * fontScale.coerceAtLeast(1f)).toInt()
 

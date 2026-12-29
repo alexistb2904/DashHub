@@ -95,6 +95,8 @@
     <string name="moving_clock">Ruchomy zegar</string>
     <string name="idle_black_hint">Nic nie wyświetla. Najlepsze dla ekranów OLED i baterii.</string>
     <string name="idle_clock_hint">Pokazuje godzinę i lekko ją przesuwa, aby żaden piksel nie świecił stale.</string>
+    <string name="idle_page">Wygaszacz ekranu DashHub</string>
+    <string name="idle_page_hint">Zostawia przyciemniony pulpit na ekranie, aby mógł wyświetlić własny wygaszacz.</string>
     <string name="dim_when_offline">Przyciemnij, gdy komputer jest niedostępny</string>
     <string name="dim_offline_hint">Przyciemnia ekran, gdy komputer jest wyłączony lub poza zasięgiem.</string>
     <string name="oled_protection">Ochrona OLED</string>

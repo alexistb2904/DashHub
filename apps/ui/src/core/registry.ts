@@ -50,6 +50,29 @@ export function registerWidget(type: string, component: ComponentType<WidgetProp
 	registered.value++;
 }
 
+export type FaceProps = {
+	/** "idle" when nobody touches the screen, "lost" while the PC does not answer. */
+	mode: "idle" | "lost";
+	awake?: boolean;
+	weather?: Record<string, any> | null;
+	/** Pixels kept free at the top. */
+	top?: number;
+	/** While the pages come back in from the right: where their left side is, from 1 (still out) to 0. */
+	edge?: () => number;
+};
+const faces = new Map<string, ComponentType<FaceProps>>();
+
+/** What an extension shows on the whole screen, as a screensaver or while the PC does not answer. */
+export function registerFace(plugin: string, component: ComponentType<FaceProps>) {
+	faces.set(plugin, component);
+	registered.value++;
+}
+
+export function faceFor(plugin: string) {
+	registered.value;
+	return plugins.value.some((p) => p.id === plugin && p.enabled) ? faces.get(plugin) : undefined;
+}
+
 const openers = new Map<string, (params: any) => void>();
 
 export function registerOpener(plugin: string, open: (params: any) => void) {
@@ -91,6 +114,7 @@ export const html = htm.bind(h);
 	Approval,
 	Markdown,
 	registerWidget,
+	registerFace,
 	state,
 	live,
 	deck,

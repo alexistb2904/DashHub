@@ -15,7 +15,8 @@ from ..core.paths import DATA, read_json, write_json
 FILE = DATA / "deck.json"
 DEFAULT_IDLE = {"seconds": 90, "level": 0.6, "wake_only": False}
 ACCENT = "#86393f"
-SAVERS = ("dim", "clock", "photos", "page", "black")
+SAVERS = ("dim", "clock", "pet", "photos", "page", "black")
+LOST = ("pet", "page", "black")
 OVERLAYS = ("time", "music", "notification")
 HOUR = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 COLOR = re.compile(r"#[0-9a-fA-F]{3,8}")
@@ -394,8 +395,13 @@ def _idle(cfg):
         idle["every"] = round(every)
     if idle.get("shuffle") is not True:
         idle.pop("shuffle", None)
-    if idle.get("page") not in pages:
-        idle.pop("page", None)
+    for key in ("page", "lost_page"):
+        if idle.get(key) not in pages:
+            idle.pop(key, None)
+    if idle.get("lost") not in LOST:
+        idle.pop("lost", None)
+    if idle.get("lost_all") is not True:
+        idle.pop("lost_all", None)
     if idle.get("wake") != "home":
         idle.pop("wake", None)
     night = idle.get("night")

@@ -95,6 +95,8 @@
     <string name="moving_clock">動く時計</string>
     <string name="idle_black_hint">何も表示しません。OLED 画面とバッテリーに最もやさしい設定です。</string>
     <string name="idle_clock_hint">時刻を表示し、同じピクセルが点灯し続けないよう少しずつ動かします。</string>
+    <string name="idle_page">DashHubのスクリーンセーバー</string>
+    <string name="idle_page_hint">画面を暗くしたままダッシュボードを表示し、DashHub独自のスクリーンセーバーを使います。</string>
     <string name="dim_when_offline">PC が使えないときは暗くする</string>
     <string name="dim_offline_hint">PC の電源がオフのときや接続できないとき、画面を暗くします。</string>
     <string name="oled_protection">OLED 保護</string>

@@ -8,7 +8,7 @@ import { resolve, testAll } from "../core/logic";
 import { Boot } from "../core/logo";
 import { NumpadLayer } from "../core/numpad";
 import { activeProfile, dotsSide, eligible, followAll, navOf, lingering, pick, watches } from "../core/profiles";
-import { openNotification } from "../core/registry";
+import { faceFor, openNotification } from "../core/registry";
 import {
 	access,
 	banner,
@@ -20,6 +20,7 @@ import {
 	effectiveProfile,
 	goToPage,
 	hosting,
+	link,
 	machinesInSight,
 	online,
 	openProfile,
@@ -44,7 +45,8 @@ import { Approval } from "../widgets/Approval";
 import { ownLayout, PageGrid, phone } from "./PageGrid";
 import { LinkLayer } from "./SleepFace";
 import { SaverFace } from "./Saver";
-import { saverAt } from "./idle";
+import { saverAt, swallow } from "./idle";
+import { pullIn } from "./pull";
 import { laid, viewOf } from "../core/layout/screens";
 
 const companionQuery = new URLSearchParams(location.search);
@@ -104,10 +106,7 @@ function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
 		const touch = (e: Event) => {
 			clearTimeout(timer);
 			timer = window.setTimeout(() => setDim(true), seconds * 1000);
-			if (dimmed.current && wakeOnly) {
-				e.stopPropagation();
-				e.preventDefault();
-			}
+			if (dimmed.current && wakeOnly) swallow(e);
 			setDim(false);
 		};
 		window.addEventListener("pointerdown", touch, true);
@@ -129,6 +128,23 @@ function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
 	}, [on]);
 	const dims = on && mode === "dim";
 	const saver = on && !dims ? mode : "";
+	const box = useRef<HTMLDivElement>(null);
+	const [edge, setEdge] = useState<(() => number) | null>(null);
+	const [, redraw] = useState({});
+	const pet = useRef(false);
+	pet.current = on ? saver === "pet" && !!faceFor("pet") : pet.current;
+	useLayoutEffect(() => {
+		if (on || !pet.current || !box.current) return;
+		const gone = () => {
+			pet.current = false;
+			setEdge(null);
+			redraw({});
+		};
+		// Under the screen of a PC that does not answer, nobody sees it go.
+		if (link.value !== "up") return gone();
+		const from = pullIn(box.current, gone);
+		if (from() > 0) setEdge(() => from);
+	}, [on]);
 	useLayoutEffect(() => {
 		if (saver) document.documentElement.dataset.covered = saver;
 		covered.value = Boolean(saver);
@@ -140,7 +156,7 @@ function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
 	return (
 		<>
 			<div class={`dim${dims && d.idle.wake_only ? " on" : ""}`} style={{ opacity: dims ? 1 - (d.idle.level ?? 0.2) : 0 }} />
-			{saver && <SaverFace idle={d.idle} mode={saver} wakes={d.idle.wake_only} />}
+			{(saver || pet.current) && <SaverFace box={box} idle={d.idle} mode={saver || "pet"} wakes={d.idle.wake_only || pet.current} edge={(!on && edge) || undefined} />}
 		</>
 	);
 }
@@ -476,7 +492,8 @@ export function Deck() {
 	const swiped = useRef(false);
 	const pull = useRef<{ x: number; y: number; first: boolean; last: boolean } | null>(null);
 	useTheme(d);
-	const dim = useIdle(d?.idle.seconds ?? 0, !editing.value, Boolean(d?.idle.wake_only));
+	const petting = !!d && saverAt(d.idle, new Date(), d.screen?.saver) === "pet" && !!faceFor("pet");
+	const dim = useIdle(d?.idle.seconds ?? 0, !editing.value, Boolean(d?.idle.wake_only) || petting);
 	useEffect(() => void (dimmed.value = dim), [dim]);
 	useFollow();
 	useUpdatesBanner();
@@ -783,7 +800,7 @@ export function Deck() {
 			<NumpadLayer />
 			<Banner />
 			<ToastLayer />
-			<Standby d={d} on={dim} />
+			<Standby d={d} on={dim && link.value === "up"} />
 			<LinkLayer covered={companionScreen} />
 		</div>
 	);

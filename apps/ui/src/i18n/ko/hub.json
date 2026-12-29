@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "PC 연결이 끊겼어요",
 	"hub.pc_not_reachable": "PC에 연결할 수 없어요",
 	"hub.continue": "계속",
-	"hub.sleep": "절전",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "{name} 음소거 해제",
 	"hub.mute_name": "{name} 음소거",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "이 위젯에서 오류가 발생했어요",
 	"hub.pages": "페이지",
 	"hub.short_server": "서버",
-	"hub.open_the_editor": "편집기 열기"
+	"hub.open_the_editor": "편집기 열기",
+	"hub.resume": "계속",
+	"hub.quit": "종료",
+	"hub.pc_is_back": "PC가 돌아왔어요"
 }

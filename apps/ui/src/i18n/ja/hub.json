@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "PC との接続が切れました",
 	"hub.pc_not_reachable": "PC に接続できません",
 	"hub.continue": "続行",
-	"hub.sleep": "スリープ",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "{name} のミュートを解除",
 	"hub.mute_name": "{name} をミュート",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "このウィジェットでエラーが発生しました",
 	"hub.pages": "ページ",
 	"hub.short_server": "サーバー",
-	"hub.open_the_editor": "エディターを開く"
+	"hub.open_the_editor": "エディターを開く",
+	"hub.resume": "再開",
+	"hub.quit": "終了",
+	"hub.pc_is_back": "PC が戻ってきました"
 }

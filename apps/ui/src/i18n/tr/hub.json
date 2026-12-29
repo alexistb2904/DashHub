@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "PC bağlantısı koptu",
 	"hub.pc_not_reachable": "PC'ye ulaşılamıyor",
 	"hub.continue": "Devam et",
-	"hub.sleep": "Uyku",
 	"hub.n": "%{n}",
 	"hub.unmute_name": "{name} sesini aç",
 	"hub.mute_name": "{name} sesini kapat",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "Bu widget'ta bir hata oluştu",
 	"hub.pages": "Sayfalar",
 	"hub.short_server": "Sunucu",
-	"hub.open_the_editor": "Düzenleyiciyi aç"
+	"hub.open_the_editor": "Düzenleyiciyi aç",
+	"hub.resume": "Devam",
+	"hub.quit": "Çık",
+	"hub.pc_is_back": "Bilgisayar geri geldi"
 }

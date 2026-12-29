@@ -95,6 +95,8 @@
     <string name="moving_clock">移动时钟</string>
     <string name="idle_black_hint">不显示任何内容。对 OLED 屏幕和电池最友好。</string>
     <string name="idle_clock_hint">显示时间，并轻微移动，避免任何像素一直亮着。</string>
+    <string name="idle_page">DashHub 屏保</string>
+    <string name="idle_page_hint">调暗屏幕并保留仪表盘，由它显示自己的屏保。</string>
     <string name="dim_when_offline">电脑不可用时调暗</string>
     <string name="dim_offline_hint">电脑关机或无法连接时，调暗屏幕。</string>
     <string name="oled_protection">OLED 保护</string>

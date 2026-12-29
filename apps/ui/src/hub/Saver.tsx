@@ -1,7 +1,9 @@
+import type { RefObject } from "preact";
 import { useMemo } from "preact/hooks";
 import { coverUrl, ink, onPhoto, paint, photoUrl } from "../core/appearance";
 import { hourMinute } from "../core/i18n";
 import { Icon } from "../core/icons";
+import { faceFor } from "../core/registry";
 import { deck, live as state, type Idle, type Saver } from "../core/store";
 import { useClock } from "../core/useClock";
 import { shuffled, Slideshow } from "../widgets/Gallery";
@@ -21,7 +23,7 @@ function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
 	const media = state.value.media;
 	const playing = shows.includes("music") && media?.has && media.playing ? media : null;
 	const last = shows.includes("notification") ? state.value.notifications?.list?.at(-1) : null;
-	const time = shows.includes("time") && mode !== "clock";
+	const time = shows.includes("time") && mode !== "clock" && mode !== "pet";
 	if (!time && !playing && !last) return null;
 	// Still pixels wear an OLED panel: the overlays drift a few pixels every minute.
 	const drift = mode === "black" ? { transform: `translate(${(now.getMinutes() % 5) * 3}px, ${-(now.getMinutes() % 3) * 3}px)` } : undefined;
@@ -63,12 +65,27 @@ function Photos({ idle }: { idle: Idle }) {
 }
 
 /** What the screen shows when nobody touches it, for every mode but "dim", which only lowers the brightness. */
-export function SaverFace({ idle, mode, wakes, preview }: { idle: Idle; mode: Saver; wakes?: boolean; preview?: boolean }) {
+export function SaverFace({
+	idle,
+	mode,
+	wakes,
+	preview,
+	edge,
+	box,
+}: {
+	idle: Idle;
+	mode: Saver;
+	wakes?: boolean;
+	preview?: boolean;
+	edge?: () => number;
+	box?: RefObject<HTMLDivElement | null>;
+}) {
+	const Pet = faceFor("pet");
 	const page = mode === "page" ? deck.value?.pages.find((p) => p.id === idle.page) : undefined;
-	const face = mode === "photos" && idle.photos?.length ? "photos" : mode === "page" && page ? "page" : mode === "black" ? "black" : "clock";
+	const face = mode === "pet" && Pet ? "pet" : mode === "photos" && idle.photos?.length ? "photos" : mode === "page" && page ? "page" : mode === "black" ? "black" : "clock";
 	const weather = state.value.weather;
 	return (
-		<div class={`saver saver-${face}${wakes ? " wakes" : ""}${preview ? " preview" : ""}`} style={face === "clock" ? background(idle) : undefined} aria-hidden="true">
+		<div ref={box} class={`saver saver-${face}${wakes ? " wakes" : ""}${preview ? " preview" : ""}`} style={face === "clock" ? background(idle) : undefined} aria-hidden="true">
 			{face === "clock" && (
 				<SleepFace
 					shows={sleepShows()}
@@ -76,6 +93,7 @@ export function SaverFace({ idle, mode, wakes, preview }: { idle: Idle; mode: Sa
 					style={idle.image || idle.bg ? { color: "var(--text)" } : undefined}
 				/>
 			)}
+			{face === "pet" && Pet && <Pet mode="idle" weather={weather} edge={edge} />}
 			{face === "photos" && <Photos idle={idle} />}
 			{face === "page" && (
 				<section class="page" inert>

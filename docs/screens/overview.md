@@ -27,4 +27,18 @@ Many devices can't reach the PC on the Wi-Fi of a school, a hotel or an office. 
 
 ## When the PC is off
 
-When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. The weather needs the Weather extension. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.
+When the PC sleeps or can't be reached, the screen shows **Resume** and **Quit** at the top, and one of these below:
+
+- **Clock**, the default: a dim clock, with the date, the weather and the next hours if you want them. The weather needs the Weather extension. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.
+- **Pet**: a [small pet](../integrations/pet.md) you can feed and play with while you wait.
+- **A page**: one of your pages, with only the widgets that work without the PC, such as a clock or a text. You can make a page just for this, and show the other widgets too: they keep their last values.
+- **Black**: nothing but the two buttons.
+
+Choose it in **Settings → Standby → When DashHub stops responding**. After about 35 seconds without a touch, the screen dims and the picture moves a little from time to time, to protect OLED screens. The first touch only wakes it.
+
+- **Resume** tries the PC again. Your pages also come back by themselves when it answers. With the pet, they wait until you press **Resume** or leave the screen alone for 35 seconds, so nothing interrupts your game.
+- **Quit** closes DashHub on that screen, or ends the cast. With the pet, it goes to the clock first. A browser may refuse to close a tab it did not open itself. The screen then stays black.
+
+## The screensaver
+
+The screensaver is for a PC that is on, when nobody has touched the screen for a while: a clock, photos, the pet, a page or a black screen. Set it in **Settings → Standby → Screensaver**. One tap brings your pages back. Each screen can have its own in **Settings → Screens**.

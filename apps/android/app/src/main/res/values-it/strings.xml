@@ -95,6 +95,8 @@
     <string name="moving_clock">Orologio mobile</string>
     <string name="idle_black_hint">Non mostra nulla. Il più delicato per gli schermi OLED e per la batteria.</string>
     <string name="idle_clock_hint">Mostra l’ora e si sposta un po’ perché nessun pixel resti acceso.</string>
+    <string name="idle_page">Salvaschermo di DashHub</string>
+    <string name="idle_page_hint">Lascia la dashboard sullo schermo, attenuata, così può mostrare il suo salvaschermo.</string>
     <string name="dim_when_offline">Attenua quando il PC non è disponibile</string>
     <string name="dim_offline_hint">Attenua lo schermo mentre il PC è spento o non raggiungibile.</string>
     <string name="oled_protection">Protezione OLED</string>

@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Utracono połączenie z komputerem",
 	"hub.pc_not_reachable": "Komputer jest nieosiągalny",
 	"hub.continue": "Dalej",
-	"hub.sleep": "Uśpij",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "Wyłącz wyciszenie: {name}",
 	"hub.mute_name": "Wycisz: {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "W tym widżecie wystąpił błąd",
 	"hub.pages": "Strony",
 	"hub.short_server": "Serwer",
-	"hub.open_the_editor": "Otwórz edytor"
+	"hub.open_the_editor": "Otwórz edytor",
+	"hub.resume": "Wznów",
+	"hub.quit": "Zamknij",
+	"hub.pc_is_back": "Komputer wrócił"
 }

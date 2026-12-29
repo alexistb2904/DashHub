@@ -95,6 +95,8 @@
     <string name="moving_clock">움직이는 시계</string>
     <string name="idle_black_hint">아무것도 표시하지 않아요. OLED 화면과 배터리에 가장 부담이 적어요.</string>
     <string name="idle_clock_hint">시간을 표시하고, 같은 픽셀이 계속 켜져 있지 않도록 조금씩 움직여요.</string>
+    <string name="idle_page">DashHub 화면 보호기</string>
+    <string name="idle_page_hint">대시보드를 어둡게 표시한 채로 두어 자체 화면 보호기를 보여 줍니다.</string>
     <string name="dim_when_offline">PC를 사용할 수 없을 때 어둡게 하기</string>
     <string name="dim_offline_hint">PC가 꺼져 있거나 연결할 수 없는 동안 화면을 어둡게 해요.</string>
     <string name="oled_protection">OLED 보호</string>

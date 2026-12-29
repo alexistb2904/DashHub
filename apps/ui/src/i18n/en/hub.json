@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Lost connection to PC",
 	"hub.pc_not_reachable": "PC not reachable",
 	"hub.continue": "Continue",
-	"hub.sleep": "Sleep",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "Unmute {name}",
 	"hub.mute_name": "Mute {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "This widget ran into an error",
 	"hub.pages": "Pages",
 	"hub.short_server": "Server",
-	"hub.open_the_editor": "Open the editor"
+	"hub.open_the_editor": "Open the editor",
+	"hub.resume": "Resume",
+	"hub.quit": "Quit",
+	"hub.pc_is_back": "The PC is back"
 }

@@ -95,6 +95,8 @@
     <string name="moving_clock">Horloge mobile</string>
     <string name="idle_black_hint">N’affiche rien. Le plus doux pour les écrans OLED et pour la batterie.</string>
     <string name="idle_clock_hint">Affiche l’heure, qui bouge un peu pour qu’aucun pixel ne reste allumé.</string>
+    <string name="idle_page">Écran de veille de DashHub</string>
+    <string name="idle_page_hint">Garde le tableau de bord à l’écran, assombri, pour qu’il affiche son propre écran de veille.</string>
     <string name="dim_when_offline">Baisser quand le PC est indisponible</string>
     <string name="dim_offline_hint">Baisse l’écran tant que le PC est éteint ou hors d’atteinte.</string>
     <string name="oled_protection">Protection OLED</string>

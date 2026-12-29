@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Koneksi ke PC terputus",
 	"hub.pc_not_reachable": "PC tidak dapat dijangkau",
 	"hub.continue": "Lanjutkan",
-	"hub.sleep": "Tidur",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "Bunyikan {name}",
 	"hub.mute_name": "Bisukan {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "Widget ini mengalami galat",
 	"hub.pages": "Halaman",
 	"hub.short_server": "Server",
-	"hub.open_the_editor": "Buka editor"
+	"hub.open_the_editor": "Buka editor",
+	"hub.resume": "Lanjutkan",
+	"hub.quit": "Keluar",
+	"hub.pc_is_back": "PC sudah kembali"
 }

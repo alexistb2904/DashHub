@@ -21,6 +21,7 @@ import { Group, Modal, Select, Setting } from "../ui";
 import { Appearance } from "./Appearance";
 import { General } from "./General";
 import { Performance } from "./Performance";
+import { StandbySettings } from "./Standby";
 import { Updates } from "./Updates";
 import { Vision } from "../vision/Vision";
 import { TOURS } from "../help/tours";
@@ -33,6 +34,7 @@ const TABS = [
 	{ id: "devices", icon: "devices", label: "settings.devices", part: "settings.nav_start" },
 	{ id: "companions", icon: "smartphone", label: "android.apps_title", part: "settings.nav_start" },
 	{ id: "appearance", icon: "palette", label: "editor.appearance", part: "settings.nav_look" },
+	{ id: "standby", icon: "moon", label: "settings.standby", part: "settings.nav_look" },
 	{ id: "sounds", icon: "volume", label: "editor.sounds", part: "settings.nav_look" },
 	{ id: "assistant", icon: "sparkle", label: "assistant.title", part: "settings.nav_advanced" },
 	{ id: "hosting", icon: "cloud", label: "hosting.tab_linked", part: "settings.nav_advanced" },
@@ -44,7 +46,7 @@ const TABS = [
 	{ id: "help", icon: "help", label: "settings.help", part: "settings.nav_about" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
-const DECK_TABS: Tab[] = ["appearance", "sounds", "performance"];
+const DECK_TABS: Tab[] = ["appearance", "standby", "sounds", "performance"];
 const NO_SAVE_TABS: Tab[] = ["tutorials", "suggest", "help"];
 const onServer = () => hosting.value === "server";
 const shownTabs = () => TABS.filter((x) => (x.id !== "vision" || !onServer()) && (x.id !== "desktop" || desktopOptions.value));
@@ -68,13 +70,14 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["appearance", "editor-accent", "settings.editor_accent"],
 	["appearance", "photo", "settings.background_photo"],
 	["appearance", "transition", "editor.page_transition"],
-	["appearance", "saver", "settings.saver"],
-	["appearance", "dim", "settings.dim_after"],
-	["appearance", "brightness", "editor.brightness_when_dimmed"],
-	["appearance", "saver-night", "settings.saver_night"],
-	["appearance", "saver-wake", "settings.saver_wake"],
-	["appearance", "wake", "editor.first_tap_only_wakes"],
-	["appearance", "sleep", "editor.sleep_screen_shows"],
+	["standby", "saver", "settings.saver"],
+	["standby", "dim", "settings.dim_after"],
+	["standby", "brightness", "editor.brightness_when_dimmed"],
+	["standby", "saver-night", "settings.saver_night"],
+	["standby", "saver-wake", "settings.saver_wake"],
+	["standby", "wake", "editor.first_tap_only_wakes"],
+	["standby", "lost", "settings.lost_group"],
+	["standby", "sleep", "settings.saver_clock_shows"],
 	["sounds", "sound-where", "editor.where_sounds_play"],
 	["sounds", "sound-notify", "editor.sound_for_notifications"],
 	["sounds", "sound-attention", "editor.sound_when_an_agent_needs_you"],
@@ -547,6 +550,8 @@ function SettingsBody() {
 							<General onTutorials={() => setTab("tutorials")} />
 						) : tab === "appearance" ? (
 							<Appearance />
+						) : tab === "standby" ? (
+							<StandbySettings />
 						) : tab === "sounds" ? (
 							<>
 								<Sounds />

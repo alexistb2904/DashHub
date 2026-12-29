@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "З'єднання з ПК втрачено",
 	"hub.pc_not_reachable": "ПК недоступний",
 	"hub.continue": "Продовжити",
-	"hub.sleep": "Сон",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "Увімкнути звук: {name}",
 	"hub.mute_name": "Вимкнути звук: {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "У цьому віджеті сталася помилка",
 	"hub.pages": "Сторінки",
 	"hub.short_server": "Сервер",
-	"hub.open_the_editor": "Відкрити редактор"
+	"hub.open_the_editor": "Відкрити редактор",
+	"hub.resume": "Повернутися",
+	"hub.quit": "Вийти",
+	"hub.pc_is_back": "ПК знову на зв'язку"
 }

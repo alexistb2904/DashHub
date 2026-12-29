@@ -123,7 +123,7 @@ internal class PanelPreferences(context: Context) {
         put("idleMinutes", value.optInt("idleMinutes", 3).coerceIn(0, 60))
         put("activeBrightness", value.optInt("activeBrightness", 65).coerceIn(5, 100))
         put("idleBrightness", value.optInt("idleBrightness", 4).coerceIn(1, 20))
-        put("idleStyle", if (value.optString("idleStyle") == "clock") "clock" else "black")
+        put("idleStyle", idleStyle(value.optString("idleStyle")))
         put("dimOffline", value.optBoolean("dimOffline", true))
         put("pinScreen", value.optBoolean("pinScreen", false))
         put("oled", value.optBoolean("oled", true))

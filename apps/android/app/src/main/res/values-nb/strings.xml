@@ -95,6 +95,8 @@
     <string name="moving_clock">Klokke som flytter seg</string>
     <string name="idle_black_hint">Viser ingenting. Mest skånsomt for OLED-skjermer og batteriet.</string>
     <string name="idle_clock_hint">Viser klokkeslettet og flytter seg litt, så ingen piksel lyser hele tiden.</string>
+    <string name="idle_page">DashHubs skjermsparer</string>
+    <string name="idle_page_hint">Beholder dashbordet på skjermen, nedtonet, så det kan vise sin egen skjermsparer.</string>
     <string name="dim_when_offline">Demp når PC-en ikke er tilgjengelig</string>
     <string name="dim_offline_hint">Demper skjermen mens PC-en er av eller utenfor rekkevidde.</string>
     <string name="oled_protection">OLED-beskyttelse</string>

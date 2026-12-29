@@ -95,6 +95,8 @@
     <string name="moving_clock">Hareketli saat</string>
     <string name="idle_black_hint">Hiçbir şey göstermez. OLED ekranlar ve pil için en iyisi.</string>
     <string name="idle_clock_hint">Saati gösterir, hiçbir piksel sürekli yanmasın diye biraz kayar.</string>
+    <string name="idle_page">DashHub ekran koruyucusu</string>
+    <string name="idle_page_hint">Panoyu kısık parlaklıkta ekranda tutar, böylece kendi ekran koruyucusunu gösterebilir.</string>
     <string name="dim_when_offline">PC kullanılamıyorken karart</string>
     <string name="dim_offline_hint">PC kapalıyken veya erişilemezken ekranı karartır.</string>
     <string name="oled_protection">OLED koruması</string>

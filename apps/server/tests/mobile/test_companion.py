@@ -301,6 +301,7 @@ if __name__ == "__main__":
         "actuallyCharging": 1, "history": {"hourlyMaxDeciC": [99] * 1000}}})["batteryHealth"]
     assert invalid["temperatureDeciC"] is None and invalid["thermalLevel"] is None
     assert invalid["actuallyCharging"] is None and invalid["history"]["hourlyMaxDeciC"] is None
+    assert clean_settings({"idleStyle": "page"}, strict=True) == {"idleStyle": "page"}
     assert clean_settings({"thermalProtection": True, "sleepOffline": False, "sleepIdle": True}, strict=True) == {
         "thermalProtection": True, "sleepOffline": False, "sleepIdle": True}
     print("Companion: pairing, commands, diagnostics, log redaction, USB isolation, battery telemetry and sensors passed")

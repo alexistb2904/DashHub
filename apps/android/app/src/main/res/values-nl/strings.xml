@@ -95,6 +95,8 @@
     <string name="moving_clock">Bewegende klok</string>
     <string name="idle_black_hint">Toont niets. Het zuinigst voor OLED-schermen en de batterij.</string>
     <string name="idle_clock_hint">Toont de tijd en verschuift een beetje, zodat geen pixel blijft branden.</string>
+    <string name="idle_page">Schermbeveiliging van DashHub</string>
+    <string name="idle_page_hint">Houdt het dashboard gedimd op het scherm, zodat het zijn eigen schermbeveiliging kan tonen.</string>
     <string name="dim_when_offline">Dimmen als de pc niet bereikbaar is</string>
     <string name="dim_offline_hint">Dimt het scherm zolang de pc uit of buiten bereik is.</string>
     <string name="oled_protection">OLED-bescherming</string>

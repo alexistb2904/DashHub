@@ -396,7 +396,7 @@ export const STEPS: Record<TourId, Step[]> = {
 			hand: { from: "#set-saver .set-control button" },
 			prepare: () => {
 				page();
-				settingsJump.value = { tab: "appearance", id: "saver" };
+				settingsJump.value = { tab: "standby", id: "saver" };
 				dialog.value = "settings";
 			},
 			changed: () => deck.value?.idle.mode,

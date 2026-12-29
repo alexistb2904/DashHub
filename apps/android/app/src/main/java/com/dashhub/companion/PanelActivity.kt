@@ -94,6 +94,7 @@ class PanelActivity : ComponentActivity() {
     private var connected = false
     private var loaded = false
     private var shouldReload = false
+    private var hosted = false
     private var waitingAccess = false
     private var usbExpired = false
     private var dimReason = ""
@@ -329,6 +330,7 @@ class PanelActivity : ComponentActivity() {
                 if (!sameOrigin(address, current) || shouldReload || usbExpired || current.rawQuery.orEmpty().startsWith("usb=")) return
                 loaded = true
                 connected = true
+                coverPage()
                 loadingSince = 0L
                 reportPanel(if (waitingAccess) "waiting for screen access" else "dashboard loaded")
                 revealPage()
@@ -359,6 +361,7 @@ class PanelActivity : ComponentActivity() {
                 if (!request.isForMainFrame) return
                 if (!usbSession && error.statusCode == 403) {
                     waitingAccess = true
+                    if (hosted) markDisconnected()
                     reportPanel("waiting for screen access")
                     removedByPc()
                 } else if (usbSession && error.statusCode in setOf(401, 403)) {
@@ -488,6 +491,7 @@ class PanelActivity : ComponentActivity() {
     // The PC's refusal page has no way to the settings, where a new code is scanned.
     private fun removedByPc(): Boolean {
         if (usbSession || !syncFailed || !waitingAccess) return false
+        if (hosted) markDisconnected()
         showConnection(failed = true)
         connectionTitle.setText(R.string.status_revoked)
         connectionHint.visibility = View.GONE
@@ -538,6 +542,7 @@ class PanelActivity : ComponentActivity() {
         when (next.rawPath) {
             "/_companion/settings" -> openSettings()
             "/_companion/apps" -> openApps()
+            "/_companion/quit" -> quit()
             else -> return false
         }
         return true
@@ -553,6 +558,12 @@ class PanelActivity : ComponentActivity() {
     private fun openApps() {
         unpin()
         startActivity(Intent(this, AppDrawerActivity::class.java))
+    }
+
+    private fun quit() {
+        if (isHomeApp()) return openApps()
+        unpin()
+        finishAndRemoveTask()
     }
 
     private fun openSettings() {
@@ -631,7 +642,7 @@ class PanelActivity : ComponentActivity() {
         override fun run() {
             if (!active) return
             refreshBatteryGuard()
-            if (dimReason.isNotEmpty()) pausePanelWork()
+            if (dimReason.isNotEmpty() && !pageStays()) pausePanelWork()
             handler.postDelayed(this, 15_000)
         }
     }
@@ -640,8 +651,13 @@ class PanelActivity : ComponentActivity() {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             lastTouch = SystemClock.elapsedRealtime()
             if (dimReason.isNotEmpty()) {
-                swallowWakeGesture = true
+                swallowWakeGesture = idle.visibility == View.VISIBLE
                 wake()
+                // The next tick may be a minute away, too late to dim the pet again.
+                if (hosted) {
+                    handler.removeCallbacks(idleTick)
+                    handler.postDelayed(idleTick, 8_000)
+                }
             }
         }
         if (swallowWakeGesture) {
@@ -660,7 +676,7 @@ class PanelActivity : ComponentActivity() {
         suppressUntil = lastTouch + 15_000
         dimReason = ""
         idle.visibility = View.GONE
-        if (!connected && retries >= 2) showConnection(failed = true)
+        if (!connected && !hosted && retries >= 2) showConnection(failed = true)
         setBrightness(false)
         applyAwake()
         if (!connected) probeNow()
@@ -673,11 +689,23 @@ class PanelActivity : ComponentActivity() {
         }
         dimReason = if (thermalStage >= 3) "thermal" else reason
         heatNotice.visibility = if (dimReason == "thermal") View.VISIBLE else View.GONE
-        refreshClock()
-        idle.visibility = View.VISIBLE
-        pausePanelWork()
+        coverPage()
         setBrightness(true)
         applyAwake()
+    }
+
+    private fun pageStays() = keepsPage(dimReason, hosted, prefs.optString("idleStyle"), loaded && connected)
+
+    private fun coverPage() {
+        if (dimReason.isEmpty()) return
+        if (pageStays()) {
+            idle.visibility = View.GONE
+            resumePanelWork()
+        } else {
+            refreshClock()
+            idle.visibility = View.VISIBLE
+            pausePanelWork()
+        }
     }
 
     private fun refreshClock() {
@@ -692,6 +720,7 @@ class PanelActivity : ComponentActivity() {
 
     private fun expireUsbSession() {
         usbExpired = true
+        hosted = false
         reportPanel("ADB dashboard session ended")
         LiveUsbPanel.clear()
         connected = false
@@ -715,8 +744,8 @@ class PanelActivity : ComponentActivity() {
                 return
             }
             else if (now >= suppressUntil) {
-                if (!connected && !usbExpired && retries >= 2 && prefs.optBoolean("dimOffline")) dim("offline")
-                else if (timeout > 0 && now - lastTouch >= timeout) dim("idle")
+                val offline = hosted || (!connected && !usbExpired && retries >= 2)
+                dimFor(hosted, offline && prefs.optBoolean("dimOffline"), now - lastTouch, timeout)?.let(::dim)
             }
             val due = if (timeout > 0) lastTouch + timeout else now + 8_000L
             handler.postDelayed(this, (maxOf(due, suppressUntil) - now).coerceIn(500L, 8_000L))
@@ -726,7 +755,33 @@ class PanelActivity : ComponentActivity() {
     private fun markDisconnected() {
         connected = false
         shouldReload = true
+        hosted = false
+        coverPage()
         if (!loaded || dimReason.isEmpty()) showConnection(failed = true)
+    }
+
+    private fun pcLost() {
+        if (!loaded || !connected || waitingAccess) return markDisconnected()
+        panel.evaluateJavascript(PAGE_LOST) { answer ->
+            // The PC may have come back, or the screen gone, while the page was answering.
+            if (!active || isDestroyed || !ownsPanel() || !connected || retries < 2) return@evaluateJavascript
+            if (answer != "true") return@evaluateJavascript markDisconnected()
+            hosted = true
+            connected = false
+            shouldReload = true
+            hideConnection(fade = false)
+            coverPage()
+        }
+    }
+
+    private fun pcBack() {
+        panel.evaluateJavascript(PAGE_BACK) { answer ->
+            if (!hosted || !active || isDestroyed || !ownsPanel() || retries > 0) return@evaluateJavascript
+            hosted = false
+            connected = true
+            if (dimReason == "offline") wake() else coverPage()
+            if (answer == "true") shouldReload = false else reloadPanel()
+        }
     }
 
     private fun reloadPanel() {
@@ -834,6 +889,7 @@ class PanelActivity : ComponentActivity() {
                     address = target
                     resumeUrl = companionDashboardUrl(address, isHomeApp())
                     shouldReload = true
+                    if (hosted) markDisconnected()
                 }
                 releasePage.run()
                 if (usbSession && status in setOf(401, 403)) {
@@ -843,19 +899,24 @@ class PanelActivity : ComponentActivity() {
                 if (reachable) {
                     if (retries >= 2) reportPanel("PC reachable again")
                     retries = 0
-                    connected = true
-                    if (dimReason == "offline") wake()
-                    val accessChanged = !usbSession && waitingAccess == (status in 200..299)
-                    if (accessChanged) waitingAccess = status == 403
-                    // A WebView can wait forever on a connection from before the outage, with nothing received (10 %) and no error.
-                    val stuck = loadingSince > 0 && panel.progress <= 10 && SystemClock.elapsedRealtime() - loadingSince >= 4_000
-                    if (shouldReload || stuck || (loaded && accessChanged)) reloadPanel()
+                    if (hosted && status !in 200..299) markDisconnected()
+                    if (hosted) pcBack()
+                    else {
+                        connected = true
+                        if (dimReason == "offline") wake() else coverPage()
+                        val accessChanged = !usbSession && waitingAccess == (status in 200..299)
+                        if (accessChanged) waitingAccess = status == 403
+                        // A WebView can wait forever on a connection from before the outage, with nothing received (10 %) and no error.
+                        val stuck = loadingSince > 0 && panel.progress <= 10 && SystemClock.elapsedRealtime() - loadingSince >= 4_000
+                        if (shouldReload || stuck || (loaded && accessChanged)) reloadPanel()
+                    }
                 } else {
                     retries++
-                    if (retries == 2) {
+                    // Asked again while the page still counts as connected: its answer may have come too late the first time.
+                    if (!hosted && (retries == 2 || (retries > 2 && connected))) {
                         reportPanel("PC no longer reachable")
-                        markDisconnected()
-                    } else if (!connected && dimReason.isEmpty()) showConnection(failed = true)
+                        pcLost()
+                    } else if (!connected && !hosted && dimReason.isEmpty()) showConnection(failed = true)
                     // The cable or the PC's USB link is gone, and its adb tunnel never comes back by itself.
                     if (usbSession && retries >= 4) {
                         expireUsbSession()
@@ -885,6 +946,7 @@ class PanelActivity : ComponentActivity() {
         address = named
         resumeUrl = companionDashboardUrl(address, isHomeApp())
         shouldReload = true
+        if (hosted) markDisconnected()
         // A screen built again from this intent must not go back to the old address.
         intent.putExtra(PANEL_URL, origin)
         prefs = storage.read()
@@ -987,7 +1049,7 @@ class PanelActivity : ComponentActivity() {
                     applyImmersive()
                     root.requestApplyInsets()
                     setBrightness(dimReason.isNotEmpty())
-                    if (dimReason.isNotEmpty()) refreshClock()
+                    coverPage()
                     if (!prefs.optBoolean("oled")) {
                         root.translationX = 0f
                         root.translationY = 0f
@@ -1078,7 +1140,7 @@ class PanelActivity : ComponentActivity() {
         if (pageHeld) handler.postDelayed(releasePage, 700)
         if (!connected && !usbExpired) {
             retries = 0
-            showConnection(failed = false)
+            if (!hosted) showConnection(failed = false)
         }
         if (dimReason.isNotEmpty()) pausePanelWork()
         else if (!pageHeld) panel.onResume()
@@ -1204,6 +1266,8 @@ class PanelActivity : ComponentActivity() {
 
 internal const val COMPANION_LOG = "DashHubCompanion"
 private const val REVEAL_TRIES = 80
+private const val PAGE_LOST = "!!(window.dashhubLost&&window.dashhubLost())"
+private const val PAGE_BACK = "!!(window.dashhubBack&&window.dashhubBack())"
 // #app holds a notice, then nothing, then the Hub's opening logo, then the dashboard. A page of the PC without #app is shown as it is.
 private const val PAGE_DRAWN = "(function(){var a=document.getElementById('app');return !a||!!a.firstElementChild&&!/too-old|boot/.test(a.firstElementChild.className)})()"
 

@@ -95,6 +95,8 @@
     <string name="moving_clock">Moving clock</string>
     <string name="idle_black_hint">Shows nothing. Easiest on OLED screens and on the battery.</string>
     <string name="idle_clock_hint">Shows the time, moving a little so no pixel stays lit.</string>
+    <string name="idle_page">DashHub’s screensaver</string>
+    <string name="idle_page_hint">Keeps the dashboard on screen, dimmed, so it can show its own screensaver.</string>
     <string name="dim_when_offline">Dim when the PC is unavailable</string>
     <string name="dim_offline_hint">Dims the screen while the PC is off or out of reach.</string>
     <string name="oled_protection">OLED protection</string>

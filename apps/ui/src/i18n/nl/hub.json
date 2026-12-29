@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Verbinding met pc verbroken",
 	"hub.pc_not_reachable": "Pc niet bereikbaar",
 	"hub.continue": "Doorgaan",
-	"hub.sleep": "Slaapstand",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "{name} dempen opheffen",
 	"hub.mute_name": "{name} dempen",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "Er ging iets mis in deze widget",
 	"hub.pages": "Pagina's",
 	"hub.short_server": "Server",
-	"hub.open_the_editor": "Editor openen"
+	"hub.open_the_editor": "Editor openen",
+	"hub.resume": "Hervatten",
+	"hub.quit": "Afsluiten",
+	"hub.pc_is_back": "De pc is terug"
 }

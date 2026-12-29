@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "与电脑的连接已断开",
 	"hub.pc_not_reachable": "无法连接电脑",
 	"hub.continue": "继续",
-	"hub.sleep": "睡眠",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "取消静音 {name}",
 	"hub.mute_name": "静音 {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "此小组件出错了",
 	"hub.pages": "页面",
 	"hub.short_server": "服务器",
-	"hub.open_the_editor": "打开编辑器"
+	"hub.open_the_editor": "打开编辑器",
+	"hub.resume": "继续",
+	"hub.quit": "退出",
+	"hub.pc_is_back": "电脑回来了"
 }

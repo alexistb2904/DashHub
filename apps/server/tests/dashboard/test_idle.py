@@ -40,6 +40,9 @@ bad = cleaned({**old, "mode": "dim", "overlays": "time", "bg": "red;x:url(a)", "
 assert bad == old, f"invalid or default values leave no trace: {bad}"
 for night in ({"mode": "sparkles", "from": "23:00", "to": "07:00"}, {"mode": "black", "from": "25:00", "to": "07:00"}, "black"):
     assert "night" not in cleaned({**old, "night": night})
+lost = {**old, "mode": "pet", "lost": "page", "lost_page": "p1", "lost_all": True}
+assert cleaned(lost) == lost
+assert cleaned({**old, "lost": "clock", "lost_page": "gone", "lost_all": 1}) == old, "the clock is what an absent choice shows"
 assert cleaned({**old, "image": PHOTO})["dim"] == 0.35, "a photo gets the widgets' default darkening"
 
 assert preferences._rail({"saver": "black"}) == {"saver": "black"}

@@ -14,7 +14,7 @@ type Preferences = {
 	idleMinutes: number;
 	activeBrightness: number;
 	idleBrightness: number;
-	idleStyle: "black" | "clock";
+	idleStyle: "black" | "clock" | "page";
 	dimOffline: boolean;
 	pinScreen: boolean;
 	oled: boolean;
@@ -382,7 +382,7 @@ function NativeSettings({ pref, set }: { pref: Preferences; set: <K extends keyo
 					<Select
 						label={label("idleStyle")}
 						value={pref.idleStyle}
-						options={choices("idle", ["black", "clock"])}
+						options={choices("idle", ["black", "clock", "page"])}
 						onChange={(v) => set("idleStyle", v as Preferences["idleStyle"])}
 					/>
 				</Setting>

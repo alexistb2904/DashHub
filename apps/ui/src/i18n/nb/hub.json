@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Mistet forbindelse til PC",
 	"hub.pc_not_reachable": "PC kan ikke nås",
 	"hub.continue": "Fortsett",
-	"hub.sleep": "Dvale",
 	"hub.n": "{n} %",
 	"hub.unmute_name": "Slå på lyden for {name}",
 	"hub.mute_name": "Demp {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "Denne widgeten fikk en feil",
 	"hub.pages": "Sider",
 	"hub.short_server": "Server",
-	"hub.open_the_editor": "Åpne editoren"
+	"hub.open_the_editor": "Åpne editoren",
+	"hub.resume": "Fortsett",
+	"hub.quit": "Avslutt",
+	"hub.pc_is_back": "PC-en er tilbake"
 }

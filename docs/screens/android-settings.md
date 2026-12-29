@@ -12,6 +12,8 @@ Change brightness, standby, the OLED option, screen-on behavior, media volume or
 
 **OLED protection** moves the whole screen by a few pixels every minute, on the dashboard and in standby, and keeps the standby clock moving. It is on by default. **Discharge protection** lets the screen turn off on a low, unplugged battery; it doesn't alter your Android charging limit. Standby uses the companion window's brightness, not the global phone brightness.
 
+**Standby display** is what the phone shows in standby: black, a moving clock, or **DashHub's screensaver**, which keeps the page open, dimmed. When the PC is unavailable, the app shows its own notice. If you chose the pet, a page or black in [**Settings → Standby**](overview.md#when-the-pc-is-off), that screen shows instead, and **Quit** closes the app. Both need the latest version of the app.
+
 ## Light, proximity and motion
 
 While the dashboard is open, a paired phone sends its ambient light, proximity and motion to the PC. They appear as `phones.<name>.light` (lux), `phones.<name>.near` and `phones.<name>.moving`, where `<name>` is the device name in lowercase with underscores (`phones.kitchen_tablet.near`). Use them in states, conditions and automations like any other value, for example an automation that runs when `phones.kitchen_tablet.light` changes, or when `phones.kitchen_tablet.near` becomes true. A phone without one of these sensors leaves that value out.

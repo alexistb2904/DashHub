@@ -784,9 +784,10 @@ class MainActivity : AppCompatActivity() {
         choiceRow(idle, R.string.dim_after, minutes.map { if (it == 0) getString(R.string.never) else resources.getQuantityString(R.plurals.minutes, it, it) },
             minutes.indexOf(prefs.optInt("idleMinutes")), { R.string.dim_after_hint }) { save("idleMinutes", minutes[it]) }
         sliderRow(idle, R.string.idle_brightness, R.string.idle_brightness_hint, "idleBrightness", prefs, 1, 20, 1)
-        val styles = listOf("black", "clock")
-        choiceRow(idle, R.string.standby_display, listOf(getString(R.string.oled_black), getString(R.string.moving_clock)),
-            styles.indexOf(prefs.optString("idleStyle")), { if (it == 1) R.string.idle_clock_hint else R.string.idle_black_hint }) { save("idleStyle", styles[it]) }
+        val styles = listOf("black", "clock", "page")
+        choiceRow(idle, R.string.standby_display, listOf(getString(R.string.oled_black), getString(R.string.moving_clock), getString(R.string.idle_page)),
+            styles.indexOf(prefs.optString("idleStyle")),
+            { listOf(R.string.idle_black_hint, R.string.idle_clock_hint, R.string.idle_page_hint)[it] }) { save("idleStyle", styles[it]) }
         switchRow(idle, R.string.sleep_idle, R.string.sleep_idle_hint, "sleepIdle", prefs)
         switchRow(idle, R.string.oled_protection, R.string.oled_hint, "oled", prefs)
         val offline = group(body, R.string.standby_offline)

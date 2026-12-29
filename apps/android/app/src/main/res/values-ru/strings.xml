@@ -95,6 +95,8 @@
     <string name="moving_clock">Движущиеся часы</string>
     <string name="idle_black_hint">Ничего не показывает. Бережнее всего для OLED-экранов и батареи.</string>
     <string name="idle_clock_hint">Показывает время и слегка смещает его, чтобы ни один пиксель не горел постоянно.</string>
+    <string name="idle_page">Заставка DashHub</string>
+    <string name="idle_page_hint">Оставляет панель на приглушённом экране, чтобы она показывала свою заставку.</string>
     <string name="dim_when_offline">Затемнять, когда ПК недоступен</string>
     <string name="dim_offline_hint">Затемняет экран, пока ПК выключен или вне досягаемости.</string>
     <string name="oled_protection">Защита OLED</string>

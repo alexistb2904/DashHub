@@ -194,6 +194,11 @@ const NAMES = {
 	steering: "steering-2-line",
 	"snap-left": "layout-left-line",
 	"snap-right": "layout-right-line",
+	bowl: "bowl-line",
+	bed: "hotel-bed-line",
+	shirt: "t-shirt-line",
+	plant: "seedling-line",
+	pet: "bear-smile-line",
 };
 
 // Brands Remix Icon lacks, from Simple Icons (CC0)

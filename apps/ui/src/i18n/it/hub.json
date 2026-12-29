@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Connessione al PC persa",
 	"hub.pc_not_reachable": "PC non raggiungibile",
 	"hub.continue": "Continua",
-	"hub.sleep": "Sospendi",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "Riattiva {name}",
 	"hub.mute_name": "Silenzia {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "Questo widget ha riscontrato un errore",
 	"hub.pages": "Pagine",
 	"hub.short_server": "Server",
-	"hub.open_the_editor": "Apri l'editor"
+	"hub.open_the_editor": "Apri l'editor",
+	"hub.resume": "Riprendi",
+	"hub.quit": "Esci",
+	"hub.pc_is_back": "Il PC è tornato"
 }

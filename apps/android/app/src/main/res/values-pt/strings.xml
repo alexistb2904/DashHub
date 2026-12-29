@@ -95,6 +95,8 @@
     <string name="moving_clock">Relógio em movimento</string>
     <string name="idle_black_hint">Não mostra nada. O melhor para telas OLED e para a bateria.</string>
     <string name="idle_clock_hint">Mostra a hora e se move um pouco para nenhum pixel ficar sempre aceso.</string>
+    <string name="idle_page">Proteção de tela do DashHub</string>
+    <string name="idle_page_hint">Mantém o painel na tela, com pouco brilho, para mostrar a própria proteção de tela.</string>
     <string name="dim_when_offline">Escurecer quando o PC não estiver disponível</string>
     <string name="dim_offline_hint">Escurece a tela enquanto o PC está desligado ou fora de alcance.</string>
     <string name="oled_protection">Proteção OLED</string>

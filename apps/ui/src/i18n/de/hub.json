@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Verbindung zum PC verloren",
 	"hub.pc_not_reachable": "PC nicht erreichbar",
 	"hub.continue": "Weiter",
-	"hub.sleep": "Ruhemodus",
 	"hub.n": "{n} %",
 	"hub.unmute_name": "{name} einschalten",
 	"hub.mute_name": "{name} stumm schalten",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "Bei diesem Widget ist ein Fehler aufgetreten",
 	"hub.pages": "Seiten",
 	"hub.short_server": "Server",
-	"hub.open_the_editor": "Editor öffnen"
+	"hub.open_the_editor": "Editor öffnen",
+	"hub.resume": "Weiter",
+	"hub.quit": "Beenden",
+	"hub.pc_is_back": "Der PC ist wieder da"
 }

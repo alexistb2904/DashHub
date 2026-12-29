@@ -43,7 +43,7 @@ MODES = ("wifi", "mobile", "ethernet", "vpn", "offline", "other", None)
 FLAGS = ("fullScreen", "dimOffline", "pinScreen", "oled", "batteryProtection", "thermalProtection", "sleepOffline", "sleepIdle")
 LIMITS = {"idleMinutes": (0, 60), "activeBrightness": (5, 100), "idleBrightness": (1, 20), "batteryFloor": (5, 95)}
 WAIT_LIMIT = 25
-CHOICES = {"awake": ("system", "charging", "always"), "idleStyle": ("black", "clock"), "ringer": RINGERS}
+CHOICES = {"awake": ("system", "charging", "always"), "idleStyle": ("black", "clock", "page"), "ringer": RINGERS}
 
 
 def clean_settings(body, *, strict=False):

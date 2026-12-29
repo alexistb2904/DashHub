@@ -12,7 +12,6 @@
 	"hub.lost_connection_to_pc": "Связь с ПК потеряна",
 	"hub.pc_not_reachable": "ПК недоступен",
 	"hub.continue": "Продолжить",
-	"hub.sleep": "Сон",
 	"hub.n": "{n}%",
 	"hub.unmute_name": "Включить звук: {name}",
 	"hub.mute_name": "Выключить звук: {name}",
@@ -458,5 +457,8 @@
 	"hub.widget_failed": "В этом виджете произошла ошибка",
 	"hub.pages": "Страницы",
 	"hub.short_server": "Сервер",
-	"hub.open_the_editor": "Открыть редактор"
+	"hub.open_the_editor": "Открыть редактор",
+	"hub.resume": "Вернуться",
+	"hub.quit": "Выйти",
+	"hub.pc_is_back": "ПК снова на связи"
 }

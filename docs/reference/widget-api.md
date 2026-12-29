@@ -25,6 +25,7 @@ widgets = [dict(type="counter.big", may=["counter.add"], label="counter.big_coun
 | `keywords` | More words that find the widget in the searches. |
 | `section` | Heading the widget is listed under, inside the plugin's category. A plain name or a translation key. New after 0.4.8. |
 | `lyrics` | `True` for a widget that shows lyrics: its settings then offer the timing of the lyrics. |
+| `offline` | `True` for a widget that still works while the PC can't be reached: it is then shown on the page chosen for that case. New after 0.5.0. |
 
 A plugin that reads what its widgets ask for (a repository, a calendar, a board) iterates them with `self.deck_widgets("repo")`, which yields the widget dicts of that type placed on any page.
 
@@ -39,6 +40,7 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | Name | Meaning |
 | --- | --- |
 | `registerWidget(type, Component)` | Registers a widget. The component gets `{ w }`, the widget as saved: `id`, `type`, `x`, `y`, `w`, `h` and its field values. |
+| `registerFace(id, Component)` | Registers what fills the screen as a screensaver, or while the PC can't be reached. Only the Pet extension has a choice in the settings for now. The component gets `mode` (`"idle"` or `"lost"`), `awake`, `weather`, `top` (pixels taken by the buttons) and `edge`. New after 0.5.0: check it before using it. |
 | `html` | [htm](https://github.com/developit/htm) bound to Preact: `` html`<div class="x">${value}</div>` ``. |
 | `h` | Preact's `h`, for those who prefer it to `html`. |
 | `hooks` | `preact/hooks`: `useState`, `useEffect`, `useRef`, `useMemo`… |

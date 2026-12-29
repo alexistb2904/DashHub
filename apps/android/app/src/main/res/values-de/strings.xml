@@ -95,6 +95,8 @@
     <string name="moving_clock">Wandernde Uhr</string>
     <string name="idle_black_hint">Zeigt nichts an. Am schonendsten für OLED-Bildschirme und den Akku.</string>
     <string name="idle_clock_hint">Zeigt die Uhrzeit und verschiebt sie leicht, damit kein Pixel dauerhaft leuchtet.</string>
+    <string name="idle_page">DashHub-Bildschirmschoner</string>
+    <string name="idle_page_hint">Lässt das Dashboard abgedunkelt auf dem Bildschirm, damit es seinen eigenen Bildschirmschoner zeigen kann.</string>
     <string name="dim_when_offline">Abdunkeln, wenn der PC nicht erreichbar ist</string>
     <string name="dim_offline_hint">Dunkelt den Bildschirm ab, solange der PC aus oder außer Reichweite ist.</string>
     <string name="oled_protection">OLED-Schutz</string>
