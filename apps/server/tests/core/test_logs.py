@@ -3,12 +3,12 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
-
 
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
@@ -51,6 +51,15 @@ def test_cleared_log_keeps_the_older_one():
         log.write("z" * main.LIMIT + "\n")
         assert "history" not in old.read_text("utf-8") and live.stat().st_size == 0
 
+
+log_path = Path(tempfile.mkdtemp()) / "dashhub.log"
+old_path = log_path.with_suffix(".old.log")
+with mock.patch.object(main, "LIMIT", 200), open(log_path, "a", encoding="utf-8", buffering=1) as stream:
+    log = main.Stamped(stream, old_path)
+    log.write("first " + "x" * 200 + "\n")
+    log.write("last\n")
+assert "first" in old_path.read_text(encoding="utf-8")
+assert log_path.read_text(encoding="utf-8").endswith(" last\n") and "first" not in log_path.read_text(encoding="utf-8")
 
 if __name__ == "__main__":
     asyncio.run(test_clear())
