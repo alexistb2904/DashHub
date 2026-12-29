@@ -7,8 +7,8 @@ set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 prefix=${PREFIX:-$HOME/.local}
-binary="$repo/desktop/src-tauri/target/release/dashhub"
-server="$repo/desktop/src-tauri/resources/server"
+binary="$repo/apps/desktop/src-tauri/target/release/dashhub"
+server="$repo/apps/desktop/src-tauri/resources/server"
 rules="$repo/deploy/linux/70-dashhub.rules"
 
 stop_running() {
@@ -38,7 +38,7 @@ mkdir -p "$prefix/bin" "$prefix/lib/DashHub" "$prefix/share/applications" "$pref
 rm -rf "$prefix/lib/DashHub/server"
 cp -a "$server" "$prefix/lib/DashHub/server"
 install -m 755 "$binary" "$prefix/bin/dashhub"
-install -m 644 "$repo/desktop/src-tauri/icons/128x128.png" "$prefix/share/icons/hicolor/128x128/apps/dashhub.png"
+install -m 644 "$repo/apps/desktop/src-tauri/icons/128x128.png" "$prefix/share/icons/hicolor/128x128/apps/dashhub.png"
 install -m 644 "$repo/docs/media/logo.svg" "$prefix/share/icons/hicolor/scalable/apps/dashhub.svg"
 cat > "$prefix/share/applications/dashhub.desktop" <<EOF
 [Desktop Entry]

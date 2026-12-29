@@ -12,7 +12,7 @@ echo "Building the web pages and the server"
 (cd "$repo" && "$python" tools/bundle/build.py)
 
 echo "Building the app"
-cd "$repo/desktop/src-tauri"
+cd "$repo/apps/desktop/src-tauri"
 if cargo tauri --version >/dev/null 2>&1; then
     cargo tauri build --no-bundle
 else
