@@ -51,6 +51,9 @@ async def plugin():
     assert host.state["habits"]["calendar"][-1] == 4 and host.state["habits"]["best"] == 1
     await p.tick("water")
     assert not host.state["habits"]["list"][0]["done"]
+    for state, done in (("on", True), ("on", True), ("off", False), ("off", False)):
+        await p.tick("water", state)
+        assert host.state["habits"]["list"][0]["done"] == done, "on and off never toggle"
     try:
         await p.tick("swim")
         raise AssertionError("unknown habit accepted")

@@ -74,13 +74,15 @@ class Habits(Plugin):
 
     @action("tick", "habits.tick_off_a_habit", icon="check", fields=[
         field("habit", "habits.habit", kind="remote", url="/p/habits/list"),
+        field("state", "habits.what_to_do", kind="select", default="toggle",
+              choices=[["toggle", "habits.toggle"], ["on", "habits.mark_done"], ["off", "habits.mark_not_done"]]),
     ])
-    async def tick(self, habit=""):
+    async def tick(self, habit="", state="toggle"):
         habit = _key(habit)
         if habit not in {_key(n) for n in self._names()}:
             raise ValueError(self.t("habits.unknown_habit"))
         today = dt.date.today().isoformat()
-        await self.storage.transaction(lambda db: self._toggle(db, habit, today))
+        await self.storage.transaction(lambda db: self._mark(db, habit, today, state))
         await self._publish()
 
     @staticmethod
@@ -90,8 +92,10 @@ class Habits(Plugin):
             db.execute(f"PRAGMA user_version = {SCHEMA}")
 
     @staticmethod
-    def _toggle(db, habit, day):
-        if db.execute("DELETE FROM done WHERE habit = ? AND day = ?", (habit, day)).rowcount == 0:
+    def _mark(db, habit, day, state):
+        if state == "on":
+            db.execute("INSERT OR IGNORE INTO done VALUES (?, ?)", (habit, day))
+        elif db.execute("DELETE FROM done WHERE habit = ? AND day = ?", (habit, day)).rowcount == 0 and state == "toggle":
             db.execute("INSERT INTO done VALUES (?, ?)", (habit, day))
 
     def _names(self):
