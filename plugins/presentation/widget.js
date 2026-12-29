@@ -20,7 +20,7 @@ function Remote({ w }) {
   const p = state.value.presentation ?? { timer: {} };
   const timer = p.timer ?? {};
   useTick(Boolean(timer.ends));
-  const left = timer.ends ? (timer.ends - Date.now()) / 1000 : timer.left ?? (w.minutes ?? 20) * 60;
+  const left = timer.ends ? (timer.ends - Date.now()) / 1000 : (timer.left ?? (w.minutes ?? 20) * 60);
   const go = (what, params) => !editing.value && run(w, what, params);
   const key = ({ icon, label, what, on, wide }) => html`
     <button class=${`pr-key${on ? " on" : ""}${wide ? " wide" : ""}`} aria-pressed=${on === undefined ? null : on} aria-label=${label}
@@ -37,8 +37,11 @@ function Remote({ w }) {
           onClick=${() => go("presentation.timer", { minutes: w.minutes ?? 20 })}>
           <${Icon} name="timer" size=${18} />${timer.over ? t("presentation.times_up") : clock(left)}
         </button>
-        ${timer.total && html`<button class="pr-reset" aria-label=${t("presentation.reset_the_timer")} onClick=${() => go("presentation.stop_timer")}>
-          <${Icon} name="refresh" size=${18} /></button>`}
+        ${
+          timer.total &&
+          html`<button class="pr-reset" aria-label=${t("presentation.reset_the_timer")} onClick=${() => go("presentation.stop_timer")}>
+          <${Icon} name="refresh" size=${18} /></button>`
+        }
       </div>
       ${p.notes && html`<p class="pr-notes">${p.notes}</p>`}
       <div class="pr-keys">

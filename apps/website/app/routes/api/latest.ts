@@ -5,5 +5,7 @@ import { dashhub } from "../../../server/releases/dashhub";
 export async function loader() {
 	const { manifest } = await dashhub();
 	if (!manifest) return json({ error: "unavailable" }, { status: 503, headers: { "cache-control": "no-store" } });
-	return new Response(manifest.body, { headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=60" } });
+	return new Response(manifest.body, {
+		headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=60" },
+	});
 }

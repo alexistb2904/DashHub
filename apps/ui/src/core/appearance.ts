@@ -147,9 +147,14 @@ function oldAccent() {
 		raw = root.style.getPropertyValue("--accent-raw") || DEFAULT_ACCENT,
 		on = root.hasAttribute("data-light");
 	const vivid = root.hasAttribute("data-vivid");
-	if (vivid) root.style.setProperty("--on-accent", shift(flat(raw), (l) => [l < 0.66 ? 1 : 0.18, 0]));
+	if (vivid)
+		root.style.setProperty(
+			"--on-accent",
+			shift(flat(raw), (l) => [l < 0.66 ? 1 : 0.18, 0])
+		);
 	else root.style.removeProperty("--on-accent");
-	const accent = (l: number, c: number): [number, number] => (vivid ? [l, c] : on ? [Math.min(0.54, Math.max(0.46, l)), Math.min(c + 0.04, 0.17)] : [Math.min(0.42, Math.max(0.3, l)), Math.min(c, 0.14)]);
+	const accent = (l: number, c: number): [number, number] =>
+		vivid ? [l, c] : on ? [Math.min(0.54, Math.max(0.46, l)), Math.min(c + 0.04, 0.17)] : [Math.min(0.42, Math.max(0.3, l)), Math.min(c, 0.14)];
 	root.style.setProperty("--accent", shift(flat(raw), accent));
 	root.style.setProperty(
 		"--accent-hi",
@@ -158,7 +163,11 @@ function oldAccent() {
 			return vivid ? [on ? Math.min(l, 0.48) : Math.max(l, 0.75), c] : on ? [al - 0.07, ac + 0.02] : [al + 0.33, ac + 0.03];
 		})
 	);
-	if (on) root.style.setProperty("--tint", shift(flat(raw), (l, c) => [0.72, accent(l, c)[1] * 0.75]));
+	if (on)
+		root.style.setProperty(
+			"--tint",
+			shift(flat(raw), (l, c) => [0.72, accent(l, c)[1] * 0.75])
+		);
 	else root.style.removeProperty("--tint");
 }
 

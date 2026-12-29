@@ -320,7 +320,8 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 	const refused = [...new Set((blockedBy.value[w.id] ?? []).map(originOf).filter((o): o is string => !!o && !allowed.includes(o)))];
 	useEffect(() => setSure(false), [w.id, refused.join(" ")]);
 	const reads = w.type === "html" && w.shared ? sharedPaths(w).shared : [];
-	const rtc = w.type === "html" && w.shared && asksFor(w, "webrtc") ? (held(w, "grants").includes("webrtc") ? "on" : held(w, "refused").includes("webrtc") ? "off" : "ask") : null;
+	const rtc =
+		w.type === "html" && w.shared && asksFor(w, "webrtc") ? (held(w, "grants").includes("webrtc") ? "on" : held(w, "refused").includes("webrtc") ? "off" : "ask") : null;
 	const answer = (allow: boolean) => {
 		const without = (key: string, add: boolean) => [...held(w, key).filter((p) => p !== "webrtc"), ...(add ? ["webrtc"] : [])];
 		const kept = (list: string[]) => (list.length ? list : undefined);
@@ -366,7 +367,10 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 									</li>
 								))}
 							</ul>
-							<button type="button" class={`btn small${sure ? " danger" : ""}`} onClick={() => (sure ? onChange({ allow: [...allowed, ...refused] }) : setSure(true))}>
+							<button
+								type="button"
+								class={`btn small${sure ? " danger" : ""}`}
+								onClick={() => (sure ? onChange({ allow: [...allowed, ...refused] }) : setSure(true))}>
 								{t(sure ? "editor.confirm_q" : "editor.widget_allow_these")}
 							</button>
 						</>

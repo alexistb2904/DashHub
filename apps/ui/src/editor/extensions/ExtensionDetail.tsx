@@ -152,7 +152,9 @@ export function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerS
 		api("PUT", `${local ? LOCAL_BASE : SERVER_BASE}/${p.id}`, { enabled: on })
 			.then(server?.reload)
 			.catch((e) => say(e.message));
-	const here = (p.settings ?? []).filter((f) => local || (!f.server_only && f.kind !== "installs" && f.kind !== "manager")).map((f) => (local || !["remote", "devices", "levels", "screens"].includes(f.kind) ? f : { ...f, url: SERVER_BASE + f.url }));
+	const here = (p.settings ?? [])
+		.filter((f) => local || (!f.server_only && f.kind !== "installs" && f.kind !== "manager"))
+		.map((f) => (local || !["remote", "devices", "levels", "screens"].includes(f.kind) ? f : { ...f, url: SERVER_BASE + f.url }));
 	// These ask the extension itself: off, it has nothing to answer.
 	const asks = (f: Field) => f.kind === "correction" || (!!f.url && !(local && f.kind === "remote"));
 	const elsewhere = local ? [] : (p.settings ?? []).filter((f) => f.server_only || f.kind === "manager");
@@ -276,7 +278,13 @@ export function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerS
 								</p>
 							))}
 							<Fields
-								fields={here.filter((f) => p.enabled || !asks(f)).map((f) => ({ ...f, saved: p.secrets_set?.includes(f.key), ...(f.key === p.status_field && p.status_level === "error" && p.status ? { error: p.status } : {}) }))}
+								fields={here
+									.filter((f) => p.enabled || !asks(f))
+									.map((f) => ({
+										...f,
+										saved: p.secrets_set?.includes(f.key),
+										...(f.key === p.status_field && p.status_level === "error" && p.status ? { error: p.status } : {}),
+									}))}
 								values={draft}
 								onChange={change}
 							/>

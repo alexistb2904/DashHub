@@ -63,8 +63,7 @@ Paths are relative to the repo root. Nothing here was run, it is read from the c
 - Resolution, same on the server (`hub.machine_for(pid, target)`) and in the front (`machineFor`): target = `widget.machine || page.machine || auto` (existing). A PC that offers the pid: that PC. The server and it runs the pid: the server. The server does not run it and exactly one PC offers it: that PC (this makes existing decks work with no edit). Otherwise none.
 - Limit: plugin JS reads one global `state`, so one page shows one machine per extension. The first tile of that extension on the page decides. The editor aligns the sibling tiles when one changes.
 
-**2.2 Where the union is computed**
-On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new endpoint: screens and editors already load one manifest and reload on the `manifest` event (store.ts:535).
+**2.2 Where the union is computed** On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new endpoint: screens and editors already load one manifest and reload on the `manifest` event (store.ts:535).
 
 - `hub.offers()` returns `{pid: {"meta": Ext, "machines": ["pc:<cid>", ...]}}` for pids the server does not run.
 - For each one the manifest gets an entry: `id, name, icon, description, category, builtin: false, enabled: true, relayed: true, machines, widgets, presets, actions: [], controls: [], adds`, plus `script`, `style`, `strings` read from the server's own folder (2.4). Meta comes from the first PC by id that offers it.
@@ -127,25 +126,23 @@ On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new e
 
 ## 3. Step 2: locality and on-demand network extensions
 
-**3.1 Plugin API**
-`runs = "local"` in `Plugin` (api.py, next to `on_demand` at :97). `"local"`: needs this machine. `"network"`: only needs the network, a server runs it once for every screen. Default `"local"`, so an installed extension behaves as today.
+**3.1 Plugin API** `runs = "local"` in `Plugin` (api.py, next to `on_demand` at :97). `"local"`: needs this machine. `"network"`: only needs the network, a server runs it once for every screen. Default `"local"`, so an installed extension behaves as today.
 
-| network                                                                                                       | reason               | local                                                     | reason                                  |
-| ------------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------- | --------------------------------------- |
-| calendar, rss                                                                                                 | feeds                | activity                                                  | apps                                    |
-| elgato, hue, wled, sonos, printers                                                                            | LAN                  | agents                                                    | processes                               |
-| github, gitlab, forgejo, jira, linear, todoist, slack, trello, twitch, youtube, jellyfin, plex, kodi, markets, weather | API                  | battery, streamdeck                                       | hardware                                |
-| homeassistant                                                                                                 | API                  | clipboard, media, notifications                           | session                                 |
-| mail                                                                                                          | IMAP                 | discord, obs, sonar, streamerbot, streamlabs, voicemeeter | app                                     |
-| network, websites, gameservers                                                                                | pings                | mcp, spotify, googlehome, kick                            | loopback (sign-in returns to 127.0.0.1) |
-| push                                                                                                          | webhooks             | soundboard                                                | audio                                   |
-| habits, reminders, notes                                                                                      | data                 | steam                                                     | files                                   |
-| docker                                                                                                        | Docker socket or API | simracing                                                 | telemetry of the running game           |
-| uptimekuma, adblock, proxmox, grafana, nas, torrents, arr                                                     | LAN                  |                                                           |                                         |
-| tailscale                                                                                                     | local API or API     |                                                           |                                         |
+| network | reason | local | reason |
+| --- | --- | --- | --- |
+| calendar, rss | feeds | activity | apps |
+| elgato, hue, wled, sonos, printers | LAN | agents | processes |
+| github, gitlab, forgejo, jira, linear, todoist, slack, trello, twitch, youtube, jellyfin, plex, kodi, markets, weather | API | battery, streamdeck | hardware |
+| homeassistant | API | clipboard, media, notifications | session |
+| mail | IMAP | discord, obs, sonar, streamerbot, streamlabs, voicemeeter | app |
+| network, websites, gameservers | pings | mcp, spotify, googlehome, kick | loopback (sign-in returns to 127.0.0.1) |
+| push | webhooks | soundboard | audio |
+| habits, reminders, notes | data | steam | files |
+| docker | Docker socket or API | simracing | telemetry of the running game |
+| uptimekuma, adblock, proxmox, grafana, nas, torrents, arr | LAN |  |  |
+| tailscale | local API or API |  |  |
 
-**3.2 "Used" on the server**
-`host.usage.used` (usage.py:34-62) already is the answer: every plugin id found as a word in the deck JSON, which holds pages, tiles, actions, sequences, automations, profiles, APIs and sounds, plus `IMPLICIT`, `wanted()` and the `reads` closure. Webhooks run deck sequences (routes/push.py:157-170), so they are covered. `push` itself overrides `wanted()` to return True. Add `usage.places(pid)` returning `{tiles, automations, sequences, profiles}` with the same word scan, for the count shown.
+**3.2 "Used" on the server** `host.usage.used` (usage.py:34-62) already is the answer: every plugin id found as a word in the deck JSON, which holds pages, tiles, actions, sequences, automations, profiles, APIs and sounds, plus `IMPLICIT`, `wanted()` and the `reads` closure. Webhooks run deck sequences (routes/push.py:157-170), so they are covered. `push` itself overrides `wanted()` to return True. Add `usage.places(pid)` returning `{tiles, automations, sequences, profiles}` with the same word scan, for the count shown.
 
 **3.3 Start and stop (host.py)**
 
@@ -157,20 +154,18 @@ On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new e
 - `SESSION_ONLY` (builtin/**init**.py:30) stays the list of bundled local extensions a server does not import. A test keeps it inside the bundled `runs == "local"` set. Local extensions outside it (obs, streamdeck, streamerbot, streamlabs, voicemeeter) still run on a server when an admin turns them on.
 - PCs: nothing changes. `mirror.owned` (mirror.py:83-86) still lets a PC's own copy win on its screens.
 
-**3.4 Server tab of Extensions**
-`_plugins` list (link_server.py:789-809, `PLUGIN_KEYS` :41) and the server's own manifest add `runs`, `running`, `used` (the `places` counts) and `machines`. States: Installed (dormant), Used by N, Needs setup (used and `missing`), Blocked, and for a relayed one "Runs on MRED". Relayed entries are listed read only.
+**3.4 Server tab of Extensions** `_plugins` list (link_server.py:789-809, `PLUGIN_KEYS` :41) and the server's own manifest add `runs`, `running`, `used` (the `places` counts) and `machines`. States: Installed (dormant), Used by N, Needs setup (used and `missing`), Blocked, and for a relayed one "Runs on MRED". Relayed entries are listed read only.
 
-**3.5 Breaking change?**
-No. The attribute is additive and its default keeps today's behaviour. `docs/plugin-api-breaks.json` stays empty. Document `runs` in docs/PLUGIN_API.md (table at :22-25) and docs/PLUGINS.md, add it to `plugins/_template/plugin.py`, and set `plugins/_template/dashhub.json` to the release that ships it.
+**3.5 Breaking change?** No. The attribute is additive and its default keeps today's behaviour. `docs/plugin-api-breaks.json` stays empty. Document `runs` in docs/PLUGIN_API.md (table at :22-25) and docs/PLUGINS.md, add it to `plugins/_template/plugin.py`, and set `plugins/_template/dashhub.json` to the release that ships it.
 
 ## 4. Security
 
-| Crossing                    | Direction               | Check                                                                                            |
-| --------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
-| `extensions` (descriptions) | PC to server            | PC right `extensions`, server grant `show`, `clean_extensions`                                   |
-| `ext_state`                 | PC to server            | same right, key must belong to an offered pid, stored under `pc-<cid>_` only                     |
-| `ext_get` / `ext_got`       | server asks, PC answers | PC: right, pid shared, exact `/p/<pid>/<name>`, GET, role view. Server: type allowlist, size cap |
-| `wants`, `offers`           | server to PC            | pid lists only, no secret                                                                        |
+| Crossing | Direction | Check |
+| --- | --- | --- |
+| `extensions` (descriptions) | PC to server | PC right `extensions`, server grant `show`, `clean_extensions` |
+| `ext_state` | PC to server | same right, key must belong to an offered pid, stored under `pc-<cid>_` only |
+| `ext_get` / `ext_got` | server asks, PC answers | PC: right, pid shared, exact `/p/<pid>/<name>`, GET, role view. Server: type allowlist, size cap |
+| `wants`, `offers` | server to PC | pid lists only, no secret |
 
 - **No JS from a PC, ever.** A screen and the editor share an origin, so pushed JS would be an admin takeover. JS, CSS and strings come from the server's own folder, chosen by a pid that passed `market.SLUG`. A market extension needs the same tag installed on the server.
 - **Descriptions are data.** The server uses its own declaration when it has the class loaded. Reserved ids are refused: builtins, `pc-*`, `server`, `vars`, `states`, `clock`. Text is capped (120 chars) and only ever rendered as text (no HTML sink in apps/ui/src or in the bundled widgets). Icons match `ICON` (link_server.py:32). Fields go through `_field` (63-79).

@@ -49,7 +49,7 @@ Skip a question they already answered. If they say "surprise me", pick one clear
 ```
 
 | field | what it does |
-|---|---|
+| --- | --- |
 | `dashhub_theme` | always `1` |
 | `id` | lowercase letters, digits and hyphens, 40 characters at most |
 | `name` | the name shown in the list, 40 characters at most |
@@ -94,7 +94,7 @@ Don't fall back on the same dark blue with a purple accent for everyone. The the
 ### 4. The builtin themes, for reference
 
 | name | accent | dark ground, tile, text | shape |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Minimal | `#0a84ff` | `#000000`, `#1c1c1e`, `#f5f5f7` | radius 22, no tile background, hidden slim bar, dots at the bottom, badge buttons |
 | Graphite | `#2f6fe0` | `#0d0e10`, `#1c1e22`, `#f2f3f5` | radius 14 |
 | Midnight | `#6b96ff` | `#0a1026`, `#17213f`, `#e9eefb` | radius 18 |

@@ -1,9 +1,20 @@
 {
   "activePlayer": {
     "abilities": {},
-    "championStats": {"abilityHaste": 10.0, "abilityPower": 210.5, "armor": 64.2, "attackDamage": 88.0, "attackSpeed": 0.72,
-                      "currentHealth": 1043.7, "maxHealth": 1688.0, "magicResist": 45.1, "moveSpeed": 345.0,
-                      "resourceMax": 980.0, "resourceType": "MANA", "resourceValue": 412.5},
+    "championStats": {
+      "abilityHaste": 10.0,
+      "abilityPower": 210.5,
+      "armor": 64.2,
+      "attackDamage": 88.0,
+      "attackSpeed": 0.72,
+      "currentHealth": 1043.7,
+      "maxHealth": 1688.0,
+      "magicResist": 45.1,
+      "moveSpeed": 345.0,
+      "resourceMax": 980.0,
+      "resourceType": "MANA",
+      "resourceValue": 412.5
+    },
     "currentGold": 1236.84,
     "fullRunes": {},
     "level": 11,
@@ -14,13 +25,41 @@
     "teamRelativeColors": true
   },
   "allPlayers": [
-    {"championName": "Ahri", "isBot": false, "isDead": false, "items": [], "level": 11, "position": "MIDDLE", "rawChampionName": "game_character_displayname_Ahri",
-     "respawnTimer": 0.0, "riotId": "Alex#EUW", "riotIdGameName": "Alex", "riotIdTagLine": "EUW",
-     "scores": {"assists": 7, "creepScore": 154, "deaths": 2, "kills": 5, "wardScore": 12.4}, "skinID": 0, "summonerName": "Alex#EUW", "team": "ORDER"},
-    {"championName": "Zed", "isBot": false, "isDead": true, "items": [], "level": 10, "position": "MIDDLE", "rawChampionName": "game_character_displayname_Zed",
-     "respawnTimer": 18.4, "riotId": "Other#EUW", "riotIdGameName": "Other", "riotIdTagLine": "EUW",
-     "scores": {"assists": 1, "creepScore": 140, "deaths": 5, "kills": 2, "wardScore": 6.0}, "skinID": 0, "summonerName": "Other#EUW", "team": "CHAOS"}
+    {
+      "championName": "Ahri",
+      "isBot": false,
+      "isDead": false,
+      "items": [],
+      "level": 11,
+      "position": "MIDDLE",
+      "rawChampionName": "game_character_displayname_Ahri",
+      "respawnTimer": 0.0,
+      "riotId": "Alex#EUW",
+      "riotIdGameName": "Alex",
+      "riotIdTagLine": "EUW",
+      "scores": { "assists": 7, "creepScore": 154, "deaths": 2, "kills": 5, "wardScore": 12.4 },
+      "skinID": 0,
+      "summonerName": "Alex#EUW",
+      "team": "ORDER"
+    },
+    {
+      "championName": "Zed",
+      "isBot": false,
+      "isDead": true,
+      "items": [],
+      "level": 10,
+      "position": "MIDDLE",
+      "rawChampionName": "game_character_displayname_Zed",
+      "respawnTimer": 18.4,
+      "riotId": "Other#EUW",
+      "riotIdGameName": "Other",
+      "riotIdTagLine": "EUW",
+      "scores": { "assists": 1, "creepScore": 140, "deaths": 5, "kills": 2, "wardScore": 6.0 },
+      "skinID": 0,
+      "summonerName": "Other#EUW",
+      "team": "CHAOS"
+    }
   ],
-  "events": {"Events": [{"EventID": 0, "EventName": "GameStart", "EventTime": 0.03}]},
-  "gameData": {"gameMode": "CLASSIC", "gameTime": 1022.6, "mapName": "Map11", "mapNumber": 11, "mapTerrain": "Default"}
+  "events": { "Events": [{ "EventID": 0, "EventName": "GameStart", "EventTime": 0.03 }] },
+  "gameData": { "gameMode": "CLASSIC", "gameTime": 1022.6, "mapName": "Map11", "mapNumber": 11, "mapTerrain": "Default" }
 }

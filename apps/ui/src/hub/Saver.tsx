@@ -43,9 +43,7 @@ function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
 						<Icon name="bell" size={22} />
 						<span>
 							<b>{last.title}</b>
-							<small>
-								{[last.app, last.time && hourMinute(new Date(last.time * 1000))].filter(Boolean).join(" · ")}
-							</small>
+							<small>{[last.app, last.time && hourMinute(new Date(last.time * 1000))].filter(Boolean).join(" · ")}</small>
 						</span>
 					</div>
 				)}

@@ -12,8 +12,8 @@ Use a cable or ADB for a screen that stays plugged into the PC, or when Wi-Fi do
 
 1. Install Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) on the PC. **Settings → Companion Apps → With a USB cable** gives the command for your system. DashHub looks for ADB on the PATH and in the usual Android SDK folders. If you added ADB to the PATH yourself and DashHub doesn't find it, restart DashHub.
 2. Give the PC access to the device:
-   - **Windows** may need the phone's USB driver.
-   - **Linux** may need the Android udev rules: `android-sdk-platform-tools-common` on Debian and Ubuntu, `android-udev` on Arch. Fedora already has them in systemd. Then plug the phone in again. `adb devices -l` must list it as `device` without `sudo`, not as **no permissions**.
+    - **Windows** may need the phone's USB driver.
+    - **Linux** may need the Android udev rules: `android-sdk-platform-tools-common` on Debian and Ubuntu, `android-udev` on Arch. Fedora already has them in systemd. Then plug the phone in again. `adb devices -l` must list it as `device` without `sudo`, not as **no permissions**.
 
 DashHub Companion doesn't have to be on the device yet: DashHub can install it over the cable or over ADB.
 

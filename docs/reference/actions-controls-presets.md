@@ -12,17 +12,17 @@ order: 30
 
 Turns a method into an action, run as `<plugin id>.<id>`.
 
-| Argument          | Meaning                                                                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`              | Action name, unique within the plugin.                                                                                                                              |
-| `label`           | Label in the action list. Also prefixes the error message when the action raises.                                                                                   |
-| `fields`          | The form. Each value is passed as the keyword argument of the same key. Other keys are ignored.                                                                     |
-| `active`          | State path that lights the button while true. `{field}` in the path is replaced by that field's value. A press flips the button at once, before the PC confirms it. |
-| `select`          | The action picks one thing among several (a scene, a profile): a press lights the button at once and never turns it off.                                            |
-| `guess`           | `False` when a press may still be refused or needs another step: the button then waits for the state instead of lighting at once.                                   |
-| `icon`, `icon_on` | Icon of the ready-made button, and the one shown while it's on.                                                                                                     |
-| `short`           | Adds a ready-made button with this label to the library, using the fields' defaults.                                                                                |
-| `hidden`          | Keeps the action out of the editor. The plugin's own widgets can still run it.                                                                                      |
+| Argument | Meaning |
+| --- | --- |
+| `id` | Action name, unique within the plugin. |
+| `label` | Label in the action list. Also prefixes the error message when the action raises. |
+| `fields` | The form. Each value is passed as the keyword argument of the same key. Other keys are ignored. |
+| `active` | State path that lights the button while true. `{field}` in the path is replaced by that field's value. A press flips the button at once, before the PC confirms it. |
+| `select` | The action picks one thing among several (a scene, a profile): a press lights the button at once and never turns it off. |
+| `guess` | `False` when a press may still be refused or needs another step: the button then waits for the state instead of lighting at once. |
+| `icon`, `icon_on` | Icon of the ready-made button, and the one shown while it's on. |
+| `short` | Adds a ready-made button with this label to the library, using the fields' defaults. |
+| `hidden` | Keeps the action out of the editor. The plugin's own widgets can still run it. |
 
 The method may be plain or `async`. It may return `None`, or a dictionary with:
 
@@ -39,13 +39,13 @@ An exception shows `"<label>: <message>"` on the screen that ran the action. Rai
 
 Turns a method into a slider control, run as `<plugin id>.<id>`. The method is called as `method(value=<0..1>, **fields)`.
 
-| Argument         | Meaning                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `value`          | State path of the slider's position, between 0 and 1.                                                            |
-| `muted`          | State path. While true, the slider shows as muted.                                                               |
-| `tap`            | Action run when the user taps the slider's icon, with the slider's fields as parameters.                         |
-| `pool`           | State path of a list of keys, the ones playing now. With it, a slider can set a group of keys or the other ones. |
-| `fields`, `icon` | As for actions.                                                                                                  |
+| Argument | Meaning |
+| --- | --- |
+| `value` | State path of the slider's position, between 0 and 1. |
+| `muted` | State path. While true, the slider shows as muted. |
+| `tap` | Action run when the user taps the slider's icon, with the slider's fields as parameters. |
+| `pool` | State path of a list of keys, the ones playing now. With it, a slider can set a group of keys or the other ones. |
+| `fields`, `icon` | As for actions. |
 
 `{field}` in `value` and `muted` is replaced by that field's value.
 
@@ -59,11 +59,11 @@ slider(label, icon, control, w=2, h=6, keywords=(), section=None, **params)
 preset(label, icon, type, /, w=2, h=2, keywords=(), section=None, **props)
 ```
 
-| Helper   | Makes                                                                  |
-| -------- | ---------------------------------------------------------------------- |
-| `button` | A button that runs action `do` with `params`.                          |
+| Helper | Makes |
+| --- | --- |
+| `button` | A button that runs action `do` with `params`. |
 | `slider` | A slider tied to control `control`, with `params` as its field values. |
-| `preset` | Any widget of `type`, with `props` as its settings.                    |
+| `preset` | Any widget of `type`, with `props` as its settings. |
 
 `label` is a translation key. A preset whose dictionary has `"hidden": True`, as in `{**button(...), "hidden": True}`, stays out of the library, which is useful when a widget setting already reaches it.
 

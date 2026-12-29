@@ -1,0 +1,11 @@
+{
+	"printWidth": 180,
+	"tabWidth": 4,
+	"useTabs": true,
+	"trailingComma": "es5",
+	"bracketSameLine": true,
+	"overrides": [
+		{ "files": "plugins/**", "options": { "useTabs": false, "tabWidth": 2, "embeddedLanguageFormatting": "off" } },
+		{ "files": "*.md", "options": { "embeddedLanguageFormatting": "off", "proseWrap": "never", "printWidth": 1 } }
+	]
+}

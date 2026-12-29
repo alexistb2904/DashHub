@@ -556,11 +556,7 @@ export function KeyShots({ page, w }: { page: Page; w: Widget }) {
 				const dx = i % wide,
 					dy = Math.floor(i / wide);
 				const key = ((w.y >> 1) + dy) * page.cols + (w.x >> 1) + dx;
-				return strip ? (
-					<i key={i} class={live ? "press" : ""} style={cut(dx, 0)} {...touch(dx)} />
-				) : (
-					<i key={i} style={cut(dx, dy)} {...(live ? pressed(key) : {})} />
-				);
+				return strip ? <i key={i} class={live ? "press" : ""} style={cut(dx, 0)} {...touch(dx)} /> : <i key={i} style={cut(dx, dy)} {...(live ? pressed(key) : {})} />;
 			})}
 		</div>
 	);

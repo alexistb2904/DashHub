@@ -26,7 +26,9 @@
   height: 10px;
   border-radius: 50%;
   background: var(--text-2);
-  transition: background 180ms var(--ease), box-shadow 180ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    box-shadow 180ms var(--ease);
 }
 
 .websites-led {

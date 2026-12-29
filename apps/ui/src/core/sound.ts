@@ -42,7 +42,8 @@ function onScreen(buffer: AudioBuffer, loop: boolean, level: number, ended?: () 
 function onSpeaker(id: string, samples: Float32Array, rate: number, loop: boolean, level: number, refused: () => void): Output {
 	const url = `/api/sound/${encodeURIComponent(id)}`;
 	const pcm = Int16Array.from(samples, (s) => Math.max(-1, Math.min(1, s)) * 32767);
-	const post = (volume: number) => fetch(`${url}?rate=${rate}&volume=${volume}${loop ? "&loop=1" : ""}`, { method: "POST", body: pcm }).then((res) => !res.ok && refused(), refused);
+	const post = (volume: number) =>
+		fetch(`${url}?rate=${rate}&volume=${volume}${loop ? "&loop=1" : ""}`, { method: "POST", body: pcm }).then((res) => !res.ok && refused(), refused);
 	let later = 0;
 	void post(level);
 	return {

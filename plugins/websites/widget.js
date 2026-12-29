@@ -97,9 +97,11 @@ function Status({ w }) {
           <span class="websites-big" data-fit>${head.big}</span>
           <span class="websites-small" data-fit="0.8">${head.small}</span>
         </div>
-        ${rows.length
-          ? html`<ul class="websites-list">${rows.map((site) => html`<${Row} key=${site.name} site=${site} graph=${w.graph !== false} />`)}</ul>`
-          : html`<p class="websites-calm"><${Icon} name="check" size=${16} />${t("websites.all_sites_up")}</p>`}
+        ${
+          rows.length
+            ? html`<ul class="websites-list">${rows.map((site) => html`<${Row} key=${site.name} site=${site} graph=${w.graph !== false} />`)}</ul>`
+            : html`<p class="websites-calm"><${Icon} name="check" size=${16} />${t("websites.all_sites_up")}</p>`
+        }
       </div>
     <//>`;
 }
@@ -136,8 +138,11 @@ function Sheet({ w }) {
                 <span>${site.host}</span>
                 ${site.status != null && html`<span>${t("websites.http_status", { status: site.status })}</span>`}
                 ${total > 0 && html`<span>${t("websites.checks_ok", { good, total })}</span>`}
-                ${site.cert_days != null && html`<span class=${site.cert_days < CERT_WARN_DAYS ? "websites-warn" : ""}>
-                  ${t("websites.cert_days", { n: site.cert_days })}</span>`}
+                ${
+                  site.cert_days != null &&
+                  html`<span class=${site.cert_days < CERT_WARN_DAYS ? "websites-warn" : ""}>
+                  ${t("websites.cert_days", { n: site.cert_days })}</span>`
+                }
                 ${site.up !== false && site.since && html`<span>${t("websites.up_for", { time: span(now() - site.since) })}</span>`}
               </p>
               ${site.reason && html`<p class="websites-reason">${site.reason}</p>`}

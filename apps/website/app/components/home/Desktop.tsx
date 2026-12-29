@@ -389,7 +389,8 @@ export function Desktop({ pc, chapter, send, live, still }: { pc: Pc; chapter: s
 			<div className="pc-screen" data-power={power}>
 				<img className="paper" src="/home/wallpaper.webp" width="1200" height="750" alt="" />
 				<div className="pc-stage" key={`${chapter}-${pc.times}`} inert={still || !!power}>
-					{chapter === "start" && (player ? <Player pc={pc} send={send} live={live} /> : <Opened app={opened(pc) || "elden-ring.webp"} pc={pc} send={send} live={live} />)}
+					{chapter === "start" &&
+						(player ? <Player pc={pc} send={send} live={live} /> : <Opened app={opened(pc) || "elden-ring.webp"} pc={pc} send={send} live={live} />)}
 					{chapter === "music" && <Player pc={pc} send={send} live={live} />}
 					{chapter === "discord" && (pc.asked === "open_channel" ? <Channel /> : <Voice pc={pc} send={send} />)}
 					{chapter === "agents" && <Terminal pc={pc} />}

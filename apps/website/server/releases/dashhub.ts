@@ -4,7 +4,12 @@ import { env } from "../env.ts";
 export type Asset = { name: string; url: string; size: number };
 type Manifest = { stamp: string; body: string };
 type Info = { breaks: Break[]; versions: string[]; assets: Asset[]; downloads: number; manifest: Manifest | null; at: number };
-type Release = { tag_name: string; draft: boolean; prerelease: boolean; assets?: { name: string; browser_download_url: string; size: number; download_count: number; updated_at: string }[] };
+type Release = {
+	tag_name: string;
+	draft: boolean;
+	prerelease: boolean;
+	assets?: { name: string; browser_download_url: string; size: number; download_count: number; updated_at: string }[];
+};
 let cache: Info | null = null;
 let loading: Promise<Info> | null = null;
 const FRESH = 5 * 60 * 1000;
@@ -44,7 +49,8 @@ async function load(): Promise<Info> {
 			.then((list: Release[] | null) => list?.filter((r) => !r.draft && !r.prerelease && VERSION.test(r.tag_name)) ?? null)
 			.catch(() => null),
 	]);
-	if (!releases) return { breaks, versions: cache?.versions ?? [], assets: cache?.assets ?? [], downloads: cache?.downloads ?? 0, manifest: cache?.manifest ?? null, at: Date.now() };
+	if (!releases)
+		return { breaks, versions: cache?.versions ?? [], assets: cache?.assets ?? [], downloads: cache?.downloads ?? 0, manifest: cache?.manifest ?? null, at: Date.now() };
 	releases.sort((a, b) => compare(b.tag_name.replace(/^v/, ""), a.tag_name.replace(/^v/, "")));
 	const assets = (releases[0]?.assets ?? []).map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size }));
 	// Update checks fetch latest.json. Exclude release metadata from the download badge.
@@ -52,7 +58,14 @@ async function load(): Promise<Info> {
 		.flatMap((r) => r.assets ?? [])
 		.filter((a) => a.name !== "SHA256SUMS.txt" && !/\.(json|sig)$/.test(a.name))
 		.reduce((n, a) => n + a.download_count, 0);
-	return { breaks: breaks.sort((a, b) => compare(a.version, b.version)), versions: releases.map((r) => r.tag_name.replace(/^v/, "")), assets, downloads, manifest: await loadManifest(releases), at: Date.now() };
+	return {
+		breaks: breaks.sort((a, b) => compare(a.version, b.version)),
+		versions: releases.map((r) => r.tag_name.replace(/^v/, "")),
+		assets,
+		downloads,
+		manifest: await loadManifest(releases),
+		at: Date.now(),
+	};
 }
 
 export async function dashhub() {

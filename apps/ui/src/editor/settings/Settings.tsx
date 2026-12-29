@@ -114,14 +114,17 @@ export type SettingEntry = { id: string; name: string; where: string; icon: stri
 
 export function settingEntries(mac: boolean): SettingEntry[] {
 	const tabs = shownTabs();
-	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && (at !== "desktop" || desktopOptions.value) && !(onServer() && (at === "vision" || id === "android-debug" || id === "connect" || id === "old-tablets" || id === "setup-again"))).map(
-		([at, id, label]): SettingEntry => {
-			const tab = TABS.find((x) => x.id === at)!,
-				name = t(label),
-				where = labelOf(tab);
-			return { id, name, where, icon: tab.icon, tab: at, text: `${name} ${where} ${t(`settings.kw_${id.replace(/-/g, "_")}`)}` };
-		}
-	);
+	const rows = INDEX.filter(
+		([at, id]) =>
+			(id !== "macos" || mac) &&
+			(at !== "desktop" || desktopOptions.value) &&
+			!(onServer() && (at === "vision" || id === "android-debug" || id === "connect" || id === "old-tablets" || id === "setup-again"))
+	).map(([at, id, label]): SettingEntry => {
+		const tab = TABS.find((x) => x.id === at)!,
+			name = t(label),
+			where = labelOf(tab);
+		return { id, name, where, icon: tab.icon, tab: at, text: `${name} ${where} ${t(`settings.kw_${id.replace(/-/g, "_")}`)}` };
+	});
 	const pages = tabs.map((x): SettingEntry => ({
 		id: "",
 		name: labelOf(x),
@@ -278,7 +281,9 @@ function Tutorials() {
 	return (
 		<>
 			<Group>{line("all", "play", true)}</Group>
-			<Group icon="list" title={t("tour.chapters")}>{TOURS.map((x) => line(x.id, x.icon))}</Group>
+			<Group icon="list" title={t("tour.chapters")}>
+				{TOURS.map((x) => line(x.id, x.icon))}
+			</Group>
 			<Group>
 				<Setting label={t("tour.docs")} hint={t("tour.docs_text")}>
 					<a class="btn" href={TOURS[0].docs} target="_blank" rel="noreferrer">
@@ -462,7 +467,11 @@ function SettingsBody() {
 						}}
 					/>
 				</label>
-				<ul class={`ext-list${searching ? " quiet" : ""}`} role="tablist" aria-label={t("editor.settings")} style={{ "--at": at, "--parts": tabs.filter((_, i) => i <= at && opens(i)).length }}>
+				<ul
+					class={`ext-list${searching ? " quiet" : ""}`}
+					role="tablist"
+					aria-label={t("editor.settings")}
+					style={{ "--at": at, "--parts": tabs.filter((_, i) => i <= at && opens(i)).length }}>
 					{tabs.map((s, i) => (
 						<li key={s.id} role="presentation">
 							{opens(i) && (

@@ -53,13 +53,13 @@ Banners only work when the token comes from an administrator account. You can ch
 
 **If it doesn't connect,** the extension says why:
 
-| Message                                    | What to do                                                                                                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Home Assistant refused the access token    | Create a new token (step 3) and paste it. DashHub tries a wrong token only once, because Home Assistant can block a PC that insists.                                           |
-| Home Assistant isn't answering             | Open the address in a browser on the PC that runs DashHub. If the page doesn't open there either, try the address with numbers from the list, like `http://192.168.1.20:8123`. |
-| Start the address with http:// or https:// | Change the start of the address as the message says.                                                                                                                           |
-| The certificate isn't trusted              | If it is your own server at home, turn on **Accept a self-signed certificate** in the advanced settings.                                                                       |
-| Home Assistant blocks this PC              | Open the file `ip_bans.yaml` in Home Assistant's configuration folder, remove the lines with this PC's address, then restart Home Assistant.                                   |
+| Message | What to do |
+| --- | --- |
+| Home Assistant refused the access token | Create a new token (step 3) and paste it. DashHub tries a wrong token only once, because Home Assistant can block a PC that insists. |
+| Home Assistant isn't answering | Open the address in a browser on the PC that runs DashHub. If the page doesn't open there either, try the address with numbers from the list, like `http://192.168.1.20:8123`. |
+| Start the address with http:// or https:// | Change the start of the address as the message says. |
+| The certificate isn't trusted | If it is your own server at home, turn on **Accept a self-signed certificate** in the advanced settings. |
+| Home Assistant blocks this PC | Open the file `ip_bans.yaml` in Home Assistant's configuration folder, remove the lines with this PC's address, then restart Home Assistant. |
 
 **Good to know**
 

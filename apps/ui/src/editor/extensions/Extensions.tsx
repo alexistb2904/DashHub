@@ -20,7 +20,11 @@ type Sections = { favorites: Group[]; system: Group[]; mine: Group[]; relayed: G
 // An extension that starts when a page uses it is not off, and one that failed to load stays in sight.
 const isOff = (p: PluginInfo) => !p.enabled && !p.load_error && !(p.on_call && !p.turned_off);
 const isOn = (g: Group) => !g.members.every(isOff);
-const byName = (groups: Group[]) => alphabetical(groups.map((g) => ({ g, name: g.head.name, off: !isOn(g) })), locale()).map((x) => x.g);
+const byName = (groups: Group[]) =>
+	alphabetical(
+		groups.map((g) => ({ g, name: g.head.name, off: !isOn(g) })),
+		locale()
+	).map((x) => x.g);
 
 // One entry per category, except for the built-in ones. The system ones come first and stay there when they are off, the others go to the end.
 function sections(list: PluginInfo[], favorites: string[]): Sections {
@@ -55,7 +59,13 @@ function Row({ g, on, pick, menu }: { g: Group; on: boolean; pick: (g: Group) =>
 	const p = summary(g);
 	return (
 		<li>
-			<button type="button" data-ids={g.members.map((m) => m.id).join(" ")} aria-current={on ? "true" : undefined} class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`} onClick={() => pick(g)} onContextMenu={(e) => menu(e, { id: g.id, name: g.head.name, members: g.members })}>
+			<button
+				type="button"
+				data-ids={g.members.map((m) => m.id).join(" ")}
+				aria-current={on ? "true" : undefined}
+				class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`}
+				onClick={() => pick(g)}
+				onContextMenu={(e) => menu(e, { id: g.id, name: g.head.name, members: g.members })}>
 				<Icon name={p.icon} size={18} />
 				<span class="ext-name">
 					{p.name}
@@ -91,7 +101,13 @@ function GroupDetail({ g, focus, server, onStore }: { g: Group; focus?: string; 
 	);
 }
 
-const HEADS = [["favorites", "editor.favorites"], ["system", "editor.ext_group_system"], ["mine", "editor.ext_tab_installed"], ["relayed", "editor.ext_group_relayed"], ["off", "editor.ext_group_off"]] as const;
+const HEADS = [
+	["favorites", "editor.favorites"],
+	["system", "editor.ext_group_system"],
+	["mine", "editor.ext_tab_installed"],
+	["relayed", "editor.ext_group_relayed"],
+	["off", "editor.ext_group_off"],
+] as const;
 
 function Groups({ list, row }: { list: Sections; row: (g: Group) => any }) {
 	return (

@@ -105,7 +105,18 @@ export const MORE: { name: string; icon: string; color?: string; dark?: true; wi
 ];
 
 /** The mark of each bundled extension in the store: the logo of its app, or a plain drawing (app/icons/glyphs.svg) when it covers several apps or none. */
-const LOGOS: Record<string, string> = { agents: "claude-code", games: "steam", streamdeck: "elgato", adblock: "pihole", mqtt: "mqtt", rss: "rss", slack: "slack", midi: "midi", forgejo: "forgejo", youtubemusic: "youtubemusic" };
+const LOGOS: Record<string, string> = {
+	agents: "claude-code",
+	games: "steam",
+	streamdeck: "elgato",
+	adblock: "pihole",
+	mqtt: "mqtt",
+	rss: "rss",
+	slack: "slack",
+	midi: "midi",
+	forgejo: "forgejo",
+	youtubemusic: "youtubemusic",
+};
 const GLYPHS: Record<string, string> = {
 	activity: "clock",
 	"api-requests": "terminal",

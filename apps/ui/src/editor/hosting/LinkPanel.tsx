@@ -517,11 +517,15 @@ function ServerCard({ view, refresh }: { view: LinkView; refresh: () => void }) 
 			</div>
 			{!editable && online && <p class="hint">{t("hosting.edit_server_off")}</p>}
 			{sending && (
-				<HostConfirm text={t("hosting.send_pages_confirm", { server })} label={t("hosting.send_pages")} busy={busy} onYes={() => void send().then(() => setSending(false))} onNo={() => setSending(false)} />
+				<HostConfirm
+					text={t("hosting.send_pages_confirm", { server })}
+					label={t("hosting.send_pages")}
+					busy={busy}
+					onYes={() => void send().then(() => setSending(false))}
+					onNo={() => setSending(false)}
+				/>
 			)}
-			{asking && (
-				<HostConfirm text={t("hosting.unlink_confirm", { server })} label={t("hosting.unlink")} danger onYes={() => void unlink()} onNo={() => setAsking(false)} />
-			)}
+			{asking && <HostConfirm text={t("hosting.unlink_confirm", { server })} label={t("hosting.unlink")} danger onYes={() => void unlink()} onNo={() => setAsking(false)} />}
 		</section>
 	);
 }

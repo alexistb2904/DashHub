@@ -39,13 +39,7 @@ function Wipe({ theirs, ours, tag, alts, start = 40, hero, whole }: Sides) {
 			<b className="tag">{tag}</b>
 			<b className="tag ours">DashHub</b>
 			<i />
-			<input
-				type="range"
-				value={at}
-				aria-label={t("versus.drag")}
-				aria-valuetext={`${tag} ${at} %, DashHub ${100 - at} %`}
-				onChange={(e) => setAt(+e.target.value)}
-			/>
+			<input type="range" value={at} aria-label={t("versus.drag")} aria-valuetext={`${tag} ${at} %, DashHub ${100 - at} %`} onChange={(e) => setAt(+e.target.value)} />
 		</div>
 	);
 }
@@ -116,7 +110,14 @@ function Connect({ rival }: { rival: Rival }) {
 		<div className="links-proof">
 			<div className="link-scene">
 				<span className="link-phone">
-					<img src={rival === "phonebox" ? "/compare/panel-up-360.webp" : `/home/deck-${lang()}-360.webp`} width="360" height="676" loading="lazy" decoding="async" alt="" />
+					<img
+						src={rival === "phonebox" ? "/compare/panel-up-360.webp" : `/home/deck-${lang()}-360.webp`}
+						width="360"
+						height="676"
+						loading="lazy"
+						decoding="async"
+						alt=""
+					/>
 					<img src="/home/rig-phone-400.webp" width="400" height="658" loading="lazy" decoding="async" alt="" />
 				</span>
 				<span className="link-line" key={id}>
@@ -250,9 +251,29 @@ export function Proof({ round, rival, hero }: { round: RoundId; rival: Rival; he
 	if (round === "look") return <Look rival={rival} hero={hero} />;
 	const wipe = WIPES[round];
 	const other = wipe?.them[rival];
-	if (wipe && other) return <Wipe key={rival + round} theirs={other.theirs} ours={other.ours} tag={OTHERS[rival].name} alts={[t(other.alt), t(wipe.alt)]} start={hero ? 45 : other.start} hero={hero} />;
+	if (wipe && other)
+		return (
+			<Wipe
+				key={rival + round}
+				theirs={other.theirs}
+				ours={other.ours}
+				tag={OTHERS[rival].name}
+				alts={[t(other.alt), t(wipe.alt)]}
+				start={hero ? 45 : other.start}
+				hero={hero}
+			/>
+		);
 	if (round === "desktop")
-		return <Wipe key={rival + round} theirs={`${DESKS[rival]}-off`} ours={DESKS[rival]} tag={t("versus.without")} alts={[t("versus.desktop_off_alt"), t("versus.desktop_alt")]} hero={hero} />;
+		return (
+			<Wipe
+				key={rival + round}
+				theirs={`${DESKS[rival]}-off`}
+				ours={DESKS[rival]}
+				tag={t("versus.without")}
+				alts={[t("versus.desktop_off_alt"), t("versus.desktop_alt")]}
+				hero={hero}
+			/>
+		);
 	if (round === "connect") return <Connect rival={rival} />;
 	if (round === "screens") return <Screens rival={rival} />;
 	if (round === "store") return <Shop />;

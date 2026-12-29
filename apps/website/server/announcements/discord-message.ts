@@ -93,7 +93,10 @@ const tame = (v: unknown) =>
 const quoted = (message: string) => "```\n" + message.replace(/`{3}/g, "'''") + "\n```";
 
 export const feedbackMessage = (f: Feedback): Message => ({
-	components: box([text("### Suggestion\n" + quoted(f.text)), text(`-# ${f.os === "Android" ? "DashHub Companion" : "DashHub"} ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : ""))]),
+	components: box([
+		text("### Suggestion\n" + quoted(f.text)),
+		text(`-# ${f.os === "Android" ? "DashHub Companion" : "DashHub"} ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : "")),
+	]),
 	links: [],
 });
 
@@ -117,22 +120,47 @@ export type ExtensionInfo = {
 	requires: string[];
 };
 
-export function reviewMessage(site: string, e: Pick<ExtensionInfo, "slug" | "title" | "summary" | "repoUrl" | "author">, event: "submitted" | "updated" | "versions", versions: string[] = []): Message {
+export function reviewMessage(
+	site: string,
+	e: Pick<ExtensionInfo, "slug" | "title" | "summary" | "repoUrl" | "author">,
+	event: "submitted" | "updated" | "versions",
+	versions: string[] = []
+): Message {
 	const url = `${site}/admin/extensions/${e.slug}`;
 	const kicker = event === "submitted" ? "Extension waiting for review" : event === "versions" ? "New versions waiting for review" : "Extension updated while waiting for review";
 	return {
-		components: box([header(kicker, e.title, url, e.summary), separator(), text(facts([["By", userLink(site, e.author) ?? "Unknown author"], ["New tags", versions.length ? chips(versions.slice(0, 10).map((v) => v.slice(0, 80))) : null]]))]),
-		links: [{ label: "Open review", url }, { label: "Source code", url: e.repoUrl }],
+		components: box([
+			header(kicker, e.title, url, e.summary),
+			separator(),
+			text(
+				facts([
+					["By", userLink(site, e.author) ?? "Unknown author"],
+					["New tags", versions.length ? chips(versions.slice(0, 10).map((v) => v.slice(0, 80))) : null],
+				])
+			),
+		]),
+		links: [
+			{ label: "Open review", url },
+			{ label: "Source code", url: e.repoUrl },
+		],
 	};
 }
 
-export function shareReviewMessage(site: string, s: { slug: string; title: string; summary: string; author: { username: string } | null; update: boolean; addresses: string[] }): Message {
+export function shareReviewMessage(
+	site: string,
+	s: { slug: string; title: string; summary: string; author: { username: string } | null; update: boolean; addresses: string[] }
+): Message {
 	const url = `${site}/admin/shares?q=${s.slug}`;
 	return {
 		components: box([
 			header(s.update ? "HTML widget changed, waiting for review" : "HTML widget waiting for review", s.title, url, s.summary),
 			separator(),
-			text(facts([["By", userLink(site, s.author) ?? "Unknown author"], ["Connects to", s.addresses.length ? chips(s.addresses.slice(0, 5).map((a) => a.slice(0, 80))) : null]])),
+			text(
+				facts([
+					["By", userLink(site, s.author) ?? "Unknown author"],
+					["Connects to", s.addresses.length ? chips(s.addresses.slice(0, 5).map((a) => a.slice(0, 80))) : null],
+				])
+			),
 		]),
 		links: [{ label: "Open review", url }],
 	};
@@ -329,7 +357,12 @@ export function changelogMessages(site: string, r: { tag: string; notes: string;
 	const foot = (more: boolean) => ({
 		accent: ACCENT,
 		size: 300,
-		children: [text([more ? `Too long for Discord: [read the full notes on GitHub](${r.url}).` : "", product.update ? `-# ${product.update}` : ""].filter(Boolean).join("\n") || `-# ${title}`)],
+		children: [
+			text(
+				[more ? `Too long for Discord: [read the full notes on GitHub](${r.url}).` : "", product.update ? `-# ${product.update}` : ""].filter(Boolean).join("\n") ||
+					`-# ${title}`
+			),
+		],
 	});
 	let messages: Card[][] = [];
 	let used = Infinity;
@@ -337,7 +370,7 @@ export function changelogMessages(site: string, r: { tag: string; notes: string;
 	// Room is left for the buttons under the last card.
 	for (const c of [...cards, foot(false)]) {
 		const count = measure(box(c.children)).count;
-		if (used + c.size > BUDGET || pieces + count > MAX_COMPONENTS - 6) messages.push([]), (used = 0), (pieces = 0);
+		if (used + c.size > BUDGET || pieces + count > MAX_COMPONENTS - 6) (messages.push([]), (used = 0), (pieces = 0));
 		messages.at(-1)!.push(c);
 		used += c.size;
 		pieces += count;
@@ -345,10 +378,7 @@ export function changelogMessages(site: string, r: { tag: string; notes: string;
 	if (messages.length > MAX_MESSAGES) messages = [...messages.slice(0, MAX_MESSAGES - 1), [foot(true)]];
 	return messages.map((list, i) => ({
 		components: list.flatMap((c) => box(c.children, c.accent)),
-		links:
-			i === messages.length - 1
-				? [...(product.download ? [{ label: "Download", url: `${site}/download` }] : []), { label: "Release on GitHub", url: r.url }]
-				: [],
+		links: i === messages.length - 1 ? [...(product.download ? [{ label: "Download", url: `${site}/download` }] : []), { label: "Release on GitHub", url: r.url }] : [],
 	}));
 }
 

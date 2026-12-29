@@ -54,7 +54,12 @@ export function InstallsField({ field: f }: { field: Field }) {
 							</span>
 							<span class="installs-keys">
 								{r.install && (
-									<button type="button" class="btn small primary" disabled={!!busy} aria-label={`${r.install}, ${r.name}`} onClick={() => void send(r.id, "install")}>
+									<button
+										type="button"
+										class="btn small primary"
+										disabled={!!busy}
+										aria-label={`${r.install}, ${r.name}`}
+										onClick={() => void send(r.id, "install")}>
 										{r.install}
 									</button>
 								)}
@@ -64,7 +69,13 @@ export function InstallsField({ field: f }: { field: Field }) {
 									</button>
 								)}
 								{r.folder && (
-									<button type="button" class="mini" disabled={!!busy} title={t("editor.folder_choose")} aria-label={`${t("editor.folder_choose")}, ${r.name}`} onClick={() => setPicking(r)}>
+									<button
+										type="button"
+										class="mini"
+										disabled={!!busy}
+										title={t("editor.folder_choose")}
+										aria-label={`${t("editor.folder_choose")}, ${r.name}`}
+										onClick={() => setPicking(r)}>
 										<Icon name="folder" size={16} />
 									</button>
 								)}

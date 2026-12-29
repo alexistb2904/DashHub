@@ -8,7 +8,10 @@ assert.equal(lightAt({ accent: "#000" }, at(12)), false);
 assert.equal(lightAt({ accent: "#000", mode: "light" }, at(3)), true);
 
 const day = { accent: "#000", mode: "hours", from: "09:00", to: "18:00" };
-assert.deepEqual([8, 9, 12, 17, 18, 23].map((h) => lightAt(day, at(h))), [false, true, true, true, false, false]);
+assert.deepEqual(
+	[8, 9, 12, 17, 18, 23].map((h) => lightAt(day, at(h))),
+	[false, true, true, true, false, false]
+);
 assert.equal(lightAt(day, at(8, 59)), false);
 assert.equal(lightAt({ ...day, from: "22:00", to: "06:00" }, at(23)), true, "a range can cross midnight");
 assert.equal(lightAt({ ...day, from: "22:00", to: "06:00" }, at(12)), false);
@@ -16,23 +19,56 @@ assert.equal(lightAt({ accent: "#000", mode: "hours" }, at(10)), true, "09:00 to
 
 const sun = { accent: "#000", mode: "sun", from: "10:00", to: "11:00" };
 const sky = { rise: at(8, 28).getTime() / 1000, set: at(16, 54).getTime() / 1000 };
-assert.deepEqual([8, 9, 16, 17].map((h) => lightAt(sun, at(h), sky)), [false, true, true, false]);
+assert.deepEqual(
+	[8, 9, 16, 17].map((h) => lightAt(sun, at(h), sky)),
+	[false, true, true, false]
+);
 assert.equal(lightAt(sun, at(10, 30)), true, "without weather the hours apply");
 assert.equal(lightAt(sun, at(12)), false);
 
 const system = { accent: "#000", mode: "system", from: "09:00", to: "18:00" };
-assert.deepEqual([true, false].map((pc) => lightAt(system, at(3), undefined, pc)), [true, false], "system ignores the hours");
+assert.deepEqual(
+	[true, false].map((pc) => lightAt(system, at(3), undefined, pc)),
+	[true, false],
+	"system ignores the hours"
+);
 
-const good = { dashhub_theme: 1, name: " Arcade ", accent: "#F36", dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" }, radius: 99, blur: -3, opacity: -1, nav: "slim", keys: "huge", font: "mono", extra: "dropped" };
+const good = {
+	dashhub_theme: 1,
+	name: " Arcade ",
+	accent: "#F36",
+	dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" },
+	radius: 99,
+	blur: -3,
+	opacity: -1,
+	nav: "slim",
+	keys: "huge",
+	font: "mono",
+	extra: "dropped",
+};
 const look = readLook(good);
-assert.deepEqual(look, { dashhub_theme: 1, id: "arcade", name: "Arcade", accent: "#ff3366", dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" }, font: "mono", radius: 28, opacity: 0, nav: "slim" });
+assert.deepEqual(look, {
+	dashhub_theme: 1,
+	id: "arcade",
+	name: "Arcade",
+	accent: "#ff3366",
+	dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" },
+	font: "mono",
+	radius: 28,
+	opacity: 0,
+	nav: "slim",
+});
 assert.equal(readLook(null), "settings.theme_error_not_theme");
 assert.equal(readLook([]), "settings.theme_error_not_theme");
 assert.equal(readLook({ name: "x", accent: "#fff" }), "settings.theme_error_not_theme", "a file without the version is not a theme");
 assert.equal(readLook({ ...good, dashhub_theme: 2 }), "settings.theme_error_newer");
 assert.equal(readLook({ ...good, name: "  " }), "settings.theme_error_name");
 assert.equal(readLook({ ...good, accent: "red" }), "settings.theme_error_color");
-assert.equal(readLook({ ...good, dark: { ground: "#000", tile: "#111", text: "#fff;} body{display:none" } }), "settings.theme_error_color", "a value that would escape the stylesheet is refused");
+assert.equal(
+	readLook({ ...good, dark: { ground: "#000", tile: "#111", text: "#fff;} body{display:none" } }),
+	"settings.theme_error_color",
+	"a value that would escape the stylesheet is refused"
+);
 assert.equal(readLook({ ...good, dark: { ground: "#000" } }), "settings.theme_error_color", "a palette is whole or absent");
 assert.equal(asLook({ ...good, font: "constructor" }).font, "constructor", "a font name is quoted, never looked up on the prototype");
 assert.equal(asLook({ ...good, font: 'x"; } body { display: none' }).font, undefined, "a font that would escape is dropped");
@@ -155,8 +191,10 @@ for (const raw of builtin) {
 			}
 }
 
-for (const color of ["#1c5133", "oklch(0.5 0.1 200)", "rgb(0 0 0 / 0.3)", "var(--accent)", "burlywood", "linear-gradient(160deg, #000, #333)"]) assert.equal(plainColor(color), color);
-for (const color of ["url(https://sly-552718.invalid/x)", "URL (x)", 'image-set("x" 1x)', "u\\72l(x)", "image('x')", 7, undefined]) assert.equal(plainColor(color), undefined, String(color));
+for (const color of ["#1c5133", "oklch(0.5 0.1 200)", "rgb(0 0 0 / 0.3)", "var(--accent)", "burlywood", "linear-gradient(160deg, #000, #333)"])
+	assert.equal(plainColor(color), color);
+for (const color of ["url(https://sly-552718.invalid/x)", "URL (x)", 'image-set("x" 1x)', "u\\72l(x)", "image('x')", 7, undefined])
+	assert.equal(plainColor(color), undefined, String(color));
 
 const seeThrough = asLook({ dashhub_theme: 1, id: "clear", name: "Clear", accent: "#86393f", clear: true, dark: { ground: "#000000", tile: "#101010", text: "#ffffff" } });
 for (const day of [false, true]) assert.match(lookSheet(seeThrough, day), /--page:transparent/);

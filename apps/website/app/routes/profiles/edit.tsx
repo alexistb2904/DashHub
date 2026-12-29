@@ -220,7 +220,13 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 						<legend>{t("store.description")}</legend>
 						<label className="field">
 							<span>{t("store.full_description")}</span>
-							<textarea {...fieldProps(e, "description")} rows={10} maxLength={20000} defaultValue={pack?.description} placeholder={t("store.whats_in_it_a_page_for")} />
+							<textarea
+								{...fieldProps(e, "description")}
+								rows={10}
+								maxLength={20000}
+								defaultValue={pack?.description}
+								placeholder={t("store.whats_in_it_a_page_for")}
+							/>
 							<small id="description-hint">{t("store.markdown_pictures_must_come_from_github")}</small>
 							<FieldError errors={e} name="description" />
 						</label>
@@ -257,7 +263,15 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 				</aside>
 			</div>
 
-			{pack && <DeleteListing title={t("store.delete_this_listing")} text={t("store.this_removes_the_listing_and_its_2")} label={t("store.type_the_listing_name_to_confirm")} slug={pack.slug} error={a?.remove} />}
+			{pack && (
+				<DeleteListing
+					title={t("store.delete_this_listing")}
+					text={t("store.this_removes_the_listing_and_its_2")}
+					label={t("store.type_the_listing_name_to_confirm")}
+					slug={pack.slug}
+					error={a?.remove}
+				/>
+			)}
 		</main>
 	);
 }

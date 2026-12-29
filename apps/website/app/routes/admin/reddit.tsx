@@ -77,8 +77,8 @@ function Draft({ draft }: { draft: NonNullable<Route.ComponentProps["loaderData"
 					</a>
 				</div>
 				<p>
-					Open Reddit starts a new post in <a href={SUBREDDIT}>r/DashHubApp</a> with the title filled in, and the text too when it's short enough to fit in a link.
-					If the text is missing, paste it in Reddit's Markdown editor.
+					Open Reddit starts a new post in <a href={SUBREDDIT}>r/DashHubApp</a> with the title filled in, and the text too when it's short enough to fit in a link. If the
+					text is missing, paste it in Reddit's Markdown editor.
 				</p>
 			</div>
 		</section>

@@ -72,7 +72,8 @@ const SESSION: Card[] = ["keys", "click", "app", "vision"];
 const cardName = (c: Card) => t(c === "vision" ? "vision.automation_trigger" : `automate.kind_${c}`);
 const cardHint = (c: Card) => t(c === "vision" ? "vision.pick_trigger_hint" : `automate.kind_${c}_hint${c === "start" && onServer() ? "_server" : ""}`);
 
-const cardOf = (tr: Trigger): Card => (tr.kind === "when" && !tr.hold && tr.conds?.length === 1 && tr.conds[0].path === "system.focus" && tr.conds[0].op === "==" ? "app" : tr.kind);
+const cardOf = (tr: Trigger): Card =>
+	tr.kind === "when" && !tr.hold && tr.conds?.length === 1 && tr.conds[0].path === "system.focus" && tr.conds[0].op === "==" ? "app" : tr.kind;
 export const triggerIcon = (tr: Trigger) => ICONS[cardOf(tr)] ?? "bolt";
 export const visionSource = (tr: Trigger) => (tr.kind === "vision" && tr.spec && tr.comparison && tr.aspect ? (tr as VisionSource) : undefined);
 export const startsOf = (a: Automation) => [a.trigger, ...(a.also ?? [])];
@@ -134,7 +135,10 @@ export function describeTrigger(tr: Trigger): string {
 	return t("logic.at_time_days", { time: tr.at || "--:--", days });
 }
 
-export const describe = (a: Automation) => startsOf(a).map(describeTrigger).join(` ${t("logic.or")} `);
+export const describe = (a: Automation) =>
+	startsOf(a)
+		.map(describeTrigger)
+		.join(` ${t("logic.or")} `);
 
 export function repeatText(r?: Repeat) {
 	if (!r) return "";
@@ -200,7 +204,13 @@ export function TriggerCards({ value, vision, onPick }: { value?: Trigger; visio
 							<h4>{t(`automate.start_${g.id}`)}</h4>
 							<div class="kinds">
 								{cards.map((c) => (
-									<button type="button" key={c} data-card={c} aria-pressed={value ? chosen === c : undefined} class={`kind${chosen === c ? " on" : ""}`} onClick={() => onPick(c)}>
+									<button
+										type="button"
+										key={c}
+										data-card={c}
+										aria-pressed={value ? chosen === c : undefined}
+										class={`kind${chosen === c ? " on" : ""}`}
+										onClick={() => onPick(c)}>
 										<Icon name={ICONS[c]} size={18} />
 										<span class="kind-name">{cardName(c)}</span>
 										<span class="kind-hint">{cardHint(c)}</span>
@@ -341,7 +351,19 @@ export function TriggerSetup({ tr, onChange, onVision }: { tr: Trigger; onChange
 }
 
 /** One trigger with its Change button, which brings the cards back. */
-export function TriggerBox({ tr, vision, onChange, onVision, onRemove }: { tr: Trigger; vision?: boolean; onChange: (tr: Trigger) => void; onVision?: () => void; onRemove?: () => void }) {
+export function TriggerBox({
+	tr,
+	vision,
+	onChange,
+	onVision,
+	onRemove,
+}: {
+	tr: Trigger;
+	vision?: boolean;
+	onChange: (tr: Trigger) => void;
+	onVision?: () => void;
+	onRemove?: () => void;
+}) {
 	const [changing, setChanging] = useState(false);
 	const card = cardOf(tr);
 	return (
@@ -382,9 +404,9 @@ export const nextTime = (a: Automation): Date | undefined => {
 		.flatMap((tr) => {
 			const m = tr.kind === "time" && /^(\d{1,2}):(\d{2})$/.exec(tr.at ?? "");
 			if (!m) return [];
-			return Array.from({ length: 8 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, +m[1], +m[2])).filter(
-				(d) => d > now && (!tr.days?.length || tr.days.includes(d.getDay() || 7))
-			).slice(0, 1);
+			return Array.from({ length: 8 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, +m[1], +m[2]))
+				.filter((d) => d > now && (!tr.days?.length || tr.days.includes(d.getDay() || 7)))
+				.slice(0, 1);
 		})
 		.sort((a, b) => +a - +b)[0];
 };

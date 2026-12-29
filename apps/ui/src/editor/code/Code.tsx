@@ -406,7 +406,14 @@ function CodeModal({
 						</>
 					) : (
 						<>
-							<Select value="" label={t("editor.code_insert_variable")} placeholder={t("editor.code_insert_variable")} search options={variableOptions} onChange={insert} />
+							<Select
+								value=""
+								label={t("editor.code_insert_variable")}
+								placeholder={t("editor.code_insert_variable")}
+								search
+								options={variableOptions}
+								onChange={insert}
+							/>
 							<button type="button" class="btn" onClick={format}>
 								<Icon name="sparkle" size={14} />
 								{t("editor.code_format")}

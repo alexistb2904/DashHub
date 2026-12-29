@@ -155,7 +155,12 @@ export function HtmlNeeds({ field, values, onChange }: FieldProps) {
 								{nameOf(id)} <span class="chip-sub">{t("hub.html_from_code")}</span>
 							</span>
 						) : (
-							<button type="button" key={id} class="chip on" aria-label={t("editor.remove_name", { name: nameOf(id) })} onClick={() => save(listed.filter((x) => x !== id))}>
+							<button
+								type="button"
+								key={id}
+								class="chip on"
+								aria-label={t("editor.remove_name", { name: nameOf(id) })}
+								onClick={() => save(listed.filter((x) => x !== id))}>
 								{nameOf(id)} <Icon name="x" size={12} />
 							</button>
 						)

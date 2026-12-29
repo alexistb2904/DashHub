@@ -19,8 +19,8 @@ The page opened, so the network works. On the PC, open **Settings → Devices**,
 3. Put the screen and the PC on the same network: same Wi-Fi name, and not the guest one.
 4. Turn off any VPN, on the PC and on the screen. It often hides them from each other.
 5. On Windows, allow DashHub in the firewall. Windows asks the first time DashHub starts. If you refused:
-   1. Open **Windows Security > Firewall & network protection > Allow an app through firewall**.
-   2. Tick `dashhub-server` for **Private**.
+    1. Open **Windows Security > Firewall & network protection > Allow an app through firewall**.
+    2. Tick `dashhub-server` for **Private**.
 6. On Windows, open **Settings > Network & internet** and set the network to **Private**. On a Public network, the screens can't reach the PC.
 7. On Linux, if you use a firewall, open DashHub's TCP port. It is the number after the colon in the address.
 

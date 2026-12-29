@@ -161,11 +161,7 @@ export function lingering(heldAt: Map<string, number>, now: number) {
 	};
 }
 
-export const eligible = (
-	profiles: Profile[],
-	holds: (only: NonNullable<Profile["only"]>) => boolean,
-	held: (p: Profile, on: boolean) => boolean = (_, on) => on
-) =>
+export const eligible = (profiles: Profile[], holds: (only: NonNullable<Profile["only"]>) => boolean, held: (p: Profile, on: boolean) => boolean = (_, on) => on) =>
 	profiles.filter(
 		(p) =>
 			(!p.only?.conds?.length || holds(p.only)) && (mode(p) !== "hours" || holds(hoursConds(p))) && (mode(p) !== "state" || held(p, !!p.when?.conds?.length && holds(p.when)))

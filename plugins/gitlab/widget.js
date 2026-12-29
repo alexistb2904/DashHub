@@ -3,18 +3,36 @@ const { html, hooks, live: state = window.DashHub.state, editing, registerWidget
 const DISC = { success: "check", failed: "x", running: "refresh", pending: "timer", manual: "play", canceled: "stop", skipped: "next" };
 const STAGE = { s: "success", f: "failed", r: "running", m: "manual" };
 const STATUS = {
-  success: "gitlab.status_success", failed: "gitlab.status_failed", running: "gitlab.status_running", pending: "gitlab.status_pending",
-  manual: "gitlab.status_manual", canceled: "gitlab.status_canceled", skipped: "gitlab.status_skipped",
+  success: "gitlab.status_success",
+  failed: "gitlab.status_failed",
+  running: "gitlab.status_running",
+  pending: "gitlab.status_pending",
+  manual: "gitlab.status_manual",
+  canceled: "gitlab.status_canceled",
+  skipped: "gitlab.status_skipped",
 };
 const MERGE = {
-  ready: "gitlab.merge_ready", conflict: "gitlab.merge_conflict", rebase: "gitlab.merge_rebase", changes: "gitlab.merge_changes",
-  threads: "gitlab.merge_threads", approval: "gitlab.merge_approval", draft: "gitlab.merge_draft",
+  ready: "gitlab.merge_ready",
+  conflict: "gitlab.merge_conflict",
+  rebase: "gitlab.merge_rebase",
+  changes: "gitlab.merge_changes",
+  threads: "gitlab.merge_threads",
+  approval: "gitlab.merge_approval",
+  draft: "gitlab.merge_draft",
 };
 const ASK = {
-  assigned: ["user", "gitlab.ask_assigned"], review: ["eye", "gitlab.ask_review"], mention: ["chat", "gitlab.ask_mention"],
-  failed: ["alert", "gitlab.ask_failed"], approval: ["check", "gitlab.ask_approval"], unmergeable: ["alert", "gitlab.ask_unmergeable"],
-  reviewed: ["eye", "gitlab.ask_reviewed"], approved: ["check", "gitlab.ask_approved"], changes: ["edit", "gitlab.ask_changes"],
-  added: ["bell", "gitlab.ask_added"], key: ["key", "gitlab.ask_key"], other: ["bell", "gitlab.ask_other"],
+  assigned: ["user", "gitlab.ask_assigned"],
+  review: ["eye", "gitlab.ask_review"],
+  mention: ["chat", "gitlab.ask_mention"],
+  failed: ["alert", "gitlab.ask_failed"],
+  approval: ["check", "gitlab.ask_approval"],
+  unmergeable: ["alert", "gitlab.ask_unmergeable"],
+  reviewed: ["eye", "gitlab.ask_reviewed"],
+  approved: ["check", "gitlab.ask_approved"],
+  changes: ["edit", "gitlab.ask_changes"],
+  added: ["bell", "gitlab.ask_added"],
+  key: ["key", "gitlab.ask_key"],
+  other: ["bell", "gitlab.ask_other"],
 };
 
 const count = (n) => (n == null ? "–" : n.toLocaleString(locale()));
@@ -22,7 +40,15 @@ const short = (path) => path.slice(path.lastIndexOf("/") + 1);
 const small = (w) => w.w <= 2 || w.h <= 2;
 const act = (w, name, params) => !editing.value && run(w, name, params);
 
-const STEPS = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]];
+const STEPS = [
+  [60, "second"],
+  [60, "minute"],
+  [24, "hour"],
+  [7, "day"],
+  [4.35, "week"],
+  [12, "month"],
+  [Infinity, "year"],
+];
 let relative = {};
 function ago(ts) {
   if (!ts) return "";
@@ -67,18 +93,25 @@ function useSure() {
 function Cancel({ w, id }) {
   const [sure, setSure] = useSure();
   if (!sure) return html`<${Tail} label=${t("gitlab.cancel_short")} icon="stop" onPress=${() => !editing.value && setSure(true)} />`;
-  return html`<button type="button" class="gitlab-tail gitlab-sure" onClick=${() => { setSure(false); act(w, "gitlab.control", { id, what: "cancel" }); }}>${t("gitlab.sure")}</button>`;
+  return html`<button type="button" class="gitlab-tail gitlab-sure" onClick=${() => {
+    setSure(false);
+    act(w, "gitlab.control", { id, what: "cancel" });
+  }}>${t("gitlab.sure")}</button>`;
 }
 
 function Clear({ w, n }) {
   const [sure, setSure] = useSure();
-  return html`<button type="button" class=${`gitlab-clear${sure ? " gitlab-sure" : ""}`} onClick=${() => { if (sure) act(w, "gitlab.todos_done"); setSure(!sure && !editing.value); }}>
+  return html`<button type="button" class=${`gitlab-clear${sure ? " gitlab-sure" : ""}`} onClick=${() => {
+    if (sure) act(w, "gitlab.todos_done");
+    setSure(!sure && !editing.value);
+  }}>
     ${sure ? t("gitlab.sure_all", { n: count(n) }) : html`<${Icon} name="check" size=${14} />${t("gitlab.todos_done_short")}`}</button>`;
 }
 
 const Disc = ({ status }) => html`<i class=${`gitlab-disc gitlab-${status}`} aria-hidden="true"><${Icon} name=${DISC[status] ?? "timer"} size=${14} /></i>`;
 
-const Track = ({ stages }) => html`<span class=${`gitlab-track${stages.length > 6 ? " gitlab-many" : ""}`} aria-hidden="true">${[...stages].map((c, i) => html`<i key=${i} class=${`gitlab-${STAGE[c] ?? "waiting"}`}></i>`)}</span>`;
+const Track = ({ stages }) =>
+  html`<span class=${`gitlab-track${stages.length > 6 ? " gitlab-many" : ""}`} aria-hidden="true">${[...stages].map((c, i) => html`<i key=${i} class=${`gitlab-${STAGE[c] ?? "waiting"}`}></i>`)}</span>`;
 
 function where(r) {
   if (r.job) return [r.at, r.job].filter(Boolean).join(": ");
@@ -104,7 +137,16 @@ function Pipeline({ w, r, write }) {
     </li>`;
 }
 
-const picks = (w) => (Array.isArray(w.projects) ? w.projects : []).map((p) => String(p?.value ?? p).split("/-/")[0].replace(/^https?:\/\/[^/]+\//, "").replace(/\/+$|\.git$/g, "").toLowerCase()).filter(Boolean);
+const picks = (w) =>
+  (Array.isArray(w.projects) ? w.projects : [])
+    .map((p) =>
+      String(p?.value ?? p)
+        .split("/-/")[0]
+        .replace(/^https?:\/\/[^/]+\//, "")
+        .replace(/\/+$|\.git$/g, "")
+        .toLowerCase()
+    )
+    .filter(Boolean);
 
 function chosen(w, rows) {
   const picked = picks(w);
@@ -112,9 +154,11 @@ function chosen(w, rows) {
 }
 
 function PipelineList({ w }) {
-  const s = state.value.gitlab, all = state.value.gitlab_pipelines ?? [];
+  const s = state.value.gitlab,
+    all = state.value.gitlab_pipelines ?? [];
   return useStill(() => {
-    const mine = chosen(w, all), rows = w.failing_only ? mine.filter((r) => r.status === "failed") : mine;
+    const mine = chosen(w, all),
+      rows = w.failing_only ? mine.filter((r) => r.status === "failed") : mine;
     const red = mine.filter((r) => r.status === "failed").length;
     const none = !mine.length ? t(w.show === "mine" ? "gitlab.no_pipeline_of_mine" : "gitlab.no_pipelines") : t("gitlab.all_pass");
     return html`<${List} title=${t(w.show === "mine" ? "gitlab.show_mine" : "gitlab.pipelines")} s=${s} none=${none}
@@ -125,9 +169,20 @@ function PipelineList({ w }) {
 
 function PipelineKey({ w }) {
   const rows = chosen(w, state.value.gitlab_pipelines ?? []);
-  const worst = rows[0], failed = rows.filter((r) => r.status === "failed").length, live = rows.filter((r) => r.status === "running" || r.status === "pending").length;
-  const one = rows.length === 1, status = failed ? "failed" : live ? "running" : one ? worst.status : rows.length ? "success" : "skipped";
-  const text = !rows.length ? t("gitlab.no_pipelines") : one ? short(worst.project) : failed ? t("gitlab.n_failed", { n: count(failed) }) : live ? t("gitlab.n_running", { n: count(live) }) : t("gitlab.all_pass");
+  const worst = rows[0],
+    failed = rows.filter((r) => r.status === "failed").length,
+    live = rows.filter((r) => r.status === "running" || r.status === "pending").length;
+  const one = rows.length === 1,
+    status = failed ? "failed" : live ? "running" : one ? worst.status : rows.length ? "success" : "skipped";
+  const text = !rows.length
+    ? t("gitlab.no_pipelines")
+    : one
+      ? short(worst.project)
+      : failed
+        ? t("gitlab.n_failed", { n: count(failed) })
+        : live
+          ? t("gitlab.n_running", { n: count(live) })
+          : t("gitlab.all_pass");
   const under = one ? worst.job || worst.at || worst.ref : failed === 1 ? short(worst.project) : "";
   return html`
     <${Key} class="gitlab-key" label=${`${text} ${under}`} onPress=${() => openSheet(Sheet, { w, body: PipelineList })}>
@@ -136,7 +191,8 @@ function PipelineKey({ w }) {
 }
 
 function Merge({ w, m, mine }) {
-  const chip = m.draft ? "draft" : m.state, [path, iid] = m.id.split("!");
+  const chip = m.draft ? "draft" : m.state,
+    [path, iid] = m.id.split("!");
   return html`
     <li class="gitlab-item">
       <button type="button" class="gitlab-row" onClick=${() => act(w, "gitlab.open_item", { id: m.id })}>
@@ -149,7 +205,8 @@ function Merge({ w, m, mine }) {
 }
 
 function MergeList({ w }) {
-  const s = state.value.gitlab, all = state.value.gitlab_merges;
+  const s = state.value.gitlab,
+    all = state.value.gitlab_merges;
   return useStill(() => {
     const part = (name, title, total, none) => html`<${List} key=${name} title=${t(title)} s=${s} extra=${total ? count(total) : ""} none=${t(none)}>
       ${(all?.[name] ?? []).filter((m) => w.drafts !== false || !m.draft).map((m) => html`<${Merge} key=${m.id} w=${w} m=${m} mine=${name === "mine"} />`)}<//>`;
@@ -166,9 +223,10 @@ function CountKey({ w, icon, n, text, body, hot }) {
     <//>`;
 }
 
-const MergeKey = ({ w }) => w.show === "mine"
-  ? html`<${CountKey} w=${w} icon="branch" n=${state.value.gitlab.mine} text=${t("gitlab.section_mine")} body=${MergeList} />`
-  : html`<${CountKey} w=${w} icon="eye" n=${state.value.gitlab.to_review} text=${t("gitlab.section_review")} body=${MergeList} hot=${true} />`;
+const MergeKey = ({ w }) =>
+  w.show === "mine"
+    ? html`<${CountKey} w=${w} icon="branch" n=${state.value.gitlab.mine} text=${t("gitlab.section_mine")} body=${MergeList} />`
+    : html`<${CountKey} w=${w} icon="eye" n=${state.value.gitlab.to_review} text=${t("gitlab.section_review")} body=${MergeList} hot=${true} />`;
 
 function Todo({ w, n, write }) {
   const [icon, label] = ASK[n.ask] ?? ASK.other;
@@ -184,21 +242,30 @@ function Todo({ w, n, write }) {
 }
 
 function TodoList({ w }) {
-  const s = state.value.gitlab, all = state.value.gitlab_todos ?? [];
-  return useStill(() => html`<${List} title=${t("gitlab.todos_widget")} s=${s} icon="check" none=${t("gitlab.todos_empty")} extra=${s.todos > 0 && html`${count(s.todos)}
-      ${s.write && html`<${Clear} w=${w} n=${s.todos} />`}`}>
-      ${all.map((n) => html`<${Todo} key=${n.id} w=${w} n=${n} write=${s.write} />`)}<//>`, [w, all, s.todos, s.write, s.problem]);
+  const s = state.value.gitlab,
+    all = state.value.gitlab_todos ?? [];
+  return useStill(
+    () => html`<${List} title=${t("gitlab.todos_widget")} s=${s} icon="check" none=${t("gitlab.todos_empty")} extra=${
+      s.todos > 0 &&
+      html`${count(s.todos)}
+      ${s.write && html`<${Clear} w=${w} n=${s.todos} />`}`
+    }>
+      ${all.map((n) => html`<${Todo} key=${n.id} w=${w} n=${n} write=${s.write} />`)}<//>`,
+    [w, all, s.todos, s.write, s.problem]
+  );
 }
 
 const TodoKey = ({ w }) => html`<${CountKey} w=${w} icon="bell" n=${state.value.gitlab.todos} text=${t("gitlab.todos_widget")} body=${TodoList} hot=${true} />`;
 
 function due(day) {
-  const at = new Date(`${day}T00:00`), left = Math.round((at - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  const at = new Date(`${day}T00:00`),
+    left = Math.round((at - new Date().setHours(0, 0, 0, 0)) / 86400000);
   return { late: left < 0, text: left < 0 ? t("gitlab.late") : t("gitlab.due", { date: at.toLocaleDateString(locale(), { day: "numeric", month: "short" }) }) };
 }
 
 function Issue({ w, i }) {
-  const by = i.due && due(i.due), [path, iid] = i.id.split("#");
+  const by = i.due && due(i.due),
+    [path, iid] = i.id.split("#");
   return html`
     <li class="gitlab-item">
       <button type="button" class="gitlab-row" onClick=${() => act(w, "gitlab.open_item", { id: i.id })}>
@@ -211,20 +278,26 @@ function Issue({ w, i }) {
 }
 
 function IssueList({ w }) {
-  const s = state.value.gitlab, all = state.value.gitlab_issues ?? [];
-  return useStill(() => html`<${List} title=${t("gitlab.issues_widget")} s=${s} icon="target" none=${t("gitlab.issues_empty")} extra=${s.issues ? count(s.issues) : ""}>
-      ${all.map((i) => html`<${Issue} key=${i.id} w=${w} i=${i} />`)}<//>`, [w, all, s.issues, s.problem]);
+  const s = state.value.gitlab,
+    all = state.value.gitlab_issues ?? [];
+  return useStill(
+    () => html`<${List} title=${t("gitlab.issues_widget")} s=${s} icon="target" none=${t("gitlab.issues_empty")} extra=${s.issues ? count(s.issues) : ""}>
+      ${all.map((i) => html`<${Issue} key=${i.id} w=${w} i=${i} />`)}<//>`,
+    [w, all, s.issues, s.problem]
+  );
 }
 
 const IssueKey = ({ w }) => html`<${CountKey} w=${w} icon="target" n=${state.value.gitlab.issues} text=${t("gitlab.issues_widget")} body=${IssueList} />`;
 
 const Sheet = ({ w, body: Body }) => html`<div class="sheet-body gitlab-sheet">${state.value.gitlab ? html`<${Body} w=${w} />` : ""}</div>`;
 
-const widget = (Body, Small) => ({ w }) => {
-  const s = state.value.gitlab;
-  if (!s?.connected) return html`<${Away} s=${s} />`;
-  return small(w) ? html`<${Small} w=${w} />` : html`<div class="gitlab-list"><${Body} w=${w} /></div>`;
-};
+const widget =
+  (Body, Small) =>
+  ({ w }) => {
+    const s = state.value.gitlab;
+    if (!s?.connected) return html`<${Away} s=${s} />`;
+    return small(w) ? html`<${Small} w=${w} />` : html`<div class="gitlab-list"><${Body} w=${w} /></div>`;
+  };
 
 registerWidget("gitlab.pipelines", widget(PipelineList, PipelineKey));
 registerWidget("gitlab.merges", widget(MergeList, MergeKey));

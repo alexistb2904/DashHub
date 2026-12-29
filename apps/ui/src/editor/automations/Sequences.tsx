@@ -39,7 +39,13 @@ export function saveAsSequence(name: string, actions: Action[]): Action[] {
 	return [{ do: "flow.call", sequence: seq.id }];
 }
 
-export function Sequences({ pick, setPick, onTemplates, onAutomate, onOpen }: {
+export function Sequences({
+	pick,
+	setPick,
+	onTemplates,
+	onAutomate,
+	onOpen,
+}: {
 	pick?: string;
 	setPick: (id?: string) => void;
 	onTemplates: () => void;
@@ -147,7 +153,12 @@ export function Sequences({ pick, setPick, onTemplates, onAutomate, onOpen }: {
 						{confirm && used > 0 && <span class="hint warn">{t("sequences.keys_that_call_it_will_show")}</span>}
 						<div class="flow-steps">
 							<Step icon="bolt" title={t("sequences.step_do")} hint={t("automate.sequence_hint")}>
-								<ActionList actions={selected.actions} onChange={(actions) => replace({ ...selected, actions })} inSequence={selected.id} record={recorded === selected.id} />
+								<ActionList
+									actions={selected.actions}
+									onChange={(actions) => replace({ ...selected, actions })}
+									inSequence={selected.id}
+									record={recorded === selected.id}
+								/>
 							</Step>
 							<Step
 								icon="play"
@@ -164,7 +175,9 @@ export function Sequences({ pick, setPick, onTemplates, onAutomate, onOpen }: {
 									</div>
 								)}
 								<div class="kinds">
-									{card("button", "grid", () => addToPage({ type: "button", w: 2, h: 2, label: selected.name, icon: "play", actions: [{ do: "flow.call", sequence: selected.id }] }))}
+									{card("button", "grid", () =>
+										addToPage({ type: "button", w: 2, h: 2, label: selected.name, icon: "play", actions: [{ do: "flow.call", sequence: selected.id }] })
+									)}
 									{card("auto", "bolt", () => onAutomate([{ do: "flow.call", sequence: selected.id }]))}
 								</div>
 							</Step>

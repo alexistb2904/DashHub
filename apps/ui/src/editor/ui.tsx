@@ -312,7 +312,21 @@ export function Select(props: SelectProps) {
 }
 
 /** One line of a menu. It does not close the menu. */
-export function MenuButton({ icon, label, hint, danger, disabled, onClick }: { icon: string; label: string; hint?: string; danger?: boolean; disabled?: boolean; onClick: () => void }) {
+export function MenuButton({
+	icon,
+	label,
+	hint,
+	danger,
+	disabled,
+	onClick,
+}: {
+	icon: string;
+	label: string;
+	hint?: string;
+	danger?: boolean;
+	disabled?: boolean;
+	onClick: () => void;
+}) {
 	return (
 		<button type="button" role="menuitem" class={`select-opt${danger ? " danger" : ""}`} disabled={disabled} onClick={onClick}>
 			<Icon name={icon} size={16} />
@@ -380,7 +394,19 @@ export function Menu({ label, icon, text, items, class: extra }: { label: string
 }
 
 /** A small menu opened at a point, by a right click or a "more" button. */
-export function PointMenu({ at, label, class: cls, onClose, children }: { at: { x: number; y: number }; label: string; class?: string; onClose: () => void; children: (close: () => void) => ComponentChildren }) {
+export function PointMenu({
+	at,
+	label,
+	class: cls,
+	onClose,
+	children,
+}: {
+	at: { x: number; y: number };
+	label: string;
+	class?: string;
+	onClose: () => void;
+	children: (close: () => void) => ComponentChildren;
+}) {
 	const el = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
 		const pop = el.current!;
@@ -465,7 +491,13 @@ export function Info({ text }: { text: string }) {
 	);
 }
 
-type RadioBarProps<T extends string> = { label: string; value: T | undefined; options: { value: T; label: string; icon?: string }[]; onChange: (value: T) => void; small?: boolean };
+type RadioBarProps<T extends string> = {
+	label: string;
+	value: T | undefined;
+	options: { value: T; label: string; icon?: string }[];
+	onChange: (value: T) => void;
+	small?: boolean;
+};
 
 /** One choice among a few, side by side. A click on the chosen one also calls `onChange`. */
 export function RadioBar<T extends string>({ label, value, options, onChange, small }: RadioBarProps<T>) {
@@ -664,7 +696,15 @@ export function Track({ value, min, max, step = (max - min) / 20, onChange, labe
 
 export const ACCENTS = ["#86393f", "#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"];
 
-export function AccentPicker({ value, onChange, autos = [] }: { value: string; onChange: (c: string) => void; autos?: { value: string; color: string; label: string; icon: string }[] }) {
+export function AccentPicker({
+	value,
+	onChange,
+	autos = [],
+}: {
+	value: string;
+	onChange: (c: string) => void;
+	autos?: { value: string; color: string; label: string; icon: string }[];
+}) {
 	const custom = !ACCENTS.includes(value) && !autos.some((a) => a.value === value);
 	return (
 		<span class="swatches accents">
@@ -721,7 +761,14 @@ function toHex([h, s, v]: Hsv) {
 }
 
 /** `none` is the way to have no colour of its own, under the code: transparent, or the colour of something else. `card` shows the name and the colour next to the swatch. */
-type ColorProps = { value: string; onChange: (v: string) => void; active: boolean; label: string; card?: boolean; none?: { label: string; icon?: string; on: boolean; pick: () => void } };
+type ColorProps = {
+	value: string;
+	onChange: (v: string) => void;
+	active: boolean;
+	label: string;
+	card?: boolean;
+	none?: { label: string; icon?: string; on: boolean; pick: () => void };
+};
 
 export function ColorPop({ value, onChange, active, label, card, none }: ColorProps) {
 	const uid = useId().replace(/[^a-z0-9]/gi, "");

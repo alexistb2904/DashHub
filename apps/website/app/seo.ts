@@ -31,7 +31,14 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 		{ title },
 		{ name: "description", content: description },
 		{ tagName: "link", rel: "canonical", href: url },
-		...(noindex ? [] : [...Object.keys(LANGS), "x-default"].map((to) => ({ tagName: "link", rel: "alternate", hrefLang: to, href: origin + localPath(path, to in LANGS ? (to as Lang) : "en") }))),
+		...(noindex
+			? []
+			: [...Object.keys(LANGS), "x-default"].map((to) => ({
+					tagName: "link",
+					rel: "alternate",
+					hrefLang: to,
+					href: origin + localPath(path, to in LANGS ? (to as Lang) : "en"),
+				}))),
 		{ property: "og:site_name", content: SITE },
 		{ property: "og:type", content: type },
 		{ property: "og:title", content: title },

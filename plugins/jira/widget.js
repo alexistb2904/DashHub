@@ -16,8 +16,11 @@ const Ring = ({ kind }) => html`<i class="jira-ring" data-k=${kind} aria-hidden=
 function Priority({ level }) {
   if (!level) return null;
   return html`<svg class=${`jira-prio${level > 3 ? " top" : ""}`} viewBox="0 0 14 12" width="14" height="12" aria-hidden="true">
-    ${level > 3 ? html`<path d="M2 0h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm4 2v5h2V2zm0 6v2h2V8z" fill-rule="evenodd" />`
-      : [0, 1, 2].map((i) => html`<rect x=${i * 5} y=${8 - i * 4} width="3.5" height=${4 + i * 4} rx="1" opacity=${i < level ? 1 : 0.28} />`)}
+    ${
+      level > 3
+        ? html`<path d="M2 0h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm4 2v5h2V2zm0 6v2h2V8z" fill-rule="evenodd" />`
+        : [0, 1, 2].map((i) => html`<rect x=${i * 5} y=${8 - i * 4} width="3.5" height=${4 + i * 4} rx="1" opacity=${i < level ? 1 : 0.28} />`)
+    }
   </svg>`;
 }
 
@@ -32,27 +35,39 @@ function Row({ w, i, lead }) {
   </button></li>`;
 }
 
-const Rows = ({ w, issues, lead }) => html`<ul class="jira-rows">${issues.map((i, n) => html`<${Row} key=${i.key} w=${w} i=${i} lead=${lead && !n && i.kind === "doing"} />`)}</ul>`;
+const Rows = ({ w, issues, lead }) =>
+  html`<ul class="jira-rows">${issues.map((i, n) => html`<${Row} key=${i.key} w=${w} i=${i} lead=${lead && !n && i.kind === "doing"} />`)}</ul>`;
 
 function IssueSheet({ w, i }) {
   const [moves, setMoves] = hooks.useState(null);
   hooks.useEffect(() => {
     const abort = new AbortController();
     fetch(`/p/jira/moves?issue=${encodeURIComponent(i.key)}`, { signal: abort.signal })
-      .then((r) => (r.ok ? r.json() : [])).then(setMoves, () => abort.signal.aborted || setMoves([]));
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setMoves, () => abort.signal.aborted || setMoves([]));
     return () => abort.abort();
   }, [i.key]);
-  const act = (action, params) => { run(w, action, { issue: i.key, ...params }); closeSheet(); };
+  const act = (action, params) => {
+    run(w, action, { issue: i.key, ...params });
+    closeSheet();
+  };
   const open = () => act("jira.open", { page: "issue" });
   return html`<div class="sheet-body jira-sheet">
     <h2 class="sheet-title">${i.title}</h2>
     <p class="sheet-sub jira-facts"><${Ring} kind=${i.kind} />${[i.key, i.status, i.due && t("jira.due", { when: relative(until(i.due)) }), i.who].filter(Boolean).join(" · ")}<${Priority} level=${i.prio} /></p>
     <div class="jira-scroll">
       <h3 class="jira-head">${t("jira.move_to")}</h3>
-      ${!moves ? html`<p class="jira-none">${t("jira.loading")}</p>` : moves.length ? html`<div class="jira-acts">${moves.map((m) => html`
+      ${
+        !moves
+          ? html`<p class="jira-none">${t("jira.loading")}</p>`
+          : moves.length
+            ? html`<div class="jira-acts">${moves.map(
+                (m) => html`
         <button type="button" key=${m.value} class="jira-act" onClick=${() => (m.form ? open() : act("jira.move", { status: m.value }))}>
-          <${Ring} kind=${m.kind} /><span>${m.label}</span>${m.form && html`<${Icon} name="external" size=${16} />`}</button>`)}</div>`
-        : html`<p class="jira-none">${t("jira.no_moves")}</p>`}
+          <${Ring} kind=${m.kind} /><span>${m.label}</span>${m.form && html`<${Icon} name="external" size=${16} />`}</button>`
+              )}</div>`
+            : html`<p class="jira-none">${t("jira.no_moves")}</p>`
+      }
     </div>
     <div class="jira-acts">
       <button type="button" class="jira-act main" onClick=${open}><${Icon} name="external" size=${18} /><span>${t("jira.open_on_pc")}</span></button>
@@ -107,7 +122,8 @@ function SprintBody({ w }) {
   if (!w.board) return html`<${Empty} icon="flag" title=${t("jira.pick_a_board")} hint=${t("jira.board_help")} />`;
   if (!s) return waiting();
   if (s.error) return failed(s);
-  const left = leftOf(s), issues = w.mine ? s.issues.filter((i) => i.me) : s.issues;
+  const left = leftOf(s),
+    issues = w.mine ? s.issues.filter((i) => i.me) : s.issues;
   return html`<div class="jira-top"><span class="jira-name strong">${s.name}</span>
       ${left != null && html`<span class=${`jira-left${left < 0 ? " late" : ""}`}>${left < 0 ? t("jira.ended", { when: relative(left) }) : t("jira.time_left", { time: days(left, "long") })}</span>`}</div>
     <${Track} s=${s} />
@@ -122,7 +138,8 @@ function Sprint({ w }) {
   if (!state.value.jira?.connected) return off();
   const s = state.value.jira_sprints?.[w.board];
   if (!s || s.error || (w.w > 2 && w.h > 2)) return html`<div class="jira"><${SprintBody} w=${w} /></div>`;
-  const left = leftOf(s), share = s.count ? Math.round((s.done / s.count) * 100) : 0;
+  const left = leftOf(s),
+    share = s.count ? Math.round((s.done / s.count) * 100) : 0;
   const percent = (share / 100).toLocaleString(locale(), { style: "percent" });
   return html`<${Key} class="jira-small" label=${`${s.name}: ${percent}`} onPress=${() => openSheet(SprintSheet, { w })}>
     <span class="jira-big"><${Icon} name="jira" size=${18} /><b data-fit class=${left != null && left < 0 ? "late" : ""}>${left == null ? percent : days(left, "narrow")}</b>

@@ -159,7 +159,14 @@ export function Appearance() {
 			</Group>
 			<Group icon="menu" title={t("access.rail")}>
 				<Setting id="nav-side" stack label={t("settings.nav_all")} hint={t("settings.nav_side_hint")}>
-					<NavField value={d.theme} under={[asLook(d.theme.look)]} look={asLook(d.theme.look)} auto reset={t("settings.nav_reset")} onChange={(patch) => mutate((x) => putNav(x.theme, patch))} />
+					<NavField
+						value={d.theme}
+						under={[asLook(d.theme.look)]}
+						look={asLook(d.theme.look)}
+						auto
+						reset={t("settings.nav_reset")}
+						onChange={(patch) => mutate((x) => putNav(x.theme, patch))}
+					/>
 				</Setting>
 			</Group>
 			<Group icon="moon" title={t("settings.standby")}>
@@ -324,7 +331,10 @@ export function Appearance() {
 						<Select
 							label={t("settings.saver_night")}
 							value={night ?? ""}
-							options={[{ value: "", label: t("settings.saver_night_same") }, ...SAVERS.map((v) => ({ value: v, label: t(`settings.saver_${v}`), icon: SAVER_ICONS[v] }))]}
+							options={[
+								{ value: "", label: t("settings.saver_night_same") },
+								...SAVERS.map((v) => ({ value: v, label: t(`settings.saver_${v}`), icon: SAVER_ICONS[v] })),
+							]}
 							onChange={(v) =>
 								setIdle((x) => {
 									if (v) x.night = { from: "23:00", to: "07:00", ...x.night, mode: v as Saver };
@@ -335,7 +345,12 @@ export function Appearance() {
 						{d.idle.night && (
 							<>
 								<label for="saver-from">{t("editor.theme_light_from")}</label>
-								<TimeSelect id="saver-from" label={t("editor.theme_light_from")} value={d.idle.night.from} onChange={(from) => setIdle((x) => (x.night!.from = from))} />
+								<TimeSelect
+									id="saver-from"
+									label={t("editor.theme_light_from")}
+									value={d.idle.night.from}
+									onChange={(from) => setIdle((x) => (x.night!.from = from))}
+								/>
 								<label for="saver-to">{t("editor.theme_light_to")}</label>
 								<TimeSelect id="saver-to" label={t("editor.theme_light_to")} value={d.idle.night.to} onChange={(to) => setIdle((x) => (x.night!.to = to))} />
 							</>
@@ -430,7 +445,11 @@ export function ThemeField({ theme, set }: { theme: Theme; set: (next: Theme) =>
 					<RadioBar
 						label={t("editor.theme_auto")}
 						value={theme.mode}
-						options={(["hours", "sun", "system"] as const).map((by) => ({ value: by, label: t(`editor.theme_by_${by}`), icon: { hours: "timer", sun: "sun", system: "monitor" }[by] }))}
+						options={(["hours", "sun", "system"] as const).map((by) => ({
+							value: by,
+							label: t(`editor.theme_by_${by}`),
+							icon: { hours: "timer", sun: "sun", system: "monitor" }[by],
+						}))}
 						onChange={(mode) => set({ ...theme, mode })}
 					/>
 					{theme.mode === "hours" ? (
@@ -441,7 +460,9 @@ export function ThemeField({ theme, set }: { theme: Theme; set: (next: Theme) =>
 							<TimeSelect id="light-to" label={t("editor.theme_light_to")} value={theme.to ?? "18:00"} onChange={(to) => set({ ...theme, to })} />
 						</div>
 					) : (
-						theme.mode === "sun" && <span class="hint">{t("editor.theme_sun_hint", { from: clockTime(theme.from ?? "09:00"), to: clockTime(theme.to ?? "18:00") })}</span>
+						theme.mode === "sun" && (
+							<span class="hint">{t("editor.theme_sun_hint", { from: clockTime(theme.from ?? "09:00"), to: clockTime(theme.to ?? "18:00") })}</span>
+						)
 					)}
 				</>
 			)}

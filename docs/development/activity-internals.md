@@ -22,7 +22,7 @@ Design references: [ActivityWatch's event model](https://docs.activitywatch.net/
 ## How each system is read
 
 | Platform | Foreground and idle |
-|---|---|
+| --- | --- |
 | Windows 10 / 11 | WinEvent + existing foreground APIs, native last input, lock screen, screen saver and account switching, apps that keep the screen on, and controllers. No game injection. |
 | Linux X11 | XCB/EWMH foreground window and native XScreenSaver idle. Lock/sleep additionally use existing logind signals when available. |
 | KDE Wayland | DashHub's KWin bridge, window metadata varies. If supported, compositor idle notifications. |
@@ -35,7 +35,7 @@ Workstations with unusual compositor setups can report no focused app without cr
 ## What was verified
 
 | Platform | Verification |
-|---|---|
+| --- | --- |
 | Windows 10 / 11 | Native contracts tested with fixtures. Real foreground windows and last input verified. Real lock, sleep and physical controllers not verified. |
 | Linux X11 | Native focus, title switch and idle reset ran on private Xvfb, full DashHub process, real browser and local test windows verified. |
 | KDE Wayland | Contracts tested, actual desktop permissions/lifecycle not verified. |

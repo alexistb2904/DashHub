@@ -15,11 +15,13 @@ function register(id, about) {
     return html`
       <div class="studio-w">
         <div class="studio-scenes" data-noswipe>
-          ${s.scenes.map((name) => html`
+          ${s.scenes.map(
+            (name) => html`
             <${Key} key=${name} label=${name} active=${name === s.scene} class="studio-scene"
               onPress=${() => run(w, `${id}.scene`, { scene: name })}>
               <span class="studio-name" data-fit="0.8">${name}</span>
-            <//>`)}
+            <//>`
+          )}
         </div>
         <div class="studio-marks">
           <span class=${`studio-mark${s.streaming ? " on" : ""}`} data-fit="0.8">${t(s.streaming ? "shared.studio_live" : "shared.studio_not_live")}</span>
@@ -35,9 +37,13 @@ function register(id, about) {
     const st = state.value[`${id}_stats`] ?? {};
     const time = state.value[`${id}_time`] ?? {};
     if (!s?.connected) return off(s, "pulse");
-    const warn = s.reconnecting ? t("shared.studio_reconnecting")
-      : st.dropping_now ? t("shared.studio_dropping_frames", { n: number(st.dropping, 1) })
-      : st.low_disk ? t("shared.studio_disk_almost_full") : "";
+    const warn = s.reconnecting
+      ? t("shared.studio_reconnecting")
+      : st.dropping_now
+        ? t("shared.studio_dropping_frames", { n: number(st.dropping, 1) })
+        : st.low_disk
+          ? t("shared.studio_disk_almost_full")
+          : "";
     const output = (on, icon, label, clock) => html`
       <div class=${`studio-out${on ? " on" : ""}`}>
         <span class="studio-out-label"><${Icon} name=${icon} size=${14} /><span data-fit="0.8">${label}</span></span>
@@ -50,13 +56,14 @@ function register(id, about) {
       <div class="studio-card">
         <div class="studio-outs">
           ${output(s.streaming, "broadcast", t(s.streaming ? "shared.studio_live" : "shared.studio_not_live"), time.stream)}
-          ${output(s.recording, "record",
-            t(s.recording ? (s.paused ? "shared.studio_paused" : "shared.studio_recording") : "shared.studio_not_recording"), time.record)}
+          ${output(s.recording, "record", t(s.recording ? (s.paused ? "shared.studio_paused" : "shared.studio_recording") : "shared.studio_not_recording"), time.record)}
         </div>
         ${warn && html`<div class="studio-warn" role="status"><${Icon} name="alert" size=${16} /><span data-fit="0.8">${warn}</span></div>`}
         <dl class="studio-stats">
-          ${st.dropped_pct !== undefined && stat(t("shared.studio_dropped_frames"),
-            t("shared.studio_percent_of", { n: number(st.dropped_pct, 1), count: number(st.dropped) }), st.dropping_now)}
+          ${
+            st.dropped_pct !== undefined &&
+            stat(t("shared.studio_dropped_frames"), t("shared.studio_percent_of", { n: number(st.dropped_pct, 1), count: number(st.dropped) }), st.dropping_now)
+          }
           ${st.bitrate !== undefined && stat(t("shared.studio_bitrate"), t("shared.studio_kbps", { n: number(st.bitrate) }))}
           ${st.cpu !== undefined && stat(t("shared.studio_cpu"), percent(st.cpu))}
           ${st.fps !== undefined && stat(t("shared.studio_fps"), number(st.fps))}
@@ -157,8 +164,10 @@ function register(id, about) {
     if (!names.length) return html`<${Empty} icon="sliders" title=${t("shared.studio_no_audio_source")} />`;
     return html`
       <div class="studio-mixer" ref=${box}>
-        ${names.map((name) => html`
-          <${Strip} key=${name} w=${w} name=${name} value=${s.volume[name] ?? 0} muted=${Boolean(s.muted[name])} level=${levels[name]} />`)}
+        ${names.map(
+          (name) => html`
+          <${Strip} key=${name} w=${w} name=${name} value=${s.volume[name] ?? 0} muted=${Boolean(s.muted[name])} level=${levels[name]} />`
+        )}
       </div>`;
   }
 

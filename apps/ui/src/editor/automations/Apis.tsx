@@ -439,7 +439,11 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 									{ value: "js", label: t("automate.api_mode_js"), icon: "terminal" },
 								]}
 								onChange={(mode) =>
-									patch(mode === "path" ? { mode } : { mode, script: selected.script || (selected.path ? `return ${jsOf(selected.path.split("."))};` : "return data;") })
+									patch(
+										mode === "path"
+											? { mode }
+											: { mode, script: selected.script || (selected.path ? `return ${jsOf(selected.path.split("."))};` : "return data;") }
+									)
 								}
 							/>
 							{js ? (

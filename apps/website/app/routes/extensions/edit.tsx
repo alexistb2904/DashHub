@@ -290,7 +290,12 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 								</label>
 								<label className="field">
 									<span>{t("store.tags")}</span>
-									<input type="text" {...fieldProps(e, "tags")} defaultValue={draft?.tags ?? ext?.tags.join(", ")} placeholder={t("store.obs_scenes_streaming")} />
+									<input
+										type="text"
+										{...fieldProps(e, "tags")}
+										defaultValue={draft?.tags ?? ext?.tags.join(", ")}
+										placeholder={t("store.obs_scenes_streaming")}
+									/>
 									<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>
 									<FieldError errors={e} name="tags" />
 								</label>
@@ -442,7 +447,15 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 				</aside>
 			</div>
 
-			{ext && d.owner && <DeleteListing title={t("store.delete_this_extension")} text={t("store.this_removes_the_listing_its_versions")} label={t("store.type_the_extension_name_to_confirm")} slug={ext.slug} error={a?.remove} />}
+			{ext && d.owner && (
+				<DeleteListing
+					title={t("store.delete_this_extension")}
+					text={t("store.this_removes_the_listing_its_versions")}
+					label={t("store.type_the_extension_name_to_confirm")}
+					slug={ext.slug}
+					error={a?.remove}
+				/>
+			)}
 		</main>
 	);
 }

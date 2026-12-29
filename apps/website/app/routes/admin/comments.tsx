@@ -19,8 +19,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const userId = Number(sp.get("user")) || 0;
 	const page = Math.max(1, Number(sp.get("page")) || 1);
 	const words = q ? containing(q) : "";
-	const extWhere = share ? sql`false` : and(words ? ilike(comments.body, words) : undefined, slug ? eq(extensions.slug, slug) : undefined, userId ? eq(comments.userId, userId) : undefined);
-	const shareWhere = slug ? sql`false` : and(words ? ilike(shareComments.body, words) : undefined, share ? eq(shares.slug, share) : undefined, userId ? eq(shareComments.userId, userId) : undefined);
+	const extWhere = share
+		? sql`false`
+		: and(words ? ilike(comments.body, words) : undefined, slug ? eq(extensions.slug, slug) : undefined, userId ? eq(comments.userId, userId) : undefined);
+	const shareWhere = slug
+		? sql`false`
+		: and(words ? ilike(shareComments.body, words) : undefined, share ? eq(shares.slug, share) : undefined, userId ? eq(shareComments.userId, userId) : undefined);
 	const upTo = page * SIZE;
 	const [extRows, shareRows, [{ extTotal }], [{ shareTotal }]] = await Promise.all([
 		db
@@ -159,7 +163,11 @@ export default function AdminComments({ loaderData: d }: Route.ComponentProps) {
 									<Row
 										key={`${c.kind}-${c.id}`}
 										c={c}
-										on={to(c.kind === "extension" ? { extension: c.slug, share: undefined, user: undefined, page: undefined } : { share: c.slug, extension: undefined, user: undefined, page: undefined })}
+										on={to(
+											c.kind === "extension"
+												? { extension: c.slug, share: undefined, user: undefined, page: undefined }
+												: { share: c.slug, extension: undefined, user: undefined, page: undefined }
+										)}
 									/>
 								))}
 							</tbody>

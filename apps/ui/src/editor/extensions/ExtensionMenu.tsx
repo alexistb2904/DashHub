@@ -23,7 +23,14 @@ export function useExtensionMenu(server?: ServerSide) {
 	};
 	const id = at?.entry.id ?? "";
 	const menu = at && (
-		<ExtensionMenu key={id} at={at} liked={favorites.includes(id)} like={(on) => save(on ? [...favorites, id] : favorites.filter((x) => x !== id))} server={server} onClose={() => setAt(null)} />
+		<ExtensionMenu
+			key={id}
+			at={at}
+			liked={favorites.includes(id)}
+			like={(on) => save(on ? [...favorites, id] : favorites.filter((x) => x !== id))}
+			server={server}
+			onClose={() => setAt(null)}
+		/>
 	);
 	return { favorites, menu, open };
 }

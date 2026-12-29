@@ -3,11 +3,19 @@ import { overlap } from "../../src/core/layout/box.ts";
 import { copied, isPhone, laid, layoutKey, layoutOf, phoneLayout, viewOf } from "../../src/core/layout/screens.ts";
 
 const page = {
-  id: "p", cols: 8, rows: 5,
-  widgets: [{ id: "a", type: "clock", x: 0, y: 0, w: 6, h: 4 }, { id: "b", type: "player", x: 6, y: 0, w: 10, h: 4 }, { id: "c", type: "button", x: 0, y: 4, w: 2, h: 2 }],
+	id: "p",
+	cols: 8,
+	rows: 5,
+	widgets: [
+		{ id: "a", type: "clock", x: 0, y: 0, w: 6, h: 4 },
+		{ id: "b", type: "player", x: 6, y: 0, w: 10, h: 4 },
+		{ id: "c", type: "button", x: 0, y: 4, w: 2, h: 2 },
+	],
 };
-const apart = (widgets) => widgets.forEach((a, i) => widgets.slice(i + 1).forEach((b) =>
-  assert.ok(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h, `${a.id} overlaps ${b.id}`)));
+const apart = (widgets) =>
+	widgets.forEach((a, i) =>
+		widgets.slice(i + 1).forEach((b) => assert.ok(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h, `${a.id} overlaps ${b.id}`))
+	);
 
 const box = { x: 2, y: 2, w: 2, h: 2 };
 assert.ok(!overlap(box, { x: 4, y: 2, w: 2, h: 2 }) && !overlap(box, { x: 2, y: 0, w: 2, h: 2 }), "side by side is not over each other");
@@ -22,7 +30,11 @@ assert.equal(page.widgets[0].w, 6, "the page itself is not touched");
 assert.deepEqual(laid(page, layoutOf(shown, false)).widgets, shown.widgets, "a saved layout gives the same page back");
 
 const full = laid(page, { cols: 2, rows: 2, at: { a: [0, 0, 4, 4] } });
-assert.deepEqual(full.left.map((w) => w.id), ["b", "c"], "what has no room is left out, and said so");
+assert.deepEqual(
+	full.left.map((w) => w.id),
+	["b", "c"],
+	"what has no room is left out, and said so"
+);
 
 const phone = laid(page, phoneLayout(page));
 assert.equal(phone.left.length, 0);

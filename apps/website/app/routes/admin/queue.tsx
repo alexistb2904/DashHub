@@ -13,7 +13,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const view = (Object.keys(VIEWS) as View[]).find((v) => v === new URL(request.url).searchParams.get("status")) ?? "pending";
 	const [widgets, rows, counts] = await Promise.all([
 		db
-			.select({ slug: shares.slug, title: shares.title, approved: shares.approved, updatedAt: shares.updatedAt, authorId: users.id, username: users.username, avatarUrl: users.avatarUrl })
+			.select({
+				slug: shares.slug,
+				title: shares.title,
+				approved: shares.approved,
+				updatedAt: shares.updatedAt,
+				authorId: users.id,
+				username: users.username,
+				avatarUrl: users.avatarUrl,
+			})
 			.from(shares)
 			.innerJoin(users, eq(users.id, shares.authorId))
 			.where(eq(shares.review, "waiting"))
@@ -52,7 +60,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Queue({ loaderData: d }: Route.ComponentProps) {
 	return (
 		<>
-			<Head title="Review queue" sub="Every first submission of an extension waits here, and the HTML code of widgets each time it changes. New versions of a published extension skip the queue." />
+			<Head
+				title="Review queue"
+				sub="Every first submission of an extension waits here, and the HTML code of widgets each time it changes. New versions of a published extension skip the queue."
+			/>
 			<div className="filters">
 				<Tabs
 					label="Show"
@@ -105,57 +116,57 @@ export default function Queue({ loaderData: d }: Route.ComponentProps) {
 				</section>
 			)}
 			{(d.rows.length > 0 || d.view !== "pending" || !d.widgets.length) && (
-			<section className="box flush" aria-label={VIEWS[d.view]}>
-				{d.rows.length ? (
-					<div className="table-wrap">
-						<table className="table">
-							<thead>
-								<tr>
-									<th>Extension</th>
-									<th>Author</th>
-									<th>Status</th>
-									<th className="num">Versions</th>
-									<th className="num">Messages</th>
-									<th>{d.view === "pending" ? "Waiting since" : "Last change"}</th>
-									<th>
-										<span className="sr">Open</span>
-									</th>
-								</tr>
-							</thead>
-							<tbody>
-								{d.rows.map((e) => (
-									<tr key={e.id}>
-										<td>
-											<ExtCell ext={e} />
-										</td>
-										<td>
-											<UserCell user={{ id: e.authorId, username: e.username, avatarUrl: e.avatarUrl }} />
-										</td>
-										<td>
-											<StatusBadge status={e.status} />
-										</td>
-										<td className="num">{e.versions ? n(e.versions) : <span title="No valid tag yet, it can't be published">0</span>}</td>
-										<td className="num">{n(e.messages)}</td>
-										<td className="muted">
-											<Ago at={e.updatedAt ?? e.createdAt} />
-										</td>
-										<td className="num">
-											<Link className="btn" to={`/admin/extensions/${e.slug}`}>
-												Review
-											</Link>
-										</td>
+				<section className="box flush" aria-label={VIEWS[d.view]}>
+					{d.rows.length ? (
+						<div className="table-wrap">
+							<table className="table">
+								<thead>
+									<tr>
+										<th>Extension</th>
+										<th>Author</th>
+										<th>Status</th>
+										<th className="num">Versions</th>
+										<th className="num">Messages</th>
+										<th>{d.view === "pending" ? "Waiting since" : "Last change"}</th>
+										<th>
+											<span className="sr">Open</span>
+										</th>
 									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				) : (
-					<p className="a-empty">
-						<strong>{d.view === "pending" ? "Nothing to review." : "Nothing here."}</strong>
-						{d.view === "pending" ? "New submissions show up here, oldest first." : "Extensions move here when you ask for changes or refuse them."}
-					</p>
-				)}
-			</section>
+								</thead>
+								<tbody>
+									{d.rows.map((e) => (
+										<tr key={e.id}>
+											<td>
+												<ExtCell ext={e} />
+											</td>
+											<td>
+												<UserCell user={{ id: e.authorId, username: e.username, avatarUrl: e.avatarUrl }} />
+											</td>
+											<td>
+												<StatusBadge status={e.status} />
+											</td>
+											<td className="num">{e.versions ? n(e.versions) : <span title="No valid tag yet, it can't be published">0</span>}</td>
+											<td className="num">{n(e.messages)}</td>
+											<td className="muted">
+												<Ago at={e.updatedAt ?? e.createdAt} />
+											</td>
+											<td className="num">
+												<Link className="btn" to={`/admin/extensions/${e.slug}`}>
+													Review
+												</Link>
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					) : (
+						<p className="a-empty">
+							<strong>{d.view === "pending" ? "Nothing to review." : "Nothing here."}</strong>
+							{d.view === "pending" ? "New submissions show up here, oldest first." : "Extensions move here when you ask for changes or refuse them."}
+						</p>
+					)}
+				</section>
 			)}
 		</>
 	);

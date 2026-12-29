@@ -34,18 +34,19 @@ The tests run on Node without a build step, so a module they reach needs the `.t
 
 1. Create a PostgreSQL database (Coolify's own, or any other) and keep its connection string.
 2. Create the two OAuth apps:
-   - GitHub: Settings, Developer settings, OAuth Apps. Callback URL: `https://<your domain>/auth/github/callback`.
-   - Discord: Developer Portal, your application, OAuth2. Redirect: `https://<your domain>/auth/discord/callback`. The site only asks for the `identify` scope.
+    - GitHub: Settings, Developer settings, OAuth Apps. Callback URL: `https://<your domain>/auth/github/callback`.
+    - Discord: Developer Portal, your application, OAuth2. Redirect: `https://<your domain>/auth/discord/callback`. The site only asks for the `identify` scope.
 3. In Coolify, add a resource from this Git repository with the **Docker Compose** build pack:
-   - Base directory: `/apps/website`. The image is still built from the whole repository, because the live demo on the landing page needs `apps/ui`, `apps/server` and `plugins`
-   - Docker Compose location: `/docker-compose.yaml`
-   - Give the `market` service its domain, on port `3000`.
+    - Base directory: `/apps/website`. The image is still built from the whole repository, because the live demo on the landing page needs `apps/ui`, `apps/server` and `plugins`
+    - Docker Compose location: `/docker-compose.yaml`
+    - Give the `market` service its domain, on port `3000`.
 
-   The pictures the site keeps itself go to `/srv/dashhub-market/uploads` on the server, so they survive redeploys. The site runs as uid 1000, so create that folder once on the server (over SSH, not in the container) before the first deploy:
+    The pictures the site keeps itself go to `/srv/dashhub-market/uploads` on the server, so they survive redeploys. The site runs as uid 1000, so create that folder once on the server (over SSH, not in the container) before the first deploy:
 
-   ```sh
-   sudo mkdir -p /srv/dashhub-market/uploads && sudo chown 1000:1000 /srv/dashhub-market/uploads
-   ```
+    ```sh
+    sudo mkdir -p /srv/dashhub-market/uploads && sudo chown 1000:1000 /srv/dashhub-market/uploads
+    ```
+
 4. Set the environment variables below, then deploy. The server creates and updates its tables on startup.
 5. Sign in once with the account listed in `ADMINS`. It becomes admin, and the shield in the top bar opens the admin area.
 
@@ -121,12 +122,4 @@ The site serves `sitemap.xml`, `robots.txt` (AI crawlers allowed outside the pri
 
 ### App feedback replies
 
-The existing suggestion webhook still delivers notifications. New desktop and Android Companion clients request a private ticket;
-visit `/admin/feedback` (an owner account from `ADMINS` is required) to read it and reply. The app shows
-the conversation in **My feedback** under its existing suggestion form, where the person can write back in plain text
-(`POST /api/v1/feedback/reply`). A ticket closes five days after your last reply, or 30 days after their last message.
-Replying to a closed ticket reopens it. Each side can add 20 messages. Your replies can include free text, up to eight
-HTTPS links, and two still images (PNG, JPEG or WebP, up to 2 MB each, 12 a ticket). Images are re-encoded as WebP
-and carried inline as Base64, so no remote image host sees the recipient. The ticket secret is stored
-only on the installation that sent it, never in Discord or in a browser URL. Tickets and replies expire after 90 days.
-Apps up to 0.5.0 see your last six replies and can't write back. Earlier submissions and versions without inbox support continue through Discord only.
+The existing suggestion webhook still delivers notifications. New desktop and Android Companion clients request a private ticket; visit `/admin/feedback` (an owner account from `ADMINS` is required) to read it and reply. The app shows the conversation in **My feedback** under its existing suggestion form, where the person can write back in plain text (`POST /api/v1/feedback/reply`). A ticket closes five days after your last reply, or 30 days after their last message. Replying to a closed ticket reopens it. Each side can add 20 messages. Your replies can include free text, up to eight HTTPS links, and two still images (PNG, JPEG or WebP, up to 2 MB each, 12 a ticket). Images are re-encoded as WebP and carried inline as Base64, so no remote image host sees the recipient. The ticket secret is stored only on the installation that sent it, never in Discord or in a browser URL. Tickets and replies expire after 90 days. Apps up to 0.5.0 see your last six replies and can't write back. Earlier submissions and versions without inbox support continue through Discord only.

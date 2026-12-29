@@ -19,12 +19,12 @@ On Linux, see [DashHub on Linux](linux.md). On macOS, see [DashHub on macOS](mac
 
 ## Minimum versions
 
-| Device                      | Minimum version                                                                                                                     |
-| :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| **Windows PC**              | Windows 10, 64-bit                                                                                                                  |
-| **Linux PC**                | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64)                                                 |
-| **Mac**                     | Apple Silicon or Intel                                                                                                              |
-| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later                                                            |
-| **Older Android device**    | Android 2.3 to 4.4 with [a small separate app](../screens/old-android.md). The PC then needs Chrome, Edge, Brave or Chromium |
-| **iPhone or iPad**          | iOS or iPadOS 15.4                                                                                                                  |
-| **Any other browser**       | Chrome or Edge 95, Firefox 121, Safari 15.4                                                                                         |
+| Device | Minimum version |
+| :-- | :-- |
+| **Windows PC** | Windows 10, 64-bit |
+| **Linux PC** | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64) |
+| **Mac** | Apple Silicon or Intel |
+| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later |
+| **Older Android device** | Android 2.3 to 4.4 with [a small separate app](../screens/old-android.md). The PC then needs Chrome, Edge, Brave or Chromium |
+| **iPhone or iPad** | iOS or iPadOS 15.4 |
+| **Any other browser** | Chrome or Edge 95, Firefox 121, Safari 15.4 |

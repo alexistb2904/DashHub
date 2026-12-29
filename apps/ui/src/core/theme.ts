@@ -85,8 +85,7 @@ const listed = (look?: Look) => (!look?.font ? "" : Object.hasOwn(FONTS, look.fo
 const faceName = (file: string) => `dashhub-${file.slice(0, 12)}`;
 export const fontOf = (look?: Look) => (look?.fontFile ? `"${faceName(look.fontFile)}", ${listed(look) || DEFAULT_FONT}` : listed(look));
 // The font file a theme brings, served with the photos. A screen only downloads it when the theme uses it.
-export const fontFace = (look?: Look) =>
-	look?.fontFile ? `@font-face{font-family:"${faceName(look.fontFile)}";src:url("/photos/${look.fontFile}");font-display:swap}` : "";
+export const fontFace = (look?: Look) => (look?.fontFile ? `@font-face{font-family:"${faceName(look.fontFile)}";src:url("/photos/${look.fontFile}");font-display:swap}` : "");
 
 function color(v: unknown) {
 	if (typeof v !== "string") return undefined;
@@ -214,7 +213,9 @@ const quiet = (p: Palette) => push(mix(p.text, p.tile, 0.28), p.text, (c) => con
 /** Its lightness in oklch, the one the accent is held in. */
 function lightness(hex: string) {
 	const [r, g, b] = rgb(hex).map(linear);
-	return 0.2105 * Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b) + 0.7936 * Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b) - 0.0041 * Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+	return (
+		0.2105 * Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b) + 0.7936 * Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b) - 0.0041 * Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b)
+	);
 }
 
 /** Dark text on light tiles, whatever the mode the palette is filed under. */
@@ -274,7 +275,11 @@ export function lookSheet(look: Look | undefined, day = false, desk?: boolean) {
 		const p = worn(look, mode, editor);
 		const page = look.clear && !editor ? { "--page": "transparent" } : undefined;
 		if (!p) return page ? block(selectors.join(","), page) : "";
-		return block(selectors.map((s) => s + (isPale(p) ? "[data-light]" : "")).join(","), { ...tokens(p), ...page, ...((look.exact || look.vivid) && !editor ? {} : accentRoom(p)) });
+		return block(selectors.map((s) => s + (isPale(p) ? "[data-light]" : "")).join(","), {
+			...tokens(p),
+			...page,
+			...((look.exact || look.vivid) && !editor ? {} : accentRoom(p)),
+		});
 	};
 	const font = fontOf(look);
 	const knobs: Record<string, string | number> = {
@@ -297,7 +302,7 @@ export const customSheet = (css: string | undefined) => (css ?? "").slice(0, LOO
 const OUTSIDE = /\\|@import|https?:|ftp:|\b(?!data:)[a-z][\w+.-]*:\/+|\/\//gi;
 export function themeCss(css: string) {
 	let out = customSheet(css).replace(/\t/g, " ");
-	for (let before = ""; before !== out; ) {
+	for (let before = ""; before !== out;) {
 		before = out;
 		out = out.replace(OUTSIDE, "");
 	}
@@ -325,5 +330,14 @@ export function pickAccent(data: ArrayLike<number>) {
 	}
 	const best = bins.reduce((a, b) => (b.weight > a.weight ? b : a));
 	if (best.weight * 25 < data.length / 4) return undefined;
-	return "#" + [best.r, best.g, best.b].map((v) => Math.round(v / best.weight).toString(16).padStart(2, "0")).join("");
+	return (
+		"#" +
+		[best.r, best.g, best.b]
+			.map((v) =>
+				Math.round(v / best.weight)
+					.toString(16)
+					.padStart(2, "0")
+			)
+			.join("")
+	);
 }

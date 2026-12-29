@@ -93,8 +93,8 @@ From the PC itself, no key is needed. To accept webhooks from other machines on 
 
 1. Open **Editor → Extensions → Webhooks** and turn on **Accept webhooks from other machines**.
 2. Copy one of the two keys shown under it:
-   - the **Webhook key** pushes, removes, shows banners, changes the page and runs the sequences you allowed;
-   - the **Read key** only reads the values with `GET /api/push`. Give this one to a program that only needs to read.
+    - the **Webhook key** pushes, removes, shows banners, changes the page and runs the sequences you allowed;
+    - the **Read key** only reads the values with `GET /api/push`. Give this one to a program that only needs to read.
 3. Send it with each request, as a header or in the address for senders that can't set headers:
 
 ```sh

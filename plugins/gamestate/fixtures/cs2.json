@@ -1,16 +1,28 @@
 {
-  "provider": {"name": "Counter-Strike: Global Offensive", "appid": 730, "version": 14070, "steamid": "76561198000000001", "timestamp": 1734500000},
-  "map": {"mode": "competitive", "name": "de_mirage", "phase": "live", "round": 7,
-          "team_ct": {"score": 4, "consecutive_round_losses": 0, "timeouts_remaining": 1, "matches_won_this_series": 0},
-          "team_t": {"score": 3, "consecutive_round_losses": 1, "timeouts_remaining": 1, "matches_won_this_series": 0},
-          "num_matches_to_win_series": 0},
-  "round": {"phase": "live"},
-  "player": {"steamid": "76561198000000001", "name": "alex", "observer_slot": 1, "team": "CT", "activity": "playing",
-             "match_stats": {"kills": 9, "assists": 2, "deaths": 5, "mvps": 2, "score": 24},
-             "state": {"health": 63, "armor": 81, "helmet": true, "flashed": 0, "smoked": 0, "burning": 0, "money": 3150,
-                       "round_kills": 1, "round_killhs": 1, "equip_value": 4700},
-             "weapons": {"weapon_0": {"name": "weapon_knife", "paintkit": "default", "type": "Knife", "state": "holstered"},
-                         "weapon_1": {"name": "weapon_usp_silencer", "paintkit": "default", "type": "Pistol", "ammo_clip": 12, "ammo_clip_max": 12, "ammo_reserve": 24, "state": "holstered"},
-                         "weapon_2": {"name": "weapon_m4a1_silencer", "paintkit": "default", "type": "Rifle", "ammo_clip": 17, "ammo_clip_max": 20, "ammo_reserve": 80, "state": "active"}}},
-  "auth": {"token": "TOKEN"}
+  "provider": { "name": "Counter-Strike: Global Offensive", "appid": 730, "version": 14070, "steamid": "76561198000000001", "timestamp": 1734500000 },
+  "map": {
+    "mode": "competitive",
+    "name": "de_mirage",
+    "phase": "live",
+    "round": 7,
+    "team_ct": { "score": 4, "consecutive_round_losses": 0, "timeouts_remaining": 1, "matches_won_this_series": 0 },
+    "team_t": { "score": 3, "consecutive_round_losses": 1, "timeouts_remaining": 1, "matches_won_this_series": 0 },
+    "num_matches_to_win_series": 0
+  },
+  "round": { "phase": "live" },
+  "player": {
+    "steamid": "76561198000000001",
+    "name": "alex",
+    "observer_slot": 1,
+    "team": "CT",
+    "activity": "playing",
+    "match_stats": { "kills": 9, "assists": 2, "deaths": 5, "mvps": 2, "score": 24 },
+    "state": { "health": 63, "armor": 81, "helmet": true, "flashed": 0, "smoked": 0, "burning": 0, "money": 3150, "round_kills": 1, "round_killhs": 1, "equip_value": 4700 },
+    "weapons": {
+      "weapon_0": { "name": "weapon_knife", "paintkit": "default", "type": "Knife", "state": "holstered" },
+      "weapon_1": { "name": "weapon_usp_silencer", "paintkit": "default", "type": "Pistol", "ammo_clip": 12, "ammo_clip_max": 12, "ammo_reserve": 24, "state": "holstered" },
+      "weapon_2": { "name": "weapon_m4a1_silencer", "paintkit": "default", "type": "Rifle", "ammo_clip": 17, "ammo_clip_max": 20, "ammo_reserve": 80, "state": "active" }
+    }
+  },
+  "auth": { "token": "TOKEN" }
 }

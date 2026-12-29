@@ -56,7 +56,9 @@
   background: var(--raise);
   color: var(--text-2);
   font-size: calc(15px * var(--ts, 1));
-  transition: background 90ms var(--ease), color 90ms var(--ease);
+  transition:
+    background 90ms var(--ease),
+    color 90ms var(--ease);
 }
 
 .mid-pad span {

@@ -2,23 +2,57 @@ const { html, hooks, state, editing, now, registerWidget, Icon, Empty, run, t, l
 const { useState } = hooks;
 const { Range, Button } = home.ui;
 
-const ICONS = { light: "lightbulb", plug: "plug", fan: "windy", blind: "window", thermostat: "thermometer", tv: "tv", speaker: "speaker",
-  vacuum: "bot", lock: "lock", garage: "garage", scene: "star" };
-const KINDS = { light: "light", plug: "switch", fan: "fan", blind: "cover", garage: "cover", thermostat: "climate", tv: "media", speaker: "media",
-  vacuum: "vacuum", lock: "lock", scene: "scene" };
-const SAYS = ["on", "off", "open", "close", "stop", "lock", "unlock", "start", "pause", "dock", "mute", "volume_up", "volume_down", "channel_up",
-  "channel_down"];
+const ICONS = {
+  light: "lightbulb",
+  plug: "plug",
+  fan: "windy",
+  blind: "window",
+  thermostat: "thermometer",
+  tv: "tv",
+  speaker: "speaker",
+  vacuum: "bot",
+  lock: "lock",
+  garage: "garage",
+  scene: "star",
+};
+const KINDS = {
+  light: "light",
+  plug: "switch",
+  fan: "fan",
+  blind: "cover",
+  garage: "cover",
+  thermostat: "climate",
+  tv: "media",
+  speaker: "media",
+  vacuum: "vacuum",
+  lock: "lock",
+  scene: "scene",
+};
+const SAYS = ["on", "off", "open", "close", "stop", "lock", "unlock", "start", "pause", "dock", "mute", "volume_up", "volume_down", "channel_up", "channel_down"];
 const CASTS = { play_pause: "toggle", toggle: "toggle", next: "next", previous: "previous", mute: "mute", volume_up: "volume_up", volume_down: "volume_down" };
 const NEST_MODES = ["HEAT", "COOL", "HEATCOOL", "ECO", "OFF"];
 const NEST_LABELS = { HEAT: "googlehome.n_heat", COOL: "googlehome.n_cool", HEATCOOL: "googlehome.n_heatcool", ECO: "googlehome.n_eco", OFF: "googlehome.n_off" };
 const HVAC = { HEATING: "googlehome.h_heating", COOLING: "googlehome.h_cooling", OFF: "googlehome.h_off" };
-const SAID = { open: "googlehome.c_open", stop: "googlehome.c_stop", close: "googlehome.c_close", lock: "googlehome.c_lock", unlock: "googlehome.c_unlock",
-  start: "googlehome.c_start", pause: "googlehome.c_pause", dock: "googlehome.c_dock" };
+const SAID = {
+  open: "googlehome.c_open",
+  stop: "googlehome.c_stop",
+  close: "googlehome.c_close",
+  lock: "googlehome.c_lock",
+  unlock: "googlehome.c_unlock",
+  start: "googlehome.c_start",
+  pause: "googlehome.c_pause",
+  dock: "googlehome.c_dock",
+};
 
 const link = () => state.value.googlehome ?? {};
 const casts = () => state.value.googlehome_casts ?? {};
 const listed = () => state.value.googlehome_home ?? { rooms: {}, things: {} };
-const slug = (text) => String(text ?? "").trim().toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "_").replace(/^_+|_+$/g, "");
+const slug = (text) =>
+  String(text ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_]+/gu, "_")
+    .replace(/^_+|_+$/g, "");
 const known = (key) => state.value.googlehome_devices?.[key] ?? {};
 const listOf = (v) => (Array.isArray(v) ? v : String(v ?? "").split("\n")).map((s) => String(s?.value ?? s).trim()).filter(Boolean);
 const fmt = (n, digits = 1) => Number(n).toLocaleString(locale(), { maximumFractionDigits: digits });
@@ -93,8 +127,15 @@ function castMedia(c) {
 
 function castThing(id, c) {
   return {
-    name: c.name, icon: c.kind === "group" ? "group" : c.kind === "screen" ? "tv" : "speaker", kind: "media", text: castLine(c), on: c.playing,
-    online: c.online !== false, tap: c.has ? "play_pause" : "sheet", media: castMedia(c), via: t("googlehome.via_cast"),
+    name: c.name,
+    icon: c.kind === "group" ? "group" : c.kind === "screen" ? "tv" : "speaker",
+    kind: "media",
+    text: castLine(c),
+    on: c.playing,
+    online: c.online !== false,
+    tap: c.has ? "play_pause" : "sheet",
+    media: castMedia(c),
+    via: t("googlehome.via_cast"),
     level: c.volume === undefined ? undefined : { value: Math.round(c.volume * 100), name: "volume" },
   };
 }
@@ -104,13 +145,28 @@ function nestThing(id, r) {
   const off = ["OFF", "ECO"].includes(r.mode);
   const doing = r.hvac && r.hvac !== "OFF" && HVAC[r.hvac] ? t(HVAC[r.hvac]) : nestMode(r.mode ?? "OFF");
   return {
-    name: r.name, icon: "thermometer", kind: "climate", room: r.room ? slug(r.room) : undefined, online: r.online !== false,
-    alert: r.online === false ? "offline" : undefined, tap: "sheet", on: r.hvac === "HEATING" || r.hvac === "COOLING", via: t("googlehome.via_nest"),
+    name: r.name,
+    icon: "thermometer",
+    kind: "climate",
+    room: r.room ? slug(r.room) : undefined,
+    online: r.online !== false,
+    alert: r.online === false ? "offline" : undefined,
+    tap: "sheet",
+    on: r.hvac === "HEATING" || r.hvac === "COOLING",
+    via: t("googlehome.via_nest"),
     text: [doing, !off && (ranged ? span(r) : r.target !== undefined && degrees(r.target, r.scale))].filter(Boolean).join(", "),
-    climate: { current: r.temp, target: off || ranged ? undefined : r.target, low: ranged ? r.low : undefined, high: ranged ? r.high : undefined,
-      step: r.scale === "F" ? 1 : 0.5, mode: doing, doing: { HEATING: "heating", COOLING: "cooling" }[r.hvac] },
-    choices: [{ intent: "nest_mode", title: t("googlehome.mode"), current: r.mode,
-      options: NEST_MODES.filter((m) => r.modes?.includes(m)).map((m) => ({ value: m, label: nestMode(m) })) }],
+    climate: {
+      current: r.temp,
+      target: off || ranged ? undefined : r.target,
+      low: ranged ? r.low : undefined,
+      high: ranged ? r.high : undefined,
+      step: r.scale === "F" ? 1 : 0.5,
+      mode: doing,
+      doing: { HEATING: "heating", COOLING: "cooling" }[r.hvac],
+    },
+    choices: [
+      { intent: "nest_mode", title: t("googlehome.mode"), current: r.mode, options: NEST_MODES.filter((m) => r.modes?.includes(m)).map((m) => ({ value: m, label: nestMode(m) })) },
+    ],
     facts: r.humidity === undefined ? undefined : [["drop", pct(r.humidity)]],
   };
 }
@@ -123,10 +179,19 @@ function deviceThing(k, spec) {
   const level = (name) => (spec.dim === false ? undefined : { value: d.level ?? (d.on ? 100 : 50), name });
   const sent = describe(kind, d);
   const th = {
-    name: spec.name, icon: spec.icon || ICONS[kind], kind: KINDS[kind] ?? "other", gkind: kind, on: lit(d), room: spec.room,
+    name: spec.name,
+    icon: spec.icon || ICONS[kind],
+    kind: KINDS[kind] ?? "other",
+    gkind: kind,
+    on: lit(d),
+    room: spec.room,
     text: kind === "scene" ? "" : sent ? t("googlehome.sent_x", { what: sent }) : t("googlehome.state_unknown"),
-    tap: kind === "scene" ? "run" : "sheet", assumed: true, said: d.said, via: t("googlehome.via_assistant"),
-    facts: d.at ? [["clock", ago(d.at)]] : undefined, power: ["light", "plug", "fan", "tv", "speaker"].includes(kind),
+    tap: kind === "scene" ? "run" : "sheet",
+    assumed: true,
+    said: d.said,
+    via: t("googlehome.via_assistant"),
+    facts: d.at ? [["clock", ago(d.at)]] : undefined,
+    power: ["light", "plug", "fan", "tv", "speaker"].includes(kind),
   };
   switch (kind) {
     case "light":
@@ -200,11 +265,13 @@ function roomOf(w) {
   const name = typeof w.room === "string" ? w.room.trim() : "";
   if (!name) return valueOf(w.area) || undefined;
   const rk = slug(name);
-  const keys = listOf(w.devices).map(parseDevice).map(({ name: device, kind }) => {
-    const k = `d:${slug(device)}`;
-    if (!listed().things[k]) declared.set(k, { name: device, kind, room: rk, color: w.color });
-    return k;
-  });
+  const keys = listOf(w.devices)
+    .map(parseDevice)
+    .map(({ name: device, kind }) => {
+      const k = `d:${slug(device)}`;
+      if (!listed().things[k]) declared.set(k, { name: device, kind, room: rk, color: w.color });
+      return k;
+    });
   declaredRooms.set(rk, { name, things: keys });
   return rk;
 }
@@ -228,7 +295,7 @@ function rooms() {
     const r = known(`room_${rk}`);
     room.lights = lights.map(([k]) => k);
     room.lit = lights.length ? on.length : r.on ? 1 : 0;
-    room.level = on.length ? Math.round(on.reduce((sum, [, th]) => sum + (th.level?.value ?? 100), 0) / on.length) : r.on ? r.level ?? 100 : 0;
+    room.level = on.length ? Math.round(on.reduce((sum, [, th]) => sum + (th.level?.value ?? 100), 0) / on.length) : r.on ? (r.level ?? 100) : 0;
   }
   return out;
 }
@@ -275,11 +342,10 @@ function roomSend(w, rk, intent, value) {
 const provider = {
   ready: () => Boolean(link().signed_in || Object.keys(casts()).length),
   offline: notReady,
-  thing, rooms,
+  thing,
+  rooms,
   key: (w) => keyOf(w),
-  keys: (w) => (typeof w.room === "string" && w.room.trim()
-    ? listOf(w.devices).map((line) => `d:${slug(parseDevice(line).name)}`)
-    : (w.things ?? []).map(valueOf)),
+  keys: (w) => (typeof w.room === "string" && w.room.trim() ? listOf(w.devices).map((line) => `d:${slug(parseDevice(line).name)}`) : (w.things ?? []).map(valueOf)),
   roomKey: roomOf,
   noRooms: () => t("googlehome.no_rooms_hint"),
   alerts: false,
@@ -288,8 +354,13 @@ const provider = {
 };
 
 home.register(provider, {
-  tile: "googlehome.device", room: "googlehome.room", home: "googlehome.home", lights: "googlehome.lights", covers: "googlehome.covers",
-  scenes: "googlehome.scenes", remote: "googlehome.remote",
+  tile: "googlehome.device",
+  room: "googlehome.room",
+  home: "googlehome.home",
+  lights: "googlehome.lights",
+  covers: "googlehome.covers",
+  scenes: "googlehome.scenes",
+  remote: "googlehome.remote",
 });
 home.register({ ...provider, key: (w) => keyOf(w, "thermostat") }, { thermostat: "googlehome.thermostat" });
 
@@ -306,19 +377,28 @@ function Speaker({ w, id, c }) {
   return html`
     <div class="gh-speaker${c.playing ? " on" : ""}">
       <div class="gh-speaker-head">
-        ${c.art ? html`<img class="gh-art" src=${c.art} alt="" loading="lazy" />`
-          : html`<span class="gh-art gh-art-icon"><${Icon} name=${c.kind === "group" ? "group" : c.kind === "screen" ? "tv" : "speaker"} size=${20} /></span>`}
+        ${
+          c.art
+            ? html`<img class="gh-art" src=${c.art} alt="" loading="lazy" />`
+            : html`<span class="gh-art gh-art-icon"><${Icon} name=${c.kind === "group" ? "group" : c.kind === "screen" ? "tv" : "speaker"} size=${20} /></span>`
+        }
         <span class="gh-speaker-text"><span class="gh-speaker-name">${c.name}</span><span class="gh-chip-state">${castLine(c)}</span></span>
-        ${c.has && html`<button class="gh-round" aria-label=${t(c.playing ? "googlehome.m_pause" : "googlehome.m_play")}
-          onClick=${() => live(w, "media", { device: id, command: "toggle" })}><${Icon} name=${c.playing ? "pause" : "play"} size=${22} /></button>`}
+        ${
+          c.has &&
+          html`<button class="gh-round" aria-label=${t(c.playing ? "googlehome.m_pause" : "googlehome.m_play")}
+          onClick=${() => live(w, "media", { device: id, command: "toggle" })}><${Icon} name=${c.playing ? "pause" : "play"} size=${22} /></button>`
+        }
       </div>
-      ${c.volume !== undefined && html`
+      ${
+        c.volume !== undefined &&
+        html`
         <div class="gh-speaker-volume">
           <button class="gh-mute${c.muted ? " on" : ""}" aria-pressed=${Boolean(c.muted)} aria-label=${t("googlehome.m_mute")}
             onClick=${() => live(w, "media", { device: id, command: "mute" })}><${Icon} name=${c.muted ? "volume-off" : "volume"} size=${18} /></button>
           <${Range} label=${t("googlehome.volume")} value=${Math.round(c.volume * 100)} show=${pct}
             onSet=${(v) => live(w, "set_volume", { device: id, percent: v })} />
-        </div>`}
+        </div>`
+      }
     </div>`;
 }
 
@@ -326,7 +406,7 @@ function Speakers({ w }) {
   const all = casts();
   const picked = (w.devices ?? []).map(valueOf);
   const ids = (picked.length ? picked : Object.keys(all)).filter((id) => all[id]);
-  ids.sort((a, b) => (all[b].playing - all[a].playing) || all[a].name.localeCompare(all[b].name));
+  ids.sort((a, b) => all[b].playing - all[a].playing || all[a].name.localeCompare(all[b].name));
   if (!ids.length) return html`<${Empty} icon="speaker" title=${t("googlehome.no_speakers")} hint=${t("googlehome.no_speakers_hint")} />`;
   return html`<div class="gh-speakers" data-noswipe>${ids.map((id) => html`<${Speaker} key=${id} w=${w} id=${id} c=${all[id]} />`)}</div>`;
 }
@@ -361,20 +441,35 @@ function Assistant({ w }) {
   const feed = (state.value.googlehome_feed ?? []).slice(-12);
   return html`
     <div class="gh-assistant">
-      <form class="gh-ask" onSubmit=${(ev) => { ev.preventDefault(); ask(text); }}>
-        ${w.broadcast !== false && html`<button type="button" class="gh-round${loud ? " on" : ""}" aria-pressed=${loud}
-          aria-label=${t("googlehome.broadcast_mode")} onClick=${() => setLoud(!loud)}><${Icon} name="megaphone" size=${20} /></button>`}
+      <form class="gh-ask" onSubmit=${(ev) => {
+        ev.preventDefault();
+        ask(text);
+      }}>
+        ${
+          w.broadcast !== false &&
+          html`<button type="button" class="gh-round${loud ? " on" : ""}" aria-pressed=${loud}
+          aria-label=${t("googlehome.broadcast_mode")} onClick=${() => setLoud(!loud)}><${Icon} name="megaphone" size=${20} /></button>`
+        }
         <${TextField} value=${text} label=${t(loud ? "googlehome.message" : "googlehome.command")}
           placeholder=${t(loud ? "googlehome.message_to_broadcast" : "googlehome.ask_placeholder")} disabled=${editing.value} onInput=${setText} />
         <button class="gh-round${sent ? " on" : ""}" aria-label=${t("googlehome.send")}><${Icon} name=${sent ? "check" : "send"} size=${20} /></button>
       </form>
       ${quick.length > 0 && html`<div class="hm-chips gh-quick" data-noswipe>${quick.map((q) => html`<${Button} key=${q} text=${q} onClick=${() => ask(q)} />`)}</div>`}
       <div class="gh-answers" data-noswipe>
-        ${feed.length ? feed.slice().reverse().map((e) => html`
+        ${
+          feed.length
+            ? feed
+                .slice()
+                .reverse()
+                .map(
+                  (e) => html`
           <div key=${e.id} class="gh-answer">
             <span class="gh-asked"><${Icon} name=${e.icon} size=${14} />${e.title}</span>
             ${e.body && html`<span class="gh-replied">${e.body}</span>`}
-          </div>`) : html`<span class="gh-none">${t("googlehome.ask_hint")}</span>`}
+          </div>`
+                )
+            : html`<span class="gh-none">${t("googlehome.ask_hint")}</span>`
+        }
       </div>
     </div>`;
 }

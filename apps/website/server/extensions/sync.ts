@@ -26,7 +26,11 @@ export async function syncExtension(ext: Extension, { trust = false, notifyRevie
 		if (ext.repoId && ext.repoId !== id && !trust) {
 			await db
 				.update(extensions)
-				.set({ syncedAt: new Date(), syncError: `${REPLACED} Downloads are paused until a moderator checks it.`, ...(ext.blocked ? {} : { blocked: true, blockReason: REPLACED }) })
+				.set({
+					syncedAt: new Date(),
+					syncError: `${REPLACED} Downloads are paused until a moderator checks it.`,
+					...(ext.blocked ? {} : { blocked: true, blockReason: REPLACED }),
+				})
 				.where(eq(extensions.id, ext.id));
 			return;
 		}
@@ -41,7 +45,11 @@ export async function syncExtension(ext: Extension, { trust = false, notifyRevie
 		for (const tag of tags) {
 			if (have.has(tag.name)) {
 				const sha = have.get(tag.name);
-				if (!sha && tag.sha) await db.update(releases).set({ sha: tag.sha }).where(and(eq(releases.extensionId, ext.id), eq(releases.tag, tag.name)));
+				if (!sha && tag.sha)
+					await db
+						.update(releases)
+						.set({ sha: tag.sha })
+						.where(and(eq(releases.extensionId, ext.id), eq(releases.tag, tag.name)));
 				else if (sha && tag.sha && sha !== tag.sha)
 					problems.push(`${tag.name}: this tag was moved to another commit. DashHub keeps installing the commit it first saw. Push a new tag to publish a change.`);
 				continue;
@@ -62,7 +70,8 @@ export async function syncExtension(ext: Extension, { trust = false, notifyRevie
 					notes: (tag.notes ?? "").slice(0, 20_000),
 					publishedAt: await tagDate(repo, tag),
 				})
-				.onConflictDoNothing().returning({ tag: releases.tag });
+				.onConflictDoNothing()
+				.returning({ tag: releases.tag });
 			if (inserted.length) added.push(tag.name);
 		}
 		const live = tags.map((t) => t.name);

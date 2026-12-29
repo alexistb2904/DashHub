@@ -187,7 +187,10 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 		? community
 		: needle.includes("/")
 			? community.filter((e) => e.slug === slugFrom(query))
-			: rank(needle, community.map((e) => ({ name: e.title, text: `${e.title} ${e.slug} ${e.summary} ${e.author ?? ""} ${e.tags ?? ""}`, e }))).map((x) => x.e);
+			: rank(
+					needle,
+					community.map((e) => ({ name: e.title, text: `${e.title} ${e.slug} ${e.summary} ${e.author ?? ""} ${e.tags ?? ""}`, e }))
+				).map((x) => x.e);
 	const busy = state === "loading" || state === "installing";
 
 	const chosen = info?.releases.find((r) => r.tag === tag);
@@ -566,7 +569,10 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 									<RadioBar
 										label={t("editor.market_which_version")}
 										value={tag}
-										options={choices.map((r) => ({ value: r.tag, label: t(r.tag === info.recommended?.tag ? "editor.market_pick_fits" : "editor.market_pick_latest", { version: r.version }) }))}
+										options={choices.map((r) => ({
+											value: r.tag,
+											label: t(r.tag === info.recommended?.tag ? "editor.market_pick_fits" : "editor.market_pick_latest", { version: r.version }),
+										}))}
 										onChange={setTag}
 									/>
 								)}

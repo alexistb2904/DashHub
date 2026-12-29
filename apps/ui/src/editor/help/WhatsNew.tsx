@@ -50,11 +50,11 @@ export function Suggest({ brief }: { brief?: boolean }) {
 	if (sent)
 		return (
 			<div>
-			<p class="wn-sent" role="status">
-				<Icon name="check" size={16} />
-				{t("updates.suggest_sent")}
-			</p>
-			<FeedbackInbox />
+				<p class="wn-sent" role="status">
+					<Icon name="check" size={16} />
+					{t("updates.suggest_sent")}
+				</p>
+				<FeedbackInbox />
 			</div>
 		);
 
@@ -73,7 +73,11 @@ export function Suggest({ brief }: { brief?: boolean }) {
 		}
 	};
 
-	const privacy = <p class="hint">{t("updates.suggest_hint")} {t("updates.feedback_privacy")}</p>;
+	const privacy = (
+		<p class="hint">
+			{t("updates.suggest_hint")} {t("updates.feedback_privacy")}
+		</p>
+	);
 
 	return (
 		<form class="wn-form" onSubmit={send}>

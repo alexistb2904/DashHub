@@ -66,7 +66,13 @@ export const foldedView = (page: { rows: number; view?: number }, rows: number) 
 const boxesOf = (widgets: Iterable<Placed>): Layout["at"] => Object.fromEntries([...widgets].map((w) => [w.id, [w.x, w.y, w.w, w.h]]));
 
 /** The layout that keeps a page as it is shown. */
-export const layoutOf = (page: Grid<Placed>, scroll: boolean): Layout => ({ cols: page.cols, rows: page.rows, ...(scroll && { scroll }), ...(scroll || page.view ? { view: page.view ?? 0 } : {}), at: boxesOf(page.widgets) });
+export const layoutOf = (page: Grid<Placed>, scroll: boolean): Layout => ({
+	cols: page.cols,
+	rows: page.rows,
+	...(scroll && { scroll }),
+	...(scroll || page.view ? { view: page.view ?? 0 } : {}),
+	at: boxesOf(page.widgets),
+});
 
 /** What a phone shows when nobody arranged the page for it. */
 export const phoneLayout = (page: Grid<Placed>): Layout => {

@@ -124,7 +124,8 @@ const plugin = (id?: unknown) => String(id ?? "").split(".")[0];
 const GESTURES = ["actions", "holdActions", "doubleActions", "leftActions", "rightActions"];
 
 function machineUse(w: Widget, bound: string[]) {
-	const acts = GESTURES.some((k) => (w[k] ?? []).some((a: any) => bound.includes(plugin(a?.do)))) ||
+	const acts =
+		GESTURES.some((k) => (w[k] ?? []).some((a: any) => bound.includes(plugin(a?.do)))) ||
 		[w.control, w.type === "button" ? w.holdSlider?.control : undefined].some((name) => bound.includes(plugin(name)));
 	const rest = JSON.stringify(Object.fromEntries(Object.entries(w).filter(([k]) => !GESTURES.includes(k))));
 	const own = bound.includes(plugin(w.type)) && plugin(w.type) !== "system";
@@ -269,7 +270,10 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 		sizes.current = next;
 	}, [drawn, live]);
 	return (
-		<div class={`grid${stacked ? " stack" : ""}${view ? " scrolls" : ""}`} ref={grid} style={{ "--cols": stacked ? STACK_COLS : page.cols * 2, "--rows": rows * 2, ...(view && { "--view": view * 2 }) }}>
+		<div
+			class={`grid${stacked ? " stack" : ""}${view ? " scrolls" : ""}`}
+			ref={grid}
+			style={{ "--cols": stacked ? STACK_COLS : page.cols * 2, "--rows": rows * 2, ...(view && { "--view": view * 2 }) }}>
 			{page.widgets.map((w) => (
 				<Tile key={w.id} w={w} box={boxes.get(w.id)} machine={page.machine} share={shares?.get(w.bgImage)} />
 			))}

@@ -84,7 +84,9 @@ export function DesktopPage() {
 
 	return (
 		<div class={`desk${options?.motion === false ? " still" : ""}`}>
-			{page?.widgets.map((x) => <Tile key={x.id} w={x} machine={page.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />)}
+			{page?.widgets.map((x) => (
+				<Tile key={x.id} w={x} machine={page.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />
+			))}
 			<div class="desk-layers" ref={layers}>
 				<SheetLayer />
 				<KeyboardLayer />

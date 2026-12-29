@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a security problem
-    url: https://github.com/alexistb2904/DashHub/security/advisories/new
-    about: Privately, so it can be fixed before anyone else knows about it.
-  - name: Guides and documentation
-    url: https://dashhub.alexistb.com/docs
-    about: Setup, screens, the Android app, extensions and DashHub Server, step by step.
-  - name: Extensions marketplace
-    url: https://dashhub.alexistb.com/
-    about: Extensions written by others. Their bugs go to their own repository.
+    - name: Report a security problem
+      url: https://github.com/alexistb2904/DashHub/security/advisories/new
+      about: Privately, so it can be fixed before anyone else knows about it.
+    - name: Guides and documentation
+      url: https://dashhub.alexistb.com/docs
+      about: Setup, screens, the Android app, extensions and DashHub Server, step by step.
+    - name: Extensions marketplace
+      url: https://dashhub.alexistb.com/
+      about: Extensions written by others. Their bugs go to their own repository.

@@ -30,7 +30,15 @@ export function NavField({ value, under = [], look, auto, reset, onChange }: Pro
 	const automatic = auto && !under.some((x) => x?.bar);
 	const card = (key: string, on: boolean, name: string, shown: Partial<Parameters<typeof LookThumb>[0]>, pick: () => void) => (
 		<button type="button" key={key} role="radio" class={`look-opt${on ? " on" : ""}`} aria-checked={on} onClick={pick}>
-			<LookThumb look={look} side={side} bar={now.bar} slim={now.slim} dots={now.dots} dotsAt={dotsSide({ ...now, ...shown, bar: shown.bar ?? now.bar }, shown.side ?? side)} {...shown} />
+			<LookThumb
+				look={look}
+				side={side}
+				bar={now.bar}
+				slim={now.slim}
+				dots={now.dots}
+				dotsAt={dotsSide({ ...now, ...shown, bar: shown.bar ?? now.bar }, shown.side ?? side)}
+				{...shown}
+			/>
 			<span class="look-name">{name}</span>
 		</button>
 	);

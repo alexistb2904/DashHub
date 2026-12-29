@@ -27,8 +27,21 @@ export function hex(l: number, c: number, h: number) {
 	const x = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3,
 		y = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3,
 		z = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
-	const rgb = [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z];
-	return "#" + rgb.map((v) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055))).toString(16).padStart(2, "0")).join("");
+	const rgb = [
+		4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,
+		-1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,
+		-0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,
+	];
+	return (
+		"#" +
+		rgb
+			.map((v) =>
+				Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)))
+					.toString(16)
+					.padStart(2, "0")
+			)
+			.join("")
+	);
 }
 
 // The same hue with a new lightness and chroma, like oklch(from css l c h). A var() is read off the root first.

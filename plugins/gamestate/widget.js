@@ -39,10 +39,13 @@ function Hud({ w }) {
           <span class="gamestate-name">${g.character || g.title}</span>
           <span class="gamestate-moment">${moment(g)}</span>
         </div>
-        ${g.health != null && html`<div class=${`gamestate-bars${g.health_percent <= 25 ? " is-low" : ""}`}>
+        ${
+          g.health != null &&
+          html`<div class=${`gamestate-bars${g.health_percent <= 25 ? " is-low" : ""}`}>
           <${Bar} label=${t("gamestate.health")} text=${String(g.health)} ratio=${g.health_max ? g.health / g.health_max : 0} alert=${2} />
           ${other && html`<${Bar} label=${other.label} text=${String(other.value)} ratio=${other.value / other.max} alert=${2} />`}
-        </div>`}
+        </div>`
+        }
         <div class="gamestate-foot">
           ${g.kda && html`<span>${t("gamestate.kda_short", { kda: g.kda })}</span>`}
           ${cash != null && html`<span>${t(g.game === "cs2" ? "gamestate.money_short" : "gamestate.gold_short", { n: cash })}</span>`}
@@ -70,15 +73,19 @@ function Setup({ w }) {
       <p class="sheet-sub">${t("gamestate.setup_intro")}</p>
       ${games === null && html`<p class="gamestate-note">${t("gamestate.open_on_pc")}</p>`}
       <ul class="gamestate-games">
-        ${(games ?? []).map((g) => html`
+        ${(games ?? []).map(
+          (g) => html`
           <li key=${g.game} class=${`gamestate-game is-${g.state}`}>
             <div class="gamestate-game-top">
               <span class="gamestate-name">${g.label}</span>
               <span class="gamestate-state">${t(STATES[g.state])}</span>
-              ${(g.state === "ready" || g.state === "outdated") && html`
+              ${
+                (g.state === "ready" || g.state === "outdated") &&
+                html`
                 <${Key} class="gamestate-install" label=${t(g.state === "ready" ? "gamestate.install" : "gamestate.update")} onPress=${() => install(g.game)}>
                   ${t(g.state === "ready" ? "gamestate.install" : "gamestate.update")}
-                <//>`}
+                <//>`
+              }
             </div>
             ${g.path && html`<p class="gamestate-path">${g.path}</p>`}
             ${g.game === "dota2" && html`<p class="gamestate-note">${t("gamestate.dota_launch_option")}</p>`}
@@ -87,15 +94,19 @@ function Setup({ w }) {
               <summary>${t("gamestate.show_config")}</summary>
               <pre class="gamestate-cfg">${g.text}</pre>
             </details>
-          </li>`)}
-        ${games !== undefined && html`
+          </li>`
+        )}
+        ${
+          games !== undefined &&
+          html`
           <li class="gamestate-game">
             <div class="gamestate-game-top">
               <span class="gamestate-name">${t("gamestate.lol")}</span>
               <span class="gamestate-state">${t("gamestate.state_nothing")}</span>
             </div>
             <p class="gamestate-note">${t("gamestate.lol_note")}</p>
-          </li>`}
+          </li>`
+        }
       </ul>
     </div>`;
 }

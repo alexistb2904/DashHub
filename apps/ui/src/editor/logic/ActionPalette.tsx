@@ -39,11 +39,7 @@ function keywordsByAction() {
 	return out;
 }
 
-export function Palette({ onPick, onSlider, autofocus }: {
-	onPick: (pick: Pick) => void;
-	onSlider?: (id: string) => void;
-	autofocus?: boolean;
-}) {
+export function Palette({ onPick, onSlider, autofocus }: { onPick: (pick: Pick) => void; onSlider?: (id: string) => void; autofocus?: boolean }) {
 	const [query, setQuery] = useState("");
 	const [setup, setSetup] = useState<{ plugin: string; then?: string; again?: boolean }>();
 	useEffect(loadServerActions, []);
@@ -55,10 +51,19 @@ export function Palette({ onPick, onSlider, autofocus }: {
 	const words = keywordsByAction();
 	const off = plugins.value.filter((p) => !p.enabled && !p.load_error && p.adds.actions > 0 && !p.id.startsWith("pc-"));
 	const groups: Group[] = [
-		...alphabetical([
-			...groupByCategory(editorPlugins.value.filter((p) => p.actions.length || p.controls.length)).map((g) => ({ id: g.id, name: g.head.name, icon: g.head.icon, members: g.members })),
-			...remoteGroups.value.map((g) => ({ id: g.id, name: g.name, icon: g.icon, members: [g] })),
-		], locale(), (g) => g.id === "flow")
+		...alphabetical(
+			[
+				...groupByCategory(editorPlugins.value.filter((p) => p.actions.length || p.controls.length)).map((g) => ({
+					id: g.id,
+					name: g.head.name,
+					icon: g.head.icon,
+					members: g.members,
+				})),
+				...remoteGroups.value.map((g) => ({ id: g.id, name: g.name, icon: g.icon, members: [g] })),
+			],
+			locale(),
+			(g) => g.id === "flow"
+		)
 			.map(({ id, name, icon, members }) => {
 				const items = members.flatMap((p, n) => {
 					const filed = { section: n && isPlugin(p) ? p.name : undefined };
@@ -75,15 +80,32 @@ export function Palette({ onPick, onSlider, autofocus }: {
 							section: filed.section ?? a.section,
 							...(missing ? { setup: p.id } : {}),
 						}));
-					const sliders = onSlider && isPlugin(p) ? p.controls.map((c): PaletteItem => ({
-						id: c.id, label: c.label, icon: c.icon ?? p.icon, kind: "slider", keywords: [t("editor.slider"), ...names], section: filed.section ?? c.section,
-					})) : [];
+					const sliders =
+						onSlider && isPlugin(p)
+							? p.controls.map((c): PaletteItem => ({
+									id: c.id,
+									label: c.label,
+									icon: c.icon ?? p.icon,
+									kind: "slider",
+									keywords: [t("editor.slider"), ...names],
+									section: filed.section ?? c.section,
+								}))
+							: [];
 					return [...byLabel(actions), ...byLabel(sliders)];
 				});
 				return { id, name, icon, items, where: where(items, name) };
 			})
 			.filter((g) => g.items.length),
-		...alphabetical(off.map((p) => ({ id: p.id, name: p.name, icon: p.icon || "puzzle", off: true, items: byLabel(offItems(p)).map((x) => ({ ...x, keywords: [...(x.keywords ?? []), ...lookup(p)] })) })), locale()),
+		...alphabetical(
+			off.map((p) => ({
+				id: p.id,
+				name: p.name,
+				icon: p.icon || "puzzle",
+				off: true,
+				items: byLabel(offItems(p)).map((x) => ({ ...x, keywords: [...(x.keywords ?? []), ...lookup(p)] })),
+			})),
+			locale()
+		),
 	];
 	const choose = (item: PaletteItem) => {
 		if (item.kind === "slider") onSlider?.(item.id);
@@ -108,27 +130,28 @@ export function Palette({ onPick, onSlider, autofocus }: {
 				.map((g) => ({ ...g, best: g.items[0].score + (fuzzy(q, `${g.name} ${g.id}`) ? 10 : 0) - (g.off ? 20 : 0), items: g.items.map((x) => x.item) }))
 				.sort((a, b) => b.best - a.best)
 		: groups;
-	const rows = (g: Group) => bySection(g.items, locale(), !!q).map((part) => (
-		<Fragment key={part.name}>
-		{part.name && <h5 class="pal-sub">{part.name}</h5>}
-		<ul role="list">
-			{part.items.map((item) => (
-				<li key={`${item.kind}-${item.id}`}>
-					<button
-						type="button"
-						class="pal-item"
-						title={item.setup ? t("automate.palette_set_up_hint") : item.kind === "slider" ? undefined : t("automate.palette_hint")}
-						onPointerDown={(e) => !item.setup && item.kind !== "slider" && grab(e, { kind: "new", id: item.id }, e.currentTarget)}
-						onClick={() => choose(item)}>
-						<Icon name={item.icon} size={16} />
-						<span>{item.label}</span>
-						{item.setup && <span class="pal-badge">{t("automate.to_set_up")}</span>}
-					</button>
-				</li>
-			))}
-		</ul>
-		</Fragment>
-	));
+	const rows = (g: Group) =>
+		bySection(g.items, locale(), !!q).map((part) => (
+			<Fragment key={part.name}>
+				{part.name && <h5 class="pal-sub">{part.name}</h5>}
+				<ul role="list">
+					{part.items.map((item) => (
+						<li key={`${item.kind}-${item.id}`}>
+							<button
+								type="button"
+								class="pal-item"
+								title={item.setup ? t("automate.palette_set_up_hint") : item.kind === "slider" ? undefined : t("automate.palette_hint")}
+								onPointerDown={(e) => !item.setup && item.kind !== "slider" && grab(e, { kind: "new", id: item.id }, e.currentTarget)}
+								onClick={() => choose(item)}>
+								<Icon name={item.icon} size={16} />
+								<span>{item.label}</span>
+								{item.setup && <span class="pal-badge">{t("automate.to_set_up")}</span>}
+							</button>
+						</li>
+					))}
+				</ul>
+			</Fragment>
+		));
 	const setupPlugin = setup && plugins.value.find((p) => p.id === setup.plugin);
 	return (
 		<div class="palette">

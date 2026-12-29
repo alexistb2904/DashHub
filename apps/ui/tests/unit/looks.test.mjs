@@ -11,7 +11,13 @@ const w = {
 			join: "or",
 			conds: [
 				{ path: "system.cpu", op: ">", value: "90" },
-				{ join: "and", conds: [{ path: "media.title", op: "contains", value: "jazz" }, { path: "media.volume", op: "<", value: "20" }] },
+				{
+					join: "and",
+					conds: [
+						{ path: "media.title", op: "contains", value: "jazz" },
+						{ path: "media.volume", op: "<", value: "20" },
+					],
+				},
 			],
 			style: { textColor: "#ff0000", evil: "url(x)" },
 		},

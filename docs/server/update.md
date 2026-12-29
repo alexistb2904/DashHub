@@ -33,30 +33,30 @@ If you started it with `docker-compose-coolify.yaml`, name the file again: `dock
 
 1. Get the new version:
 
-   ```sh
-   cd /opt/dashhub
-   sudo git fetch --tags
-   sudo git checkout 'server-v<version>'
-   ```
+    ```sh
+    cd /opt/dashhub
+    sudo git fetch --tags
+    sudo git checkout 'server-v<version>'
+    ```
 
 2. Only if you come from DashHub Server 0.1.16 or older, once. The folders of the repository moved, and the service still starts in the old one:
 
-   ```sh
-   sudo python3 tools/migrate.py --apply
-   sudo systemctl daemon-reload
-   ```
+    ```sh
+    sudo python3 tools/migrate.py --apply
+    sudo systemctl daemon-reload
+    ```
 
-   Without `--apply`, the script only shows what it would do. [Move to the new folders](migrate-folders.md) explains it.
+    Without `--apply`, the script only shows what it would do. [Move to the new folders](migrate-folders.md) explains it.
 
 3. Install and build:
 
-   ```sh
-   sudo .venv/bin/pip install -r apps/server/requirements.txt
-   (cd apps/ui && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build)
-   ```
+    ```sh
+    sudo .venv/bin/pip install -r apps/server/requirements.txt
+    (cd apps/ui && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build)
+    ```
 
 4. Restart:
 
-   ```sh
-   sudo systemctl restart dashhub-server
-   ```
+    ```sh
+    sudo systemctl restart dashhub-server
+    ```

@@ -324,18 +324,12 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const members: string[] = !many
 		? []
 		: params.target === "group"
-			? (Array.isArray(params.apps) ? params.apps : [])
+			? Array.isArray(params.apps)
+				? params.apps
+				: []
 			: ((lookup(s, meta!.pool!, params) as string[] | undefined) ?? []).filter((a) => !skip.includes(a));
 	const levels = members.map((m) => of(meta?.value, m)).filter((v): v is number => typeof v === "number");
-	const level = brightness
-		? s.brightness?.levels?.[display]
-		: many
-			? levels.length
-				? Math.max(...levels)
-				: null
-			: meta?.value
-				? lookup(s, meta.value, params)
-				: 0;
+	const level = brightness ? s.brightness?.levels?.[display] : many ? (levels.length ? Math.max(...levels) : null) : meta?.value ? lookup(s, meta.value, params) : 0;
 	const sent = useRef<number | null>(null);
 	// A level the source cannot read keeps the last one set here: shown as 0, the next drag would start from 0.
 	const remote = level == null ? (sent.current ?? 0) : Number(level);

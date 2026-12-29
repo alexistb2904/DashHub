@@ -76,7 +76,9 @@
 
 .nl-item {
   touch-action: pan-y;
-  transition: transform 260ms var(--ease), opacity 260ms var(--ease);
+  transition:
+    transform 260ms var(--ease),
+    opacity 260ms var(--ease);
 }
 .nl-item > :is(.approval-controls, .approval-ended) {
   grid-column: 1 / -1;

@@ -16,7 +16,8 @@ function age(at) {
 const shown = (v) => (typeof v === "boolean" ? t(v ? "push.on" : "push.off") : v == null ? "" : String(v));
 
 function Ring({ ratio }) {
-  const r = 42, c = 2 * Math.PI * r;
+  const r = 42,
+    c = 2 * Math.PI * r;
   return html`<svg class="push-ring" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r=${r} class="push-ring-track" />
     <circle cx="50" cy="50" r=${r} class="push-ring-fill" stroke-dasharray=${`${c * ratio} ${c}`} transform="rotate(-90 50 50)" />
@@ -26,7 +27,9 @@ function Ring({ ratio }) {
 function Spark({ series }) {
   const points = series.filter((v) => typeof v === "number" && Number.isFinite(v));
   if (points.length < 2) return null;
-  const lo = Math.min(...points), hi = Math.max(...points), span = hi - lo || 1;
+  const lo = Math.min(...points),
+    hi = Math.max(...points),
+    span = hi - lo || 1;
   const x = (i) => (i / (points.length - 1)) * 100;
   const y = (v) => 38 - ((v - lo) / span) * 36;
   const line = points.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(" ");

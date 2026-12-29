@@ -84,15 +84,16 @@ A Python test is a plain script with asserts. It never calls a real service or a
 1. Create a file with a short name in lowercase and hyphens, in the folder of its readers: `getting-started`, `screens`, `using`, `integrations`, `server`, `extensions`, `reference` or `development`.
 2. Start it with this, then write the same title as the only `#` heading:
 
-   ```md
-   ---
-   title: Nest Hub and Google Cast displays
-   description: One sentence of less than 160 characters.
-   order: 20
-   ---
-   ```
+    ```md
+    ---
+    title: Nest Hub and Google Cast displays
+    description: One sentence of less than 160 characters.
+    order: 20
+    ---
+    ```
 
-   `order` places the page in its folder and is used once per folder.
+    `order` places the page in its folder and is used once per folder.
+
 3. Add its line to [docs/README.md](docs/README.md), the only index.
 4. Link to other pages with relative paths, and to code with its GitHub address. `python tools/checks/test_docs.py` checks all of this.
 

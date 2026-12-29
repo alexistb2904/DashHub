@@ -3,13 +3,45 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, type Field } from "../../core/store";
 import { useRemote } from "./RemoteField";
-import { ASPECT, arrange, autoZone, type Box, clip, dragZone, edgeZone, past, placeLamp, placeOf, pushLamp, REACH, type Section, type Side, settle, slide, stretch, type Zone, zonesOf } from "./ambient";
+import {
+	ASPECT,
+	arrange,
+	autoZone,
+	type Box,
+	clip,
+	dragZone,
+	edgeZone,
+	past,
+	placeLamp,
+	placeOf,
+	pushLamp,
+	REACH,
+	type Section,
+	type Side,
+	settle,
+	slide,
+	stretch,
+	type Zone,
+	zonesOf,
+} from "./ambient";
 import { type Option, Select, Track } from "../ui";
 
 type Margins = Partial<Record<"left" | "top" | "right" | "bottom", number>>;
 type Around = { parts?: Section[]; margins?: Margins };
 type Lamp = Option & { leds: number };
-type View = { at: number; on: boolean; following: boolean; testing: boolean; step: string; error: string; slow: string; wide: number; high: number; pixels: string; lights: Record<string, { colors: string[]; sent: number }> };
+type View = {
+	at: number;
+	on: boolean;
+	following: boolean;
+	testing: boolean;
+	step: string;
+	error: string;
+	slow: string;
+	wide: number;
+	high: number;
+	pixels: string;
+	lights: Record<string, { colors: string[]; sent: number }>;
+};
 
 const VIEW = "/p/lights/screen";
 const SETTINGS = "/api/admin/plugin/lights";
@@ -248,7 +280,7 @@ function Stage({ rows, lone, name, view, picked, pick, move }: StageProps) {
 								<button
 									type="button"
 									key={`corner.${corner}`}
-									class={`ambient-corner${corner[0] === 0 === (corner[1] === 1) ? " down" : ""}`}
+									class={`ambient-corner${(corner[0] === 0) === (corner[1] === 1) ? " down" : ""}`}
 									style={{ left: `${zone[corner[0]] * 100}%`, top: `${zone[corner[1]] * 100}%`, "--lit": colorOf(picked.side as Side) }}
 									aria-label={t("editor.ambient_zone_corner")}
 									title={t("editor.ambient_zone_corner")}
@@ -337,7 +369,8 @@ function Stage({ rows, lone, name, view, picked, pick, move }: StageProps) {
 								onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
 								onPointerMove={(e) => {
 									const box = stage.current?.getBoundingClientRect();
-									if (box && e.currentTarget.hasPointerCapture(e.pointerId)) set(key, upright ? stick((e.clientY - box.top) / box.height, box.height) : stick((e.clientX - box.left) / box.width, box.width));
+									if (box && e.currentTarget.hasPointerCapture(e.pointerId))
+										set(key, upright ? stick((e.clientY - box.top) / box.height, box.height) : stick((e.clientX - box.left) / box.width, box.width));
 								}}
 								onKeyDown={(e) => {
 									const step = { ArrowUp: -0.005, ArrowLeft: -0.005, ArrowDown: 0.005, ArrowRight: 0.005 }[e.key];
@@ -352,13 +385,30 @@ function Stage({ rows, lone, name, view, picked, pick, move }: StageProps) {
 				</div>
 			</div>
 			<div class="ambient-zoom">
-				<button type="button" class="mini" disabled={zoom <= 1} aria-label={t("editor.ambient_zoom_out")} title={t("editor.ambient_zoom_out")} onClick={() => zoomTo(zoom / 1.5)}>
+				<button
+					type="button"
+					class="mini"
+					disabled={zoom <= 1}
+					aria-label={t("editor.ambient_zoom_out")}
+					title={t("editor.ambient_zoom_out")}
+					onClick={() => zoomTo(zoom / 1.5)}>
 					<Icon name="minus" size={16} />
 				</button>
-				<button type="button" class="btn ghost small" title={t("editor.ambient_zoom_all")} aria-label={`${t("editor.ambient_zoom_all")}, ${Math.round(zoom * 100)} %`} onClick={() => zoomTo(1)}>
+				<button
+					type="button"
+					class="btn ghost small"
+					title={t("editor.ambient_zoom_all")}
+					aria-label={`${t("editor.ambient_zoom_all")}, ${Math.round(zoom * 100)} %`}
+					onClick={() => zoomTo(1)}>
 					{`${Math.round(zoom * 100)} %`}
 				</button>
-				<button type="button" class="mini" disabled={zoom >= ZOOM} aria-label={t("editor.ambient_zoom_in")} title={t("editor.ambient_zoom_in")} onClick={() => zoomTo(zoom * 1.5)}>
+				<button
+					type="button"
+					class="mini"
+					disabled={zoom >= ZOOM}
+					aria-label={t("editor.ambient_zoom_in")}
+					title={t("editor.ambient_zoom_in")}
+					onClick={() => zoomTo(zoom * 1.5)}>
 					<Icon name="plus" size={16} />
 				</button>
 			</div>
@@ -451,7 +501,9 @@ export function AmbientField({ field: f, value, values, set }: { field: Field; v
 	const show = async () => {
 		const all = placed();
 		if (!all.length) return setPreview(false);
-		const errors = await run(...all.map((light) => ({ do: "lights.screen_paint", light, colors: zonesOf(latest.current.parts ?? [], light, ledsOf(light)).map(colorOf) }))).catch((e: Error) => all.map(() => e.message));
+		const errors = await run(
+			...all.map((light) => ({ do: "lights.screen_paint", light, colors: zonesOf(latest.current.parts ?? [], light, ledsOf(light)).map(colorOf) }))
+		).catch((e: Error) => all.map(() => e.message));
 		if (errors.length === all.length) {
 			setError(errors[0]);
 			setPreview(false);
@@ -478,7 +530,10 @@ export function AmbientField({ field: f, value, values, set }: { field: Field; v
 	const take = (action: Record<string, unknown>) => {
 		taken.current = true;
 		setPreview(false);
-		return api("PUT", SETTINGS, { config: { [f.key]: latest.current } }).then(() => go(action), (e: Error) => setError(e.message));
+		return api("PUT", SETTINGS, { config: { [f.key]: latest.current } }).then(
+			() => go(action),
+			(e: Error) => setError(e.message)
+		);
 	};
 	const go = (action: Record<string, unknown>) =>
 		run(action)
@@ -503,7 +558,8 @@ export function AmbientField({ field: f, value, values, set }: { field: Field; v
 			void show();
 		}, SEND);
 	};
-	const move = (row: Section, patch: Partial<Section>) => put((latest.current.parts ?? []).map((s) => (keyOf(s) === keyOf(row) ? settle({ ...s, ...patch, hand: true }, lone(s.light)) : s)));
+	const move = (row: Section, patch: Partial<Section>) =>
+		put((latest.current.parts ?? []).map((s) => (keyOf(s) === keyOf(row) ? settle({ ...s, ...patch, hand: true }, lone(s.light)) : s)));
 	const play = () => {
 		if (view?.testing) return void go({ do: "lights.screen_test", on: false });
 		// The colors only make sense with the picture where the lights are: filling the screen.
@@ -653,7 +709,11 @@ export function AmbientField({ field: f, value, values, set }: { field: Field; v
 					<Icon name={view?.testing ? "stop" : "play"} size={16} />
 					{t(view?.testing ? "editor.ambient_stop_test" : "editor.ambient_test")}
 				</button>
-				<button type="button" class="btn" disabled={view?.testing || (!ready && !following)} onClick={() => void (following ? go : take)({ do: "lights.screen_follow", light: "all", mode: following ? "off" : "on" })}>
+				<button
+					type="button"
+					class="btn"
+					disabled={view?.testing || (!ready && !following)}
+					onClick={() => void (following ? go : take)({ do: "lights.screen_follow", light: "all", mode: following ? "off" : "on" })}>
 					<Icon name={following ? "stop" : "monitor"} size={16} />
 					{t(following ? "editor.ambient_stop" : "editor.ambient_follow")}
 				</button>

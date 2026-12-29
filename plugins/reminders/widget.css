@@ -157,7 +157,10 @@
   color: var(--text-2);
   font: inherit;
   font-size: calc(14px * var(--ts, 1));
-  transition: background 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    color 180ms var(--ease),
+    border-color 180ms var(--ease);
 }
 
 .rm-chip.on {

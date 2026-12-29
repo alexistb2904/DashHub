@@ -2,7 +2,22 @@ import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { say } from "../../core/store";
-import { configure, installDictation, limits, loadLimits, loadModels, loadStatus, models, removeDictation, running, signIn, signOut, status, type Access, type ProviderId } from "./assistantState";
+import {
+	configure,
+	installDictation,
+	limits,
+	loadLimits,
+	loadModels,
+	loadStatus,
+	models,
+	removeDictation,
+	running,
+	signIn,
+	signOut,
+	status,
+	type Access,
+	type ProviderId,
+} from "./assistantState";
 import { whenText } from "../automations/Triggers";
 import { Group, Select, Setting } from "../ui";
 
@@ -211,7 +226,11 @@ export function ModelPick({ id }: { id?: string }) {
 					title={t("assistant.effort_hint")}
 					search={false}
 					value={effort}
-					options={["", ...efforts].map((value) => ({ value, label: value ? effortName(value) : usual, full: !value && !id && known?.effort ? effortName(known.effort) : undefined }))}
+					options={["", ...efforts].map((value) => ({
+						value,
+						label: value ? effortName(value) : usual,
+						full: !value && !id && known?.effort ? effortName(known.effort) : undefined,
+					}))}
 					onChange={(value) => configure({ effort: value }).catch(oops)}
 				/>
 			)}
@@ -243,7 +262,11 @@ function Dictation() {
 					id="assistant-dictation-model"
 					for="assistant-dictation-pick"
 					label={t("assistant.dictation_model")}
-					hint={dictation.installed ? t("assistant.dictation_installed", { name: dictation.models.find((m) => m.id === dictation.installed)!.name }) : t("assistant.dictation_none")}>
+					hint={
+						dictation.installed
+							? t("assistant.dictation_installed", { name: dictation.models.find((m) => m.id === dictation.installed)!.name })
+							: t("assistant.dictation_none")
+					}>
 					<Select id="assistant-dictation-pick" value={chosen} options={options} onChange={setPick} />
 					{dictation.loading ? (
 						<DictationProgress />
@@ -252,7 +275,9 @@ function Dictation() {
 							{chosen !== dictation.installed && (
 								<button type="button" class="btn primary" onClick={() => installDictation(chosen).then(() => setPick(""), oops)}>
 									<Icon name="download" size={16} />
-									{t(dictation.installed ? "assistant.dictation_change" : "assistant.dictation_install", { size: sizeText(dictation.models.find((m) => m.id === chosen)!.size) })}
+									{t(dictation.installed ? "assistant.dictation_change" : "assistant.dictation_install", {
+										size: sizeText(dictation.models.find((m) => m.id === chosen)!.size),
+									})}
 								</button>
 							)}
 							{dictation.installed && (
@@ -300,7 +325,11 @@ export function AssistantSettings() {
 	return (
 		<>
 			<Group id="assistant-ai" icon="sparkle" title={t("assistant.ai")}>
-				<Setting id="assistant-provider" for="assistant-provider-pick" label={t("assistant.provider")} hint={t(provider ? `assistant.data_${provider}` : "assistant.provider_hint")}>
+				<Setting
+					id="assistant-provider"
+					for="assistant-provider-pick"
+					label={t("assistant.provider")}
+					hint={t(provider ? `assistant.data_${provider}` : "assistant.provider_hint")}>
 					<Select
 						id="assistant-provider-pick"
 						value={provider ?? ""}
@@ -316,7 +345,13 @@ export function AssistantSettings() {
 				)}
 				{saved && local && (
 					<Setting id="assistant-url" for="assistant-url-input" label={t("assistant.address")} hint={t("assistant.address_hint")}>
-						<Typed key={`${provider}${saved.url}`} id="assistant-url-input" value={saved.url} placeholder="http://127.0.0.1:8080/v1" save={(url) => configure({ url })} />
+						<Typed
+							key={`${provider}${saved.url}`}
+							id="assistant-url-input"
+							value={saved.url}
+							placeholder="http://127.0.0.1:8080/v1"
+							save={(url) => configure({ url })}
+						/>
 					</Setting>
 				)}
 				{saved && provider !== "chatgpt" && (!local || provider === "custom") && (
@@ -336,7 +371,14 @@ export function AssistantSettings() {
 								t("assistant.key_optional")
 							)
 						}>
-						<Typed key={provider} id="assistant-key-input" value="" secret placeholder={saved.key ? t("assistant.key_saved") : undefined} save={(key) => configure({ key })} />
+						<Typed
+							key={provider}
+							id="assistant-key-input"
+							value=""
+							secret
+							placeholder={saved.key ? t("assistant.key_saved") : undefined}
+							save={(key) => configure({ key })}
+						/>
 						{saved.key && (
 							<button type="button" class="btn small" onClick={() => configure({ key: "" }).catch(oops)}>
 								<Icon name="trash" size={14} />
@@ -346,7 +388,11 @@ export function AssistantSettings() {
 					</Setting>
 				)}
 				{now.connected && (
-					<Setting id="assistant-model" for="assistant-model-pick" label={t("assistant.model")} hint={`${t(local ? "assistant.model_hint_local" : "assistant.model_hint")} ${t("assistant.effort_hint")}`}>
+					<Setting
+						id="assistant-model"
+						for="assistant-model-pick"
+						label={t("assistant.model")}
+						hint={`${t(local ? "assistant.model_hint_local" : "assistant.model_hint")} ${t("assistant.effort_hint")}`}>
 						<ModelPick key={provider} id="assistant-model-pick" />
 					</Setting>
 				)}

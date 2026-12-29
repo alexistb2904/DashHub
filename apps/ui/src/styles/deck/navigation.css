@@ -69,7 +69,6 @@
 	color: var(--accent-hi);
 }
 
-
 :is(.deck, .hub)[data-side="right"] {
 	grid-template-columns: minmax(0, 1fr) var(--rail);
 }
@@ -392,4 +391,3 @@ span.nav-spot {
 		transition: none;
 	}
 }
-

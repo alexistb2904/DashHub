@@ -52,7 +52,8 @@ export function check(root: ParentNode = document): Issue[] {
 					b = el.getBoundingClientRect();
 				const wide = el.scrollWidth > el.clientWidth + 1,
 					over = wide || el.scrollHeight > el.clientHeight + Math.max(2, parseFloat(s.fontSize) / 4);
-				if (el.hasAttribute("data-fit") && over) add("clipped-number", `${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight} at ${s.fontSize} ${name(el)}`);
+				if (el.hasAttribute("data-fit") && over)
+					add("clipped-number", `${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight} at ${s.fontSize} ${name(el)}`);
 				else if (s.textOverflow === "ellipsis" && wide) add("truncated", name(el));
 				if (ownText(el)) {
 					const px = parseFloat(s.fontSize);

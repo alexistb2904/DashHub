@@ -16,6 +16,6 @@ export async function action({ request }: Route.ActionArgs) {
 	if (!hash || !text || text.length > MAX_FEEDBACK) return replyBody(400, { error: "invalid" });
 	const id = await answerFeedback(hash, text);
 	if (!id) return replyBody(409, { error: "closed" });
-	later(getHooks().then(({ feedback }) => feedback ? post(feedback, feedbackReplyMessage(env.publicUrl, id, text)) : undefined));
+	later(getHooks().then(({ feedback }) => (feedback ? post(feedback, feedbackReplyMessage(env.publicUrl, id, text)) : undefined)));
 	return replyBody(200, { ok: true });
 }

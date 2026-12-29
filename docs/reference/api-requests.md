@@ -44,7 +44,7 @@ When a request fails, `api.run` reports an action error and the next actions sti
 DashHub 0.3.1 removed the HTTP extension. When DashHub loads a deck or imports a profile, each `http.request` and `http.get_json` action becomes a manual API request sent by `api.run`, and the variables follow:
 
 | Before | After |
-|---|---|
+| --- | --- |
 | `http.<name>.value` | `api.<name>` followed by the old `path` |
 | `http.<name>.json`, `http.<name>.text` | `api.<name>` |
 | `http.<name>.status`, `.ok`, `.error`, `.at` | `api_status.<name>.status`, `.ok`, `.error`, `.at` |

@@ -13,7 +13,11 @@ function useFingers(w, channel) {
   const [down, setDown] = useState(new Set());
   const lines = useRef({});
   // The release of a note waits for its press: sent together, they could arrive the other way round and leave it ringing.
-  const send = (note, on) => { lines.current[note] = (lines.current[note] ?? Promise.resolve()).then(() => run(w, "midi.hold", { device: w.device || "default", note, down: on, channel, velocity: number(w.velocity, 100) })); };
+  const send = (note, on) => {
+    lines.current[note] = (lines.current[note] ?? Promise.resolve()).then(() =>
+      run(w, "midi.hold", { device: w.device || "default", note, down: on, channel, velocity: number(w.velocity, 100) })
+    );
+  };
   const show = () => setDown(new Set(held.current.values()));
   const move = (id, note) => {
     const was = held.current.get(id);
@@ -25,7 +29,12 @@ function useFingers(w, channel) {
     if (note !== undefined && !others.includes(note)) send(note, true);
     show();
   };
-  useEffect(() => () => { for (const id of [...held.current.keys()]) move(id, undefined); }, []);
+  useEffect(
+    () => () => {
+      for (const id of [...held.current.keys()]) move(id, undefined);
+    },
+    []
+  );
   const at = (e) => {
     const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-note]");
     return el && e.currentTarget.contains(el) ? Number(el.dataset.note) : undefined;
@@ -68,7 +77,11 @@ function Piano({ w }) {
   const white = keys.filter((n) => !isBlack(n));
   return html`<${Notes} w=${w}>${(d) => {
     const lit = d.notes[channel] ?? {};
-    const key = (n, cls, style) => html`<button type="button" key=${n} data-note=${n} class=${`mid-${cls}${down.has(n) || lit[n] ? " on" : ""}`} style=${style} aria-label=${noteName(n)}>
+    const key = (
+      n,
+      cls,
+      style
+    ) => html`<button type="button" key=${n} data-note=${n} class=${`mid-${cls}${down.has(n) || lit[n] ? " on" : ""}`} style=${style} aria-label=${noteName(n)}>
       ${cls === "white" && n % 12 === 0 && html`<span>${noteName(n)}</span>`}</button>`;
     return html`<div class=${`mid-piano${d.online ? "" : " away"}`} data-noswipe role="group" aria-label=${t("midi.piano")} ...${hands}>
       ${white.map((n) => key(n, "white"))}
@@ -87,8 +100,12 @@ function Pads({ w }) {
   return html`<${Notes} w=${w}>${(d) => {
     const lit = d.notes[channel] ?? {};
     return html`<div class=${`mid-pads${d.online ? "" : " away"}`} data-noswipe role="group" aria-label=${t("midi.pads")} style=${`grid-template-columns: repeat(${cols}, minmax(0, 1fr))`} ...${hands}>
-      ${notes.map((n) => (n < 128 ? html`<button type="button" key=${n} data-note=${n} class=${`mid-pad${down.has(n) || lit[n] ? " on" : ""}`} aria-label=${noteName(n)}>
-        ${w.names !== false && html`<span data-fit>${noteName(n)}</span>`}</button>` : html`<i key=${n} />`))}
+      ${notes.map((n) =>
+        n < 128
+          ? html`<button type="button" key=${n} data-note=${n} class=${`mid-pad${down.has(n) || lit[n] ? " on" : ""}`} aria-label=${noteName(n)}>
+        ${w.names !== false && html`<span data-fit>${noteName(n)}</span>`}</button>`
+          : html`<i key=${n} />`
+      )}
     </div>`;
   }}<//>`;
 }
@@ -108,14 +125,36 @@ function Bend({ w }) {
       if (next !== null) push(next);
     });
   };
-  const set = (v) => { const next = Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100; setValue(next); push(next); };
-  const back = () => { if (drag.current !== null) { drag.current = null; set(0); } };
-  return html`<${Notes} w=${w}>${(d) => html`<div class=${`mid-bend${d.online ? "" : " away"}`} data-noswipe role="slider" tabIndex="0" aria-label=${t("midi.bend")} aria-orientation="vertical"
+  const set = (v) => {
+    const next = Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100;
+    setValue(next);
+    push(next);
+  };
+  const back = () => {
+    if (drag.current !== null) {
+      drag.current = null;
+      set(0);
+    }
+  };
+  return html`<${Notes} w=${w}>${(
+    d
+  ) => html`<div class=${`mid-bend${d.online ? "" : " away"}`} data-noswipe role="slider" tabIndex="0" aria-label=${t("midi.bend")} aria-orientation="vertical"
     aria-valuemin="-1" aria-valuemax="1" aria-valuenow=${value}
-    onPointerDown=${(e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = e.clientY; }}
+    onPointerDown=${(e) => {
+      if (editing.value) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = e.clientY;
+    }}
     onPointerMove=${(e) => drag.current !== null && set((drag.current - e.clientY) / (e.currentTarget.clientHeight / 2))}
     onPointerUp=${back} onPointerCancel=${back}
-    onKeyDown=${(e) => { const to = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (to && !e.repeat && !editing.value) { e.preventDefault(); drag.current = 0; set(to); } }} onKeyUp=${back}>
+    onKeyDown=${(e) => {
+      const to = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (to && !e.repeat && !editing.value) {
+        e.preventDefault();
+        drag.current = 0;
+        set(to);
+      }
+    }} onKeyUp=${back}>
     <i style=${`transform: translateY(${-value * 100}%)`}><${Icon} name="grip" size=${20} /></i></div>`}<//>`;
 }
 

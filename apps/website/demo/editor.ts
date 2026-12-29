@@ -14,7 +14,7 @@ bar.innerHTML = `
   <button type="button" class="btn ghost" data-do="reset" aria-label="Start over">${icon("repeat")}<span>Start over</span></button>
   <a class="btn primary" href="/download">${icon("download")}Get DashHub</a>`;
 bar.addEventListener("click", (e) => {
-  const action = (e.target as HTMLElement).closest("button")?.dataset.do;
-  if (action === "hub") window.open("hub.html", "dashhub-hub", "popup,width=1024,height=600");
-  if (action === "reset") resetDemo();
+	const action = (e.target as HTMLElement).closest("button")?.dataset.do;
+	if (action === "hub") window.open("hub.html", "dashhub-hub", "popup,width=1024,height=600");
+	if (action === "reset") resetDemo();
 });

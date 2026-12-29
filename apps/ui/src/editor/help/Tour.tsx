@@ -242,7 +242,13 @@ function Tour() {
 			const wanted: Layout = {
 				holes,
 				hand: first ? { from: first, to: (stage && step!.hand!.to?.(from!, stage)) || first } : null,
-				card: settle(holes, open.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })), el.offsetWidth, el.offsetHeight, step?.sides ?? ["right", "left", "below", "above"]),
+				card: settle(
+					holes,
+					open.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })),
+					el.offsetWidth,
+					el.offsetHeight,
+					step?.sides ?? ["right", "left", "below", "above"]
+				),
 			};
 			const now = JSON.stringify(wanted);
 			if (now === last) return;
@@ -323,7 +329,13 @@ function Tour() {
 			: tour === "start"
 				? t("tour.welcome")
 				: t(`tour.${tour}_name`);
-	const text = step ? t(`tour.${id}_text`, step.words?.()) : finished ? t("tour.done_text", { path: `${t("editor.settings")} > ${t("tour.title")}` }) : tour === "start" ? t("tour.welcome_text") : `${t(`tour.${tour}_hint`)} ${t("tour.hint")}`;
+	const text = step
+		? t(`tour.${id}_text`, step.words?.())
+		: finished
+			? t("tour.done_text", { path: `${t("editor.settings")} > ${t("tour.title")}` })
+			: tour === "start"
+				? t("tour.welcome_text")
+				: `${t(`tour.${tour}_hint`)} ${t("tour.hint")}`;
 	const words = step?.words?.();
 	const slots = [holes[0], holes[1] ?? holes[0]].map((b) => b ?? { x: innerWidth / 2, y: innerHeight / 2, w: 0, h: 0 });
 	const drag = !!step?.hand?.to;

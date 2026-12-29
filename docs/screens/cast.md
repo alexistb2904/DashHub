@@ -20,12 +20,12 @@ A Cast screen paired to a PC can always press buttons.
 
 **With touch.** DashHub casts the page with DashCast, and you use it with your fingers.
 
-| Device                                                       | Status                                                                                |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Google Nest Hub (1st gen)                                    | Tested every day with DashHub                                                         |
-| Google Nest Hub (2nd gen)                                    | Tested with DashHub, works the same as the first one                                  |
-| Google Nest Hub Max                                          | Shows web pages with touch, reported by others. Not tested here                       |
-| Lenovo Smart Display 7 and 10                                | Touch works on cast pages, reported by Home Assistant users. Not tested here          |
+| Device | Status |
+| --- | --- |
+| Google Nest Hub (1st gen) | Tested every day with DashHub |
+| Google Nest Hub (2nd gen) | Tested with DashHub, works the same as the first one |
+| Google Nest Hub Max | Shows web pages with touch, reported by others. Not tested here |
+| Lenovo Smart Display 7 and 10 | Touch works on cast pages, reported by Home Assistant users. Not tested here |
 | Lenovo Smart Display 8, JBL Link View, LG XBOOM AI ThinQ WK9 | Google Assistant displays built on the same platform. Nobody has reported a test yet. |
 
 **Without touch.** The page shows, and you watch it: a clock, your music, notifications, agent sessions. Use the PC or another screen for the buttons. This covers:

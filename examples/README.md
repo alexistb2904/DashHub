@@ -20,9 +20,9 @@ Small, working examples of every way to add something to DashHub. A test loads a
 ## Try them
 
 - **Extension**: copy its folder, under the same name, into `extensions` in the DashHub data folder, then restart DashHub. From a source checkout, copy it into `plugins/` instead. The data folder is:
-  - Windows: `%APPDATA%\com.dashhub.desktop`
-  - Linux: `~/.local/share/com.dashhub.desktop`
-  - macOS: `~/Library/Application Support/com.dashhub.desktop`
+    - Windows: `%APPDATA%\com.dashhub.desktop`
+    - Linux: `~/.local/share/com.dashhub.desktop`
+    - macOS: `~/Library/Application Support/com.dashhub.desktop`
 - **Webhook**: turn on **Webhooks** in **Editor > Extensions**, then run a script with the address of DashHub, such as `python push.py http://127.0.0.1:<port>`. The port is under **Editor > Settings > Devices > Network settings**.
 - **Custom HTML**: add a **Custom HTML** widget and paste the file.
 - **Theme**: use **Import a theme** in **Editor > Extensions > Store > Themes**.

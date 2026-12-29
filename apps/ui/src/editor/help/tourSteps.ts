@@ -49,7 +49,18 @@ export const at = (r: DOMRect, x: number, y: number): Point => [r.left + r.width
 const soon = (run: () => void) => void setTimeout(run, 80);
 const press = (selector: string) => soon(() => visible(selector)?.click());
 
-const key = (id: string, x: number, y: number, label: string, icon: string): Widget => ({ id, type: "button", x, y, w: 2, h: 2, label: t(label), icon, iconSize: "l", actions: [] });
+const key = (id: string, x: number, y: number, label: string, icon: string): Widget => ({
+	id,
+	type: "button",
+	x,
+	y,
+	w: 2,
+	h: 2,
+	label: t(label),
+	icon,
+	iconSize: "l",
+	actions: [],
+});
 
 export const practicePages = (d: Deck): Deck => ({
 	theme: d.theme,

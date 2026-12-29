@@ -30,7 +30,7 @@ class Counter(Plugin):
 The faces, by `t`:
 
 | `t` | Shows | Keys |
-|---|---|---|
+| --- | --- | --- |
 | `big` | A short text, as large as it fits | `text`, `top` (small text above), `icon` (small icon above), `foot` (small text below), `bar` (0 to 1, a bar at the bottom), `tone` (`up` or `down` colours the foot) |
 | `words` | A longer text, on several lines | `text`, `top`, `icon` |
 | `icon` | One icon | `icon`, `foot` |
@@ -43,7 +43,7 @@ Any face also takes `off` (greyed out), `alert` (turns a `bar`, a `ring` or a `b
 A key has no menu and no slider, so a face can give its other jobs to the way it is pressed:
 
 | Key | What it does |
-|---|---|
+| --- | --- |
 | `double` | A list of actions, run by a double press. `do` then waits a moment to be sure |
 | `hold` | A list of actions, run by a long press |
 | `slide` | A level to set: `{"at": 0.6, "do": {"do": "lamp.set", "lamp": "desk"}, "key": "percent", "most": 100}`. A long press turns the keys into a level (minus, plus and ready-made steps), and a dial under the item turns it. DashHub runs `do` with the level, from 0 to `most`, in `key` |

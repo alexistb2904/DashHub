@@ -29,7 +29,7 @@ function WslAgents() {
 	useEffect(() => {
 		api<{ distros: Distro[] }>("GET", "/api/admin/agents/wsl").then(
 			(r) => setDistros(r.distros),
-			() => setDistros([]),
+			() => setDistros([])
 		);
 	}, []);
 	if (!distros.length) return null;
@@ -107,7 +107,7 @@ function OtherPcs() {
 	useEffect(() => {
 		api<{ pcs: Pc[] }>("GET", "/api/admin/agents/remote").then(
 			(r) => setPcs(r.pcs),
-			() => setPcs([]),
+			() => setPcs([])
 		);
 	}, []);
 	const add = async (e: Event) => {
@@ -152,13 +152,7 @@ function OtherPcs() {
 			</summary>
 			<p class="hint">{t("hooks.other_pcs_hint")}</p>
 			<form class="row" onSubmit={(e) => void add(e)}>
-				<input
-					value={name}
-					maxLength={40}
-					placeholder={t("hooks.pc_name_example")}
-					aria-label={t("hooks.pc_name")}
-					onInput={(e) => setName(e.currentTarget.value)}
-				/>
+				<input value={name} maxLength={40} placeholder={t("hooks.pc_name_example")} aria-label={t("hooks.pc_name")} onInput={(e) => setName(e.currentTarget.value)} />
 				<button type="submit" class="btn" disabled={busy}>
 					{t("hooks.add_pc")}
 				</button>

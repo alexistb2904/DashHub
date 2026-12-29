@@ -13,7 +13,20 @@ import { PagePreview, PageStage, unset } from "./PagePreview";
 
 export type Need = { id: string; name: string; installed: boolean; enabled: boolean; setup: boolean };
 export type Template = { id: string; name: string; description: string; icon: string; tags: string[]; needs: Need[]; page: Page };
-export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number; found?: string[]; program?: boolean; minimal?: boolean; autos?: string[]; opens?: { text: string; names: string[] } };
+export type Pack = {
+	id: string;
+	name: string;
+	description: string;
+	icon: string;
+	pages: string[];
+	more: string[];
+	match: number;
+	found?: string[];
+	program?: boolean;
+	minimal?: boolean;
+	autos?: string[];
+	opens?: { text: string; names: string[] };
+};
 export type CatalogueData = { profiles: Pack[]; templates: Template[] };
 export type Pick = { templates: string[]; pack?: string };
 
@@ -152,8 +165,14 @@ export function Catalogue({
 		return {
 			profiles: [
 				packs(t("editor.catalogue_for_you"), mine),
-				packs(t("editor.catalogue_activities"), rest.filter((p) => !p.program)),
-				packs(t("editor.catalogue_programs"), rest.filter((p) => p.program)),
+				packs(
+					t("editor.catalogue_activities"),
+					rest.filter((p) => !p.program)
+				),
+				packs(
+					t("editor.catalogue_programs"),
+					rest.filter((p) => p.program)
+				),
 			],
 			pages: [...[...mine, ...rest].map((p) => pages(p.name, templates([...p.pages, ...p.more]))), pages(t("editor.catalogue_other"), [...left])],
 		};
@@ -179,7 +198,12 @@ export function Catalogue({
 	const use = pack || picked.length ? templates(chosen) : item ? [item] : [];
 	const toProfile = pack || asProfile;
 	// Creating the profile turns on the extensions its pages use, so what only waits for that counts too.
-	const turnsOn = new Set(use.flatMap((x) => x.needs).filter((n) => n.installed && !n.enabled).map((n) => n.id));
+	const turnsOn = new Set(
+		use
+			.flatMap((x) => x.needs)
+			.filter((n) => n.installed && !n.enabled)
+			.map((n) => n.id)
+	);
 	const autos = TEMPLATES.filter((x) => pack?.autos?.includes(x.id) && blocking(usesOf(x)).every((p) => turnsOn.has(p.id) && !p.missing?.length));
 
 	const show = (id: string) => {
@@ -335,23 +359,23 @@ export function Catalogue({
 							)}
 						</div>
 					)}
-						{autos.length > 0 && (
-							<div class="cat-autos">
-								<div class="field inline">
-									<span class="label">{t("editor.catalogue_autos")}</span>
-									<Switch checked={automate} label={t("editor.catalogue_autos")} onChange={setAutomate} />
-								</div>
-								<ul>
-									{autos.map((x) => (
-										<li key={x.id} title={t(`automate.tpl_${x.id}_desc`)}>
-											<Icon name={x.icon} size={14} />
-											<strong>{t(`automate.tpl_${x.id}`)}</strong>
-											<span class="hint">{t(`automate.tpl_${x.id}_desc`)}</span>
-										</li>
-									))}
-								</ul>
+					{autos.length > 0 && (
+						<div class="cat-autos">
+							<div class="field inline">
+								<span class="label">{t("editor.catalogue_autos")}</span>
+								<Switch checked={automate} label={t("editor.catalogue_autos")} onChange={setAutomate} />
 							</div>
-						)}
+							<ul>
+								{autos.map((x) => (
+									<li key={x.id} title={t(`automate.tpl_${x.id}_desc`)}>
+										<Icon name={x.icon} size={14} />
+										<strong>{t(`automate.tpl_${x.id}`)}</strong>
+										<span class="hint">{t(`automate.tpl_${x.id}_desc`)}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
 				</section>
 			)}
 			{current && (

@@ -21,17 +21,17 @@ Both ways below use `docker-compose-coolify.yaml`. It builds from source, uses b
 
 1. Get the source:
 
-   ```sh
-   git clone https://github.com/alexistb2904/DashHub
-   cd DashHub
-   ```
+    ```sh
+    git clone https://github.com/alexistb2904/DashHub
+    cd DashHub
+    ```
 
 2. Write the private address in `.env`, for example `DASHHUB_ADDRESS=100.101.102.103`.
 3. Start it:
 
-   ```sh
-   docker compose -f docker-compose-coolify.yaml up -d --build
-   ```
+    ```sh
+    docker compose -f docker-compose-coolify.yaml up -d --build
+    ```
 
 4. Continue with step 2 of [Start DashHub Server in 10 minutes](quick-start.md).
 

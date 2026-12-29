@@ -133,7 +133,16 @@ function StageRail({ scale }: { scale: number }) {
 					aria-label={p.name}
 					title={p.name}
 					aria-current={i === pageIndex.value ? "page" : undefined}
-					onPointerDown={(e) => sortPages(e, rail.current!, ".rail-btn", n, pages.map((x) => x.i), scale)}
+					onPointerDown={(e) =>
+						sortPages(
+							e,
+							rail.current!,
+							".rail-btn",
+							n,
+							pages.map((x) => x.i),
+							scale
+						)
+					}
 					onClick={() => {
 						pageIndex.value = i;
 						selected.value = null;
@@ -223,7 +232,10 @@ export function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 				const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
 				const mid = { x: (ev.clientX - rect.left) / stepX, y: (ev.clientY - rect.top) / stepY };
 				const strip = dialTop(page);
-				swap = inside && w.y < strip && !fits(page, box, w.id) ? page.widgets.find((o) => o.id !== w.id && o.y < strip && mid.x >= o.x && mid.x < o.x + o.w && mid.y >= o.y && mid.y < o.y + o.h) : undefined;
+				swap =
+					inside && w.y < strip && !fits(page, box, w.id)
+						? page.widgets.find((o) => o.id !== w.id && o.y < strip && mid.x >= o.x && mid.x < o.x + o.w && mid.y >= o.y && mid.y < o.y + o.h)
+						: undefined;
 				const fit = swap ?? (inside && fitAround(page, box, w.id, mid));
 				if (fit) box = { x: fit.x, y: fit.y, w: fit.w, h: fit.h };
 			}
@@ -345,7 +357,13 @@ export function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 						<div class="sd-keys" style={{ "--cols": page.cols, "--rows": page.rows }} aria-hidden="true">
 							{Array.from({ length: page.cols * page.rows }, (_, i) => {
 								const dial = i - (dialTop(page) / 2) * page.cols;
-								return <i key={i} class={dial < 0 ? "" : dial < (deck.value!.streamdeck?.dials ?? 0) ? "sd-under" : "sd-off"} style={dial < 0 ? blankKey(i) : undefined} />;
+								return (
+									<i
+										key={i}
+										class={dial < 0 ? "" : dial < (deck.value!.streamdeck?.dials ?? 0) ? "sd-under" : "sd-off"}
+										style={dial < 0 ? blankKey(i) : undefined}
+									/>
+								);
 							})}
 						</div>
 						{tiles}
@@ -355,7 +373,15 @@ export function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 					<div
 						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}${phone ? " phone" : ""}${view ? " page-scrolls" : ""}${bare ? " bare" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots ? " dot-nav" : ""}`}
 						data-side={bare ? "bottom" : (nav.side ?? (phone ? "bottom" : "left"))}
-						style={{ width: `${frame.w}px`, height: `${frame.h}px`, "--page-w": `${frame.w}px`, "--rail": `${canvas.value?.rail?.size ?? nav.size}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
+						style={{
+							width: `${frame.w}px`,
+							height: `${frame.h}px`,
+							"--page-w": `${frame.w}px`,
+							"--rail": `${canvas.value?.rail?.size ?? nav.size}px`,
+							transform: `scale(${scale})`,
+							"--k": scale,
+							...backdrop(deck.value!.theme),
+						}}>
 						<StageRail scale={scale} />
 						<div class="page">{tiles}</div>
 					</div>

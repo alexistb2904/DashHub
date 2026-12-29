@@ -87,11 +87,11 @@ With `keys` and `click`, DashHub works as a macro tool: three clicks on the whee
 
 The listener only runs while an enabled automation has one of these triggers or an extension has a shortcut of its own, and the mouse is only listened to while one of them is a `click`.
 
-| System  | How it listens                                              | Cost                                                                                                                        |
-| ------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Windows | Raw Input, on a queue of its own, never in the input path   | nothing while idle. With a `click` trigger, 0.3% of one core while a 1000 Hz mouse moves and 0.5% at 8000 Hz           |
-| Linux   | the event devices, read without grabbing them               | pointer motion is filtered by the kernel (4.4+). KDE Wayland also checks the active layout while the listener is enabled. |
-| macOS   | a listen-only event tap for key presses and button presses  | nothing while idle. macOS never calls it for pointer movement                                                               |
+| System | How it listens | Cost |
+| --- | --- | --- |
+| Windows | Raw Input, on a queue of its own, never in the input path | nothing while idle. With a `click` trigger, 0.3% of one core while a 1000 Hz mouse moves and 0.5% at 8000 Hz |
+| Linux | the event devices, read without grabbing them | pointer motion is filtered by the kernel (4.4+). KDE Wayland also checks the active layout while the listener is enabled. |
+| macOS | a listen-only event tap for key presses and button presses | nothing while idle. macOS never calls it for pointer movement |
 
 `python apps/server/benchmarks/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [DashHub on Linux](../getting-started/linux.md#optional-keyboard-and-mouse-triggers). macOS needs Accessibility, see [DashHub on macOS](../getting-started/macos.md#permissions). When DashHub cannot listen, the automation shows it as a failed run.
 

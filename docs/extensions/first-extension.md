@@ -25,53 +25,53 @@ Many plugins only need `plugin.py` and their locales. The core widgets (button, 
 
 1. Create a folder named `counter`. The name must be the same as the id of the plugin.
 
-   - In an installed DashHub, put it in `extensions/`, in the data folder.
-   - In a checkout of the repository, put it in `plugins/`.
+    - In an installed DashHub, put it in `extensions/`, in the data folder.
+    - In a checkout of the repository, put it in `plugins/`.
 
-   The data folder is `%APPDATA%\com.dashhub.desktop` on Windows, `~/.local/share/com.dashhub.desktop` on Linux and `~/Library/Application Support/com.dashhub.desktop` on macOS. When you run the server from source, it is `data/` at the root of the repository, unless `DASHHUB_DATA` points elsewhere.
+    The data folder is `%APPDATA%\com.dashhub.desktop` on Windows, `~/.local/share/com.dashhub.desktop` on Linux and `~/Library/Application Support/com.dashhub.desktop` on macOS. When you run the server from source, it is `data/` at the root of the repository, unless `DASHHUB_DATA` points elsewhere.
 
 2. Write `counter/plugin.py`:
 
-   ```python
-   from dashhub.api import Plugin, action, field
+    ```python
+    from dashhub.api import Plugin, action, field
 
 
-   class Counter(Plugin):
-       id = "counter"
-       name = "counter.name"
-       icon = "plus"
-       description = "counter.description"
+    class Counter(Plugin):
+        id = "counter"
+        name = "counter.name"
+        icon = "plus"
+        description = "counter.description"
 
-       async def start(self):
-           self.total = 0
-           self.publish({"total": self.total})
+        async def start(self):
+            self.total = 0
+            self.publish({"total": self.total})
 
-       @action("add", "counter.add_to_the_counter", fields=[
-           field("step", "counter.step", kind="number", default=1),
-       ])
-       def add(self, step=1):
-           self.total += int(step)
-           self.publish({"total": self.total})
-   ```
+        @action("add", "counter.add_to_the_counter", fields=[
+            field("step", "counter.step", kind="number", default=1),
+        ])
+        def add(self, step=1):
+            self.total += int(step)
+            self.publish({"total": self.total})
+    ```
 
 3. Write its texts in `counter/locales/en.json`:
 
-   ```json
-   {
-   	"counter.name": "Counter",
-   	"counter.description": "A counter that a button adds to.",
-   	"counter.add_to_the_counter": "Add to the counter",
-   	"counter.step": "Step"
-   }
-   ```
+    ```json
+    {
+    	"counter.name": "Counter",
+    	"counter.description": "A counter that a button adds to.",
+    	"counter.add_to_the_counter": "Add to the counter",
+    	"counter.step": "Step"
+    }
+    ```
 
 4. Restart DashHub: tray icon → **Restart the server**. Do it after each change to the Python code. Changes to `widget.js` and `widget.css` only need a page reload.
 
 5. See it in the editor:
 
-   - **Counter** appears in **Editor → Extensions**, where it can be turned on and off.
-   - **Add to the counter** appears in the list of actions a button can run, with a **Step** field.
-   - The state `counter.total` is available. A **Value** widget with the text `{counter.total}` shows it, and a button state can light up when it passes a threshold.
+    - **Counter** appears in **Editor → Extensions**, where it can be turned on and off.
+    - **Add to the counter** appears in the list of actions a button can run, with a **Step** field.
+    - The state `counter.total` is available. A **Value** widget with the text `{counter.total}` shows it, and a button state can light up when it passes a threshold.
 
 ## If it does not show up
 

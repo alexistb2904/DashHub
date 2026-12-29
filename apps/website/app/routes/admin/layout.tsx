@@ -56,7 +56,7 @@ export default function Admin({ loaderData: d }: Route.ComponentProps) {
 							{item("/admin/changelogs", "megaphone", "Changelogs")}
 							{item("/admin/reddit", "reddit", "Reddit post")}
 							{item("/admin/feedback", "chat", "App feedback")}
-						{item("/admin/webhooks", "discord", "Webhooks")}
+							{item("/admin/webhooks", "discord", "Webhooks")}
 						</>
 					)}
 				</nav>

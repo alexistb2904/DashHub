@@ -20,7 +20,9 @@ const unit = (n) => Math.min(1, Math.max(0, n));
 function hex([h, s, v]) {
   const f = (n) => {
     const k = (n + h / 60) % 6;
-    return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255).toString(16).padStart(2, "0");
+    return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255)
+      .toString(16)
+      .padStart(2, "0");
   };
   return `#${f(5)}${f(3)}${f(1)}`;
 }
@@ -39,12 +41,18 @@ function Picker({ onPick }) {
   return html`
     <div class="lt-picker">
       <div class="lt-area" role="slider" tabindex="0" aria-label=${t("lights.color")} aria-valuetext=${hex(hsv)} style=${{ "--hue": `hsl(${h} 100% 50%)` }}
-        onPointerDown=${(e) => { e.currentTarget.setPointerCapture(e.pointerId); setHsv(at(e)); }}
+        onPointerDown=${(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setHsv(at(e));
+        }}
         onPointerMove=${(e) => e.buttons === 1 && setHsv(at(e))}
         onPointerUp=${(e) => move(at(e))}
         onKeyDown=${(e) => {
           const d = { ArrowRight: [0.02, 0], ArrowLeft: [-0.02, 0], ArrowUp: [0, 0.02], ArrowDown: [0, -0.02] }[e.key];
-          if (d) { e.preventDefault(); move([h, unit(s + d[0]), unit(v + d[1])]); }
+          if (d) {
+            e.preventDefault();
+            move([h, unit(s + d[0]), unit(v + d[1])]);
+          }
         }}>
         <span class="lt-dot" style=${{ left: `${s * 100}%`, top: `${(1 - v) * 100}%`, background: hex(hsv) }}></span>
       </div>
@@ -61,8 +69,13 @@ function useList(url) {
   useEffect(() => {
     let alive = true;
     setItems(null);
-    fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((x) => alive && setItems(x));
-    return () => { alive = false; };
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then((x) => alive && setItems(x));
+    return () => {
+      alive = false;
+    };
   }, [url]);
   return items;
 }
@@ -102,13 +115,28 @@ function Level({ s, light, onLevel }) {
   return html`
     <div class="lt-level" role="slider" tabindex="0" data-noswipe aria-label=${t("lights.percent")} aria-valuemin="0" aria-valuemax="100"
       aria-valuenow=${Math.round(level * 100)} aria-valuetext=${`${Math.round(level * 100)}%`}
-      onPointerDown=${(e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = true; setLocal(at(e)); }}
+      onPointerDown=${(e) => {
+        if (editing.value) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = true;
+        setLocal(at(e));
+      }}
       onPointerMove=${(e) => drag.current && set(at(e))}
-      onPointerUp=${(e) => { if (!drag.current) return; drag.current = false; set(at(e), true); }}
-      onPointerCancel=${() => { drag.current = false; setLocal(null); }}
+      onPointerUp=${(e) => {
+        if (!drag.current) return;
+        drag.current = false;
+        set(at(e), true);
+      }}
+      onPointerCancel=${() => {
+        drag.current = false;
+        setLocal(null);
+      }}
       onKeyDown=${(e) => {
         const step = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 }[e.key];
-        if (step && !editing.value) { e.preventDefault(); set(level + step, true); }
+        if (step && !editing.value) {
+          e.preventDefault();
+          set(level + step, true);
+        }
       }}>
       <span class="lt-lit" style=${{ background: paint(s.looks?.[light]) }}></span>
       <span class="lt-dark" style=${{ transform: `scaleX(${1 - level})` }}></span>
@@ -127,14 +155,20 @@ function Effects({ s, w, light, only, speed, bare }) {
   const playing = s.playing?.[light] ?? {};
   const shown = only?.length ? items.filter((e) => only.includes(e.value)) : items.filter((e) => !bare || e.value !== "stop");
   const groups = [...new Set(shown.map((e) => e.group ?? ""))];
-  return groups.map((g) => html`
+  return groups.map(
+    (g) => html`
     <div class="lt-part" key=${g} role="group" aria-label=${g || undefined}>
       ${g && !(bare && groups.length === 1) && html`<span class="lt-brand">${g}</span>`}
       <div class="lt-grid">
-        ${shown.filter((e) => (e.group ?? "") === g).map((e) => html`<${Fx} key=${e.value} e=${e} on=${Boolean(playing[e.value])}
-          onPress=${() => go("effect", { effect: playing[e.value] ? "stop" : e.value, speed })} />`)}
+        ${shown
+          .filter((e) => (e.group ?? "") === g)
+          .map(
+            (e) => html`<${Fx} key=${e.value} e=${e} on=${Boolean(playing[e.value])}
+          onPress=${() => go("effect", { effect: playing[e.value] ? "stop" : e.value, speed })} />`
+          )}
       </div>
-    </div>`);
+    </div>`
+  );
 }
 
 function Follow({ s, w, light }) {
@@ -144,8 +178,10 @@ function Follow({ s, w, light }) {
   const go = doer(w, light);
   return html`
     <div class="lt-grid">
-      ${items.map((e) => html`<${Fx} key=${e.value} e=${e} on=${e.value === "off" ? !Object.keys(now).length : Boolean(now[e.value])}
-        onPress=${() => go("follow", now[e.value] ? { source: "off" } : (e.params ?? { source: e.value }))} />`)}
+      ${items.map(
+        (e) => html`<${Fx} key=${e.value} e=${e} on=${e.value === "off" ? !Object.keys(now).length : Boolean(now[e.value])}
+        onPress=${() => go("follow", now[e.value] ? { source: "off" } : (e.params ?? { source: e.value }))} />`
+      )}
     </div>
     <p class="lt-hint">${t("lights.follow_help")}</p>`;
 }
@@ -162,8 +198,11 @@ function Name({ s, w, light }) {
       ${light in (s.names ?? {}) && html`<${Button} round icon="edit" label=${t("lights.rename")} onClick=${() => setDraft(s.names[light])} />`}
     </div>`;
   }
-  return html`<form class="lt-main" onSubmit=${(e) => { e.preventDefault(); save(); }}>
-    <input class="lt-input" value=${draft} maxlength="60" aria-label=${t("lights.new_name")} ref=${(el) => el && !el.dataset.ready && (el.dataset.ready = "1", el.focus())}
+  return html`<form class="lt-main" onSubmit=${(e) => {
+    e.preventDefault();
+    save();
+  }}>
+    <input class="lt-input" value=${draft} maxlength="60" aria-label=${t("lights.new_name")} ref=${(el) => el && !el.dataset.ready && ((el.dataset.ready = "1"), el.focus())}
       onInput=${(e) => setDraft(e.currentTarget.value)} onKeyDown=${(e) => e.key === "Escape" && (e.stopPropagation(), setDraft(null))} />
     <${Button} round icon="check" label=${t("lights.rename")} onClick=${save} />
   </form>`;
@@ -185,17 +224,30 @@ function Sheet({ w, light, start }) {
           <${Button} round icon="power" on=${on} label=${t(on ? "lights.turn_off" : "lights.turn_on")} onClick=${() => go("light", { mode: on ? "off" : "on" })} />
         </div>
         <div class="lt-tabs" role="tablist">
-          ${[["color", "lights.color"], ["effects", "lights.effects"], ["follow", "lights.follow_tab"]].map(([k, label]) => html`
-            <button key=${k} role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t(label)}</button>`)}
+          ${[
+            ["color", "lights.color"],
+            ["effects", "lights.effects"],
+            ["follow", "lights.follow_tab"],
+          ].map(
+            ([k, label]) => html`
+            <button key=${k} role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t(label)}</button>`
+          )}
         </div>
-        ${tab === "color" && s.colors?.[light] && html`<${Swatches} onPick=${(color) => go("color", { color })} />
-          <${Picker} onPick=${(color) => go("color", { color })} />`}
+        ${
+          tab === "color" &&
+          s.colors?.[light] &&
+          html`<${Swatches} onPick=${(color) => go("color", { color })} />
+          <${Picker} onPick=${(color) => go("color", { color })} />`
+        }
         ${tab === "color" && s.whites?.[light] && html`<${Whites} go=${go} kind=${s.whites[light]} />`}
         ${tab === "color" && !s.colors?.[light] && !s.whites?.[light] && html`<p class="lt-hint">${t("lights.only_dims")}</p>`}
-        ${tab === "effects" && html`
+        ${
+          tab === "effects" &&
+          html`
           <${Choices} title=${t("lights.speed")} current=${speed} onPick=${setSpeed}
             options=${["slow", "normal", "fast"].map((value) => ({ value, label: t(`lights.${value}`) }))} />
-          <${Effects} s=${s} w=${w} light=${light} speed=${speed} />`}
+          <${Effects} s=${s} w=${w} light=${light} speed=${speed} />`
+        }
         ${tab === "follow" && html`<${Follow} s=${s} w=${w} light=${light} />`}
       </div>
     </div>`;
@@ -255,8 +307,11 @@ function Color({ w }) {
     <div class="lt lt-colors">
       <${Head} s=${s} w=${w} light=${light} />
       <div class="lt-scroll" data-noswipe>
-        ${s.colors?.[light] && html`<div class="lt-pick"><${Picker} onPick=${(color) => go("color", { color })} /></div>
-          <${Swatches} onPick=${(color) => go("color", { color })} />`}
+        ${
+          s.colors?.[light] &&
+          html`<div class="lt-pick"><${Picker} onPick=${(color) => go("color", { color })} /></div>
+          <${Swatches} onPick=${(color) => go("color", { color })} />`
+        }
         ${s.whites?.[light] && html`<${Whites} go=${go} kind=${s.whites[light]} />`}
       </div>
     </div>
@@ -283,8 +338,10 @@ function Profiles({ w }) {
     <div class="lt lt-profiles">
       <span class="lt-title"><span class="lt-name">${w.title || t("lights.profiles_widget")}</span></span>
       <div class="lt-scroll" data-noswipe><div class="lt-grid">
-        ${(items ?? []).map((p) => html`<${Fx} key=${p.value} e=${{ ...p, icon: "layers" }} on=${s.profile === p.value}
-          onPress=${() => !editing.value && run(w, "lights.openrgb_profile", { profile: p.value })} />`)}
+        ${(items ?? []).map(
+          (p) => html`<${Fx} key=${p.value} e=${{ ...p, icon: "layers" }} on=${s.profile === p.value}
+          onPress=${() => !editing.value && run(w, "lights.openrgb_profile", { profile: p.value })} />`
+        )}
       </div></div>
     </div>`;
 }
@@ -305,7 +362,8 @@ function List({ w }) {
         <${Button} round icon="power" on=${on.length > 0} label=${t(on.length ? "lights.all_off" : "lights.all_on")} onClick=${all} />
       </div>
       <ul class="lt-rows" data-noswipe>
-        ${keys.map((k) => html`
+        ${keys.map(
+          (k) => html`
           <li class="lt-row" key=${k}>
             <button class="lt-open" onClick=${() => !editing.value && openSheet(Sheet, { w, light: k })}>
               <span class="lt-swatch" aria-hidden="true" style=${{ background: lit(s, k) }}></span>
@@ -313,7 +371,8 @@ function List({ w }) {
             </button>
             <button class=${`lt-switch${s.on?.[k] ? " on" : ""}`} role="switch" aria-checked=${Boolean(s.on?.[k])} aria-label=${names[k] ?? k}
               disabled=${s.on?.[k] === null || s.on?.[k] === undefined} onClick=${() => doer(w, k)("light", { mode: "toggle" })}></button>
-          </li>`)}
+          </li>`
+        )}
       </ul>
     </div>`;
 }

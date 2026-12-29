@@ -31,7 +31,7 @@ DashHub stays connected after a restart. You can ignore everything else on the D
 Add these from the editor, or start from a ready-made page: **Discord voice**, **Discord call**, **Discord chat** or **Game night**.
 
 | I want to | Add this |
-|---|---|
+| --- | --- |
 | See who is in my voice channel and who is talking, and change each person's volume | **Voice channel** widget |
 | Mute my mic, deafen or leave the call | **Voice controls** widget, or a button |
 | Share a screen or a program, or stop sharing | **Share screen** button |
@@ -92,7 +92,7 @@ While the window is open, the other Discord buttons and widgets wait for your an
 ## If something goes wrong
 
 | What you see | What to do |
-|---|---|
+| --- | --- |
 | Nothing happens after pasting the ID | Check that the Discord app is open on this PC, not only in a browser. Its window can also hide behind the others: look at the taskbar. |
 | A message about a missing "redirect" | Step 4 is missing or has a typo. Under **Redirects**, there must be exactly `http://localhost`. Click **Save Changes**, then click **Ask Discord again** in **Extensions → Discord**. |
 | "Not authenticated or invalid scope" when you tap a sound | Your DashHub is too old to ask for this permission. Update it, then click **Ask Discord again** in **Extensions → Discord** and **Authorize** in Discord's window. |
@@ -110,7 +110,7 @@ Your Client ID and your Discord login stay on your PC. DashHub talks to the Disc
 DashHub keeps the name and picture of your conversations on the PC, never their messages.
 
 | Permission in Discord's window | Used for |
-|---|---|
+| --- | --- |
 | `identify`, `rpc` | Connecting, the voice channel, mic, volumes, invites, the status, and checking whether you have Nitro |
 | `rpc.notifications.read` | Notifications |
 | `messages.read` | The Channel messages and Direct messages widgets, and reading a conversation from its notification |

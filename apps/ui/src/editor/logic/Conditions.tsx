@@ -81,7 +81,8 @@ export function condsText(conds: Cond[], join?: string): string {
 		.join("");
 }
 
-export const lasts = (s: number) => (s >= 60 && s % 60 === 0 ? t("logic.n_minutes", { n: s / 60 }) : t("logic.n_seconds", { n: s.toLocaleString(locale(), { maximumFractionDigits: 2 }) }));
+export const lasts = (s: number) =>
+	s >= 60 && s % 60 === 0 ? t("logic.n_minutes", { n: s / 60 }) : t("logic.n_seconds", { n: s.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
 
 export type UntilKind = "times" | "for" | "cond";
 /** What ends a loop: a number of rounds and a length of time are conditions on it, shown as one number. */
@@ -213,7 +214,11 @@ export function CondList({
 				const quick = macro ? quickOf(c) : undefined;
 				if (quick) {
 					const { link: tie } = c;
-					const swap = (next: Cond) => onChange(conds.map((x, k) => (k === i ? { ...next, ...(tie ? { link: tie } : {}) } : x)), j);
+					const swap = (next: Cond) =>
+						onChange(
+							conds.map((x, k) => (k === i ? { ...next, ...(tie ? { link: tie } : {}) } : x)),
+							j
+						);
 					const [from, to] = quick === "hours" ? c.conds!.map((x) => clock(x.value)) : ["", ""];
 					return [
 						chip,

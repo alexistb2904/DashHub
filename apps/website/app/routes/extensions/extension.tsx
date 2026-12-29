@@ -220,11 +220,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 					<h1>{ext.title}</h1>
 					<p className="lede">{ext.summary}</p>
 					<div className="by">
-						{d.author ? (
-							<AuthorLink author={d.author} />
-						) : (
-							<span>{t("store.included_with_dashhub")}</span>
-						)}
+						{d.author ? <AuthorLink author={d.author} /> : <span>{t("store.included_with_dashhub")}</span>}
 						{!ext.builtin && (
 							<span>
 								<Icon name="download" size={16} />

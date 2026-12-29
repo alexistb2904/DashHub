@@ -22,7 +22,11 @@ function shorten(node: any) {
 }
 
 function safeColors(item: Item) {
-	const held: [unknown, string[]][] = [[item, COLORS], ...items(item.looks).map((l): [unknown, string[]] => [l.style, COLORS]), ...items(item.rules).map((r): [unknown, string[]] => [r, ["color"]])];
+	const held: [unknown, string[]][] = [
+		[item, COLORS],
+		...items(item.looks).map((l): [unknown, string[]] => [l.style, COLORS]),
+		...items(item.rules).map((r): [unknown, string[]] => [r, ["color"]]),
+	];
 	for (const [holder, keys] of held) {
 		if (!isItem(holder)) continue;
 		for (const key of keys) {

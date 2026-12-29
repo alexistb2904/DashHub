@@ -46,9 +46,12 @@ function One({ pick, a, s }) {
     <div class="stat mkt-one">
       <span class="value-head"><${Icon} name=${pick.value.startsWith("stock:") ? "chart" : "coin"} size=${18} />
         <span>${a ? `${a.name} · ${a.symbol}` : pick.label}</span></span>
-      ${a ? html`<span class="stat-line"><span class="stat-value" data-fit>${money(a.price, a.currency)}</span><${Change} a=${a} /></span>
+      ${
+        a
+          ? html`<span class="stat-line"><span class="stat-value" data-fit>${money(a.price, a.currency)}</span><${Change} a=${a} /></span>
           <${Spark} a=${a} h=${24} cls="stat-spark" />`
-        : html`<span class="mkt-wait">${Missing({ pick, s })}</span>`}
+          : html`<span class="mkt-wait">${Missing({ pick, s })}</span>`
+      }
     </div>`;
 }
 
@@ -67,10 +70,13 @@ function Watch({ w }) {
         return html`
           <li key=${p.value} class="mkt-row">
             <span class="mkt-name"><b data-fit="0.8">${a?.symbol ?? p.label}</b><span>${a?.name ?? ""}</span></span>
-            ${a ? html`<${Spark} a=${a} h=${20} cls="mkt-spark" />
+            ${
+              a
+                ? html`<${Spark} a=${a} h=${20} cls="mkt-spark" />
                 <span class="mkt-price" data-fit>${money(a.price, a.currency)}</span>
                 <${Change} a=${a} />`
-              : html`<span class="mkt-wait">${Missing({ pick: p, s })}</span>`}
+                : html`<span class="mkt-wait">${Missing({ pick: p, s })}</span>`
+            }
           </li>`;
       })}
     </ul>`;

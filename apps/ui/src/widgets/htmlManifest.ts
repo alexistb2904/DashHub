@@ -83,7 +83,8 @@ export type System = keyof typeof SYSTEMS;
 const ALL = Object.keys(SYSTEMS) as System[];
 const listedSystems = (v: unknown) => (Array.isArray(v) ? ALL.filter((s) => v.includes(s)) : []);
 
-export const listedNeeds = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && EXTENSION.test(x)))].slice(0, MAX_NEEDS) : []);
+export const listedNeeds = (v: unknown): string[] =>
+	Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && EXTENSION.test(x)))].slice(0, MAX_NEEDS) : [];
 
 export function readManifest(code: string): HtmlManifest {
 	const out: HtmlManifest = { actions: [], settings: [], permissions: [], requires: [], os: [], summary: "", tags: [] };

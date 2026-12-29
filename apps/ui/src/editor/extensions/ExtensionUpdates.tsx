@@ -20,7 +20,18 @@ type ExtensionUpdate = {
 	to: { tag: string; version: string; notes?: string; published_at?: string };
 	notice?: { level: string; text: string } | null;
 };
-type ShareUpdate = { slug: string; kind: "theme" | "widget"; title: string; author: string; url: string; from: number; to: number; updatedAt: string; changes?: string | null; targets: string[] };
+type ShareUpdate = {
+	slug: string;
+	kind: "theme" | "widget";
+	title: string;
+	author: string;
+	url: string;
+	from: number;
+	to: number;
+	updatedAt: string;
+	changes?: string | null;
+	targets: string[];
+};
 type Item = {
 	key: string;
 	title: string;

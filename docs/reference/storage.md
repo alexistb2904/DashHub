@@ -17,12 +17,12 @@ Every method is a coroutine: `await` it. The work runs on a thread of its own fo
 
 ## Keys and values
 
-| Method                   | Meaning                                                                                                                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get(key, default=None)` | The value saved under `key`, or `default`. Changing what it returns changes nothing on disk: call `set()` again.                                                             |
-| `set(key, value)`        | Saves `value` under `key` right away. `key` is a string. `value` is anything JSON can hold, and it comes back as JSON gives it: tuples as lists, dictionary keys as strings. |
-| `delete(key)`            | Removes `key`. Does nothing if it isn't there.                                                                                                                               |
-| `keys()`                 | The list of saved keys, oldest first.                                                                                                                                        |
+| Method | Meaning |
+| --- | --- |
+| `get(key, default=None)` | The value saved under `key`, or `default`. Changing what it returns changes nothing on disk: call `set()` again. |
+| `set(key, value)` | Saves `value` under `key` right away. `key` is a string. `value` is anything JSON can hold, and it comes back as JSON gives it: tuples as lists, dictionary keys as strings. |
+| `delete(key)` | Removes `key`. Does nothing if it isn't there. |
+| `keys()` | The list of saved keys, oldest first. |
 
 Each key is a row of its own, so `set()` and `delete()` write only that key. Split growing data over several keys, such as one per habit or one per month, and each write stays small.
 
@@ -36,10 +36,10 @@ await self.storage.sql("INSERT OR IGNORE INTO done VALUES (?, ?)", ("read", "202
 rows = await self.storage.sql("SELECT habit, COUNT(*) AS days FROM done GROUP BY habit")
 ```
 
-| Method                  | Meaning                                                                                                                                                                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sql(query, params=())` | Runs one statement with `?` parameters and returns its rows as a list of dictionaries. A write is saved as soon as it ends.                                                                                                                                  |
-| `transaction(fn)`       | Calls `fn(db)` on the storage thread, inside one transaction, and returns what it returns. `db` is the `sqlite3.Connection`: use `db.execute()` and `db.executemany()`. If `fn` raises, nothing it wrote is kept. `fn` is a plain function, not a coroutine. |
+| Method | Meaning |
+| --- | --- |
+| `sql(query, params=())` | Runs one statement with `?` parameters and returns its rows as a list of dictionaries. A write is saved as soon as it ends. |
+| `transaction(fn)` | Calls `fn(db)` on the storage thread, inside one transaction, and returns what it returns. `db` is the `sqlite3.Connection`: use `db.execute()` and `db.executemany()`. If `fn` raises, nothing it wrote is kept. `fn` is a plain function, not a coroutine. |
 
 The keys and values live in the table `dashhub_kv`. Leave it to the methods above. To change your tables from one release to the next, keep a schema number in `PRAGMA user_version`.
 

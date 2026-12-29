@@ -320,7 +320,13 @@ function LookOption({ look, current, menu }: { look?: Look; current?: Look; menu
 				<span class="look-name">{lookName(look)}</span>
 			</button>
 			{isSaved(look) && (
-				<button type="button" class="mini look-more" aria-haspopup="menu" aria-label={t("settings.theme_options", { name: lookName(look) })} title={t("settings.theme_options", { name: lookName(look) })} onClick={(e) => menu(e, look)}>
+				<button
+					type="button"
+					class="mini look-more"
+					aria-haspopup="menu"
+					aria-label={t("settings.theme_options", { name: lookName(look) })}
+					title={t("settings.theme_options", { name: lookName(look) })}
+					onClick={(e) => menu(e, look)}>
 					<Icon name="more" size={16} />
 				</button>
 			)}
@@ -352,7 +358,6 @@ function LookGrid({ few }: { few?: number }) {
 		</>
 	);
 }
-
 
 // Two clicks from the editor's top bar: open, pick.
 export function ThemeButton() {
@@ -528,7 +533,12 @@ export function ThemeStore() {
 	const q = query.trim();
 	const current = currentLook();
 	const matching = <T extends Look | undefined>(looks: T[]) =>
-		q ? rank(q, looks.map((look) => ({ name: lookName(look), text: `${lookName(look)} ${look?.author ?? ""}`, look }))).map((x) => x.look) : looks;
+		q
+			? rank(
+					q,
+					looks.map((look) => ({ name: lookName(look), text: `${lookName(look)} ${look?.author ?? ""}`, look }))
+				).map((x) => x.look)
+			: looks;
 	const builtin = matching([undefined, ...(builtinLooks.value ?? [])]);
 	const saved = matching(savedLooks());
 	const [menuEl, menu] = useLookMenu();
@@ -687,7 +697,19 @@ function Slider({ label, text, ...rest }: { label: string; text: string; value: 
 	);
 }
 
-function LookChoice<T extends string>({ label, value, options, name, set }: { label: string; value: T | ""; options: (T | "")[]; name: (v: T | "") => string; set: (v: T | "") => void }) {
+function LookChoice<T extends string>({
+	label,
+	value,
+	options,
+	name,
+	set,
+}: {
+	label: string;
+	value: T | "";
+	options: (T | "")[];
+	name: (v: T | "") => string;
+	set: (v: T | "") => void;
+}) {
 	return (
 		<div class="look-field">
 			<span class="look-label">{label}</span>
@@ -724,7 +746,9 @@ function LookColors({ look, mode, change, accent }: { look?: Look; mode: "dark" 
 		<div class="look-colors">
 			<div class="look-color-set" role="group" aria-label={t("settings.theme_colors_screens")}>
 				<span class="look-label">{t("settings.theme_colors_screens")}</span>
-				{accent && look && <ColorPop card active value={look.accent} label={t("settings.theme_color_accent")} onChange={(c) => c && change((l) => ({ ...l, accent: c }))} />}
+				{accent && look && (
+					<ColorPop card active value={look.accent} label={t("settings.theme_color_accent")} onChange={(c) => c && change((l) => ({ ...l, accent: c }))} />
+				)}
 				<ColorPop
 					key={`${mode}-ground`}
 					card
@@ -815,7 +839,13 @@ export function QuickLook() {
 					name={(v) => t(`setup.corners_${v}`)}
 					set={(v) => v && set({ radius: CORNERS[v] })}
 				/>
-				<LookChoice label={t("settings.theme_keys")} value={look?.keys ?? ""} options={["", "badge"]} name={(v) => t(v ? "settings.theme_keys_badge" : "settings.theme_keys_plain")} set={(v) => set({ keys: v || undefined })} />
+				<LookChoice
+					label={t("settings.theme_keys")}
+					value={look?.keys ?? ""}
+					options={["", "badge"]}
+					name={(v) => t(v ? "settings.theme_keys_badge" : "settings.theme_keys_plain")}
+					set={(v) => set({ keys: v || undefined })}
+				/>
 			</div>
 			<div class="look-sliders">
 				<GlassSliders look={look} set={set} />
@@ -917,7 +947,13 @@ function LookDialog({ look }: { look: Look }) {
 						</div>
 						<p class="hint">{t("settings.theme_blur_hint")}</p>
 						<div class="look-choices">
-							<LookChoice label={t("settings.theme_keys")} value={look.keys ?? ""} options={["", "badge"]} name={(v) => t(v ? "settings.theme_keys_badge" : "settings.theme_keys_plain")} set={(v) => set({ keys: v || undefined })} />
+							<LookChoice
+								label={t("settings.theme_keys")}
+								value={look.keys ?? ""}
+								options={["", "badge"]}
+								name={(v) => t(v ? "settings.theme_keys_badge" : "settings.theme_keys_plain")}
+								set={(v) => set({ keys: v || undefined })}
+							/>
 						</div>
 					</div>
 					<div class="look-group" role="group" aria-label={t("access.rail")}>

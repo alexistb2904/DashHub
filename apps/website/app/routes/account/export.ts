@@ -38,7 +38,24 @@ export async function loader({ request }: Route.LoaderArgs) {
 			.where(and(eq(audit.targetType, "user"), eq(audit.targetId, user.id)))
 			.orderBy(desc(audit.createdAt)),
 	]);
-	const body = JSON.stringify({ exported_at: new Date(), account: user, extensions: exts, profiles, themes_and_widgets: shared, likes: liked, comments: said, share_comments: shareSaid, ratings: rated, review_messages: review, uploads: pictures, account_decisions: decisions }, null, 2);
+	const body = JSON.stringify(
+		{
+			exported_at: new Date(),
+			account: user,
+			extensions: exts,
+			profiles,
+			themes_and_widgets: shared,
+			likes: liked,
+			comments: said,
+			share_comments: shareSaid,
+			ratings: rated,
+			review_messages: review,
+			uploads: pictures,
+			account_decisions: decisions,
+		},
+		null,
+		2
+	);
 	return new Response(body, {
 		headers: {
 			"content-type": "application/json; charset=utf-8",

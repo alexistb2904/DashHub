@@ -35,21 +35,21 @@ player.register("radio.player", {
 });
 ```
 
-| Key               | Meaning                                                                                                                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `read(w)`         | What is playing. `pos` and `dur` are seconds, `at` is the time `pos` was measured at (`now()` scale), `app` names the app that plays.                                |
-| `art(m, w)`       | Address of the cover.                                                                                                                                                |
-| `actions`         | The plugin's actions for play or pause, next, previous and seek. Seek gets `pos` in seconds.                                                                         |
-| `params(w, name)` | Optional. Parameters sent with every action. `name` is `toggle`, `next`, `prev` or `seek`.                                                                           |
-| `lyrics(m)`       | Optional. Address that returns the lyrics. The media plugin's route looks up any track by `title`, `artist` and `dur`.                                               |
-| `hint(big)`       | Optional. Text shown when nothing plays. `big` is true in the full-screen player.                                                                                    |
-| `id`              | Optional. Adds the class `src-<id>` to the player, so the plugin's CSS can style it.                                                                                 |
-| `design(w)`       | Optional. The layout to draw, when the plugin maps old or forbidden layouts to others.                                                                               |
-| `buttons(m, w)`   | Optional. The extra buttons, in place of the ones from `player.extend`. Same shape, plus `onClick` and `disabled`.                                                   |
-| `details(m, w)`   | Optional. A short line under the artist, such as the album or what plays next.                                                                                       |
-| `panels(m, w)`    | Optional. Tabs beside the lyrics in the full-screen player: a list of `{ id, label, icon, render }`.                                                                 |
-| `badge`           | Optional. A component drawn over the player, also while nothing plays and in full screen, with `{ w, m }`. For a status such as an exhausted quota. New after 0.3.6. |
-| `empty(w)`        | Optional. What to draw in place of "Nothing playing", such as a button that connects the app. Return `null` for the usual text. New after 0.5.1.                     |
+| Key | Meaning |
+| --- | --- |
+| `read(w)` | What is playing. `pos` and `dur` are seconds, `at` is the time `pos` was measured at (`now()` scale), `app` names the app that plays. |
+| `art(m, w)` | Address of the cover. |
+| `actions` | The plugin's actions for play or pause, next, previous and seek. Seek gets `pos` in seconds. |
+| `params(w, name)` | Optional. Parameters sent with every action. `name` is `toggle`, `next`, `prev` or `seek`. |
+| `lyrics(m)` | Optional. Address that returns the lyrics. The media plugin's route looks up any track by `title`, `artist` and `dur`. |
+| `hint(big)` | Optional. Text shown when nothing plays. `big` is true in the full-screen player. |
+| `id` | Optional. Adds the class `src-<id>` to the player, so the plugin's CSS can style it. |
+| `design(w)` | Optional. The layout to draw, when the plugin maps old or forbidden layouts to others. |
+| `buttons(m, w)` | Optional. The extra buttons, in place of the ones from `player.extend`. Same shape, plus `onClick` and `disabled`. |
+| `details(m, w)` | Optional. A short line under the artist, such as the album or what plays next. |
+| `panels(m, w)` | Optional. Tabs beside the lyrics in the full-screen player: a list of `{ id, label, icon, render }`. |
+| `badge` | Optional. A component drawn over the player, also while nothing plays and in full screen, with `{ w, m }`. For a status such as an exhausted quota. New after 0.3.6. |
+| `empty(w)` | Optional. What to draw in place of "Nothing playing", such as a button that connects the app. Return `null` for the usual text. New after 0.5.1. |
 
 `m.can`, when the source sets it, turns off buttons: `{ prev: false }` disables previous, `{ seek: false }` hides the progress bar. These keys are new after 0.3.6.
 
@@ -91,13 +91,13 @@ channel.register("kick", {
 
 It registers `<id>.live` and `<id>.chat`. The plugin declares those widgets itself.
 
-| Key         | Meaning                                                                                                                                                                       |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`      | Text keys: `viewers`, `off`, `chat`, `write`, `latest`, `away`, `awayHint`, `delete`, `timeout`, `ban` and `sure` (asks for a second tap before a ban).                       |
-| `more(s)`   | The other numbers of the card: a list of `[icon, value, label]`. A `null` value is left out, and the first one takes the place of the viewers off air.                        |
-| `quiet(s)`  | Text keys of the empty chat: `[title, hint]`.                                                                                                                                 |
-| `seen`      | Optional. Address asked every 40 seconds while the chat is on screen, for a plugin that only reads the chat when someone looks at it.                                         |
-| `note(s)`   | Optional. A line over the chat, such as a pause.                                                                                                                              |
-| `writes(s)` | Optional. Return `false` to hide the button that writes a message.                                                                                                            |
+| Key | Meaning |
+| --- | --- |
+| `text` | Text keys: `viewers`, `off`, `chat`, `write`, `latest`, `away`, `awayHint`, `delete`, `timeout`, `ban` and `sure` (asks for a second tap before a ban). |
+| `more(s)` | The other numbers of the card: a list of `[icon, value, label]`. A `null` value is left out, and the first one takes the place of the viewers off air. |
+| `quiet(s)` | Text keys of the empty chat: `[title, hint]`. |
+| `seen` | Optional. Address asked every 40 seconds while the chat is on screen, for a plugin that only reads the chat when someone looks at it. |
+| `note(s)` | Optional. A line over the chat, such as a pause. |
+| `writes(s)` | Optional. Return `false` to hide the button that writes a message. |
 
 The widgets read the plugin's state: `<id>` (`connected`, `live`, `viewers`, `uptime`, `trend`, `title`, `game` or `category`, `moderate`) and `<id>_chat`, a list of messages with `id`, `user`, `name`, `text`, `color` and `tag`, newest last. They run the plugin's `chat` and `moderate` actions.

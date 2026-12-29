@@ -22,8 +22,7 @@ export function planCovers(count: number, width: number, height: number, gap: nu
 	return { mode: "vertical", count: Math.max(1, cols), size };
 }
 
-const same = (a: CoverPlan | null, b: CoverPlan | null) =>
-	a === b || (!!a && !!b && a.mode === b.mode && a.count === b.count && a.size === b.size);
+const same = (a: CoverPlan | null, b: CoverPlan | null) => a === b || (!!a && !!b && a.mode === b.mode && a.count === b.count && a.size === b.size);
 
 const px = (v: string) => parseFloat(v) || 0;
 
@@ -64,12 +63,22 @@ export function useCoverGrid(count: number, options: CoverOptions = {}) {
 		measure.current();
 	});
 	useLayoutEffect(() => () => watch.current.ro?.disconnect(), []);
-	const style = !plan ? undefined
+	const style = !plan
+		? undefined
 		: plan.mode === "fit"
 			? { gridTemplateColumns: `repeat(${plan.count}, ${plan.size}px)`, justifyContent: "center", alignContent: "center", overflow: "hidden" }
 			: plan.mode === "vertical"
 				? { gridTemplateColumns: `repeat(${plan.count}, minmax(0, 1fr))`, alignContent: "start", overflowX: "hidden", overflowY: "auto", touchAction: "pan-y" }
-				: { gridAutoFlow: "column", gridTemplateColumns: "none", gridTemplateRows: `repeat(${plan.count}, auto)`, gridAutoColumns: `${plan.size}px`,
-					justifyContent: "start", alignContent: "center", overflowX: "auto", overflowY: "hidden", touchAction: "pan-x" };
+				: {
+						gridAutoFlow: "column",
+						gridTemplateColumns: "none",
+						gridTemplateRows: `repeat(${plan.count}, auto)`,
+						gridAutoColumns: `${plan.size}px`,
+						justifyContent: "start",
+						alignContent: "center",
+						overflowX: "auto",
+						overflowY: "hidden",
+						touchAction: "pan-x",
+					};
 	return [ref, style] as const;
 }

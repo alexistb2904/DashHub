@@ -24,7 +24,9 @@
 	height: 20px;
 	margin-left: 12px;
 	background: var(--text-2);
-	mask: linear-gradient(#000 0 0) center / 16px 2px no-repeat, linear-gradient(#000 0 0) center / 2px 16px no-repeat;
+	mask:
+		linear-gradient(#000 0 0) center / 16px 2px no-repeat,
+		linear-gradient(#000 0 0) center / 2px 16px no-repeat;
 	rotate: 45deg;
 	cursor: pointer;
 }

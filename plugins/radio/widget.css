@@ -233,7 +233,9 @@
   border-radius: 50%;
   background: none;
   color: var(--text-2);
-  transition: color 180ms var(--ease), transform 120ms var(--ease);
+  transition:
+    color 180ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 .radio-star:active {

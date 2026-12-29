@@ -27,7 +27,10 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: background 180ms var(--ease), color 180ms var(--ease), transform 120ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    color 180ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 .rmt-key:active {

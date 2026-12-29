@@ -49,8 +49,7 @@ export function freePlace(widgets: Box[], w: number, h: number, wide: number, hi
 		down = gridOf(high, step);
 	const xs = [across.from || GAP * 2, ...widgets.map((o) => o.x + o.w + GAP)].sort((a, b) => a - b);
 	const ys = [down.from || GAP * 2, ...widgets.flatMap((o) => [o.y, o.y + o.h + GAP])].sort((a, b) => a - b);
-	for (const y of ys)
-		for (const x of xs) if (x + w <= wide && y + h <= high && !widgets.some((o) => overlap(o, { x, y, w, h }))) return { x, y };
+	for (const y of ys) for (const x of xs) if (x + w <= wide && y + h <= high && !widgets.some((o) => overlap(o, { x, y, w, h }))) return { x, y };
 	const last = widgets[widgets.length - 1];
 	const { x, y } = inside({ x: (last?.x ?? 0) + (step || GAP * 3), y: (last?.y ?? 0) + (step || GAP * 3), w, h }, wide, high);
 	return { x, y };
@@ -79,7 +78,13 @@ export function asBlock<T extends Box>(page: { cols: number; rows: number; widge
 		high = inPixels(page.rows * 2);
 	const k = Math.min(between(w / 3 / wide, 0.5, 1), (w - GAP * 4) / wide, (h - GAP * 4) / high);
 	const size = { w: Math.floor(wide * k), h: Math.floor(high * k) };
-	const spot = freePlace(others.map((o) => ({ ...o, x: w - o.x - o.w })), size.w, size.h, w, h);
+	const spot = freePlace(
+		others.map((o) => ({ ...o, x: w - o.x - o.w })),
+		size.w,
+		size.h,
+		w,
+		h
+	);
 	const left = w - spot.x - size.w;
 	return page.widgets.map((x) => ({ ...x, ...inside({ x: left + x.x * 64 * k, y: spot.y + x.y * 64 * k, w: inPixels(x.w) * k, h: inPixels(x.h) * k }, w, h) }));
 }

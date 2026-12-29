@@ -1,0 +1,24 @@
+# Dependencies, builds and lock files
+node_modules
+dist
+build
+target
+.venv
+.react-router
+pnpm-lock.yaml
+
+# Written by a tool or sent as it is
+public
+**/locales
+apps/ui/src/i18n
+apps/ui/src/core/remix.ts
+apps/ui/src/editor/profiles/sample.json
+apps/server/dashhub/assets
+apps/desktop/src-tauri/gen
+apps/website/drizzle
+apps/website/demo/capture/*.json
+apps/website/demo/shots
+apps/website/server/extensions/builtin.json
+
+# Templates: plugins/agents/install.py replaces {RELAY} in their text
+plugins/agents/bridges

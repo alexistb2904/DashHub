@@ -8,7 +8,7 @@ order: 110
 
 YouTube Music has no official way to be controlled by another program. DashHub goes through one of two free apps that people make for it. YouTube Music in a browser, or installed from the browser, only gets the play, pause and skip buttons of the **Now playing** widget.
 
-| | **Pear Desktop** | **YouTube Music Desktop App** |
+|  | **Pear Desktop** | **YouTube Music Desktop App** |
 | --- | --- | --- |
 | Player, lyrics, like, dislike, shuffle, repeat, volume | Yes | Yes |
 | Search, albums, artists, public playlists | Yes | Yes |

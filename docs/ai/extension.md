@@ -6,9 +6,7 @@ order: 10
 
 # DashHub extension: AI agent reference
 
-Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`.
-Depth: [The Plugin class](../reference/plugin-class.md) (reference), [Write your first extension](../extensions/first-extension.md) (tour).
-Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
+Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`. Depth: [The Plugin class](../reference/plugin-class.md) (reference), [Write your first extension](../extensions/first-extension.md) (tour). Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
 
@@ -31,7 +29,7 @@ Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/e
 `from dashhub.api import Plugin, action, control, field, button, preset, slider, read_capped`
 
 | Attr | Default | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `id`, `name`, `description` | `""` | name/description are locale keys |
 | `icon` | `"puzzle"` | core icon (`apps/ui/src/core/remix.ts`, see [Icons](../reference/icons.md)) |
 | `interval` | `None` | seconds between `poll()`, `None` = push only |
@@ -59,7 +57,7 @@ NEVER name a method `settings`, `presets`, `widgets`.
 ## Lifecycle and threads
 
 | Method | When | Rule |
-|---|---|---|
+| --- | --- | --- |
 | `async start()` | start or enable | init state here, NEVER in `__init__`. Raise: stays off |
 | `async poll()` | every `interval`, after any button press, after `self.refresh()` | return dict = new state, `None` = unchanged. Raise: `self.error`, cleared on success |
 | `async configure()` | after settings save, then poll | `self.config` already new |
@@ -67,8 +65,8 @@ NEVER name a method `settings`, `presets`, `widgets`.
 | `status()` | editor lists it (sync) | `None`, `"text"`, `(level, text[, setting_key])`, level `ok`/`warn`/`error`. Say what to do |
 | `redact(key, value)` | before view-only screens | return copy minus private data |
 | `hide_commands(key, value)` | screens hiding agent commands | strip command text |
-| `wanted()`, `watching()` | `on_demand` extras | |
-| `shortcuts()` | `[(keys, action id)]` run from any app, `keys` from a `keys` setting. NEVER listen to the keyboard yourself. New after 0.4.8 | |
+| `wanted()`, `watching()` | `on_demand` extras |  |
+| `shortcuts()` | `[(keys, action id)]` run from any app, `keys` from a `keys` setting. NEVER listen to the keyboard yourself. New after 0.4.8 |  |
 
 All on the server asyncio loop. MUST keep `poll()` and actions fast: blocking work in `await asyncio.to_thread(fn)`, long connections in a task from `start()` cancelled in `stop()`.
 
@@ -96,7 +94,7 @@ All on the server asyncio loop. MUST keep `poll()` and actions fast: blocking wo
 Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=True`, `when="k"` / `when="k=a|b"`, `advanced=True`, `custom=True` (select/remote accept typed value), `placeholder`. Labels, help, choice labels are locale keys.
 
 | kind | value / params |
-|---|---|
+| --- | --- |
 | `text`, `textarea`, `code` | `str` (`code`: HTML editor with preview) |
 | `number`, `range` | number. `range`: `min max step plus minus zero percent` |
 | `datetime` | ms epoch |

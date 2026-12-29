@@ -66,7 +66,8 @@ export const deskGrid = () => desktopOptions.value?.grid ?? 0;
 export const workSize = (m: Monitor) => [Math.round(m.work[2] / m.scale), Math.round(m.work[3] / m.scale)] as const;
 const ownOf = (m: Monitor) => ({ id: m.id, name: m.name, w: workSize(m)[0], h: workSize(m)[1] });
 /** The page a monitor shows. The PC knows which one it is when a monitor moved to another port. */
-export const pageOfMonitor = (d: Deck, m: Monitor) => d.pages.find((p) => p.target === "desktop" && p.monitor?.id === m.id) ?? d.pages.find((p) => p.target === "desktop" && p.id === m.page);
+export const pageOfMonitor = (d: Deck, m: Monitor) =>
+	d.pages.find((p) => p.target === "desktop" && p.monitor?.id === m.id) ?? d.pages.find((p) => p.target === "desktop" && p.id === m.page);
 export const monitorOf = (page?: Page) => (page?.target === "desktop" && deck.value ? monitors.value.find((m) => pageOfMonitor(deck.value!, m)?.id === page.id) : undefined);
 
 /** A desktop page as its monitor shows it now. The first change made there keeps those places. */
@@ -84,7 +85,16 @@ export function seatMonitors() {
 	if (!d || !bare.length) return;
 	const next = { ...d, pages: [...d.pages] };
 	for (const m of bare)
-		next.pages.push({ id: uid(), name: freeName(next, "desktop", (n) => (n === 1 ? m.name : `${m.name} (${n})`), 1), icon: "monitor", cols: 8, rows: 5, target: "desktop", monitor: ownOf(m), widgets: [] });
+		next.pages.push({
+			id: uid(),
+			name: freeName(next, "desktop", (n) => (n === 1 ? m.name : `${m.name} (${n})`), 1),
+			icon: "monitor",
+			cols: 8,
+			rows: 5,
+			target: "desktop",
+			monitor: ownOf(m),
+			widgets: [],
+		});
 	if (known === d) known = next;
 	deck.value = next;
 }
@@ -350,7 +360,8 @@ export const swapWidgets = (one: string, other: string) =>
 	});
 
 /** The screens some page keeps places for, a screen that is gone included. */
-export const arrangedScreens = (d: Deck) => new Set(d.pages.flatMap((p) => Object.keys(p.layouts ?? {}).flatMap((key) => (key.includes("@") ? [key.slice(0, key.lastIndexOf("@"))] : []))));
+export const arrangedScreens = (d: Deck) =>
+	new Set(d.pages.flatMap((p) => Object.keys(p.layouts ?? {}).flatMap((key) => (key.includes("@") ? [key.slice(0, key.lastIndexOf("@"))] : []))));
 
 /** Gives a screen the places another one has on every page. */
 export function takeLayouts(from: string, to: string, phone: Record<"p" | "l", boolean>) {
@@ -721,7 +732,10 @@ export function duplicatePage(index: number) {
 		const id = uid();
 		const widgets = copy.widgets.map(renewed);
 		const ids = new Map(copy.widgets.map((w, i) => [w.id, widgets[i].id]));
-		const layouts = Object.entries(copy.layouts ?? {}).map(([key, l]) => [key, { ...l, at: Object.fromEntries(Object.entries(l.at).map(([w, box]) => [ids.get(w) ?? w, box])) }]);
+		const layouts = Object.entries(copy.layouts ?? {}).map(([key, l]) => [
+			key,
+			{ ...l, at: Object.fromEntries(Object.entries(l.at).map(([w, box]) => [ids.get(w) ?? w, box])) },
+		]);
 		d.pages.splice(index + 1, 0, { ...copy, id, name, widgets, ...(layouts.length && { layouts: Object.fromEntries(layouts) }) });
 		for (const p of d.profiles ?? []) if (p.pages.includes(source.id)) p.pages.push(id);
 	});
@@ -761,7 +775,9 @@ export const extensionOf = (w: { type: string; control?: string; actions?: { do:
 export const relayedOf = (p?: PluginInfo) => (p?.relayed ? p : undefined);
 /** The extensions as this PC runs them, whatever the server it shows does. */
 export const onThisPc = (list: PluginInfo[]) =>
-	list.map((p) => ({ ...p, enabled: p.here ?? p.enabled })).map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
+	list
+		.map((p) => ({ ...p, enabled: p.here ?? p.enabled }))
+		.map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
 export const relayedMachines = (pid: string) => relayedOf(plugins.value.find((p) => p.id === pid))?.machines ?? null;
 
 // A page shows one machine per relayed extension: a tile arriving on a page follows the tiles of its extension already

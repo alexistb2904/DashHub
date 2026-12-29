@@ -42,8 +42,12 @@ const pluginName = (id?: string) => plugins.value.find((p) => p.id === id)?.name
 
 function detail({ name, args }: Step) {
 	const page = deck.value?.pages.find((p) => p.id === args.page)?.name ?? args.page;
-	const saved = [...(deck.value?.sequences ?? []), ...(deck.value?.automations ?? []), ...(deck.value?.profiles ?? [])].find((x: any) => x.id === args.id) as { name?: string } | undefined;
-	const found = name === "get_options" ? (args.search ?? pluginName(String(args.of).split(".")[0])) : (args.name ?? page ?? pluginName(args.extension ?? args.id) ?? saved?.name ?? args.search ?? args.path);
+	const saved = [...(deck.value?.sequences ?? []), ...(deck.value?.automations ?? []), ...(deck.value?.profiles ?? [])].find((x: any) => x.id === args.id) as
+		{ name?: string } | undefined;
+	const found =
+		name === "get_options"
+			? (args.search ?? pluginName(String(args.of).split(".")[0]))
+			: (args.name ?? page ?? pluginName(args.extension ?? args.id) ?? saved?.name ?? args.search ?? args.path);
 	return typeof found === "string" ? found : "";
 }
 
@@ -127,7 +131,12 @@ function Composer() {
 		void send(text).then(() => loadStatus().catch(() => {}));
 		setText("");
 	};
-	const suggestions = [t("assistant.try_widget"), t("assistant.try_page"), enabledPlugins.value.has("homeassistant") ? t("assistant.try_home") : t("assistant.try_media"), t("assistant.try_automation")];
+	const suggestions = [
+		t("assistant.try_widget"),
+		t("assistant.try_page"),
+		enabledPlugins.value.has("homeassistant") ? t("assistant.try_home") : t("assistant.try_media"),
+		t("assistant.try_automation"),
+	];
 	return (
 		<form
 			class="assist-form"
@@ -185,7 +194,12 @@ function Composer() {
 						<Icon name="stop" size={18} />
 					</button>
 				) : (
-					<button type="submit" class="mini on" disabled={!text.trim() || !picked} aria-label={t("assistant.send")} title={t(picked ? "assistant.send" : "assistant.model_pick")}>
+					<button
+						type="submit"
+						class="mini on"
+						disabled={!text.trim() || !picked}
+						aria-label={t("assistant.send")}
+						title={t(picked ? "assistant.send" : "assistant.model_pick")}>
 						<Icon name="send" size={18} />
 					</button>
 				)}
@@ -302,7 +316,13 @@ function Panel() {
 					{about && <span class="hint">{about}</span>}
 				</h2>
 				{entries.value.length > 0 && <TokenInfo />}
-				<button type="button" class="mini" disabled={running.value || !entries.value.length} aria-label={t("assistant.restart")} title={t("assistant.restart")} onClick={restart}>
+				<button
+					type="button"
+					class="mini"
+					disabled={running.value || !entries.value.length}
+					aria-label={t("assistant.restart")}
+					title={t("assistant.restart")}
+					onClick={restart}>
 					<Icon name="plus" size={16} />
 				</button>
 				<button type="button" class="mini" aria-label={t("assistant.open_settings")} title={t("assistant.open_settings")} onClick={openSettings}>

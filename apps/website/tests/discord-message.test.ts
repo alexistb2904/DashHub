@@ -1,13 +1,36 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { RELEASE_TAG, changelogMessages, pictures, productOf, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, shareReviewMessage, withButtons, withTextLinks } from "../server/announcements/discord-message.ts";
+import {
+	RELEASE_TAG,
+	changelogMessages,
+	pictures,
+	productOf,
+	NOTIFY_ROLE,
+	extensionMessage,
+	feedbackMessage,
+	fits,
+	MAX_FEEDBACK,
+	packMessage,
+	parseFeedback,
+	releaseNotes,
+	reviewMessage,
+	shareReviewMessage,
+	withButtons,
+	withTextLinks,
+} from "../server/announcements/discord-message.ts";
 
 test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.equal(parseFeedback(null), null);
 	assert.equal(parseFeedback({ text: "   " }), null);
 	assert.equal(parseFeedback({ text: 5 }), null);
 	assert.equal(parseFeedback({ text: "x".repeat(MAX_FEEDBACK + 1) }), null);
-	assert.deepEqual(parseFeedback({ text: " More widgets ", version: "0.3.4", os: "win32", lang: "fr" }), { text: "More widgets", version: "0.3.4", os: "Windows", lang: "fr", details: [] });
+	assert.deepEqual(parseFeedback({ text: " More widgets ", version: "0.3.4", os: "win32", lang: "fr" }), {
+		text: "More widgets",
+		version: "0.3.4",
+		os: "Windows",
+		lang: "fr",
+		details: [],
+	});
 	assert.deepEqual(parseFeedback({ text: "Hi", version: "@everyone", os: "constructor", lang: ["fr"] }), { text: "Hi", version: "?", os: "?", lang: "?", details: [] });
 	const feedback = parseFeedback({ text: "```\n@everyone [x](https://evil.example)", version: "0.3.4", os: "linux", lang: "en" })!;
 	const sent = withButtons(feedbackMessage(feedback));
@@ -44,7 +67,11 @@ const ext = {
 };
 
 test("review notifications distinguish submissions, edits and new tags and link to moderation", () => {
-	for (const [event, title] of [["submitted", "Extension waiting for review"], ["updated", "Extension updated while waiting for review"], ["versions", "New versions waiting for review"]] as const) {
+	for (const [event, title] of [
+		["submitted", "Extension waiting for review"],
+		["updated", "Extension updated while waiting for review"],
+		["versions", "New versions waiting for review"],
+	] as const) {
 		const message = reviewMessage(SITE, ext, event, event === "versions" ? ["v1.2.0"] : []);
 		assert.match(JSON.stringify(message), new RegExp(title));
 		assert.equal(message.links[0].url, `${SITE}/admin/extensions/obs_plus`);
@@ -54,7 +81,14 @@ test("review notifications distinguish submissions, edits and new tags and link 
 });
 
 test("a widget with HTML code waits in the review channel with its addresses and a link to moderation", () => {
-	const message = shareReviewMessage(SITE, { slug: "launches", title: "Launches", summary: "The next rocket.", author: { username: "nova" }, update: false, addresses: ["https://example.com/a"] });
+	const message = shareReviewMessage(SITE, {
+		slug: "launches",
+		title: "Launches",
+		summary: "The next rocket.",
+		author: { username: "nova" },
+		update: false,
+		addresses: ["https://example.com/a"],
+	});
 	assert.match(JSON.stringify(message), /HTML widget waiting for review.*example\.com/);
 	assert.equal(message.links[0].url, `${SITE}/admin/shares?q=launches`);
 	assert.ok(fits(withButtons(message)));
@@ -146,12 +180,17 @@ test("server and Companion tags get their own name, update line and buttons", ()
 	const companion = JSON.stringify(release("Companion notes. Companion finds its own update by itself from the app settings.", "android-v0.3.8").map(withButtons));
 	assert.ok(companion.includes("[DashHub Companion 0.3.8]") && companion.includes("Companion finds the update by itself") && companion.includes('"label":"Download"'));
 	assert.ok(!companion.includes("from the app settings"));
-	assert.deepEqual(["v0.4.5", "server-v0.1.4", "android-v0.3.8", "v0.4.5-beta", "server-0.1.4", "ios-v1.0.0"].map((t) => RELEASE_TAG.test(t)), [true, true, true, false, false, false]);
+	assert.deepEqual(
+		["v0.4.5", "server-v0.1.4", "android-v0.3.8", "v0.4.5-beta", "server-0.1.4", "ios-v1.0.0"].map((t) => RELEASE_TAG.test(t)),
+		[true, true, true, false, false, false]
+	);
 	assert.deepEqual(productOf("server-v0.1.4"), { name: "DashHub Server", version: "0.1.4", update: null, download: false });
 });
 
 test("tables become lines Discord can show", () => {
-	const all = JSON.stringify(release("## What's new\n\n| System | File | Notes |\n| --- | :---: | --- |\n| **Windows** | `setup.exe` | Recommended. |\n| Linux | `x.deb` | |\n\nAfter the table."));
+	const all = JSON.stringify(
+		release("## What's new\n\n| System | File | Notes |\n| --- | :---: | --- |\n| **Windows** | `setup.exe` | Recommended. |\n| Linux | `x.deb` | |\n\nAfter the table.")
+	);
 	assert.ok(!all.includes("| --- |") && !all.includes("| Linux"));
 	assert.ok(all.includes("-# System · File · Notes\\n**Windows** · `setup.exe` · Recommended.\\n**Linux** · `x.deb`"));
 	assert.ok(all.includes("After the table."));
@@ -159,7 +198,7 @@ test("tables become lines Discord can show", () => {
 
 test("pictures in the notes show in a gallery, and a badge stays a link", () => {
 	const notes =
-		"Intro.\n\n![Themes](https://cdn.example/themes.png)\n\n## What's new\n\n- **Store.** New.\n\n<img src=\"https://cdn.example/store.png\" width=\"600\">\n![Logo](https://cdn.example/logo.svg)\n![Local](http://cdn.example/a.png)\n\n[![Download DashHub](https://a.fsdn.com/button.svg)](https://sourceforge.net/projects/dashhub/files/)";
+		'Intro.\n\n![Themes](https://cdn.example/themes.png)\n\n## What\'s new\n\n- **Store.** New.\n\n<img src="https://cdn.example/store.png" width="600">\n![Logo](https://cdn.example/logo.svg)\n![Local](http://cdn.example/a.png)\n\n[![Download DashHub](https://a.fsdn.com/button.svg)](https://sourceforge.net/projects/dashhub/files/)';
 	const out = release(notes).map(withButtons);
 	for (const o of out) assert.ok(fits(o));
 	const all = JSON.stringify(out);
@@ -176,8 +215,8 @@ test("many pictured sections still fit Discord's component limit", () => {
 });
 
 test("Android Companion suggestions use the existing private feedback format", () => {
-    const feedback = parseFeedback({ text: "A suggestion", version: "0.3.0", os: "android", lang: "fr", system: "Android 15" });
-    if (!feedback) throw new Error("feedback not parsed");
-    const rendered = JSON.stringify(feedbackMessage(feedback));
-    if (feedback.os !== "Android" || !rendered.includes("DashHub Companion") || !rendered.includes("Android 15")) throw new Error("incorrect Android metadata");
+	const feedback = parseFeedback({ text: "A suggestion", version: "0.3.0", os: "android", lang: "fr", system: "Android 15" });
+	if (!feedback) throw new Error("feedback not parsed");
+	const rendered = JSON.stringify(feedbackMessage(feedback));
+	if (feedback.os !== "Android" || !rendered.includes("DashHub Companion") || !rendered.includes("Android 15")) throw new Error("incorrect Android metadata");
 });

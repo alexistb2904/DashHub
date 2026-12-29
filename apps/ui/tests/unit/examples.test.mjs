@@ -5,7 +5,10 @@ import { readLook } from "../../src/core/theme.ts";
 import { readManifest } from "../../src/widgets/htmlManifest.ts";
 
 const root = new URL("../../../../examples/", import.meta.url);
-const files = (kind, end) => readdirSync(new URL(`${kind}/`, root)).filter((name) => name.endsWith(end)).map((name) => [name, readFileSync(new URL(`${kind}/${name}`, root), "utf8")]);
+const files = (kind, end) =>
+	readdirSync(new URL(`${kind}/`, root))
+		.filter((name) => name.endsWith(end))
+		.map((name) => [name, readFileSync(new URL(`${kind}/${name}`, root), "utf8")]);
 
 const themes = files("themes", ".json");
 assert.ok(themes.length);

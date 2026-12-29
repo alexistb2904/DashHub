@@ -3,28 +3,28 @@
 # DASHHUB_SECOND_ADDRESS is optional: a second private address, such as the host's WireGuard address on your home network.
 # Do not configure an HTTP reverse proxy: linked PCs use DashHub's native TLS.
 services:
-  dashhub:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
-      TZ: ${TZ:-Europe/Paris}
-      DASHHUB_MODE: server
-      DASHHUB_DATA: /data
-      DASHHUB_PORT: "8770"
-      DASHHUB_TLS_PORT: "8771"
-      DASHHUB_BIND: 0.0.0.0
-      DASHHUB_ADDRESS: ${DASHHUB_ADDRESS:?},${DASHHUB_SECOND_ADDRESS:-}
-      DASHHUB_ADMIN_FROM: lan
-    ports:
-      - "${DASHHUB_ADDRESS:?}:8770:8770"
-      - "${DASHHUB_ADDRESS:?}:8771:8771"
-      - "${DASHHUB_SECOND_ADDRESS:-127.0.0.1}:8770:8770"
-      - "${DASHHUB_SECOND_ADDRESS:-127.0.0.1}:8771:8771"
-    volumes:
-      - dashhub-data:/data
-    # Inherits the HTTP /healthz health check from the Dockerfile.
+    dashhub:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        environment:
+            TZ: ${TZ:-Europe/Paris}
+            DASHHUB_MODE: server
+            DASHHUB_DATA: /data
+            DASHHUB_PORT: "8770"
+            DASHHUB_TLS_PORT: "8771"
+            DASHHUB_BIND: 0.0.0.0
+            DASHHUB_ADDRESS: ${DASHHUB_ADDRESS:?},${DASHHUB_SECOND_ADDRESS:-}
+            DASHHUB_ADMIN_FROM: lan
+        ports:
+            - "${DASHHUB_ADDRESS:?}:8770:8770"
+            - "${DASHHUB_ADDRESS:?}:8771:8771"
+            - "${DASHHUB_SECOND_ADDRESS:-127.0.0.1}:8770:8770"
+            - "${DASHHUB_SECOND_ADDRESS:-127.0.0.1}:8771:8771"
+        volumes:
+            - dashhub-data:/data
+        # Inherits the HTTP /healthz health check from the Dockerfile.
 
 volumes:
-  dashhub-data:
+    dashhub-data:

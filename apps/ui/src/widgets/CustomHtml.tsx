@@ -228,9 +228,7 @@ function palette(at?: Element | null) {
 		return probe;
 	});
 	(at ?? document.body).append(...probes);
-	const colours = probes
-		.map((probe, i) => [THEME[i], getComputedStyle(probe).color])
-		.filter(([, value]) => /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value));
+	const colours = probes.map((probe, i) => [THEME[i], getComputedStyle(probe).color]).filter(([, value]) => /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value));
 	probes.forEach((probe) => probe.remove());
 	const look = getComputedStyle(at ?? document.documentElement);
 	const ts = Math.min(3, Math.max(0.5, parseFloat(look.getPropertyValue("--ts")) || 1));
@@ -268,7 +266,14 @@ const seconds = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
 
 function soundAsked(id: string, m: any, elsewhere: boolean) {
 	if (m?.dashhub === "play" && m.samples instanceof Float32Array && m.samples.length && m.rate >= 8000 && m.rate <= 96000)
-		playPage(id, m.samples, m.rate, { name: String(m.name).slice(0, 500), loop: m.loop === true, volume: level(m.volume), delay: Math.min(seconds(m.delay), 86400) }, clockNow() * 1000, elsewhere);
+		playPage(
+			id,
+			m.samples,
+			m.rate,
+			{ name: String(m.name).slice(0, 500), loop: m.loop === true, volume: level(m.volume), delay: Math.min(seconds(m.delay), 86400) },
+			clockNow() * 1000,
+			elsewhere
+		);
 	else if (m?.dashhub === "stop") stopPage(id, seconds(m.delay), Math.min(seconds(m.fade), 30), clockNow() * 1000);
 	else if (m?.dashhub === "volume") pageVolume(id, level(m.volume));
 	else return false;
@@ -410,7 +415,11 @@ function CustomHtml({ w }: WidgetProps) {
 			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;
 			const only = Number.isInteger(e.data.only) && e.data.only > 0 ? `?only=${e.data.only}` : "";
 			const { value } = e.data;
-			void send(`/api/press/${encodeURIComponent(w.id)}${only}`, typeof value === "number" || typeof value === "boolean" ? { value } : undefined, w.label || t("hub.custom_html"));
+			void send(
+				`/api/press/${encodeURIComponent(w.id)}${only}`,
+				typeof value === "number" || typeof value === "boolean" ? { value } : undefined,
+				w.label || t("hub.custom_html")
+			);
 		};
 		addEventListener("message", onMessage);
 		return () => removeEventListener("message", onMessage);

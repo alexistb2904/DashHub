@@ -39,13 +39,31 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const known = parseShareRevisions(params.get("shares"));
 	const rows = known.size
 		? await db
-				.select({ slug: shares.slug, kind: shares.kind, title: shares.title, revision: shares.revision, changes: shares.changes, updatedAt: shares.updatedAt, author: users.username })
+				.select({
+					slug: shares.slug,
+					kind: shares.kind,
+					title: shares.title,
+					revision: shares.revision,
+					changes: shares.changes,
+					updatedAt: shares.updatedAt,
+					author: users.username,
+				})
 				.from(shares)
 				.innerJoin(users, eq(users.id, shares.authorId))
 				.where(and(inArray(shares.slug, [...known.keys()]), eq(shares.blocked, false), eq(shares.approved, true)))
 		: [];
 	const changed = rows
 		.filter((r) => r.revision > (known.get(r.slug) ?? Infinity))
-		.map((r) => ({ slug: r.slug, kind: r.kind, title: r.title, author: r.author, url: `${env.publicUrl}${KINDS[r.kind].path}/${r.slug}`, from: known.get(r.slug), to: r.revision, updatedAt: r.updatedAt.toISOString(), changes: r.changes }));
+		.map((r) => ({
+			slug: r.slug,
+			kind: r.kind,
+			title: r.title,
+			author: r.author,
+			url: `${env.publicUrl}${KINDS[r.kind].path}/${r.slug}`,
+			from: known.get(r.slug),
+			to: r.revision,
+			updatedAt: r.updatedAt.toISOString(),
+			changes: r.changes,
+		}));
 	return json({ updates, shares: changed });
 }

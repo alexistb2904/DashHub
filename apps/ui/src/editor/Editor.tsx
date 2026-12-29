@@ -286,7 +286,14 @@ function PageRow({ onCatalogue }: { onCatalogue: () => void }) {
 	}, [here?.id, tabs.length, panels.value, surface.value]);
 
 	const grab = (e: PointerEvent, from: number) => {
-		if (strip.current) sortPages(e, strip.current, ".pagetab", from, tabs.map((x) => x.i));
+		if (strip.current)
+			sortPages(
+				e,
+				strip.current,
+				".pagetab",
+				from,
+				tabs.map((x) => x.i)
+			);
 	};
 
 	const blank: MenuItem = { icon: "plus", label: t("streamdeck.blank_page"), run: () => addPage(undefined, profile?.id) };
@@ -462,7 +469,10 @@ export function Editor() {
 			const base = currentPage();
 			if (combo && key === "a" && base && isDesktop(base) && onSurface(base) && desktopOn()) {
 				e.preventDefault();
-				pick(base, base.widgets.map((w) => w.id));
+				pick(
+					base,
+					base.widgets.map((w) => w.id)
+				);
 				return;
 			}
 			if (!selected.value) return;
@@ -678,11 +688,7 @@ export function Editor() {
 					<Icon name="settings" size={18} />
 					<FeedbackBadge />
 				</button>
-				<button
-					type="button"
-					class="btn ed-open"
-					onClick={() => window.open("/", "_blank", "noopener")}
-					title={t("setup.open_dashboard")}>
+				<button type="button" class="btn ed-open" onClick={() => window.open("/", "_blank", "noopener")} title={t("setup.open_dashboard")}>
 					<Icon name="external" size={16} />
 					<span>{t("editor.open_hub")}</span>
 				</button>

@@ -12,7 +12,8 @@ function count(value) {
 
 function Trend({ values }) {
   const path = useMemo(() => {
-    const low = Math.min(...values), span = Math.max(...values) - low || 1;
+    const low = Math.min(...values),
+      span = Math.max(...values) - low || 1;
     return values.map((v, i) => `${((i / (values.length - 1)) * 100).toFixed(1)} ${(28 - ((v - low) / span) * 26).toFixed(1)}`).join("L");
   }, [values.join()]);
   return html`
@@ -33,7 +34,7 @@ function register(id, { text: words, more, quiet, seen = "", note = () => "", wr
       <div class="lv-live">
         ${s.live && w.trend !== false && s.trend?.length > 2 && html`<${Trend} values=${s.trend} />`}
         <div class="lv-top">
-          <span class=${`lv-pill${s.live ? " on" : ""}`}>${s.live && html`<${Icon} name="broadcast" size=${15} />`}${s.live ? s.uptime ?? "0:00" : t(words.off)}</span>
+          <span class=${`lv-pill${s.live ? " on" : ""}`}>${s.live && html`<${Icon} name="broadcast" size=${15} />`}${s.live ? (s.uptime ?? "0:00") : t(words.off)}</span>
           <${Icon} name=${id} size=${22} />
         </div>
         <div class="lv-main">
@@ -42,8 +43,13 @@ function register(id, { text: words, more, quiet, seen = "", note = () => "", wr
         </div>
         ${s.title && html`<div class="lv-title">${s.title}</div>`}
         ${(s.game || s.category) && html`<div class="lv-game">${s.game || s.category}</div>`}
-        ${!!stats.length && html`<div class="lv-stats">${stats.map(([icon, value, label]) => html`
-          <span key=${label} class="lv-stat"><${Icon} name=${icon} size=${16} /><b>${count(value)}</b><span>${t(label)}</span></span>`)}</div>`}
+        ${
+          !!stats.length &&
+          html`<div class="lv-stats">${stats.map(
+            ([icon, value, label]) => html`
+          <span key=${label} class="lv-stat"><${Icon} name=${icon} size=${16} /><b>${count(value)}</b><span>${t(label)}</span></span>`
+          )}</div>`
+        }
       </div>`;
   }
 
@@ -115,9 +121,11 @@ function register(id, { text: words, more, quiet, seen = "", note = () => "", wr
   }
 
   function Chat({ w }) {
-    const s = state.value[id], now = state.value[`${id}_chat`] ?? [];
+    const s = state.value[id],
+      now = state.value[`${id}_chat`] ?? [];
     const [held, hold] = useState(null);
-    const box = useRef(null), list = useRef(null);
+    const box = useRef(null),
+      list = useRef(null);
     const latest = () => {
       hold(null);
       if (list.current) list.current.scrollTop = 0;
@@ -129,24 +137,37 @@ function register(id, { text: words, more, quiet, seen = "", note = () => "", wr
       const timer = setTimeout(latest, WAIT);
       return () => clearTimeout(timer);
     }, [held]);
-    const mine = access.value !== "view", lines = held ?? now;
+    const mine = access.value !== "view",
+      lines = held ?? now;
     const pick = useMemo(() => (s?.moderate && mine ? (m) => openSheet(PersonSheet, { w, m, done: latest }) : null), [s?.moderate, mine, w]);
     const drawn = useMemo(() => lines.map((m) => html`<${Line} key=${m.id} m=${m} pick=${pick} />`), [lines, pick]);
     const [title, hint] = s?.connected ? quiet(s) : [];
     const told = s?.connected ? note(s) : "";
     return html`
       <div class="lv-chat" ref=${box}>
-        ${!s?.connected ? away() : html`
+        ${
+          !s?.connected
+            ? away()
+            : html`
           ${told && html`<p class="lv-note">${told}</p>`}
           <div class="lv-room">
-            ${lines.length ? html`
+            ${
+              lines.length
+                ? html`
               <div class="lv-scroll" ref=${list} role="log" aria-label=${t(words.chat)}
                 onScroll=${(e) => (e.currentTarget.scrollTop < -60 ? held || hold(now) : held && hold(null))}><ul>${drawn}</ul></div>`
-            : html`<${Empty} icon="chat" title=${t(title)} hint=${hint && t(hint)} />`}
+                : html`<${Empty} icon="chat" title=${t(title)} hint=${hint && t(hint)} />`
+            }
             ${held && html`<${Key} class="lv-latest" label=${t(words.latest)} onPress=${latest}><${Icon} name="chevron-down" size=${18} />${t(words.latest)}<//>`}
           </div>
-          ${mine && w.write !== false && writes(s) && html`
-            <${Key} class="lv-write" label=${t(words.write)} onPress=${() => openSheet(WriteSheet, { w })}><${Icon} name="chat" size=${18} />${t(words.write)}<//>`}`}
+          ${
+            mine &&
+            w.write !== false &&
+            writes(s) &&
+            html`
+            <${Key} class="lv-write" label=${t(words.write)} onPress=${() => openSheet(WriteSheet, { w })}><${Icon} name="chat" size=${18} />${t(words.write)}<//>`
+          }`
+        }
       </div>`;
   }
 

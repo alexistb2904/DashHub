@@ -21,7 +21,8 @@ function useTick(on, ms = 1000) {
 
 function relative(seconds) {
   const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
-  const sign = Math.sign(seconds) || 1, abs = Math.abs(seconds);
+  const sign = Math.sign(seconds) || 1,
+    abs = Math.abs(seconds);
   if (abs < 3600) return rtf.format(sign * Math.max(1, Math.round(abs / 60)), "minute");
   if (abs < DAY) return rtf.format(sign * Math.round(abs / 3600), "hour");
   return rtf.format(sign * Math.round(abs / DAY), "day");
@@ -30,7 +31,10 @@ function relative(seconds) {
 const ago = (ts) => (clockNow() - ts < 7 * DAY ? relative(ts - clockNow()) : day(ts));
 
 const clock = (seconds) => {
-  const s = Math.max(0, Math.floor(seconds)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, pad = (n) => String(n).padStart(2, "0");
+  const s = Math.max(0, Math.floor(seconds)),
+    h = Math.floor(s / 3600),
+    m = Math.floor(s / 60) % 60,
+    pad = (n) => String(n).padStart(2, "0");
   return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
 };
 
@@ -63,9 +67,11 @@ function AppIcon({ game }) {
   return html`
     <span class="steam-app" aria-hidden="true">
       <span class="steam-app-mark">${(game.name || "?").slice(0, 1).toUpperCase()}</span>
-      ${game.icon
-        ? html`<${Icon} name=${game.icon} size=${64} />`
-        : src && html`<img src=${src} alt="" loading="lazy" decoding="async" draggable="false" onError=${() => setTries((n) => n + 1)} />`}
+      ${
+        game.icon
+          ? html`<${Icon} name=${game.icon} size=${64} />`
+          : src && html`<img src=${src} alt="" loading="lazy" decoding="async" draggable="false" onError=${() => setTries((n) => n + 1)} />`
+      }
     </span>`;
 }
 
@@ -79,7 +85,10 @@ function useDetails(url) {
     const abort = new AbortController();
     fetch(url, { signal: abort.signal })
       .then((r) => (r.ok ? r.json() : {}))
-      .then((p) => setPage(p ?? {}), () => {});
+      .then(
+        (p) => setPage(p ?? {}),
+        () => {}
+      );
     return () => abort.abort();
   }, [url]);
   return page;
@@ -96,9 +105,7 @@ function Backdrop({ src, cls = "steam-backdrop" }) {
   return html`<canvas class=${cls} width="8" height="12" ref=${canvas} aria-hidden="true" />`;
 }
 
-const playtime = (m) => m < 60
-  ? t("games.n_minutes", { n: m })
-  : t("games.n_hours", { n: (m / 60).toLocaleString(locale(), { maximumFractionDigits: m < 600 ? 1 : 0 }) });
+const playtime = (m) => (m < 60 ? t("games.n_minutes", { n: m }) : t("games.n_hours", { n: (m / 60).toLocaleString(locale(), { maximumFractionDigits: m < 600 ? 1 : 0 }) }));
 
 function Stat({ icon, label, value, children }) {
   return html`
@@ -113,11 +120,13 @@ function Achievements({ a }) {
     <section class="steam-ach">
       <h3>${t("games.achievements")} <span>${a.done}/${a.total}</span></h3>
       <ul>
-        ${a.list.map((x, i) => html`
+        ${a.list.map(
+          (x, i) => html`
           <li key=${i} class=${x.done ? "" : "locked"}>
             ${x.image ? html`<img src=${x.image} alt="" loading="lazy" referrerpolicy="no-referrer" onError=${(e) => e.currentTarget.remove()} />` : html`<${Icon} name="trophy" size=${26} />`}
             <span><b data-fit="0.8">${x.name}</b><small>${x.text}</small></span>
-          </li>`)}
+          </li>`
+        )}
       </ul>
     </section>`;
 }
@@ -141,37 +150,57 @@ function SheetLayout({ backdrop, art, title, main, stats, actions, page }) {
         <h2 class="sheet-title">${title}</h2>
         ${more.length > 0 && html`<div class="steam-actions">${more}</div>`}
         <div class="steam-about">
-          ${(page.stars > 0 || page.note) && html`
+          ${
+            (page.stars > 0 || page.note) &&
+            html`
             <section class="steam-mine" aria-label=${t("games.your_note")}>
-              ${page.stars > 0 && html`
+              ${
+                page.stars > 0 &&
+                html`
                 <span class="steam-stars" role="img" aria-label=${t("games.your_rating", { n: page.stars })}>
                   ${[1, 2, 3, 4, 5].map((n) => html`<i key=${n} class=${n <= page.stars ? "on" : ""}><${Icon} name=${n <= page.stars ? "star-fill" : "star"} size=${18} /></i>`)}
-                </span>`}
+                </span>`
+              }
               ${page.note && html`<p>${page.note}</p>`}
-            </section>`}
-          ${(page.score || rating || page.age || page.genres?.length > 0) && html`
+            </section>`
+          }
+          ${
+            (page.score || rating || page.age || page.genres?.length > 0) &&
+            html`
             <ul class="steam-tags">
               ${page.score && html`<li class="steam-score">Metacritic ${page.score}</li>`}
-              ${rating && html`
+              ${
+                rating &&
+                html`
                 <li class="steam-rating">
                   <${Icon} name="star" size=${16} /><b>${rating.value.toLocaleString(locale(), { maximumFractionDigits: 1 })}</b>/${rating.scale}
                   ${rating.count > 0 && html`<span> · ${t("games.n_ratings", { n: rating.count.toLocaleString(locale(), { notation: "compact", maximumFractionDigits: 1 }) })}</span>`}
-                </li>`}
+                </li>`
+              }
               ${page.age && html`<li class="steam-age">${page.age}</li>`}
               ${(page.genres ?? []).map((g) => html`<li key=${g}>${g}</li>`)}
-            </ul>`}
+            </ul>`
+          }
           ${meta.length > 0 && html`<p class="steam-meta">${meta.join(" · ")}</p>`}
-          ${features.length > 0 && html`
+          ${
+            features.length > 0 &&
+            html`
             <ul class="steam-features" aria-label=${t("games.features")}>
               ${features.map((f) => html`<li key=${f}><${Icon} name=${FEATURES[f]} size=${18} />${t(`games.feature_${f}`)}</li>`)}
-            </ul>`}
+            </ul>`
+          }
           ${page.text && html`<p>${page.text}</p>`}
           ${page.text && page.source === "wikipedia" && html`<p class="steam-credit">${t("games.from_wikipedia")}</p>`}
-          ${page.shots?.length > 0 && html`
+          ${
+            page.shots?.length > 0 &&
+            html`
             <div class="steam-shots" role="group" aria-label=${t("games.screenshots")}>
-              ${page.shots.map((src) => html`
-                <img key=${src} src=${src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${(e) => e.currentTarget.remove()} />`)}
-            </div>`}
+              ${page.shots.map(
+                (src) => html`
+                <img key=${src} src=${src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError=${(e) => e.currentTarget.remove()} />`
+              )}
+            </div>`
+          }
           ${ach?.list.length > 0 && html`<${Achievements} a=${ach} />`}
         </div>
       </div>
@@ -190,20 +219,28 @@ function GameSheet({ w, id, close }) {
     <${SheetLayout} page=${page} title=${game.name}
       backdrop=${html`<${Backdrop} key=${`b${game.id}`} src=${cover(game.id, game.art)} />`}
       art=${html`<${Cover} key=${game.id} game=${game} cls="steam-game-cover" />`}
-      main=${running
-        ? html`<${Key} class="steam-play steam-stop" label=${t("games.hold_to_stop")} onPress=${() => {}} onHold=${() => act("games.stop")}>
+      main=${
+        running
+          ? html`<${Key} class="steam-play steam-stop" label=${t("games.hold_to_stop")} onPress=${() => {}} onHold=${() => act("games.stop")}>
             <${Icon} name="stop" size=${26} />${t("games.hold_to_stop")}<//>`
-        : html`<button class="steam-play" onClick=${() => { launch(w, game); (close ?? closeSheet)(); }}>
+          : html`<button class="steam-play" onClick=${() => {
+              launch(w, game);
+              (close ?? closeSheet)();
+            }}>
             <${Icon} name="play" size=${26} />${t(game.source === "custom" ? "games.start" : "games.play")}
-          </button>`}
+          </button>`
+      }
       stats=${html`
         <${Stat} icon="history" label=${t("games.last_played")}
           value=${running ? t("games.playing_now") : game.last ? day(game.last) : t("games.never_played")} />
         ${game.minutes > 0 && html`<${Stat} icon="clock" label=${t("games.play_time")} value=${playtime(game.minutes)} />`}
-        ${ach && html`
+        ${
+          ach &&
+          html`
           <${Stat} icon="trophy" label=${t("games.achievements")} value=${`${ach.done}/${ach.total}`}>
             <i class="steam-progress"><i style=${{ width: `${(ach.done / ach.total) * 100}%` }} /></i>
-          <//>`}
+          <//>`
+        }
         ${game.source && html`<${Stat} icon=${brand(game.source, "layers")} label=${t("games.source")} value=${t(`games.source_${game.source}`)} />`}
         ${game.size > 0 && html`<${Stat} icon="download" label=${t("games.size")} value=${t("games.n_gb", { n: game.size.toLocaleString(locale()) })} />`}
         ${game.state !== "ready" && html`<${Stat} icon="download" label=${t(`games.game_${game.state}`)} value=${game.progress != null ? `${Math.round(game.progress * 100)}%` : "…"} />`}`}
@@ -219,21 +256,32 @@ function FreeSheet({ w, item, close }) {
   const l = lang();
   const page = useDetails(`/p/games/free_details?${new URLSearchParams({ index: item.i, lang: l })}`);
   useTick(true, 60000);
-  const at = clockNow() * 1000, edge = Date.parse(item.live ? item.end : item.start);
+  const at = clockNow() * 1000,
+    edge = Date.parse(item.live ? item.end : item.start);
   const art = `/p/games/cover?free=${item.i}&lang=${l}`;
   return html`
     <${SheetLayout} page=${page} title=${item.title}
       backdrop=${html`<${Backdrop} key=${`f${item.i}`} src=${art} />`}
       art=${html`<${Cover} key=${`f${item.i}`} game=${{ id: "", name: item.title }} src=${`${art}&tall=1`} fallback=${art} cls="steam-game-cover" />`}
-      main=${item.page && html`
-        <button class="steam-play" onClick=${() => { if (editing.value) return; run(w, "games.free_game", { index: item.i, lang: l }); (close ?? closeSheet)(); }}>
+      main=${
+        item.page &&
+        html`
+        <button class="steam-play" onClick=${() => {
+          if (editing.value) return;
+          run(w, "games.free_game", { index: item.i, lang: l });
+          (close ?? closeSheet)();
+        }}>
           <${Icon} name="store" size=${26} />${t("games.open_in_store")}
-        </button>`}
+        </button>`
+      }
       stats=${html`
-        ${edge > 0 && html`
+        ${
+          edge > 0 &&
+          html`
           <${Stat} icon="gift" label=${t(item.live ? "games.free_until" : "games.free_from")} value=${when(edge)}>
             <span class="steam-stat-sub">${relative((edge - at) / 1000)}</span>
-          <//>`}
+          <//>`
+        }
         ${item.worth && html`<${Stat} icon="coin" label=${t("games.usual_price")} value=${item.worth} />`}
         <${Stat} icon="epic" label=${t("games.source")} value=${t("games.source_epic")} />`}
       actions=${[]} />`;
@@ -250,7 +298,12 @@ function arrange(list, show, order) {
   const at = clockNow();
   const keep = !show ? null : Object.hasOwn(KEEP, show) ? KEEP[show] : (g) => (g.features ?? []).includes(show);
   const out = keep ? list.filter((g) => keep(g, at)) : [...list];
-  if (order === "name") return out.sort((a, b) => { const x = a.name.toLowerCase(), y = b.name.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; });
+  if (order === "name")
+    return out.sort((a, b) => {
+      const x = a.name.toLowerCase(),
+        y = b.name.toLowerCase();
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
   if (order === "playtime") return out.sort((a, b) => (b.minutes || 0) - (a.minutes || 0));
   if (order === "size") return out.sort((a, b) => (b.size || 0) - (a.size || 0));
   return out;
@@ -262,13 +315,19 @@ function pick(w) {
   const programsOnly = w.type === "games.programs";
   if (!programsOnly && !w.mine) {
     const picked = new Set((w.games ?? []).map((g) => String(g.value ?? g)));
-    return arrange(all.filter((g) => (!picked.size || picked.has(String(g.id))) && (!w.launcher || g.source === w.launcher)), w.show, w.order);
+    return arrange(
+      all.filter((g) => (!picked.size || picked.has(String(g.id))) && (!w.launcher || g.source === w.launcher)),
+      w.show,
+      w.order
+    );
   }
   const chosen = new Set((w.libraries ?? []).map(String));
-  const shown = new Set(), order = [];
+  const shown = new Set(),
+    order = [];
   for (const lib of state.value.games_libraries ?? []) {
     if (chosen.size && !chosen.has(lib.id)) continue;
-    const own = new Set(lib.programs), hidden = new Set(lib.hidden);
+    const own = new Set(lib.programs),
+      hidden = new Set(lib.hidden);
     order.push(...lib.programs);
     for (const g of all) if (!hidden.has(g.id) && (own.has(g.id) || (!programsOnly && lib.sources.includes(g.source)))) shown.add(g.id);
   }
@@ -325,8 +384,11 @@ function PickSheet({ w, pool, close }) {
       </div>
       <div class="steam-pick-actions">
         <button class="steam-play" onClick=${yes} disabled=${going}><${Icon} name="play" size=${26} />${t("games.yes_play")}</button>
-        ${pool.length > 1 && html`
-          <button class="steam-more" onClick=${() => setGame(draw(pool, game.id))} disabled=${going}><${Icon} name="refresh" size=${22} />${t("games.discover_again")}</button>`}
+        ${
+          pool.length > 1 &&
+          html`
+          <button class="steam-more" onClick=${() => setGame(draw(pool, game.id))} disabled=${going}><${Icon} name="refresh" size=${22} />${t("games.discover_again")}</button>`
+        }
         <button class="steam-more" onClick=${shut} disabled=${going}><${Icon} name="x" size=${22} />${t("games.no_thanks")}</button>
       </div>
     </div>`;
@@ -351,7 +413,8 @@ function Library({ w }) {
   if (!s) return html`<${Empty} icon="gamepad" title=${t("games.is_off")} hint=${t("games.turn_it_on_in_extensions")} />`;
   if (programs && !shown.length) return html`<${Empty} icon="app" title=${t("games.no_programs_yet")} hint=${t("games.add_programs_in_settings")} />`;
   if (w.mine && !shown.length) return html`<${Empty} icon="gamepad" title=${t("games.nothing_in_these_libraries")} hint=${t("games.add_games_in_settings")} />`;
-  if (!shown.length) return html`<${Empty} icon=${brand(w.launcher, "gamepad")} title=${w.launcher ? t("games.none_from", { name: t(`games.source_${w.launcher}`) }) : t("games.no_games_installed")} />`;
+  if (!shown.length)
+    return html`<${Empty} icon=${brand(w.launcher, "gamepad")} title=${w.launcher ? t("games.none_from", { name: t(`games.source_${w.launcher}`) }) : t("games.no_games_installed")} />`;
   const tap = (g) => {
     if (editing.value || w.tap === "none") return;
     if (w.tap === "launch") launch(w, g);
@@ -366,34 +429,59 @@ function Library({ w }) {
   const cls = `${dock ? "steam-dock" : `steam-grid${icons ? " icons" : ""}`}${w.names ? " names" : ""}`;
   // A dock with more apps than it can show scrolls under the finger instead of changing the page.
   const scrolls = (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
-  const handlers = dock ? {
-    onPointerDown: (e) => e.currentTarget.toggleAttribute("data-noswipe", scrolls(e.currentTarget)),
-    onWheel: (e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY; },
-  } : {};
+  const handlers = dock
+    ? {
+        onPointerDown: (e) => e.currentTarget.toggleAttribute("data-noswipe", scrolls(e.currentTarget)),
+        onWheel: (e) => {
+          if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY;
+        },
+      }
+    : {};
   return html`
     <div class=${cls} ref=${dock ? null : grid} style=${dock ? { "--n": shown.length } : fit} ...${handlers} role="group" aria-label=${t(programs ? "games.program_library" : "games.library")}>
-      ${shown.map((g) => html`
+      ${shown.map(
+        (g) => html`
         <button key=${g.id} class=${`steam-card${s.running_id === g.id ? " on" : ""}`} aria-label=${g.name} title=${icons ? g.name : undefined}
           aria-disabled=${w.tap === "none"} onClick=${() => tap(g)}>
           <${icons ? AppIcon : Cover} game=${g} />
-          ${g.state !== "ready" && html`
+          ${
+            g.state !== "ready" &&
+            html`
             <span class="steam-badge" title=${t(`games.game_${g.state}`)}><${Icon} name="download" size=${14} /></span>
-            ${g.progress != null && html`<span class="steam-bar"><i style=${{ width: `${g.progress * 100}%` }} /></span>`}`}
+            ${g.progress != null && html`<span class="steam-bar"><i style=${{ width: `${g.progress * 100}%` }} /></span>`}`
+          }
           ${w.names && html`<span class="steam-card-name" data-fit="0.8">${g.name}</span>`}
-        </button>`)}
+        </button>`
+      )}
     </div>
-    ${w.shuffle && (!programs || pool.length > 1) && html`
+    ${
+      w.shuffle &&
+      (!programs || pool.length > 1) &&
+      html`
       <button class="steam-shuffle" aria-label=${t("games.pick_for_me")} title=${t("games.pick_for_me")} aria-expanded=${programs ? undefined : menu}
         onClick=${shuffle}>
         <${Icon} name="shuffle" size=${22} />
-      </button>`}
-    ${menu && html`
+      </button>`
+    }
+    ${
+      menu &&
+      html`
       <button class="steam-shuffle-veil" tabindex="-1" aria-hidden="true" onClick=${() => setMenu(false)} />
       <div class="steam-shuffle-menu" role="menu" onKeyDown=${(e) => e.key === "Escape" && setMenu(false)}>
-        ${pool.length > 1 && html`
-          <button role="menuitem" onClick=${() => { setMenu(false); propose(w, pool); }}><${Icon} name="gamepad" size=${22} />${t("games.from_library")}</button>`}
-        <button role="menuitem" onClick=${() => { setMenu(false); fresh(DiscoverSheet, { w }); }}><${Icon} name="steam" size=${22} />${t("games.on_steam")}</button>
-      </div>`}`;
+        ${
+          pool.length > 1 &&
+          html`
+          <button role="menuitem" onClick=${() => {
+            setMenu(false);
+            propose(w, pool);
+          }}><${Icon} name="gamepad" size=${22} />${t("games.from_library")}</button>`
+        }
+        <button role="menuitem" onClick=${() => {
+          setMenu(false);
+          fresh(DiscoverSheet, { w });
+        }}><${Icon} name="steam" size=${22} />${t("games.on_steam")}</button>
+      </div>`
+    }`;
 }
 
 function Avatar({ f }) {
@@ -416,14 +504,16 @@ function Friends({ w }) {
     <div class="steam-friends">
       <h3 class="steam-friends-title">${t("steam.n_online", { n: s.friends_online })}</h3>
       <ul>
-        ${shown.map((f) => html`
+        ${shown.map(
+          (f) => html`
           <li key=${f.id} class=${`steam-friend ${f.state}`}>
             <${Avatar} f=${f} />
             <span class="steam-friend-text">
               <b>${f.name}</b>
               <small data-fit="0.8">${f.game ?? t(`steam.state_${f.state}`)}</small>
             </span>
-          </li>`)}
+          </li>`
+        )}
       </ul>
     </div>`;
 }
@@ -443,9 +533,12 @@ function Continue({ w }) {
 function Title({ game }) {
   const [logo, setLogo] = hooks.useState("wait");
   return html`
-    ${logo !== "none" && html`
+    ${
+      logo !== "none" &&
+      html`
       <img class=${`steam-continue-logo${logo === "wait" ? " wait" : ""}`} src=${`${cover(game.id, game.art)}&logo=1`} alt=${game.name} decoding="async"
-        onLoad=${() => setLogo("shown")} onError=${() => setLogo("none")} />`}
+        onLoad=${() => setLogo("shown")} onError=${() => setLogo("none")} />`
+    }
     ${logo !== "shown" && html`<b>${game.name}</b>`}`;
 }
 
@@ -455,9 +548,11 @@ function ContinueCard({ w, game, running, since }) {
   const open = () => !editing.value && openSheet(GameSheet, { w, id: game.id });
   return html`
     <div class=${`steam-continue${art ? "" : " no-art"}${running ? " on" : ""}`}>
-      ${art
-        ? html`<img class="steam-continue-art" src=${`${cover(game.id, game.art)}&wide=1`} alt="" decoding="async" onError=${() => setArt(false)} />`
-        : html`<${Backdrop} src=${cover(game.id, game.art)} cls="steam-continue-blur" /><${Cover} game=${game} cls="steam-continue-cover" />`}
+      ${
+        art
+          ? html`<img class="steam-continue-art" src=${`${cover(game.id, game.art)}&wide=1`} alt="" decoding="async" onError=${() => setArt(false)} />`
+          : html`<${Backdrop} src=${cover(game.id, game.art)} cls="steam-continue-blur" /><${Cover} game=${game} cls="steam-continue-cover" />`
+      }
       <button class="steam-continue-open" aria-label=${game.name} onClick=${open} />
       <div class="steam-continue-text">
         <small>${running ? t("games.playing_now") : `${t("games.last_played")} · ${ago(game.last)}`}</small>
@@ -467,12 +562,14 @@ function ContinueCard({ w, game, running, since }) {
           ${game.minutes > 0 && html`<span>${t("games.in_total", { time: playtime(game.minutes) })}</span>`}
         </span>
       </div>
-      ${running
-        ? html`<${Key} class="steam-continue-play stop" label=${t("games.hold_to_stop")} onPress=${open} onHold=${() => run(w, "games.stop", { game: game.id })}>
+      ${
+        running
+          ? html`<${Key} class="steam-continue-play stop" label=${t("games.hold_to_stop")} onPress=${open} onHold=${() => run(w, "games.stop", { game: game.id })}>
             <${Icon} name="stop" size=${26} /><span>${t("games.hold_to_stop")}</span><//>`
-        : html`<button class="steam-continue-play" onClick=${() => !editing.value && launch(w, game)} aria-label=${t(game.source === "custom" ? "games.start" : "games.play")}>
+          : html`<button class="steam-continue-play" onClick=${() => !editing.value && launch(w, game)} aria-label=${t(game.source === "custom" ? "games.start" : "games.play")}>
             <${Icon} name="play" size=${26} /><span>${t(game.source === "custom" ? "games.start" : "games.play")}</span>
-          </button>`}
+          </button>`
+      }
     </div>`;
 }
 
@@ -487,11 +584,17 @@ function useFree() {
       abort = new AbortController();
       fetch(`/p/games/free?lang=${lang()}`, { signal: abort.signal })
         .then((r) => (r.ok ? r.json() : []))
-        .then((l) => setList(Array.isArray(l) ? l : []), (e) => e.name !== "AbortError" && setList([]));
+        .then(
+          (l) => setList(Array.isArray(l) ? l : []),
+          (e) => e.name !== "AbortError" && setList([])
+        );
     };
     load();
     const id = setInterval(load, 30 * 60 * 1000);
-    return () => { clearInterval(id); abort?.abort(); };
+    return () => {
+      clearInterval(id);
+      abort?.abort();
+    };
   }, []);
   return list;
 }
@@ -507,7 +610,10 @@ function useFreeGrid(n) {
   }, []);
   if (!size || !n || !size[1]) return [ref, false, null];
   let best = null;
-  for (const [tall, ratio] of [[false, 16 / 9], [true, 3 / 4]]) {
+  for (const [tall, ratio] of [
+    [false, 16 / 9],
+    [true, 3 / 4],
+  ]) {
     for (let cols = 1; cols <= n; cols++) {
       const rows = Math.ceil(n / cols);
       const score = Math.abs(Math.log(size[0] / cols / (size[1] / rows) / ratio)) + (rows * cols - n) * 0.35;
@@ -521,25 +627,27 @@ function Free({ w }) {
   const list = useFree();
   useTick(true, 60000);
   const at = clockNow() * 1000;
-  const items = (list ?? [])
-    .map((g, i) => ({ ...g, i, live: g.when === "now" || Date.parse(g.start) <= at }))
-    .filter((g) => !(Date.parse(g.end) <= at) && (w.next || g.live));
+  const items = (list ?? []).map((g, i) => ({ ...g, i, live: g.when === "now" || Date.parse(g.start) <= at })).filter((g) => !(Date.parse(g.end) <= at) && (w.next || g.live));
   const [box, tall, style] = useFreeGrid(items.length);
   return html`
     <div class="steam-free" ref=${box} style=${style}>
       ${list && !items.length && html`<${Empty} icon="gift" title=${t("games.no_free_games")} hint=${t("games.no_free_games_hint")} />`}
-      ${items.map((g) => html`
+      ${items.map(
+        (g) => html`
         <button key=${`${g.i}${tall}`} class=${`steam-free-card${g.live ? "" : " next"}`}
           onClick=${() => !editing.value && openSheet(FreeSheet, { w, item: g })}>
           <img src=${`/p/games/cover?free=${g.i}&lang=${lang()}${tall ? "&tall=1" : ""}`} alt="" loading="lazy" decoding="async" onError=${(e) => e.currentTarget.remove()} />
           <span class=${`steam-free-tag${g.live ? "" : " next"}`}>${t(g.live ? "games.free_now" : "games.free_next")}</span>
           <span class="steam-free-text">
             <b>${g.title}</b>
-            <small>${g.live
-              ? g.end && t("games.free_ends", { when: relative((Date.parse(g.end) - at) / 1000) })
-              : g.start && t("games.free_starts", { when: relative((Date.parse(g.start) - at) / 1000) })}</small>
+            <small>${
+              g.live
+                ? g.end && t("games.free_ends", { when: relative((Date.parse(g.end) - at) / 1000) })
+                : g.start && t("games.free_starts", { when: relative((Date.parse(g.start) - at) / 1000) })
+            }</small>
           </span>
-        </button>`)}
+        </button>`
+      )}
     </div>`;
 }
 
@@ -562,9 +670,13 @@ function Disk({ d }) {
 function Stats({ w }) {
   if (!games()) return html`<${Empty} icon="pie-chart" title=${t("games.is_off")} hint=${t("games.turn_it_on_in_extensions")} />`;
   const list = (state.value.games_library ?? []).filter((g) => g.source !== "custom" && (!w.launcher || g.source === w.launcher));
-  if (!list.length) return html`<${Empty} icon=${brand(w.launcher, "pie-chart")} title=${w.launcher ? t("games.none_from", { name: t(`games.source_${w.launcher}`) }) : t("games.no_games_installed")} />`;
+  if (!list.length)
+    return html`<${Empty} icon=${brand(w.launcher, "pie-chart")} title=${w.launcher ? t("games.none_from", { name: t(`games.source_${w.launcher}`) }) : t("games.no_games_installed")} />`;
   const minutes = list.reduce((sum, g) => sum + (g.minutes || 0), 0);
-  const top = list.filter((g) => g.minutes > 0).sort((a, b) => b.minutes - a.minutes).slice(0, 5);
+  const top = list
+    .filter((g) => g.minutes > 0)
+    .sort((a, b) => b.minutes - a.minutes)
+    .slice(0, 5);
   const never = list.filter((g) => !g.last && !g.minutes).length;
   const disks = (state.value.games_disks ?? []).filter((d) => d.total_gb > 0);
   return html`
@@ -574,28 +686,54 @@ function Stats({ w }) {
         <li><b>${playtime(minutes)}</b><small>${t("games.play_time")}</small></li>
         <li><b>${never.toLocaleString(locale())}</b><small>${t("games.never_played")}</small></li>
       </ul>
-      ${top.length > 0 && html`
+      ${
+        top.length > 0 &&
+        html`
         <section class="steam-top">
           <h3>${t("games.most_played")}</h3>
           <ol>
-            ${top.map((g) => html`
+            ${top.map(
+              (g) => html`
               <li key=${g.id}>
                 <span>${g.name}</span><small>${playtime(g.minutes)}</small>
                 <i style=${{ width: `${(g.minutes / top[0].minutes) * 100}%` }} />
-              </li>`)}
+              </li>`
+            )}
           </ol>
-        </section>`}
-      ${disks.length > 0 && html`
+        </section>`
+      }
+      ${
+        disks.length > 0 &&
+        html`
         <section class="steam-disks">
           <h3>${t("games.storage")}</h3>
           <ul>${disks.map((d) => html`<${Disk} key=${d.drive} d=${d} />`)}</ul>
-        </section>`}
+        </section>`
+      }
     </div>`;
 }
 
 // ── Discover ────────────────────────────────────────────────
 
-const GENRES = ["action", "adventure", "rpg", "strategy", "simulation", "puzzle", "racing", "sports", "horror", "platformer", "shooter", "survival", "roguelike", "open_world", "story", "indie", "casual"];
+const GENRES = [
+  "action",
+  "adventure",
+  "rpg",
+  "strategy",
+  "simulation",
+  "puzzle",
+  "racing",
+  "sports",
+  "horror",
+  "platformer",
+  "shooter",
+  "survival",
+  "roguelike",
+  "open_world",
+  "story",
+  "indie",
+  "casual",
+];
 const MODES = ["solo", "coop", "multi"];
 let lastChoice = { genre: "", mode: "", count: 3 };
 let lastDraw = null;
@@ -606,8 +744,10 @@ function Chips({ label, options, value, pick, name }) {
     <fieldset class="disc-group">
       <legend>${label}</legend>
       <div class="disc-chips">
-        ${options.map((o) => html`
-          <button key=${o} type="button" class=${`disc-chip${value === o ? " on" : ""}`} aria-pressed=${value === o} onClick=${() => pick(o)}>${name(o)}</button>`)}
+        ${options.map(
+          (o) => html`
+          <button key=${o} type="button" class=${`disc-chip${value === o ? " on" : ""}`} aria-pressed=${value === o} onClick=${() => pick(o)}>${name(o)}</button>`
+        )}
       </div>
     </fieldset>`;
 }
@@ -623,7 +763,11 @@ function SteamMark({ spin }) {
 }
 
 function Pick({ game, i, onPick }) {
-  const score = game.score ? `Metacritic ${game.score}` : game.rating?.value > 0 ? `${game.rating.value.toLocaleString(locale(), { maximumFractionDigits: 1 })}/${game.rating.scale}` : "";
+  const score = game.score
+    ? `Metacritic ${game.score}`
+    : game.rating?.value > 0
+      ? `${game.rating.value.toLocaleString(locale(), { maximumFractionDigits: 1 })}/${game.rating.scale}`
+      : "";
   const year = String(game.released ?? "").match(/\d{4}/)?.[0];
   const gold = rare(game);
   return html`
@@ -631,10 +775,18 @@ function Pick({ game, i, onPick }) {
       <button class="disc-pick-btn" onClick=${() => onPick(game)}>
         <span class="disc-pick-art" aria-hidden="true">
           <img src=${`${cover(game.id)}&wide=1`} alt="" decoding="async"
-            onError=${(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = cover(game.id); } else img.style.display = "none"; }} />
+            onError=${(e) => {
+              const img = e.currentTarget;
+              if (!img.dataset.fallback) {
+                img.dataset.fallback = "1";
+                img.src = cover(game.id);
+              } else img.style.display = "none";
+            }} />
         </span>
         <span class="disc-pick-cover" aria-hidden="true">
-          <img src=${cover(game.id)} alt="" decoding="async" onError=${(e) => { e.currentTarget.parentElement.style.display = "none"; }} />
+          <img src=${cover(game.id)} alt="" decoding="async" onError=${(e) => {
+            e.currentTarget.parentElement.style.display = "none";
+          }} />
         </span>
         <span class="disc-pick-text">
           <b>${game.name}</b>
@@ -650,7 +802,13 @@ function DiscoverSheet({ w, auto, keep }) {
   const [draw, setDraw] = hooks.useState(keep && lastDraw ? { games: lastDraw, phase: "shown" } : null);
   const alive = hooks.useRef(true);
   const timer = hooks.useRef(0);
-  hooks.useEffect(() => () => { alive.current = false; clearTimeout(timer.current); }, []);
+  hooks.useEffect(
+    () => () => {
+      alive.current = false;
+      clearTimeout(timer.current);
+    },
+    []
+  );
   const set = (part) => setChoice((c) => (lastChoice = { ...c, ...part }));
   const go = async () => {
     if (editing.value) return;
@@ -659,7 +817,10 @@ function DiscoverSheet({ w, auto, keep }) {
     setDraw({ games: null, phase: "wait" });
     const query = new URLSearchParams({ genre: c.genre, mode: c.mode, count: c.count, lang: lang() });
     const [found] = await Promise.all([
-      fetch(`/p/games/discover?${query}`).then((r) => (r.status === 429 ? "busy" : r.ok ? r.json() : []), () => []),
+      fetch(`/p/games/discover?${query}`).then(
+        (r) => (r.status === 429 ? "busy" : r.ok ? r.json() : []),
+        () => []
+      ),
       pause(1200),
     ]);
     if (!alive.current) return;
@@ -670,7 +831,9 @@ function DiscoverSheet({ w, auto, keep }) {
     setDraw({ games: list, phase: list.length && !still ? "land" : "shown" });
     timer.current = setTimeout(() => alive.current && setDraw((d) => (d?.games === list ? { games: list, phase: "shown" } : d)), 1300 + list.length * 90);
   };
-  hooks.useEffect(() => { if (auto) go(); }, []);
+  hooks.useEffect(() => {
+    if (auto) go();
+  }, []);
   const pickGame = (game) => fresh(SuggestedSheet, { w, game, drawn: true });
   if (!draw) {
     return html`
@@ -692,21 +855,31 @@ function DiscoverSheet({ w, auto, keep }) {
     <div class="sheet-body disc disc-drawn">
       <h2 class="sheet-title">${t("games.discover")}</h2>
       <div class="disc-stage" aria-busy=${waiting}>
-        ${draw.phase !== "shown" && html`
+        ${
+          draw.phase !== "shown" &&
+          html`
           <div class=${`disc-wait${waiting ? "" : " out"}`}>
             <${SteamMark} spin />
             <p aria-live="polite">${waiting ? t("games.discover_shuffling") : ""}</p>
-          </div>`}
-        ${list.length > 0 && html`
+          </div>`
+        }
+        ${
+          list.length > 0 &&
+          html`
           <ul class=${`disc-picks ${draw.phase}`} style=${{ "--n": list.length }}>
             ${list.map((g, i) => html`<${Pick} key=${g.id} game=${g} i=${i} onPick=${pickGame} />`)}
-          </ul>`}
-        ${draw.games && !list.length && html`
+          </ul>`
+        }
+        ${
+          draw.games &&
+          !list.length &&
+          html`
           <div class="disc-empty" role="status">
             <${Icon} name=${draw.busy ? "timer" : "search"} size=${30} />
             <b>${t(draw.busy ? "games.discover_busy" : "games.discover_empty")}</b>
             ${!draw.busy && html`<span>${t("games.discover_empty_hint")}</span>`}
-          </div>`}
+          </div>`
+        }
       </div>
       <div class="disc-actions">
         <button class="steam-more" onClick=${() => setDraw(null)} disabled=${waiting}><${Icon} name="sliders" size=${22} />${t("games.discover_change")}</button>
@@ -741,16 +914,24 @@ function SuggestedSheet({ w, game, close, drawn }) {
       backdrop=${html`<${Backdrop} key=${`d${game.id}`} src=${cover(game.id)} />`}
       art=${html`<${Cover} key=${`d${game.id}`} game=${{ id: game.id, name: game.name ?? "" }} fallback=${`${cover(game.id)}&wide=1`} cls="steam-game-cover" />`}
       main=${html`
-        <button class="steam-play" onClick=${() => { if (editing.value) return; run(w, "games.discover_open", { appid: game.id }); (close ?? closeSheet)(); }}>
+        <button class="steam-play" onClick=${() => {
+          if (editing.value) return;
+          run(w, "games.discover_open", { appid: game.id });
+          (close ?? closeSheet)();
+        }}>
           <${Icon} name="steam" size=${26} />${t("games.open_in_steam")}
         </button>`}
       stats=${html`
         ${game.price != null && html`<${Stat} icon="coin" label=${t("games.price")} value=${html`<${Price} g=${game} />`} />`}
         <${Stat} icon="steam" label=${t("games.source")} value=${t("games.source_steam")} />`}
-      actions=${drawn ? [
-        html`<button class="steam-more" onClick=${() => fresh(DiscoverSheet, { w, keep: true })}><${Icon} name="chevron-left" size=${22} />${t("games.discover_back")}</button>`,
-        html`<button class="steam-more" onClick=${() => fresh(DiscoverSheet, { w, auto: true })}><${Icon} name="refresh" size=${22} />${t("games.discover_again")}</button>`,
-      ] : []} />`;
+      actions=${
+        drawn
+          ? [
+              html`<button class="steam-more" onClick=${() => fresh(DiscoverSheet, { w, keep: true })}><${Icon} name="chevron-left" size=${22} />${t("games.discover_back")}</button>`,
+              html`<button class="steam-more" onClick=${() => fresh(DiscoverSheet, { w, auto: true })}><${Icon} name="refresh" size=${22} />${t("games.discover_again")}</button>`,
+            ]
+          : []
+      } />`;
 }
 
 function Discover({ w }) {
@@ -794,11 +975,17 @@ function useStoreList(list) {
       abort = new AbortController();
       fetch(`/p/games/steam_list?${new URLSearchParams({ list, lang: lang() })}`, { signal: abort.signal })
         .then((r) => (r.ok ? r.json() : []))
-        .then((l) => setItems(Array.isArray(l) ? l.filter((g) => g && g.id) : []), (e) => e.name !== "AbortError" && setItems([]));
+        .then(
+          (l) => setItems(Array.isArray(l) ? l.filter((g) => g && g.id) : []),
+          (e) => e.name !== "AbortError" && setItems([])
+        );
     };
     load();
     const id = setInterval(load, 30 * 60 * 1000);
-    return () => { clearInterval(id); abort?.abort(); };
+    return () => {
+      clearInterval(id);
+      abort?.abort();
+    };
   }, [list]);
   return items;
 }
@@ -824,16 +1011,24 @@ function Store({ w }) {
   return html`
     <div class=${`store${strip ? " strip" : ""}`} ref=${box} style=${{ "--rows": strip && size[1] >= 360 ? 2 : 1 }}>
       <header class="store-head"><${SteamMark} /><b>${t(`games.steam_${key}`)}</b></header>
-      ${raw && !items.length
-        ? html`<${Empty} icon="steam" title=${t("games.steam_empty")} hint=${raw.length ? "" : t("games.steam_empty_hint")} />`
-        : html`
+      ${
+        raw && !items.length
+          ? html`<${Empty} icon="steam" title=${t("games.steam_empty")} hint=${raw.length ? "" : t("games.steam_empty_hint")} />`
+          : html`
           <ul class="store-list" data-noswipe=${strip ? "" : undefined}>
-            ${items.map((g, i) => html`
+            ${items.map(
+              (g, i) => html`
               <li key=${g.id} class="store-item" style=${{ "--i": Math.min(i, 8) }}>
                 <button class="store-btn" onClick=${() => !editing.value && fresh(SuggestedSheet, { w, game: g })}>
                   <span class="store-art" aria-hidden="true">
                     <img src=${`${cover(g.id)}&wide=1`} alt="" loading="lazy" decoding="async"
-                      onError=${(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = cover(g.id); } else img.style.display = "none"; }} />
+                      onError=${(e) => {
+                        const img = e.currentTarget;
+                        if (!img.dataset.fallback) {
+                          img.dataset.fallback = "1";
+                          img.src = cover(g.id);
+                        } else img.style.display = "none";
+                      }} />
                   </span>
                   <span class="store-text">
                     <b>${g.name}</b>
@@ -843,8 +1038,10 @@ function Store({ w }) {
                     </span>
                   </span>
                 </button>
-              </li>`)}
-          </ul>`}
+              </li>`
+            )}
+          </ul>`
+      }
     </div>`;
 }
 

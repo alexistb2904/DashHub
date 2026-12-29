@@ -8,7 +8,10 @@ assert.deepEqual(keyLabels({ label: "Mute" }, { label: "" }), [{ text: "Mute" }]
 
 const many = { label: "CPU", labels: [{ text: "CPU" }, { text: "{system.cpu} %", pos: "bottom", size: "l" }, { text: "a", pos: "top-left" }, { text: "b" }, { text: "fifth" }] };
 assert.equal(keyLabels(many).length, 4);
-assert.deepEqual(keyLabels(many, { label2: "hot", label4: "" }).map((l) => l.text), ["CPU", "hot", "a", "b"]);
+assert.deepEqual(
+	keyLabels(many, { label2: "hot", label4: "" }).map((l) => l.text),
+	["CPU", "hot", "a", "b"]
+);
 assert.equal(keyLabels(many)[1].pos, "bottom");
 assert.equal(keyLabels({ ...many, label: "Renamed" })[0].text, "Renamed");
 

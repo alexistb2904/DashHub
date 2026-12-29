@@ -12,7 +12,24 @@ import { WidgetStore } from "./WidgetStore";
 import { alphabetical, bySection } from "./groups";
 import { units } from "../format";
 import { machineList, pcNames } from "../machines";
-import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, newWidget, onThisPc, pageOn, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "../model";
+import {
+	addPreset,
+	carried,
+	currentPage,
+	dialog,
+	fits,
+	isKeys,
+	keySized,
+	newWidget,
+	onThisPc,
+	pageOn,
+	relayedOf,
+	showPanel,
+	spotUnder,
+	storeSlug,
+	surface,
+	type Spot,
+} from "../model";
 import { useExtensionMenu } from "../extensions/ExtensionMenu";
 import { follow } from "../pointer";
 import { fuzzy } from "../search";
@@ -51,20 +68,20 @@ function itemsOf(p: PluginInfo, from: string, head: PluginInfo): Item[] {
 	const where = shared?.machines?.length ? machineList(shared.machines) : undefined;
 	const at = where ? `${p.name} · ${where}` : from;
 	const widgets = p.widgets.map((m) => ({
-			key: m.type,
-			label: m.label,
-			icon: m.icon,
-			hint: `${units(m.w)} × ${units(m.h)}`,
-			base: newWidget(m.type) ?? { type: m.type, w: m.w, h: m.h },
-			from: at,
-			source: p.name,
-			owner: p.id,
-			keywords: m.keywords,
-			note: m.note,
-			where,
-			lookup,
-			...file(m),
-		}));
+		key: m.type,
+		label: m.label,
+		icon: m.icon,
+		hint: `${units(m.w)} × ${units(m.h)}`,
+		base: newWidget(m.type) ?? { type: m.type, w: m.w, h: m.h },
+		from: at,
+		source: p.name,
+		owner: p.id,
+		keywords: m.keywords,
+		note: m.note,
+		where,
+		lookup,
+		...file(m),
+	}));
 	const presets = p.presets
 		.filter((x) => !x.hidden)
 		.map((x) => ({
@@ -193,7 +210,15 @@ export function useCategories(): Category[] {
 				const install = members.filter((p) => relayedOf(p)?.needs_install);
 				// The extension a section is named after lists its items first, wherever the manifest put it.
 				const ordered = [head, ...members.filter((p) => p !== head)];
-				return { id, name, icon, items: ordered.flatMap((p) => itemsOf(p, name, head)), builtin: head.builtin || head.system, off: members.every((p) => !p.enabled), install: install.length ? install : undefined };
+				return {
+					id,
+					name,
+					icon,
+					items: ordered.flatMap((p) => itemsOf(p, name, head)),
+					builtin: head.builtin || head.system,
+					off: members.every((p) => !p.enabled),
+					install: install.length ? install : undefined,
+				};
 			})
 			.filter((c) => c.items.length);
 		const all = [core, ...rest];
@@ -203,7 +228,13 @@ export function useCategories(): Category[] {
 				const home = id === "core" ? core : rest.find((c) => c.id === id);
 				if (!home || home === from) continue;
 				const at = home.items.map((i) => i.key === after || i.base.type === after || i.base.type === item.base.type).lastIndexOf(true);
-				home.items.splice(at < 0 ? home.items.length : at + 1, 0, { ...item, from: home.name, source: from === core ? home.name : item.source, section: undefined, sectionOff: undefined });
+				home.items.splice(at < 0 ? home.items.length : at + 1, 0, {
+					...item,
+					from: home.name,
+					source: from === core ? home.name : item.source,
+					section: undefined,
+					sectionOff: undefined,
+				});
 				from.items = from.items.filter((i) => i !== item);
 			}
 		return deduplicate([core, ...alphabetical(rest, locale(), (c) => !!c.builtin)].filter((c) => c.items.length)).map((c) => {
@@ -213,7 +244,8 @@ export function useCategories(): Category[] {
 	}, [plugins.value, lang.value, pcNames.value]);
 }
 
-export const itemWords = (i: Item) => [i.label, ...(i.aliases ?? []).map((a) => a.label), ...[i, ...(i.aliases ?? [])].flatMap((x) => x.keywords ?? []).map((k) => t(k)), i.section, i.lookup].join(" ");
+export const itemWords = (i: Item) =>
+	[i.label, ...(i.aliases ?? []).map((a) => a.label), ...[i, ...(i.aliases ?? [])].flatMap((x) => x.keywords ?? []).map((k) => t(k)), i.section, i.lookup].join(" ");
 
 // The command palette adds items through the mounted library, which owns the setup dialog an item may need first.
 export const libraryAdd: { add?: (i: Item) => void } = {};
@@ -442,63 +474,70 @@ export function Library() {
 	};
 
 	const cpuPlatform = platformOf(currentPage()?.machine);
-	const rows = (c: Category, shared = sharedBadge(c)) => (c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q)).map((part) => (
-		<Fragment key={part.name}>
-		{part.name && (
-			<h4 class="lib-sub">
-				{part.name}
-				{part.off && !c.off && <span class="tag">{t("editor.off_2")}</span>}
-			</h4>
-		)}
-		<ul class="lib-rows">
-			{part.items.map((i) => {
-				const on = favoriteItems.has(i);
-				const own = keys ? badgeOf(i.base.type) : "";
-				const badge = own === shared ? "" : own;
-				const cpuSetup = cpuTemperatureSetup(i.base, cpuPlatform);
-				const label = t(on ? "editor.remove_name_from_favorites" : "editor.add_name_to_favorites", { name: i.label });
-				return (
-					<li key={i.key} class="lib-row">
-						<button
-							type="button"
-							class="lib-add"
-							data-item={i.key}
-							title={t("editor.add_name_to_the_page", { name: i.label })}
-							onPointerDown={(e) => carry(e, i, (at) => add(i, at), dragged)}
-							onClick={(e) => (dragged.current && e.detail ? (dragged.current = false) : add(i))}
-							onPointerEnter={(e) => e.pointerType === "mouse" && peekAt(i, e.currentTarget)}
-							onPointerLeave={() => peekAt(null)}
-							onFocus={(e) => e.currentTarget.matches(":focus-visible") && peekAt(i, e.currentTarget)}
-							onBlur={() => peekAt(null)}>
-							<Thumb w={i.base.w} h={i.base.h} icon={i.icon} />
-							<span class="lib-text">
-								<span>{i.label}</span>
-								<span class={cpuSetup ? "lib-hint lib-cpu-hint" : "lib-hint"}>
-									{cpuSetup ? (
-										<span class="lib-cpu-source" title={cpuSetup.hint}><Icon name="info" size={12} />{cpuSetup.label}</span>
-									) : i.note && !keys ? (
-										<span class="lib-cpu-source" title={i.note}><Icon name="info" size={12} />{i.hint}</span>
-									) : badge ? (
-										<span class="sd-badge">{badge}</span>
-									) : c.mixed ? (
-										`${i.from} · ${i.hint}`
-									) : i.where && i.where !== c.where ? (
-										`${i.where} · ${i.hint}`
-									) : (
-										i.hint
-									)}
-								</span>
-							</span>
-						</button>
-						<button type="button" class={`lib-star${on ? " on" : ""}`} aria-pressed={on} aria-label={label} title={label} onClick={() => star(i)}>
-							<Icon name="star" size={16} />
-						</button>
-					</li>
-				);
-			})}
-		</ul>
-		</Fragment>
-	));
+	const rows = (c: Category, shared = sharedBadge(c)) =>
+		(c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q)).map((part) => (
+			<Fragment key={part.name}>
+				{part.name && (
+					<h4 class="lib-sub">
+						{part.name}
+						{part.off && !c.off && <span class="tag">{t("editor.off_2")}</span>}
+					</h4>
+				)}
+				<ul class="lib-rows">
+					{part.items.map((i) => {
+						const on = favoriteItems.has(i);
+						const own = keys ? badgeOf(i.base.type) : "";
+						const badge = own === shared ? "" : own;
+						const cpuSetup = cpuTemperatureSetup(i.base, cpuPlatform);
+						const label = t(on ? "editor.remove_name_from_favorites" : "editor.add_name_to_favorites", { name: i.label });
+						return (
+							<li key={i.key} class="lib-row">
+								<button
+									type="button"
+									class="lib-add"
+									data-item={i.key}
+									title={t("editor.add_name_to_the_page", { name: i.label })}
+									onPointerDown={(e) => carry(e, i, (at) => add(i, at), dragged)}
+									onClick={(e) => (dragged.current && e.detail ? (dragged.current = false) : add(i))}
+									onPointerEnter={(e) => e.pointerType === "mouse" && peekAt(i, e.currentTarget)}
+									onPointerLeave={() => peekAt(null)}
+									onFocus={(e) => e.currentTarget.matches(":focus-visible") && peekAt(i, e.currentTarget)}
+									onBlur={() => peekAt(null)}>
+									<Thumb w={i.base.w} h={i.base.h} icon={i.icon} />
+									<span class="lib-text">
+										<span>{i.label}</span>
+										<span class={cpuSetup ? "lib-hint lib-cpu-hint" : "lib-hint"}>
+											{cpuSetup ? (
+												<span class="lib-cpu-source" title={cpuSetup.hint}>
+													<Icon name="info" size={12} />
+													{cpuSetup.label}
+												</span>
+											) : i.note && !keys ? (
+												<span class="lib-cpu-source" title={i.note}>
+													<Icon name="info" size={12} />
+													{i.hint}
+												</span>
+											) : badge ? (
+												<span class="sd-badge">{badge}</span>
+											) : c.mixed ? (
+												`${i.from} · ${i.hint}`
+											) : i.where && i.where !== c.where ? (
+												`${i.where} · ${i.hint}`
+											) : (
+												i.hint
+											)}
+										</span>
+									</span>
+								</button>
+								<button type="button" class={`lib-star${on ? " on" : ""}`} aria-pressed={on} aria-label={label} title={label} onClick={() => star(i)}>
+									<Icon name="star" size={16} />
+								</button>
+							</li>
+						);
+					})}
+				</ul>
+			</Fragment>
+		));
 
 	return (
 		<aside class="ed-left" ref={aside} aria-label={t("editor.library")}>

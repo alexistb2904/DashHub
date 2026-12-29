@@ -52,7 +52,7 @@ GNOME on Wayland doesn't let an app put anything on the desktop. The editor says
 | Wallpaper in the preview | Ran | Not tested | Sway on the test desktop. Only the parsers for GNOME and KDE |
 | A monitor that goes and comes back, new resolution | Automated test of the layout | The same | The same |
 | Widgets stay behind a file manager that opens | Ran, with a window like the one Explorer makes | Not tested | KDE VM |
-| Windows 10, Hyprland, Cinnamon, XFCE | Not tested | | Not tested |
+| Windows 10, Hyprland, Cinnamon, XFCE | Not tested |  | Not tested |
 
 ### Checklist for a real machine
 

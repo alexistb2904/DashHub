@@ -210,7 +210,9 @@ li.is-bad .docker-num {
   background: var(--raise);
   color: var(--text);
   font-size: calc(14px * var(--ts, 1));
-  transition: transform 120ms var(--ease), background 180ms var(--ease);
+  transition:
+    transform 120ms var(--ease),
+    background 180ms var(--ease);
 }
 
 .docker-power:active {

@@ -105,11 +105,27 @@ function Sources({ device, pcs, edit }: SourcesProps) {
 	const chip = (id: string, text: string, i: number) => {
 		const online = id === "server" || named(id)?.online;
 		return (
-			<span key={id} class={`chip static${now === id ? " now" : online ? "" : " idle"}`} title={now === id ? t("hosting.source_now") : online ? undefined : t("hosting.device_off")}>
+			<span
+				key={id}
+				class={`chip static${now === id ? " now" : online ? "" : " idle"}`}
+				title={now === id ? t("hosting.source_now") : online ? undefined : t("hosting.device_off")}>
 				{i + 1}. {text}
 				{now === id && <span class="sr">{t("hosting.source_now")}</span>}
-				{edit && id !== "server" && i > 0 && mini(t("hosting.source_up", { pc: text }), "chevron-up", listed.map((x, j) => (j === i - 1 ? id : j === i ? listed[i - 1] : x)))}
-				{edit && id !== "server" && mini(t("hosting.source_remove", { pc: text }), "x", listed.filter((x) => x !== id))}
+				{edit &&
+					id !== "server" &&
+					i > 0 &&
+					mini(
+						t("hosting.source_up", { pc: text }),
+						"chevron-up",
+						listed.map((x, j) => (j === i - 1 ? id : j === i ? listed[i - 1] : x))
+					)}
+				{edit &&
+					id !== "server" &&
+					mini(
+						t("hosting.source_remove", { pc: text }),
+						"x",
+						listed.filter((x) => x !== id)
+					)}
 			</span>
 		);
 	};
@@ -182,15 +198,16 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 			}
 		});
 	const setSources = (d: Device, sources: string[]) =>
-		run(() =>
-			server ? api("PUT", "/api/admin/hosting/sources", { device: d.id, sources }) : api("POST", "/api/admin/link/manage", { op: "sources", device: d.id, sources })
-		);
+		run(() => (server ? api("PUT", "/api/admin/hosting/sources", { device: d.id, sources }) : api("POST", "/api/admin/link/manage", { op: "sources", device: d.id, sources })));
 	const setRule = (key: string, pc: string, allow: boolean) =>
 		run(() => (server ? api("PUT", "/api/admin/hosting/rules", { device: key, pc, allow }) : api("POST", "/api/admin/link/manage", { op: "rule", device: key, pc, allow })));
 	// The answer waits for the device, a table that shows the choice doesn't.
 	const cast = (on: boolean, d?: Device, owner?: string | null) => {
 		const action = on ? "recast" : "uncast";
-		const sent = !d || server || owner === me ? api("POST", "/api/admin/cast", { ...(d ? { ip: d.ip } : {}), action }) : api("POST", "/api/admin/link/manage", { op: "cast", device: d.id, on });
+		const sent =
+			!d || server || owner === me
+				? api("POST", "/api/admin/cast", { ...(d ? { ip: d.ip } : {}), action })
+				: api("POST", "/api/admin/link/manage", { op: "cast", device: d.id, on });
 		void sent.catch((e: Error) => say(e.message)).then(loadSetup);
 		setTimeout(loadSetup, 300);
 	};
@@ -238,7 +255,13 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 								const pilot = pilotOf(ov, d.id);
 								const mayCast = d.kind === "cast" && d.paused !== undefined && (local || (owner === null && !!grants.manage_devices));
 								const casting = d.paused ? t("access.cast_start_on", { name: d.name }) : t("access.cast_stop_on", { name: d.name });
-								const state = d.paused ? t("setup.cast_phase_idle") : d.online === true ? t("hosting.device_on") : d.online === false ? t("hosting.device_off") : null;
+								const state = d.paused
+									? t("setup.cast_phase_idle")
+									: d.online === true
+										? t("hosting.device_on")
+										: d.online === false
+											? t("hosting.device_off")
+											: null;
 								return (
 									<tr
 										key={key}
@@ -362,7 +385,12 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 										)}
 										<td class="screens-gear">
 											{mayCast && (
-												<button type="button" class={linked ? "mini" : "btn"} aria-label={casting} title={casting} onClick={() => cast(!!d.paused, d, owner)}>
+												<button
+													type="button"
+													class={linked ? "mini" : "btn"}
+													aria-label={casting}
+													title={casting}
+													onClick={() => cast(!!d.paused, d, owner)}>
 													<Icon name={d.paused ? "play" : "stop"} size={16} />
 													{!linked && (d.paused ? t("access.cast_start") : t("access.cast_stop"))}
 												</button>

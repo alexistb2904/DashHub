@@ -712,7 +712,11 @@
 	border-radius: calc(10px * var(--round));
 	background: var(--field);
 	color: var(--text-2);
-	font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+	font:
+		12px/1.5 ui-monospace,
+		"Cascadia Mono",
+		Consolas,
+		monospace;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 }
@@ -881,4 +885,3 @@
 	flex: none;
 	margin-top: 2px;
 }
-

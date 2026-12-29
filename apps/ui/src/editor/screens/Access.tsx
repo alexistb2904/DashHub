@@ -282,13 +282,7 @@ export function AccessAsking({ settings, live, onSave, refresh, waiting }: Acces
 	);
 }
 
-export function AccessList({
-	settings,
-	live,
-	onSave,
-	refresh,
-	bare,
-}: AccessProps & { bare?: boolean }) {
+export function AccessList({ settings, live, onSave, refresh, bare }: AccessProps & { bare?: boolean }) {
 	const [draft, setDraft] = useState("");
 	const { busy, setBusy, put, allow } = useClients(onSave, refresh);
 	const [risky, setRisky] = useState(false);

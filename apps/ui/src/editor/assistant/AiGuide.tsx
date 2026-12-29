@@ -19,7 +19,12 @@ function promptOf(about: About, guide: string, start: string) {
 	const on = plugins.value.filter((p) => p.enabled && !p.system).map((p) => `${p.name} (${p.id})`);
 	return [
 		`Read the guide at the end of this message, then ${about === "theme" ? "design a DashHub theme for me" : "build a DashHub profile for me"}. Ask me your questions first, unless you already know the answers. Write to me in ${language}.`,
-		["What you can already know:", `- My computer runs ${appearance.value?.os ?? "Windows"}.`, ...(about === "profile" && on.length ? [`- Extensions turned on in my DashHub: ${on.join(", ")}.`] : []), start].join("\n"),
+		[
+			"What you can already know:",
+			`- My computer runs ${appearance.value?.os ?? "Windows"}.`,
+			...(about === "profile" && on.length ? [`- Extensions turned on in my DashHub: ${on.join(", ")}.`] : []),
+			start,
+		].join("\n"),
 		"---",
 		forTheAi(guide),
 	].join("\n\n");

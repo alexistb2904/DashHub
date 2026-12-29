@@ -30,7 +30,7 @@ When DashHub knows that an agent changed something but not how much, it does not
 A command that does not show that it writes files, such as a script of your own, can be missed without appearing as not measured. Claude Code reports what most of its commands changed, so this mainly concerns the other agents.
 
 | Agent | Lines |
-|---|---|
+| --- | --- |
 | Claude Code, Codex, Copilot CLI, OpenCode, Gemini CLI | Counted from what the agent reports, or from the files it names. |
 | Amp | Edits and new files are counted. A file written over in one go is not measured, and on Linux neither is a new file. |
 | Cursor, Cline, Pi, Hermes and other agents connected through hooks | Counted when the agent names the file. Otherwise the edit is not measured. |

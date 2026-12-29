@@ -50,5 +50,8 @@ export const APPLE_MODELS: [family: string, models: string[]][] = [
 	["iPad", ["iPad 5", "iPad 6", "iPad 7", "iPad 8", "iPad 9", "iPad 10", "iPad A16"]],
 	["iPad Air", ["iPad Air 2", "iPad Air 3", "iPad Air 4", "iPad Air 5", "iPad Air M2", "iPad Air M3", "iPad Air M4"]],
 	["iPad mini", ["iPad mini 4", "iPad mini 5", "iPad mini 6", "iPad mini 7"]],
-	["iPad Pro", ["iPad Pro 9.7", "iPad Pro 12.9 (2015)", "iPad Pro 10.5", "iPad Pro 11", "iPad Pro 12.9 (2017)", "iPad Pro 12.9 (2018-2022)", "iPad Pro 13", "iPad Pro M4", "iPad Pro M5"]],
+	[
+		"iPad Pro",
+		["iPad Pro 9.7", "iPad Pro 12.9 (2015)", "iPad Pro 10.5", "iPad Pro 11", "iPad Pro 12.9 (2017)", "iPad Pro 12.9 (2018-2022)", "iPad Pro 13", "iPad Pro M4", "iPad Pro M5"],
+	],
 ];

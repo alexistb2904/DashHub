@@ -28,7 +28,21 @@ export type Rule = {
 	confirm?: "none" | "tap";
 };
 export type Widget = { id: string; type: string; x: number; y: number; w: number; h: number; machine?: string; [key: string]: any };
-export type Page = { id: string; name: string; icon: string; cols: number; rows: number; view?: number; widgets: Widget[]; requires?: string; target?: "streamdeck" | "desktop"; machine?: string; layouts?: Record<string, Places>; /** On the desktop: the monitor the page was laid out on, and the picture its preview shows. */ monitor?: OwnMonitor; image?: string };
+export type Page = {
+	id: string;
+	name: string;
+	icon: string;
+	cols: number;
+	rows: number;
+	view?: number;
+	widgets: Widget[];
+	requires?: string;
+	target?: "streamdeck" | "desktop";
+	machine?: string;
+	layouts?: Record<string, Places>;
+	/** On the desktop: the monitor the page was laid out on, and the picture its preview shows. */ monitor?: OwnMonitor;
+	image?: string;
+};
 export type Sequence = { id: string; name: string; actions: Action[] };
 export type ApiSource = {
 	id: string;
@@ -148,7 +162,19 @@ export type Meta = {
 	hidden?: boolean;
 };
 export type Preset = { label: string; icon: string; kind: "button" | "slider" | "widget"; hidden?: boolean; keywords?: string[]; section?: string; widget: Record<string, any> };
-export type WidgetMeta = { type: string; label: string; icon: string; w: number; h: number; fields: Field[]; needs?: string[]; keywords?: string[]; section?: string; lyrics?: boolean; /** What the widget only works with, said when it is added. */ note?: string };
+export type WidgetMeta = {
+	type: string;
+	label: string;
+	icon: string;
+	w: number;
+	h: number;
+	fields: Field[];
+	needs?: string[];
+	keywords?: string[];
+	section?: string;
+	lyrics?: boolean;
+	/** What the widget only works with, said when it is added. */ note?: string;
+};
 export type PluginInfo = {
 	id: string;
 	name: string;
@@ -649,8 +675,16 @@ async function load(url: string | null | undefined, from: string) {
 	if (!url || loaded.has(url)) return;
 	loaded.add(url);
 	if (/\.css(\?|$)/.test(url)) {
-		const old = RELATIVE ? null : await fetch(url).then((r) => (r.ok ? r.text() : null), () => null);
-		const sheet = old === null ? Object.assign(document.createElement("link"), { rel: "stylesheet", href: url }) : Object.assign(document.createElement("style"), { textContent: flatten(old, url) });
+		const old = RELATIVE
+			? null
+			: await fetch(url).then(
+					(r) => (r.ok ? r.text() : null),
+					() => null
+				);
+		const sheet =
+			old === null
+				? Object.assign(document.createElement("link"), { rel: "stylesheet", href: url })
+				: Object.assign(document.createElement("style"), { textContent: flatten(old, url) });
 		// An extension updated while this page is open comes back at a new address: its old styles leave once the new ones apply.
 		const file = url.split("?")[0];
 		const before = sheets.get(file);
@@ -750,8 +784,8 @@ async function checkLink(tap: boolean) {
 	if (ok) {
 		displayFailover.recovered();
 		if (refusedAway) resume();
-		else if (!online.value && (link.value !== "up" || muted || (displayFailover.enabled && eventStreamClosed))
-			&& (!displayFailover.enabled || !document.hidden)) return location.reload();
+		else if (!online.value && (link.value !== "up" || muted || (displayFailover.enabled && eventStreamClosed)) && (!displayFailover.enabled || !document.hidden))
+			return location.reload();
 		muted = false;
 		link.value = "up";
 		if (lastHeard && performance.now() - lastHeard > SILENCE_MS) reopen();
@@ -763,7 +797,11 @@ async function checkLink(tap: boolean) {
 	cycle.value++;
 	// A sleeping host can leave the old SSE socket looking open until its TCP timeout. Trust explicit pings here.
 	if (!ok && (status === 0 || status >= 500)) {
-		const moved = await displayFailover.missed(() => !document.hidden, probeBackup, (url) => location.replace(url));
+		const moved = await displayFailover.missed(
+			() => !document.hidden,
+			probeBackup,
+			(url) => location.replace(url)
+		);
 		if (moved) return;
 	} else if (!ok) {
 		// An explicit refusal (e.g. revoked access) isn't an outage.
@@ -845,7 +883,13 @@ function listen(sounds: boolean) {
 	if (sounds) {
 		const channels = new Map<string, { pause(): void }>();
 		source.addEventListener("sound", (e) => {
-			const { url, channel, stop, volume, loop } = JSON.parse((e as MessageEvent).data) as { url?: string; channel?: string; stop?: boolean; volume?: number; loop?: boolean };
+			const { url, channel, stop, volume, loop } = JSON.parse((e as MessageEvent).data) as {
+				url?: string;
+				channel?: string;
+				stop?: boolean;
+				volume?: number;
+				loop?: boolean;
+			};
 			channels.get(channel ?? "")?.pause();
 			channels.delete(channel ?? "");
 			if (stop || !url) return;
@@ -1040,7 +1084,15 @@ function tellScreen() {
 		const pages = shownPages.value,
 			page = pages[Math.min(pageIndex.value, pages.length - 1)];
 		if (!page) return;
-		body = JSON.stringify({ page: page.id, profile: effectiveProfile.value, asleep: asleep.value, hidden: hidden.value, unseen: unseen.value, tab: TAB, size: self === top ? [...viewport.value, devicePixelRatio] : undefined });
+		body = JSON.stringify({
+			page: page.id,
+			profile: effectiveProfile.value,
+			asleep: asleep.value,
+			hidden: hidden.value,
+			unseen: unseen.value,
+			tab: TAB,
+			size: self === top ? [...viewport.value, devicePixelRatio] : undefined,
+		});
 		clearTimeout(timer);
 		timer = window.setTimeout(tell, resting && !unseen.value ? 0 : 300);
 	});

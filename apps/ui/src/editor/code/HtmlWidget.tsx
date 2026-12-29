@@ -17,7 +17,8 @@ type Props = { field: Field; values: Values; onChange: (patch: Values) => void }
 // Their keys get a prefix here so that none of them reads as a field the editor treats in its own way.
 const fieldOf = (s: HtmlSetting): Field => {
 	const base = { key: `@${s.key}`, label: s.label };
-	if (s.type === "number") return s.min !== undefined && s.max !== undefined ? ({ ...base, kind: "range", min: s.min, max: s.max, step: s.step ?? 1 } as Field) : { ...base, kind: "number" };
+	if (s.type === "number")
+		return s.min !== undefined && s.max !== undefined ? ({ ...base, kind: "range", min: s.min, max: s.max, step: s.step ?? 1 } as Field) : { ...base, kind: "number" };
 	if (s.type === "select") return { ...base, kind: "select", choices: s.options };
 	return { ...base, kind: { bool: "bool", color: "inkcolor", path: "path", text: "text" }[s.type] };
 };
@@ -47,11 +48,16 @@ export function HtmlPaths({ field, values, onChange }: Props) {
 	const { listed, found, denied } = sharedPaths(values);
 	const held: string[] = Array.isArray(values.denied) ? values.denied.filter((p: unknown) => typeof p === "string") : [];
 	const save = (paths: string[], deny: string[]) => onChange({ paths, denied: deny.length ? [...new Set(deny)] : undefined });
-	const drop = (p: string) => save(
-		listed.filter((x) => x !== p),
-		found.includes(p) ? [...held, p] : held
-	);
-	const share = (p: string) => save(found.includes(p) || listed.includes(p) ? listed : [...listed, p], held.filter((x) => x !== p));
+	const drop = (p: string) =>
+		save(
+			listed.filter((x) => x !== p),
+			found.includes(p) ? [...held, p] : held
+		);
+	const share = (p: string) =>
+		save(
+			found.includes(p) || listed.includes(p) ? listed : [...listed, p],
+			held.filter((x) => x !== p)
+		);
 	const shown = [...listed, ...found];
 	return (
 		<div class="field">
@@ -60,12 +66,24 @@ export function HtmlPaths({ field, values, onChange }: Props) {
 				<span class="chips html-paths">
 					{shown.map((p) =>
 						denied.includes(p) ? (
-							<button type="button" key={p} class="chip html-path-off" aria-label={t("hub.html_share_again", { name: p })} title={t("hub.html_share_again", { name: p })} onClick={() => share(p)}>
+							<button
+								type="button"
+								key={p}
+								class="chip html-path-off"
+								aria-label={t("hub.html_share_again", { name: p })}
+								title={t("hub.html_share_again", { name: p })}
+								onClick={() => share(p)}>
 								<s>{p}</s>
 								<span class="chip-sub">{t("hub.html_not_shared")}</span> <Icon name="plus" size={12} />
 							</button>
 						) : (
-							<button type="button" key={p} class="chip on" aria-label={t("hub.html_stop_sharing", { name: p })} title={t("hub.html_stop_sharing", { name: p })} onClick={() => drop(p)}>
+							<button
+								type="button"
+								key={p}
+								class="chip on"
+								aria-label={t("hub.html_stop_sharing", { name: p })}
+								title={t("hub.html_stop_sharing", { name: p })}
+								onClick={() => drop(p)}>
 								{p}
 								{found.includes(p) && <span class="chip-sub">{t("hub.html_from_code")}</span>} <Icon name="x" size={12} />
 							</button>
@@ -73,7 +91,15 @@ export function HtmlPaths({ field, values, onChange }: Props) {
 					)}
 				</span>
 			)}
-			<Select value="" adder custom search placeholder={t("editor.add")} onChange={(v) => v && share(v)} options={() => variableOptions().filter((o) => !shown.includes(o.value))} />
+			<Select
+				value=""
+				adder
+				custom
+				search
+				placeholder={t("editor.add")}
+				onChange={(v) => v && share(v)}
+				options={() => variableOptions().filter((o) => !shown.includes(o.value))}
+			/>
 			{field.help && <span class="hint">{field.help}</span>}
 		</div>
 	);

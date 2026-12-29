@@ -73,7 +73,19 @@ export function FoldersField({ id, label, value, set }: { id: string; label: str
 
 const folderName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() || path;
 
-export function FolderDialog({ start, current, photos, onPick, onClose }: { start: string; current?: string; photos?: boolean; onPick: (path: string) => void; onClose: () => void }) {
+export function FolderDialog({
+	start,
+	current,
+	photos,
+	onPick,
+	onClose,
+}: {
+	start: string;
+	current?: string;
+	photos?: boolean;
+	onPick: (path: string) => void;
+	onClose: () => void;
+}) {
 	const [here, setHere] = useState<Folders | null>(null);
 	const [typed, setTyped] = useState(start);
 	const [error, setError] = useState("");
@@ -91,9 +103,10 @@ export function FolderDialog({ start, current, photos, onPick, onClose }: { star
 	};
 	useEffect(() => {
 		// The server's editor runs on a linked PC, whose folders are not the server's: there the path is typed.
-		if (!editingServer) void go(start).then((ok) => {
-			if (!ok && start) void go("");
-		});
+		if (!editingServer)
+			void go(start).then((ok) => {
+				if (!ok && start) void go("");
+			});
 	}, []);
 	const pick = (path: string) => {
 		const clean = path.trim();
@@ -134,7 +147,13 @@ export function FolderDialog({ start, current, photos, onPick, onClose }: { star
 					}}
 				/>
 				{!editingServer && (
-					<button type="button" class="mini" title={t("editor.folder_open")} aria-label={t("editor.folder_open")} disabled={!typed.trim()} onClick={() => visit(typed.trim())}>
+					<button
+						type="button"
+						class="mini"
+						title={t("editor.folder_open")}
+						aria-label={t("editor.folder_open")}
+						disabled={!typed.trim()}
+						onClick={() => visit(typed.trim())}>
 						<Icon name="chevron-right" size={16} />
 					</button>
 				)}

@@ -38,14 +38,26 @@ export function toActions(steps: Step[], pace: Pace, gap: number): Action[] {
 			const double = next?.button === s.button && next.at - s.at < DOUBLE && near(s, next);
 			if (double) i++;
 			free = steps[i].at + (steps[i].hold ?? 0);
-			out.push({ do: "mouse.click", button: s.button, double, ...(s.x === undefined ? {} : { spot: { x: s.x, y: s.y } }), ...(s.held.length ? { keys: s.held.join("+") } : {}) });
+			out.push({
+				do: "mouse.click",
+				button: s.button,
+				double,
+				...(s.x === undefined ? {} : { spot: { x: s.x, y: s.y } }),
+				...(s.held.length ? { keys: s.held.join("+") } : {}),
+			});
 			continue;
 		}
 		if (pace !== "mine") {
 			let end = i;
 			while (steps[end + 1] && typed(steps[end]) && typed(steps[end + 1])) end++;
 			if (end - i >= 2) {
-				out.push({ do: "keyboard.text", text: steps.slice(i, end + 1).map(char).join("") });
+				out.push({
+					do: "keyboard.text",
+					text: steps
+						.slice(i, end + 1)
+						.map(char)
+						.join(""),
+				});
 				i = end;
 				continue;
 			}

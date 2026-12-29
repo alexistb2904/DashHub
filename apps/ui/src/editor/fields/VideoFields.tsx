@@ -107,7 +107,13 @@ export function VideosField({ id, value, set }: { id: string; value: string[]; s
 								style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
 							/>
 						)}
-						<MediaTools index={i} count={value.length} removeLabel={t("editor.video_remove")} onMove={(to) => move(i, to)} onRemove={() => set(value.filter((x) => x !== name))} />
+						<MediaTools
+							index={i}
+							count={value.length}
+							removeLabel={t("editor.video_remove")}
+							onMove={(to) => move(i, to)}
+							onRemove={() => set(value.filter((x) => x !== name))}
+						/>
 					</figure>
 				))}
 				<button type="button" id={id} class="photo-add" disabled={!!busy || off} aria-busy={!!busy} onClick={() => input.current?.click()}>

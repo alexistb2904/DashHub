@@ -330,7 +330,9 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 					options={[
 						{ value: "next", label: t("editor.next_page"), icon: "chevron-right" },
 						{ value: "prev", label: t("editor.previous_page"), icon: "chevron-left" },
-						...(deck.value?.pages ?? []).filter((p) => p.target !== "desktop").map((p) => ({ value: p.id, label: p.name, icon: p.icon, group: t("editor.your_pages") })),
+						...(deck.value?.pages ?? [])
+							.filter((p) => p.target !== "desktop")
+							.map((p) => ({ value: p.id, label: p.name, icon: p.icon, group: t("editor.your_pages") })),
 					]}
 				/>
 			);
@@ -607,7 +609,19 @@ function LabelsField({ field: f, values, onChange }: { field: Field; values: Val
 }
 
 // A widget's look, as cards. A choice written "Name: what it does" shows the name with the rest below it.
-function VariantField({ label, value, choices, icons, set }: { icons?: Record<string, string>; label: string; value: string; choices: [any, string, string?][]; set: (v: string) => void }) {
+function VariantField({
+	label,
+	value,
+	choices,
+	icons,
+	set,
+}: {
+	icons?: Record<string, string>;
+	label: string;
+	value: string;
+	choices: [any, string, string?][];
+	set: (v: string) => void;
+}) {
 	return (
 		<div class="variants" role="group" aria-label={label}>
 			{choices.map(([v, text]) => {
@@ -712,10 +726,22 @@ function OrderField({ field: f, value, set }: { field: Field; value: string[]; s
 						<span class="state-name">
 							{i + 1}. {names.get(v)}
 						</span>
-						<button type="button" class="mini" disabled={i === 0} aria-label={`${t("profiles.move_up")}: ${names.get(v)}`} title={t("profiles.move_up")} onClick={() => swap(i, i - 1)}>
+						<button
+							type="button"
+							class="mini"
+							disabled={i === 0}
+							aria-label={`${t("profiles.move_up")}: ${names.get(v)}`}
+							title={t("profiles.move_up")}
+							onClick={() => swap(i, i - 1)}>
 							<Icon name="chevron-up" size={14} />
 						</button>
-						<button type="button" class="mini" disabled={i === order.length - 1} aria-label={`${t("profiles.move_down")}: ${names.get(v)}`} title={t("profiles.move_down")} onClick={() => swap(i, i + 1)}>
+						<button
+							type="button"
+							class="mini"
+							disabled={i === order.length - 1}
+							aria-label={`${t("profiles.move_down")}: ${names.get(v)}`}
+							title={t("profiles.move_down")}
+							onClick={() => swap(i, i + 1)}>
 							<Icon name="chevron-down" size={14} />
 						</button>
 					</li>

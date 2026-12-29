@@ -16,7 +16,10 @@ const TEXTS: Record<string, string> = { typed: "setup.seen_slow_address" };
 
 /** What to check, the likeliest first. `onUsb` is for an Android device, which can do without the network. `onDirect` links the two without it. */
 export function NetHelp({ trouble, onUsb, onDirect }: { trouble: Trouble; onUsb?: () => void; onDirect?: () => void }) {
-	const text = (check: string) => (check === "firewall" ? t(!appearance.value || appearance.value.os === "Windows" ? "setup.seen_slow_firewall" : "setup.help_firewall") : t(TEXTS[check] ?? `setup.help_${check}`));
+	const text = (check: string) =>
+		check === "firewall"
+			? t(!appearance.value || appearance.value.os === "Windows" ? "setup.seen_slow_firewall" : "setup.help_firewall")
+			: t(TEXTS[check] ?? `setup.help_${check}`);
 	return (
 		<div class="net-help">
 			<strong>{t("setup.help_title")}</strong>

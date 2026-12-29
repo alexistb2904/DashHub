@@ -24,7 +24,7 @@ async function seedBuiltin() {
 				builtin: true,
 				status: "published" as const,
 				publishedAt,
-			})),
+			}))
 		)
 		.onConflictDoUpdate({
 			target: extensions.slug,
@@ -43,7 +43,15 @@ async function seedBuiltin() {
 	await db
 		.update(extensions)
 		.set({ status: "hidden" })
-		.where(and(eq(extensions.builtin, true), notInArray(extensions.slug, builtin.map((b) => b.slug))));
+		.where(
+			and(
+				eq(extensions.builtin, true),
+				notInArray(
+					extensions.slug,
+					builtin.map((b) => b.slug)
+				)
+			)
+		);
 }
 
 let ready: Promise<void> | null = null;

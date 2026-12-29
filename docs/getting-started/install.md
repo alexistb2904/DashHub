@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.s
 | `--yes` | `-Yes` | Takes the default answer to every question |
 | `--dry-run` | `-DryRun` | Downloads and checks everything, changes nothing |
 | `--no-start` | `-NoStart` | Doesn't start DashHub at the end |
-| `--format deb`, `rpm` or `appimage` | | Linux only: the package to install. By default the script keeps the one already installed |
+| `--format deb`, `rpm` or `appimage` |  | Linux only: the package to install. By default the script keeps the one already installed |
 | `--uninstall` | `-Uninstall` | Removes DashHub and its start-at-login entry |
 | `--uninstall --purge` | `-Uninstall -Purge` | Also deletes your settings and pages, without the question about them. It still asks before it removes DashHub, unless you add `--yes` or `-Yes` |
-| | `-AllowAdministrator` | Runs in a PowerShell opened as administrator, which the script refuses by default |
+|  | `-AllowAdministrator` | Runs in a PowerShell opened as administrator, which the script refuses by default |

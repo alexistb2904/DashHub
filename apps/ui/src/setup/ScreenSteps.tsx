@@ -79,7 +79,9 @@ function NetworkSettings({ ctx, savers }: { ctx: Ctx; savers: Savers }) {
 				))}
 			</div>
 			{list.length > 1 && <p class="su-hint">{t(`setup.several_networks_hint${sv()}`)}</p>}
-			<FixedNote text={ctx.mode === "cast" ? `${t(`setup.if_you_can_give_this_pc${sv()}`)} ${t("setup.do_the_same_for_the_cast")}` : t(`setup.if_you_can_give_this_pc${sv()}`)} />
+			<FixedNote
+				text={ctx.mode === "cast" ? `${t(`setup.if_you_can_give_this_pc${sv()}`)} ${t("setup.do_the_same_for_the_cast")}` : t(`setup.if_you_can_give_this_pc${sv()}`)}
+			/>
 			<h2>{t("setup.port")}</h2>
 			<div class="su-row">
 				<input class="su-port" inputMode="numeric" aria-label={t("setup.port")} value={port} onInput={(e) => setPort(e.currentTarget.value.replace(/\D/g, ""))} />
@@ -366,7 +368,23 @@ function CastFailed({ ip }: { ip: string }) {
 	);
 }
 
-function SeenDevice({ ctx, live, ip, networks, refresh, onUsb, onDirect }: { ctx: Ctx; live: AccessState; ip?: string; networks: number; refresh: () => void; onUsb?: () => void; onDirect?: () => void }) {
+function SeenDevice({
+	ctx,
+	live,
+	ip,
+	networks,
+	refresh,
+	onUsb,
+	onDirect,
+}: {
+	ctx: Ctx;
+	live: AccessState;
+	ip?: string;
+	networks: number;
+	refresh: () => void;
+	onUsb?: () => void;
+	onDirect?: () => void;
+}) {
 	const s = ctx.view.settings;
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
@@ -578,7 +596,14 @@ function DeviceKeys({ ctx }: { ctx: Ctx }) {
 	return (
 		<div class="su-keys su-devices">
 			{DEVICES.map(([mode, icon, title, hint]) => (
-				<Choice key={mode} on={ctx.mode === mode} icon={icon} title={t(title)} hint={t(mode === "phone" ? `setup.device_phone_hint${sv()}` : hint)} onClick={() => ctx.setMode(mode)} />
+				<Choice
+					key={mode}
+					on={ctx.mode === mode}
+					icon={icon}
+					title={t(title)}
+					hint={t(mode === "phone" ? `setup.device_phone_hint${sv()}` : hint)}
+					onClick={() => ctx.setMode(mode)}
+				/>
 			))}
 		</div>
 	);
@@ -592,11 +617,7 @@ function PlaceArt({ place }: { place: Place }) {
 			<g transform={phone ? undefined : "translate(12)"}>
 				<rect class="line" x="9" y="5" width="90" height="56" rx="5" />
 				<path class="line" d="M42 74h24M54 61v13" />
-				{desk ? (
-					<path class="lit" d="M62 12h14v10H62zM79 12h13v10H79zM62 25h30v12H62z" />
-				) : (
-					<path class="dim" d="M20 17h46v30H20z" />
-				)}
+				{desk ? <path class="lit" d="M62 12h14v10H62zM79 12h13v10H79zM62 25h30v12H62z" /> : <path class="dim" d="M20 17h46v30H20z" />}
 			</g>
 			{phone && (
 				<>
@@ -616,7 +637,14 @@ export function DeviceStep({ ctx }: { ctx: Ctx }) {
 				<p class="su-lead">{t("setup.place_lead")}</p>
 				<div class="su-places" role="group" aria-label={t("setup.place_title")}>
 					{PLACES.map((p) => (
-						<Choice key={p} on={ctx.place === p} art={<PlaceArt place={p} />} title={t(`setup.place_${p}`)} hint={t(`setup.place_${p}_hint`)} onClick={() => ctx.setPlace(p)} />
+						<Choice
+							key={p}
+							on={ctx.place === p}
+							art={<PlaceArt place={p} />}
+							title={t(`setup.place_${p}`)}
+							hint={t(`setup.place_${p}_hint`)}
+							onClick={() => ctx.setPlace(p)}
+						/>
 					))}
 				</div>
 				{ctx.place === "desktop" ? (

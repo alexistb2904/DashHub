@@ -305,7 +305,12 @@ function ActionCard({ a, startOpen, onChange, onRemove }: CardProps) {
 					onChange={(k) => k !== repeat && onChange({ ...a, until: k === "times" ? undefined : { conds: untilConds(k), join: "and" } })}
 				/>
 				{a.until?.conds?.length ? (
-					<UntilFields key={untilKind(a.until.conds)} conds={a.until.conds} join={a.until.join} onChange={(conds, join) => onChange({ ...a, until: conds.length ? { conds, join } : undefined })} />
+					<UntilFields
+						key={untilKind(a.until.conds)}
+						conds={a.until.conds}
+						join={a.until.join}
+						onChange={(conds, join) => onChange({ ...a, until: conds.length ? { conds, join } : undefined })}
+					/>
 				) : (
 					<label class="act-inline">
 						<span>{t("logic.repeat")}</span>

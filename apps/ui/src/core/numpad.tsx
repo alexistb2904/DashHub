@@ -161,7 +161,13 @@ export function NumpadLayer() {
 	);
 
 	return (
-		<div class="kb np" role="dialog" aria-modal="true" aria-label={pin ? t("hub.pin_title", { what: ask.label }) : ask.label || t("hub.numpad")} data-noswipe onPointerDown={(e) => e.stopPropagation()}>
+		<div
+			class="kb np"
+			role="dialog"
+			aria-modal="true"
+			aria-label={pin ? t("hub.pin_title", { what: ask.label }) : ask.label || t("hub.numpad")}
+			data-noswipe
+			onPointerDown={(e) => e.stopPropagation()}>
 			<div class="np-panel">
 				<div class="np-side">
 					<div class="np-top">
@@ -170,8 +176,13 @@ export function NumpadLayer() {
 							<Icon name="x" size={22} />
 						</button>
 					</div>
-					<output class={`np-value${fresh && text ? " fresh" : ""}${pin ? " np-pin" : ""}`} aria-live="polite" aria-label={pin ? t("hub.pin_typed", { n: text.length }) : undefined}>
-						<span class="np-digits" data-fit>{pin ? "•".repeat(text.length) || "\u00a0" : text || "0"}</span>
+					<output
+						class={`np-value${fresh && text ? " fresh" : ""}${pin ? " np-pin" : ""}`}
+						aria-live="polite"
+						aria-label={pin ? t("hub.pin_typed", { n: text.length }) : undefined}>
+						<span class="np-digits" data-fit>
+							{pin ? "•".repeat(text.length) || "\u00a0" : text || "0"}
+						</span>
 						{ask.unit && <span class="np-unit">{ask.unit}</span>}
 					</output>
 					<span class={`np-range${!pin && parsed != null && !fits ? " bad" : ""}`}>{range}</span>

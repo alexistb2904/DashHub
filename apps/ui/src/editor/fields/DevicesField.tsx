@@ -149,10 +149,15 @@ export function DevicesField({ field }: { field: Field }) {
 								)}
 							</span>
 							{field.rename && d.own_name && draft?.id !== d.id && (
-								<button type="button" class="mini" aria-label={`${t("sounds.rename")} ${d.label}`} title={t("sounds.rename")} onClick={() => {
-									closed.current = false;
-									setDraft({ id: d.id, name: d.label });
-								}}>
+								<button
+									type="button"
+									class="mini"
+									aria-label={`${t("sounds.rename")} ${d.label}`}
+									title={t("sounds.rename")}
+									onClick={() => {
+										closed.current = false;
+										setDraft({ id: d.id, name: d.label });
+									}}>
 									<Icon name="edit" size={15} />
 								</button>
 							)}

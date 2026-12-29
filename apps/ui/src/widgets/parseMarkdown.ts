@@ -96,14 +96,13 @@ function cells(line: string): string[] {
 
 const isTable = (lines: string[], i: number) =>
 	lines[i].includes("|") && (lines[i + 1] ?? "").includes("|") && DIVIDER.test(lines[i + 1]) && cells(lines[i]).length === cells(lines[i + 1]).length;
-const starts = (lines: string[], i: number) =>
-	!lines[i].trim() || [FENCE, HEADING, RULE, QUOTE, ITEM].some((r) => r.test(lines[i])) || isTable(lines, i);
+const starts = (lines: string[], i: number) => !lines[i].trim() || [FENCE, HEADING, RULE, QUOTE, ITEM].some((r) => r.test(lines[i])) || isTable(lines, i);
 const indent = (line: string) => line.length - line.trimStart().length;
 
 function parse(lines: string[], depth: number): Block[] {
 	const out: Block[] = [];
 	if (depth > MAX_DEPTH) return [{ kind: "p", children: [{ kind: "text", text: lines.join("\n") }] }];
-	for (let i = 0; i < lines.length; ) {
+	for (let i = 0; i < lines.length;) {
 		const line = lines[i];
 		const fence = line.match(FENCE);
 		const heading = line.match(HEADING);
@@ -128,9 +127,7 @@ function parse(lines: string[], depth: number): Block[] {
 			out.push({ kind: "quote", children: parse(inside, depth + 1) });
 		} else if (isTable(lines, i)) {
 			const head = cells(line);
-			const align = cells(lines[i + 1]).map((c) =>
-				c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : c.startsWith(":") ? "left" : undefined
-			);
+			const align = cells(lines[i + 1]).map((c) => (c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : c.startsWith(":") ? "left" : undefined));
 			const rows: Inline[][][] = [];
 			for (i += 2; i < lines.length && lines[i].includes("|"); i++) {
 				const row = cells(lines[i]);
@@ -170,5 +167,11 @@ function parse(lines: string[], depth: number): Block[] {
 }
 
 export function parseMarkdown(text: string): Block[] {
-	return parse(text.replace(/\r\n?/g, "\n").split("\n").map((line) => line.replace(/^[ \t]+/, (s) => s.replace(/\t/g, "    "))), 0);
+	return parse(
+		text
+			.replace(/\r\n?/g, "\n")
+			.split("\n")
+			.map((line) => line.replace(/^[ \t]+/, (s) => s.replace(/\t/g, "    "))),
+		0
+	);
 }

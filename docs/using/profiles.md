@@ -21,10 +21,10 @@ A profile exports to a JSON file you can import on another PC: see [Import and e
 
 - **When I choose it:** you pick it on the screen, from the bar.
 - **With an app or a game:** your screens follow what you do on the PC. Add the apps, then choose the moment:
-  - **When an app is in front:** the previous profile comes back when the app leaves the foreground.
-  - **When an app is fullscreen:** the previous profile comes back when the app exits fullscreen. It goes before a profile that only needs the app in front.
-  - **When any app is fullscreen:** handy for games. Add your browser or video player under **Apps left out**. A profile made for that exact app goes first.
-  - **When an app launches:** the profile stays after the app closes.
+    - **When an app is in front:** the previous profile comes back when the app leaves the foreground.
+    - **When an app is fullscreen:** the previous profile comes back when the app exits fullscreen. It goes before a profile that only needs the app in front.
+    - **When any app is fullscreen:** handy for games. Add your browser or video player under **Apps left out**. A profile made for that exact app goes first.
+    - **When an app launches:** the profile stays after the app closes.
 - **At set times:** a start, an end and the days. A range past midnight works too.
 - **When something happens:** music plays, a call starts, a light turns on. **Delay before leaving** keeps the profile for a moment, so a brief glitch doesn't switch the screen.
 
@@ -42,7 +42,7 @@ A switch waits for five seconds after a touch, and while a sheet or an agent's r
 ## How DashHub finds the app in front
 
 | Desktop | How DashHub finds the app in front |
-|---|---|
+| --- | --- |
 | Windows | The Win32 foreground window and its monitor bounds. Windows reports each new window in front as it happens. |
 | macOS | `lsappinfo` identifies the front app. Fullscreen uses the window's Accessibility attribute and requires the applicable System Events and Accessibility permissions. |
 | Linux, X11 | `xprop` reads the active window and its fullscreen state, and `xprop -spy` reports each new active window as it happens. `xdotool` supports foreground detection as a fallback. |

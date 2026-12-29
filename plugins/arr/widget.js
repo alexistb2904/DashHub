@@ -14,14 +14,17 @@ function dayName(iso) {
   const n = daysFromToday(iso);
   if (n >= -1 && n <= 1) return t(["arr.yesterday", "arr.today", "arr.tomorrow"][n + 1]);
   const far = Math.abs(n) > 6;
-  return dateOf(iso).toLocaleDateString(locale(), far ? { day: "numeric", month: "short", ...(Math.abs(n) > 300 && { year: "numeric" }), timeZone: "UTC" }
-    : { weekday: "short", timeZone: "UTC" });
+  return dateOf(iso).toLocaleDateString(
+    locale(),
+    far ? { day: "numeric", month: "short", ...(Math.abs(n) > 300 && { year: "numeric" }), timeZone: "UTC" } : { weekday: "short", timeZone: "UTC" }
+  );
 }
 
 function code(i) {
   if (i.season == null || i.first == null) return i.release ? t(`arr.release_${i.release}`) : i.year ? String(i.year) : "";
   if (i.first === i.last) return t("arr.season_episode", { season: i.season, first: i.first });
-  return i.last - i.first + 1 === i.count ? t("arr.season_episodes", { season: i.season, first: i.first, last: i.last })
+  return i.last - i.first + 1 === i.count
+    ? t("arr.season_episodes", { season: i.season, first: i.first, last: i.last })
     : t("arr.season_n_episodes", { season: i.season, n: i.count });
 }
 
@@ -42,8 +45,11 @@ function Poster({ i, big }) {
   return html`
     <span class="arr-poster" aria-hidden="true">
       <span class="arr-noposter">${i.title}</span>
-      ${i.poster && html`<img src=${`/p/arr/poster?app=${i.app}&id=${i.poster}&h=${h}`} alt="" loading="lazy" decoding="async"
-        onError=${(e) => (e.currentTarget.style.display = "none")} />`}
+      ${
+        i.poster &&
+        html`<img src=${`/p/arr/poster?app=${i.app}&id=${i.poster}&h=${h}`} alt="" loading="lazy" decoding="async"
+        onError=${(e) => (e.currentTarget.style.display = "none")} />`
+      }
       ${i.have && html`<span class="arr-have"><${Icon} name="check" size=${14} /></span>`}
     </span>`;
 }
@@ -93,7 +99,10 @@ function ItemSheet({ from, id }) {
   const [more, setMore] = hooks.useState({});
   hooks.useEffect(() => {
     let on = true;
-    fetch(`/p/arr/about?list=${from}&id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : {})).then((d) => on && setMore(d)).catch(() => {});
+    fetch(`/p/arr/about?list=${from}&id=${encodeURIComponent(id)}`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => on && setMore(d))
+      .catch(() => {});
     return () => (on = false);
   }, [from, id]);
   if (!i) return html`<div class="sheet-body"><h2 class="sheet-title">${t("arr.no_longer_listed")}</h2></div>`;
@@ -141,15 +150,18 @@ function Week({ w, items }) {
   return html`
     <div class="arr-week">
       ${[0, 1, 2, 3, 4, 5, 6].map((n) => {
-        const day = new Date(first + n * 86400000), iso = day.toISOString().slice(0, 10);
+        const day = new Date(first + n * 86400000),
+          iso = day.toISOString().slice(0, 10);
         const found = items.filter((i) => i.day === iso);
         return html`
           <div key=${iso} class=${`arr-column${n ? "" : " is-today"}`}>
             <span class="arr-column-head"><small>${day.toLocaleDateString(locale(), { weekday: "short", timeZone: "UTC" })}</small><b>${day.getUTCDate()}</b></span>
-            <div class="arr-column-in">${found.slice(0, 6).map((i) => html`
+            <div class="arr-column-in">${found.slice(0, 6).map(
+              (i) => html`
               <button key=${i.id} class="arr-mini" aria-label=${[i.title, details(i)].join(", ")} onClick=${() => open(w, "upcoming", i)}>
                 <${Poster} i=${i} /><span>${i.time != null ? clock(i.time) : t("arr.film")}</span>
-              </button>`)}</div>
+              </button>`
+            )}</div>
           </div>`;
       })}
     </div>`;
@@ -164,23 +176,29 @@ function ShelfSheet({ w, from }) {
     </div>`;
 }
 
-const Shelf = (from) => ({ w }) => {
-  const off = blocked();
-  if (off) return off;
-  const items = list(from, w.what);
-  const icon = from === "upcoming" ? "calendar" : "film";
-  if (!items.length) return html`<${Empty} icon=${icon} title=${t(NOTHING[from])} />`;
-  const lines = Math.max(1, Math.floor(w.h / 4));
-  return html`
+const Shelf =
+  (from) =>
+  ({ w }) => {
+    const off = blocked();
+    if (off) return off;
+    const items = list(from, w.what);
+    const icon = from === "upcoming" ? "calendar" : "film";
+    if (!items.length) return html`<${Empty} icon=${icon} title=${t(NOTHING[from])} />`;
+    const lines = Math.max(1, Math.floor(w.h / 4));
+    return html`
     <div class=${`arr-shelf is-${w.layout ?? "posters"}`} style=${{ "--lines": lines }}>
       <button class="arr-title" onClick=${() => !editing.value && openSheet(ShelfSheet, { w, from })}>
         <${Icon} name=${icon} size=${16} /><span>${t(TITLES[from])}</span><${Icon} name="chevron-right" size=${16} />
       </button>
-      ${w.layout === "week" ? html`<${Week} w=${w} items=${items} />`
-        : w.layout === "list" ? html`<div class="arr-rows is-cut">${Rows({ w, from, items: items.slice(0, w.h + 2) })}</div>`
-        : html`<div class="arr-cards">${items.slice(0, Math.min(20, w.w + w.h)).map((i) => html`<${Card} key=${i.id} w=${w} from=${from} i=${i} />`)}</div>`}
+      ${
+        w.layout === "week"
+          ? html`<${Week} w=${w} items=${items} />`
+          : w.layout === "list"
+            ? html`<div class="arr-rows is-cut">${Rows({ w, from, items: items.slice(0, w.h + 2) })}</div>`
+            : html`<div class="arr-cards">${items.slice(0, Math.min(20, w.w + w.h)).map((i) => html`<${Card} key=${i.id} w=${w} from=${from} i=${i} />`)}</div>`
+      }
     </div>`;
-};
+  };
 
 function Counted({ w, n, label, bad, note, onOpen, children }) {
   return html`
@@ -195,7 +213,8 @@ function Counted({ w, n, label, bad, note, onOpen, children }) {
 function Queue({ w }) {
   const off = blocked();
   if (off) return off;
-  const items = list("queue", w.what), n = count("queue", w.what);
+  const items = list("queue", w.what),
+    n = count("queue", w.what);
   if (!n) return html`<${Empty} icon="check" title=${t("arr.nothing_on_the_way")} />`;
   const stuck = items.filter((i) => i.state === "stuck").length;
   return html`
@@ -218,14 +237,23 @@ function QueueSheet({ w }) {
       <h2 class="sheet-title">${t("arr.on_the_way")}</h2>
       <div class="arr-actions"><${Armed} icon="refresh" label=${t("arr.check_downloads")} done=${t("arr.asked")}
         onGo=${() => run(w, "arr.refresh", { app: w.what ?? "", what: "downloads" })} /></div>
-      ${items.length ? html`<ul class="arr-lines">${items.map((i) => html`
+      ${
+        items.length
+          ? html`<ul class="arr-lines">${items.map(
+              (i) => html`
         <${Line} key=${i.id} i=${i} right=${html`<span class=${`arr-state is-${i.state}`}>${progress(i)}</span>`}>
           <${Bar} i=${i} />
-          ${i.state === "stuck" && html`
+          ${
+            i.state === "stuck" &&
+            html`
             <p class="arr-why">${i.why || t("arr.no_reason_given")}</p>
             <${Armed} icon="swap" label=${t("arr.remove_and_try_another")} sure=${t("arr.tap_again_to_remove")} done=${t("arr.asked")}
-              onGo=${() => run(w, "arr.drop", { item: i.id })} />`}
-        <//>`)}</ul>` : html`<${Empty} icon="check" title=${t("arr.nothing_on_the_way")} />`}
+              onGo=${() => run(w, "arr.drop", { item: i.id })} />`
+          }
+        <//>`
+            )}</ul>`
+          : html`<${Empty} icon="check" title=${t("arr.nothing_on_the_way")} />`
+      }
     </div>`;
 }
 
@@ -238,33 +266,50 @@ function Missing({ w }) {
   if (!n) return html`<${Empty} icon="check" title=${t("arr.nothing_missing")} />`;
   return html`
     <${Counted} n=${n} label=${t("arr.missing")} onOpen=${() => openSheet(MissingSheet, { w })}>
-      ${list("missing", w.what).slice(0, w.h + 1).map((i) => html`<${Line} key=${i.id} i=${i} right=${html`<span class="arr-state">${outWhen(i)}</span>`} />`)}
+      ${list("missing", w.what)
+        .slice(0, w.h + 1)
+        .map((i) => html`<${Line} key=${i.id} i=${i} right=${html`<span class="arr-state">${outWhen(i)}</span>`} />`)}
     <//>`;
 }
 
 function MissingSheet({ w }) {
-  const items = list("missing", w.what), n = count("missing", w.what);
+  const items = list("missing", w.what),
+    n = count("missing", w.what);
   return html`
     <div class="sheet-body arr-scroll">
       <h2 class="sheet-title">${t("arr.n_missing", { n: n.toLocaleString(locale()) })}</h2>
       ${n > items.length && html`<p class="sheet-sub">${t("arr.latest_n_shown", { n: items.length })}</p>`}
-      ${n > 0 && html`<div class="arr-actions"><${Armed} icon="search" label=${t("arr.search_everything_missing")} sure=${t("arr.tap_again_to_search")}
-        done=${t("arr.searching")} onGo=${() => run(w, "arr.search_missing", { app: w.what ?? "" })} /></div>`}
-      <ul class="arr-lines">${items.map((i) => html`
+      ${
+        n > 0 &&
+        html`<div class="arr-actions"><${Armed} icon="search" label=${t("arr.search_everything_missing")} sure=${t("arr.tap_again_to_search")}
+        done=${t("arr.searching")} onGo=${() => run(w, "arr.search_missing", { app: w.what ?? "" })} /></div>`
+      }
+      <ul class="arr-lines">${items.map(
+        (i) => html`
         <${Line} key=${i.id} i=${i} right=${html`<${Armed} icon="search" label=${t("arr.search")} done=${t("arr.searching")}
-          onGo=${() => run(w, "arr.search", { item: i.id })} />`}><small>${outWhen(i)}</small><//>`)}</ul>
+          onGo=${() => run(w, "arr.search", { item: i.id })} />`}><small>${outWhen(i)}</small><//>`
+      )}</ul>
     </div>`;
 }
 
 const NAMES = { sonarr: "Sonarr", radarr: "Radarr" };
-const away = () => Object.entries(S().apps).filter(([, a]) => !a.ok).map(([id]) => id);
+const away = () =>
+  Object.entries(S().apps)
+    .filter(([, a]) => !a.ok)
+    .map(([id]) => id);
 
 function Health({ w }) {
   const off = blocked();
   if (off) return off;
-  const found = list("health"), gone = away();
+  const found = list("health"),
+    gone = away();
   const n = found.length + gone.length;
-  const text = gone.length ? t("arr.app_isnt_answering", { app: NAMES[gone[0]] }) : found[0]?.text || Object.keys(S().apps).map((a) => NAMES[a]).join(", ");
+  const text = gone.length
+    ? t("arr.app_isnt_answering", { app: NAMES[gone[0]] })
+    : found[0]?.text ||
+      Object.keys(S().apps)
+        .map((a) => NAMES[a])
+        .join(", ");
   return html`
     <${Key} class=${`arr-health${n ? " is-bad" : ""}`} label=${`${n ? t("arr.n_warnings", { n }) : t("arr.all_good")}. ${text}`}
       onPress=${() => openSheet(HealthSheet, { w })}>
@@ -279,17 +324,25 @@ function HealthSheet({ w }) {
     <div class="sheet-body arr-scroll">
       <h2 class="sheet-title">${t("arr.health")}</h2>
       <ul class="arr-lines">${Object.keys(S().apps).map((app) => {
-        const found = list("health", app), off = gone.includes(app);
+        const found = list("health", app),
+          off = gone.includes(app);
         return html`
           <li key=${app} class="arr-app">
             <${Icon} name=${app} size=${28} />
             <div class="arr-text"><b>${NAMES[app]}</b>
-              ${off ? html`<p class="arr-why">${t("arr.app_isnt_answering", { app: NAMES[app] })}</p>`
-                : found.length ? found.map((h) => html`<p class=${h.level === "notice" ? "" : "arr-why"}>${h.text || t("arr.see_the_app")}</p>`)
-                : html`<p>${t("arr.all_good")}</p>`}
+              ${
+                off
+                  ? html`<p class="arr-why">${t("arr.app_isnt_answering", { app: NAMES[app] })}</p>`
+                  : found.length
+                    ? found.map((h) => html`<p class=${h.level === "notice" ? "" : "arr-why"}>${h.text || t("arr.see_the_app")}</p>`)
+                    : html`<p>${t("arr.all_good")}</p>`
+              }
             </div>
-            ${!off && html`<${Armed} icon="refresh" label=${t("arr.refresh")} done=${t("arr.asked")}
-              onGo=${() => run(w, "arr.refresh", { app, what: "library" })} />`}
+            ${
+              !off &&
+              html`<${Armed} icon="refresh" label=${t("arr.refresh")} done=${t("arr.asked")}
+              onGo=${() => run(w, "arr.refresh", { app, what: "library" })} />`
+            }
           </li>`;
       })}</ul>
     </div>`;

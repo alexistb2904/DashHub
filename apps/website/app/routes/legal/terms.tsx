@@ -113,7 +113,11 @@ export default function Terms({ loaderData: d }: Route.ComponentProps) {
 				<p>{t("legal.as_far_as_the_law_allows_2")}</p>
 
 				<h2>{t("legal.changes_to_these_terms")}</h2>
-				<p>{rich("legal.we_can_change_these_terms_the", [<a key={0} href="https://github.com/alexistb2904/DashHub/commits/main/apps/website/app/routes/legal/terms.tsx" />])}</p>
+				<p>
+					{rich("legal.we_can_change_these_terms_the", [
+						<a key={0} href="https://github.com/alexistb2904/DashHub/commits/main/apps/website/app/routes/legal/terms.tsx" />,
+					])}
+				</p>
 
 				<h2>{t("legal.law_and_disputes")}</h2>
 				<p>{t("legal.these_terms_are_governed_by_french")}</p>

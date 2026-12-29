@@ -232,7 +232,13 @@ function Settings({ id, enabled, settings }: { id: string; enabled?: boolean; se
 				return (
 					<li key={key}>
 						<strong>{field?.label ?? key}</strong>{" "}
-						{field?.kind === "secret" ? "••••" : typeof value === "boolean" ? t(value ? "editor.on" : "editor.off") : typeof value === "string" ? value : JSON.stringify(value)}
+						{field?.kind === "secret"
+							? "••••"
+							: typeof value === "boolean"
+								? t(value ? "editor.on" : "editor.off")
+								: typeof value === "string"
+									? value
+									: JSON.stringify(value)}
 					</li>
 				);
 			})}

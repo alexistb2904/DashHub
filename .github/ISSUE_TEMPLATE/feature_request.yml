@@ -2,41 +2,41 @@ name: Idea or feature request
 description: Something DashHub could do, a widget, an extension or an app it could work with.
 labels: [enhancement]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Search the [open issues](https://github.com/alexistb2904/DashHub/issues?q=is%3Aissue+label%3Aenhancement) first. If someone asked already, a 👍 on their issue helps more than a new one.
-  - type: textarea
-    id: need
-    attributes:
-      label: What you want to do
-      description: Describe what you're trying to do. "I want to see my printer's ink level next to my music" helps more than "add a printer widget".
-    validations:
-      required: true
-  - type: textarea
-    id: idea
-    attributes:
-      label: How it could work
-      description: Optional. A sketch, a screenshot from another app, or how you picture it.
-  - type: dropdown
-    id: kind
-    attributes:
-      label: What kind of change
-      options:
-        - A new widget or a change to one
-        - A new extension or app to work with
-        - The editor
-        - The Android app (Companion)
-        - Screens, casting or Stream Deck
-        - DashHub Server
-        - Something else
-    validations:
-      required: true
-  - type: dropdown
-    id: help
-    attributes:
-      label: Would you help build it?
-      options:
-        - "No"
-        - I could test it
-        - I could write a pull request
+    - type: markdown
+      attributes:
+          value: |
+              Search the [open issues](https://github.com/alexistb2904/DashHub/issues?q=is%3Aissue+label%3Aenhancement) first. If someone asked already, a 👍 on their issue helps more than a new one.
+    - type: textarea
+      id: need
+      attributes:
+          label: What you want to do
+          description: Describe what you're trying to do. "I want to see my printer's ink level next to my music" helps more than "add a printer widget".
+      validations:
+          required: true
+    - type: textarea
+      id: idea
+      attributes:
+          label: How it could work
+          description: Optional. A sketch, a screenshot from another app, or how you picture it.
+    - type: dropdown
+      id: kind
+      attributes:
+          label: What kind of change
+          options:
+              - A new widget or a change to one
+              - A new extension or app to work with
+              - The editor
+              - The Android app (Companion)
+              - Screens, casting or Stream Deck
+              - DashHub Server
+              - Something else
+      validations:
+          required: true
+    - type: dropdown
+      id: help
+      attributes:
+          label: Would you help build it?
+          options:
+              - "No"
+              - I could test it
+              - I could write a pull request

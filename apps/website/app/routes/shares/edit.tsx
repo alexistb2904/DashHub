@@ -9,7 +9,19 @@ import { freeSlug, readListing } from "../../../server/listing";
 import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { forgetShares } from "../../../server/shares/share-store";
 import { announceShareReview, later } from "../../../server/announcements/webhooks";
-import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, kindOfCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares/shares";
+import {
+	KINDS,
+	type Kind,
+	MAX_CHANGES,
+	MAX_DESCRIPTION,
+	firstCode,
+	kindOfCode,
+	placeCode,
+	previewOf,
+	readChanges,
+	readDescription,
+	readShare,
+} from "../../../server/shares/shares";
 import { Icon } from "../../components/ui/Icon";
 import { DeleteListing } from "../../components/forms/DeleteListing";
 import { FieldError, fieldProps } from "../../components/forms/Field";
@@ -170,7 +182,13 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 			const given = JSON.parse(text);
 			if (!title && typeof given?.name === "string") setTitle(given.name.trim().slice(0, 60));
 			if (!summary && typeof given?.summary === "string") setSummary(given.summary.trim().slice(0, 200));
-			if (!tags && Array.isArray(given?.tags)) setTags(given.tags.filter((x: unknown) => typeof x === "string").slice(0, 8).join(", "));
+			if (!tags && Array.isArray(given?.tags))
+				setTags(
+					given.tags
+						.filter((x: unknown) => typeof x === "string")
+						.slice(0, 8)
+						.join(", ")
+				);
 		} catch {}
 	};
 
@@ -326,7 +344,15 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 				</aside>
 			</div>
 
-			{share && <DeleteListing title={t("store.delete_this_listing")} text={t("store.this_removes_the_listing_and_its")} label={t("store.type_the_listing_name_to_confirm")} slug={share.slug} error={a?.remove} />}
+			{share && (
+				<DeleteListing
+					title={t("store.delete_this_listing")}
+					text={t("store.this_removes_the_listing_and_its")}
+					label={t("store.type_the_listing_name_to_confirm")}
+					slug={share.slug}
+					error={a?.remove}
+				/>
+			)}
 		</main>
 	);
 }

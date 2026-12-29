@@ -90,7 +90,21 @@ const APPEARANCE = new Set([
 ]);
 // What "Use the theme's style" clears: the tile's own colours, transparency and corners.
 const OWN_STYLE = ["bg", "bgOn", "opacity", "corners", "textColor", "iconColor", "textColorOn", "iconColorOn"];
-const BEHAVIOUR = new Set(["actions", "holdActions", "holdTime", "doubleActions", "confirm", "holdConfirm", "doubleConfirm", "leftActions", "rightActions", "rules", "cycle", "expand", "swipePages"]);
+const BEHAVIOUR = new Set([
+	"actions",
+	"holdActions",
+	"holdTime",
+	"doubleActions",
+	"confirm",
+	"holdConfirm",
+	"doubleConfirm",
+	"leftActions",
+	"rightActions",
+	"rules",
+	"cycle",
+	"expand",
+	"swipePages",
+]);
 const BUTTON_LOGIC = new Set(["actions", "holdActions", "doubleActions", "confirm", "holdConfirm", "doubleConfirm", "leftActions", "rightActions", "rules", "cycle"]);
 const LIT = new Set(["iconOn", "bgOn", "textColorOn", "iconColorOn"]);
 
@@ -458,7 +472,15 @@ export function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 									<Fields
 										fields={fields
 											.filter((f) => LIT.has(f.key))
-											.map((f) => ({ ...f, label: { iconOn: t("editor.icon"), bgOn: BACKGROUND.label, textColorOn: t("editor.text_color"), iconColorOn: t("editor.icon_color") }[f.key]! }))}
+											.map((f) => ({
+												...f,
+												label: {
+													iconOn: t("editor.icon"),
+													bgOn: BACKGROUND.label,
+													textColorOn: t("editor.text_color"),
+													iconColorOn: t("editor.icon_color"),
+												}[f.key]!,
+											}))}
 										values={w}
 										onChange={(patch) => patchWidget(w.id, patch)}
 									/>
@@ -474,7 +496,10 @@ export function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 							<Section title={title}>
 								<Fields fields={list} values={w} onChange={(patch) => patchWidget(w.id, patch)} />
 								{i === 2 && OWN_STYLE.some((k) => w[k] !== undefined && w[k] !== "") && (
-									<button type="button" class="btn small tile-style-reset" onClick={() => patchWidget(w.id, Object.fromEntries(OWN_STYLE.map((k) => [k, undefined])))}>
+									<button
+										type="button"
+										class="btn small tile-style-reset"
+										onClick={() => patchWidget(w.id, Object.fromEntries(OWN_STYLE.map((k) => [k, undefined])))}>
 										<Icon name="palette" size={14} />
 										{t("editor.style_reset")}
 									</button>
@@ -515,12 +540,16 @@ export function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 							);
 						})}
 					</span>
-					{desk ? <PixelBox page={page} w={w} /> : <div class="steppers">
-						<Stepper label={t("editor.width")} value={w.w} min={stepOf(page)} max={page.cols * 2 - w.x} step={stepOf(page)} onChange={(v) => tryBox({ w: v })} />
-						<Stepper label={t("editor.height")} value={w.h} min={stepOf(page)} max={page.rows * 2 - w.y} step={stepOf(page)} onChange={(v) => tryBox({ h: v })} />
-						<Stepper label={t("editor.column")} value={w.x} min={0} max={page.cols * 2 - w.w} step={stepOf(page)} onChange={(v) => tryBox({ x: v })} />
-						<Stepper label={t("editor.row")} value={w.y} min={0} max={page.rows * 2 - w.h} step={stepOf(page)} onChange={(v) => tryBox({ y: v })} />
-					</div>}
+					{desk ? (
+						<PixelBox page={page} w={w} />
+					) : (
+						<div class="steppers">
+							<Stepper label={t("editor.width")} value={w.w} min={stepOf(page)} max={page.cols * 2 - w.x} step={stepOf(page)} onChange={(v) => tryBox({ w: v })} />
+							<Stepper label={t("editor.height")} value={w.h} min={stepOf(page)} max={page.rows * 2 - w.y} step={stepOf(page)} onChange={(v) => tryBox({ h: v })} />
+							<Stepper label={t("editor.column")} value={w.x} min={0} max={page.cols * 2 - w.w} step={stepOf(page)} onChange={(v) => tryBox({ x: v })} />
+							<Stepper label={t("editor.row")} value={w.y} min={0} max={page.rows * 2 - w.h} step={stepOf(page)} onChange={(v) => tryBox({ y: v })} />
+						</div>
+					)}
 					<span class="hint">{t(desk ? "desktop.size_help" : "editor.the_unit_is_one_button_0")}</span>
 				</Section>
 			)}
@@ -596,7 +625,14 @@ export function PagePanel({ page }: { page: Page }) {
 						<Stepper label={t("editor.columns")} value={page.cols} min={2} max={12} text={String(page.cols)} onChange={(v) => resize({ cols: v })} />
 						<Stepper label={t("editor.rows")} value={page.rows} min={2} max={scrolls ? 40 : 12} text={String(page.rows)} onChange={(v) => resize({ rows: v })} />
 						{scrolls && (
-							<Stepper label={t("editor.rows_at_once")} value={page.view!} min={2} max={12} text={String(page.view)} onChange={(v) => arrangePage((p) => void (p.view = v))} />
+							<Stepper
+								label={t("editor.rows_at_once")}
+								value={page.view!}
+								min={2}
+								max={12}
+								text={String(page.view)}
+								onChange={(v) => arrangePage((p) => void (p.view = v))}
+							/>
 						)}
 					</div>
 					<span class="hint">{t("editor.how_many_buttons_fit_across_and")}</span>

@@ -1,7 +1,7 @@
 const { live: state = window.DashHub.state, t, player } = window.DashHub;
 
 const players = () => state.value.plex_players ?? {};
-const pick = (w) => (w.player ? w.player : Object.keys(players()).find((id) => players()[id].playing) ?? Object.keys(players())[0]);
+const pick = (w) => (w.player ? w.player : (Object.keys(players()).find((id) => players()[id].playing) ?? Object.keys(players())[0]));
 
 player.register("plex.player", {
   read: (w) => players()[pick(w)],

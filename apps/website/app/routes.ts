@@ -58,7 +58,12 @@ const pages = (id: (name: string) => string) => [
 
 export default [
 	...pages((name) => name),
-	...["fr", "es"].flatMap((lang) => prefix(lang, pages((name) => `${lang}/${name}`))),
+	...["fr", "es"].flatMap((lang) =>
+		prefix(
+			lang,
+			pages((name) => `${lang}/${name}`)
+		)
+	),
 
 	route("extensions/:slug/readme.md", "routes/extensions/readme.ts"),
 	route("profiles/:slug/download", "routes/profiles/download.ts"),

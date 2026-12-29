@@ -199,7 +199,12 @@ function LimitStep({ a, onChange, vision }: { a: Automation; onChange: Edit; vis
 			hint={a.only?.conds?.length ? undefined : t("automate.only_if_hint")}
 			aside={
 				a.only?.conds?.length ? (
-					<button type="button" class="mini" aria-label={t("automate.remove_the_filter")} title={t("automate.remove_the_filter")} onClick={() => onChange({ ...a, only: undefined })}>
+					<button
+						type="button"
+						class="mini"
+						aria-label={t("automate.remove_the_filter")}
+						title={t("automate.remove_the_filter")}
+						onClick={() => onChange({ ...a, only: undefined })}>
 						<Icon name="x" size={14} />
 					</button>
 				) : undefined
@@ -254,7 +259,14 @@ function RepeatStep({ a, onChange }: { a: Automation; onChange: Edit }) {
 		<Step icon="repeat" title={t("automate.step_repeat")}>
 			<div class="kinds modes" role="radiogroup" aria-label={t("automate.step_repeat")}>
 				{MODES.filter((m) => m.id !== "held" || pressed || mode === "held").map((m) => (
-					<button type="button" key={m.id} role="radio" data-mode={m.id} aria-checked={mode === m.id} class={`kind${mode === m.id ? " on" : ""}`} onClick={() => pick(m.id)}>
+					<button
+						type="button"
+						key={m.id}
+						role="radio"
+						data-mode={m.id}
+						aria-checked={mode === m.id}
+						class={`kind${mode === m.id ? " on" : ""}`}
+						onClick={() => pick(m.id)}>
 						<Icon name={m.icon} size={16} />
 						<span class="kind-name">{t(`automate.repeat_${m.id}`)}</span>
 					</button>
@@ -357,7 +369,15 @@ function RunButton({ a, run, onRan }: { a: Automation; run: boolean; onRan: () =
 	);
 }
 
-function Flow({ a, run, last, onChange, onRemove, onDuplicate, onRan }: {
+function Flow({
+	a,
+	run,
+	last,
+	onChange,
+	onRemove,
+	onDuplicate,
+	onRan,
+}: {
 	a: Automation;
 	run: boolean;
 	last?: Run;
@@ -421,7 +441,15 @@ function Flow({ a, run, last, onChange, onRemove, onDuplicate, onRan }: {
 
 const STEPS = ["when", "do", "finish"] as const;
 
-function Guide({ a, run, step, onStep, onChange, onRan, onClose }: {
+function Guide({
+	a,
+	run,
+	step,
+	onStep,
+	onChange,
+	onRan,
+	onClose,
+}: {
 	a: Automation;
 	run: boolean;
 	step: number;
@@ -442,7 +470,11 @@ function Guide({ a, run, step, onStep, onChange, onRan, onClose }: {
 			<ol class="guide-steps">
 				{STEPS.map((s, i) => (
 					<li key={s}>
-						<button type="button" aria-current={i + 1 === step ? "step" : undefined} class={i + 1 < step && missing !== i + 1 ? "done" : ""} onClick={() => onStep(i + 1)}>
+						<button
+							type="button"
+							aria-current={i + 1 === step ? "step" : undefined}
+							class={i + 1 < step && missing !== i + 1 ? "done" : ""}
+							onClick={() => onStep(i + 1)}>
 							<span class="guide-n">{i + 1 < step && missing !== i + 1 ? <Icon name="check" size={14} /> : i + 1}</span>
 							{t(`automate.guide_${s}`)}
 						</button>
@@ -469,7 +501,13 @@ function Guide({ a, run, step, onStep, onChange, onRan, onClose }: {
 				{step === 3 && (
 					<>
 						<Step icon="edit" title={t("automate.guide_name")}>
-							<input class="auto-name" value={a.name} placeholder={autoName(a)} aria-label={t("logic.automation_name")} onInput={(e) => change({ ...a, name: e.currentTarget.value })} />
+							<input
+								class="auto-name"
+								value={a.name}
+								placeholder={autoName(a)}
+								aria-label={t("logic.automation_name")}
+								onInput={(e) => change({ ...a, name: e.currentTarget.value })}
+							/>
 							<Where a={a} />
 							<div class="row">
 								<RunButton a={a} run={run} onRan={onRan} />
@@ -561,7 +599,14 @@ function Start({ onPick, onTemplate, onTemplates, onClose }: { onPick: (card: Ca
 	);
 }
 
-export function AutomationsTab({ activity, reload, pick, setPick, onTemplate, onTemplates }: {
+export function AutomationsTab({
+	activity,
+	reload,
+	pick,
+	setPick,
+	onTemplate,
+	onTemplates,
+}: {
 	activity: Activity;
 	reload: () => void;
 	pick?: string;

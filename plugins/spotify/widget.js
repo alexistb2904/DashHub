@@ -6,8 +6,20 @@ const HELD = ["quota", "rate", "offline"];
 const reachable = () => sp().connected || HELD.includes(sp().problem);
 const SONGS = ["track", "episode"];
 const KIND_ICON = { track: "music", episode: "mic", album: "album", artist: "user", playlist: "list", show: "mic" };
-const DEVICE_ICON = { computer: "computer", smartphone: "smartphone", tablet: "tablet", speaker: "speaker", tv: "tv",
-  castvideo: "tv", castaudio: "speaker", automobile: "car", avr: "speaker", stb: "tv", audiodongle: "speaker", gameconsole: "gamepad" };
+const DEVICE_ICON = {
+  computer: "computer",
+  smartphone: "smartphone",
+  tablet: "tablet",
+  speaker: "speaker",
+  tv: "tv",
+  castvideo: "tv",
+  castaudio: "speaker",
+  automobile: "car",
+  avr: "speaker",
+  stb: "tv",
+  audiodongle: "speaker",
+  gameconsole: "gamepad",
+};
 const clock = (s) => `${Math.floor((s ?? 0) / 60)}:${String(Math.floor((s ?? 0) % 60)).padStart(2, "0")}`;
 const act = (w, name, params) => !editing.value && run(w, `spotify.${name}`, params);
 
@@ -24,13 +36,15 @@ function fetchJSON(url, ttl) {
     return body;
   });
   cache.set(url, { pending });
-  pending.then((data) => cache.set(url, { at: Date.now(), data }), () => cache.delete(url));
+  pending.then(
+    (data) => cache.set(url, { at: Date.now(), data }),
+    () => cache.delete(url)
+  );
   while (cache.size > 150) cache.delete(cache.keys().next().value);
   return pending;
 }
 
-const address = (route, params) =>
-  `/p/spotify/${route}?${new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""))}`;
+const address = (route, params) => `/p/spotify/${route}?${new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""))}`;
 
 // The catalogue shows a page before anyone signed in: its example brings the lists the account would give.
 const exampleOf = (route, params) => sp().examples?.[params.view ?? route];
@@ -44,13 +58,15 @@ function useList(route, params, ttl = 60_000, enabled = true) {
   const [busy, setBusy] = useState(false);
   const load = (page, replace) => {
     setBusy(true);
-    fetchJSON(page ? `${base}&page=${encodeURIComponent(page)}` : base, ttl).then(
-      (data) => {
-        setError(null);
-        setPages((old) => ({ base, list: replace || old.base !== base ? [data] : [...old.list, data] }));
-      },
-      (e) => setError(e.message)
-    ).finally(() => setBusy(false));
+    fetchJSON(page ? `${base}&page=${encodeURIComponent(page)}` : base, ttl)
+      .then(
+        (data) => {
+          setError(null);
+          setPages((old) => ({ base, list: replace || old.base !== base ? [data] : [...old.list, data] }));
+        },
+        (e) => setError(e.message)
+      )
+      .finally(() => setBusy(false));
   };
   useEffect(() => {
     if (reachable() && enabled && !example) load("", true);
@@ -73,7 +89,11 @@ function useOne(route, params, ttl) {
   const url = address(route, params);
   useEffect(() => {
     let alive = true;
-    if (reachable() && !example) fetchJSON(url, ttl).then((d) => alive && setData(d), () => alive && setData(null));
+    if (reachable() && !example)
+      fetchJSON(url, ttl).then(
+        (d) => alive && setData(d),
+        () => alive && setData(null)
+      );
     return () => (alive = false);
   }, [url, reachable(), !example]);
   return example ?? data;
@@ -151,15 +171,26 @@ function Gate({ w, children }) {
   const s = state.value.spotify;
   if (!s) return html`<${Empty} icon="spotify" title=${t("spotify.spotify_is_off")} hint=${t("spotify.turn_it_on_in_extensions")} />`;
   if (reachable()) return html`<${Seen} />${children}`;
-  if (s.problem === "desktop") return html`<${Seen} /><div class="sp-gate">
+  if (s.problem === "desktop")
+    return html`<${Seen} /><div class="sp-gate">
     <${Icon} name="spotify" size=${28} />
     <b>${t("spotify.spotify_unavailable")}</b>
     <span>${t(s.desktopHint ?? "spotify.desktop_open")}</span>
-    ${s.desktopHint !== "spotify.desktop_missing" && html`<button class="sp-pill on" onClick=${() => act(w, "connect")}>
-      <${Icon} name="spotify" size=${18} />${t("spotify.open_spotify")}</button>`}
+    ${
+      s.desktopHint !== "spotify.desktop_missing" &&
+      html`<button class="sp-pill on" onClick=${() => act(w, "connect")}>
+      <${Icon} name="spotify" size=${18} />${t("spotify.open_spotify")}</button>`
+    }
   </div>`;
-  const hint = { setup: "spotify.hint_setup", signed_out: "spotify.hint_signed_out", quota: "spotify.hint_quota", rate: "spotify.hint_rate",
-    offline: "spotify.hint_offline", allowlist: "spotify.hint_allowlist", premium: "spotify.this_needs_premium" }[s.problem];
+  const hint = {
+    setup: "spotify.hint_setup",
+    signed_out: "spotify.hint_signed_out",
+    quota: "spotify.hint_quota",
+    rate: "spotify.hint_rate",
+    offline: "spotify.hint_offline",
+    allowlist: "spotify.hint_allowlist",
+    premium: "spotify.this_needs_premium",
+  }[s.problem];
   const connect = s.problem === "setup" || s.problem === "signed_out";
   return html`<${Seen} /><div class="sp-gate">
     <${Icon} name="spotify" size=${28} />
@@ -189,9 +220,12 @@ function Row({ w, item, within, editable, onOpen, index, playing }) {
         ${item.dur > 0 && html`<span class="sp-dur">${clock(item.dur)}</span>`}
         ${!song && html`<${Icon} name="chevron-right" size=${18} />`}
       </button>
-      ${!item.local && html`<button class="sp-icon" aria-label=${t("spotify.more_options")} aria-expanded=${open} onClick=${() => setOpen(!open)}>
+      ${
+        !item.local &&
+        html`<button class="sp-icon" aria-label=${t("spotify.more_options")} aria-expanded=${open} onClick=${() => setOpen(!open)}>
         <${Icon} name="more" size=${22} />
-      </button>`}
+      </button>`
+      }
     </div>
     ${open && html`<${Options} w=${w} item=${item} within=${within} editable=${editable} onOpen=${onOpen} />`}
   </li>`;
@@ -210,9 +244,30 @@ function Options({ w, item, within, editable, onOpen }) {
     ${item.spot > 0 && chip("arrow-up", t("spotify.play_next"), () => act(w, "play_next", { uri: item.uri, spot: item.spot }))}
     ${item.spot != null && chip("x", t("spotify.remove_from_queue"), () => act(w, "unqueue", { uri: item.uri, spot: item.spot }))}
     ${song && item.spot == null && chip("queue", t("spotify.add_to_queue"), () => act(w, "queue", { uri: item.uri }))}
-    ${now != null && chip(song ? (now ? "heart-fill" : "heart") : item.type === "artist" ? (now ? "user-unfollow" : "user-follow") : now ? "check" : "plus",
-      t(song ? (now ? "spotify.liked" : "spotify.like") : item.type === "artist" ? (now ? "spotify.following" : "spotify.follow") : now ? "spotify.in_library" : "spotify.add_to_library"),
-      () => { setSaved(!now); act(w, keep, { uri: item.uri, mode: now ? "remove" : "add" }); }, now)}
+    ${
+      now != null &&
+      chip(
+        song ? (now ? "heart-fill" : "heart") : item.type === "artist" ? (now ? "user-unfollow" : "user-follow") : now ? "check" : "plus",
+        t(
+          song
+            ? now
+              ? "spotify.liked"
+              : "spotify.like"
+            : item.type === "artist"
+              ? now
+                ? "spotify.following"
+                : "spotify.follow"
+              : now
+                ? "spotify.in_library"
+                : "spotify.add_to_library"
+        ),
+        () => {
+          setSaved(!now);
+          act(w, keep, { uri: item.uri, mode: now ? "remove" : "add" });
+        },
+        now
+      )
+    }
     ${song && item.type === "track" && chip("playlist-add", t("spotify.add_to_playlist"), () => onOpen({ type: "add", uri: item.uri, name: item.name }))}
     ${song && editable && within && chip("trash", t("spotify.remove_from_playlist"), () => act(w, "remove", { playlist: within, uri: item.uri }))}
     ${item.album && chip("album", t("spotify.album"), () => onOpen({ type: "album", uri: item.album }))}
@@ -222,19 +277,23 @@ function Options({ w, item, within, editable, onOpen }) {
 
 function Rows({ w, list, within, editable, onOpen, numbered, current }) {
   return html`<ul class="sp-rows">
-    ${list.items.map((item, i) => html`<${Row} key=${item.uri + i} w=${w} item=${item} within=${within} editable=${editable}
-      onOpen=${onOpen} index=${numbered ? i + 1 : null} playing=${current && item.uri === current} />`)}
+    ${list.items.map(
+      (item, i) => html`<${Row} key=${item.uri + i} w=${w} item=${item} within=${within} editable=${editable}
+      onOpen=${onOpen} index=${numbered ? i + 1 : null} playing=${current && item.uri === current} />`
+    )}
     ${list.more && html`<li><button class="sp-pill sp-moreload" onClick=${list.more}>${t("spotify.show_more")}</button></li>`}
   </ul>`;
 }
 
 function Cards({ list, onPick, titles = true, fit = [] }) {
   return html`<div class="sp-cards" ref=${fit[0]} style=${fit[1]}>
-    ${list.items.map((item, i) => html`<button key=${item.uri + i} class="sp-card" onClick=${() => !editing.value && onPick(item)}
+    ${list.items.map(
+      (item, i) => html`<button key=${item.uri + i} class="sp-card" onClick=${() => !editing.value && onPick(item)}
       aria-label=${[item.name, item.sub].filter(Boolean).join(", ")}>
       <${Art} item=${item} size=${160} />
       ${titles && html`<span class="sp-t" data-fit="0.8">${item.name}</span><span class="sp-s" data-fit="0.8">${item.sub}</span>`}
-    </button>`)}
+    </button>`
+    )}
     ${list.more && html`<button class="sp-card sp-cardmore" onClick=${list.more}><${Icon} name="plus" size=${28} /><span class="sp-s" data-fit="0.8">${t("spotify.show_more")}</span></button>`}
   </div>`;
 }
@@ -246,11 +305,28 @@ function Status({ list, icon, empty }) {
   return null;
 }
 
-const VIEW_LABEL = { playlists: "spotify.playlists", tracks: "spotify.liked_songs", albums: "spotify.albums", artists: "spotify.artists",
-  shows: "spotify.podcasts", episodes: "spotify.episodes", recent: "spotify.recently_played", top_tracks: "spotify.top_tracks",
-  top_artists: "spotify.top_artists" };
-const VIEW_ICON = { playlists: "list", tracks: "heart", albums: "album", artists: "user", shows: "mic", episodes: "mic", recent: "history",
-  top_tracks: "trophy", top_artists: "trophy" };
+const VIEW_LABEL = {
+  playlists: "spotify.playlists",
+  tracks: "spotify.liked_songs",
+  albums: "spotify.albums",
+  artists: "spotify.artists",
+  shows: "spotify.podcasts",
+  episodes: "spotify.episodes",
+  recent: "spotify.recently_played",
+  top_tracks: "spotify.top_tracks",
+  top_artists: "spotify.top_artists",
+};
+const VIEW_ICON = {
+  playlists: "list",
+  tracks: "heart",
+  albums: "album",
+  artists: "user",
+  shows: "mic",
+  episodes: "mic",
+  recent: "history",
+  top_tracks: "trophy",
+  top_artists: "trophy",
+};
 
 function LibraryView({ w, view, range, onOpen }) {
   const list = useList("browse", { view, range });
@@ -271,8 +347,12 @@ function ItemView({ w, uri, onOpen }) {
   if (blocked) return blocked;
   const kind = head.type;
   const keep = saved ?? list.first.saved;
-  const facts = [head.sub, head.count != null && songs(head.count),
-    head.followers != null && t("spotify.n_followers", { n: head.followers.toLocaleString(locale()) }), ...(head.genres ?? [])].filter(Boolean);
+  const facts = [
+    head.sub,
+    head.count != null && songs(head.count),
+    head.followers != null && t("spotify.n_followers", { n: head.followers.toLocaleString(locale()) }),
+    ...(head.genres ?? []),
+  ].filter(Boolean);
   const keepAction = kind === "artist" || kind === "playlist" ? "follow" : "save";
   const keepLabel = kind === "artist" ? (keep ? "spotify.following" : "spotify.follow") : keep ? "spotify.in_library" : "spotify.add_to_library";
   return html`<div class="sp-item">
@@ -284,15 +364,23 @@ function ItemView({ w, uri, onOpen }) {
         ${head.description && html`<p class="sp-desc">${head.description}</p>`}
         <div class="sp-actions">
           <button class="sp-pill on" onClick=${() => act(w, "play", { uri })}><${Icon} name="play" size=${18} />${t("spotify.play")}</button>
-          ${keep != null && html`<button class=${`sp-pill${keep ? " on" : ""}`} aria-pressed=${!!keep}
-            onClick=${() => { setSaved(!keep); act(w, keepAction, { uri, mode: keep ? "remove" : "add" }); }}>
-            <${Icon} name=${kind === "artist" ? (keep ? "user-unfollow" : "user-follow") : keep ? "check" : "plus"} size=${18} />${t(keepLabel)}</button>`}
+          ${
+            keep != null &&
+            html`<button class=${`sp-pill${keep ? " on" : ""}`} aria-pressed=${!!keep}
+            onClick=${() => {
+              setSaved(!keep);
+              act(w, keepAction, { uri, mode: keep ? "remove" : "add" });
+            }}>
+            <${Icon} name=${kind === "artist" ? (keep ? "user-unfollow" : "user-follow") : keep ? "check" : "plus"} size=${18} />${t(keepLabel)}</button>`
+          }
         </div>
       </div>
     </div>
-    ${kind === "artist"
-      ? html`<h4 class="sp-sub">${t("spotify.albums_and_singles")}</h4><${Cards} list=${list} onPick=${onOpen} />`
-      : html`<${Rows} w=${w} list=${list} within=${uri} editable=${head.editable} onOpen=${onOpen} numbered=${kind === "album"} current=${sp().uri} />`}
+    ${
+      kind === "artist"
+        ? html`<h4 class="sp-sub">${t("spotify.albums_and_singles")}</h4><${Cards} list=${list} onPick=${onOpen} />`
+        : html`<${Rows} w=${w} list=${list} within=${uri} editable=${head.editable} onOpen=${onOpen} numbered=${kind === "album"} current=${sp().uri} />`
+    }
   </div>`;
 }
 
@@ -308,25 +396,42 @@ function AddView({ w, uri, done }) {
   return html`<div class="sp-add">
     <div class="sp-newlist">
       <${TextField} value=${name} onInput=${setName} label=${t("spotify.new_playlist")} placeholder=${t("spotify.new_playlist")} />
-      <button class="sp-pill" disabled=${!name.trim()} onClick=${() => { act(w, "new_playlist", { name, uri }); done(); }}>
+      <button class="sp-pill" disabled=${!name.trim()} onClick=${() => {
+        act(w, "new_playlist", { name, uri });
+        done();
+      }}>
         <${Icon} name="plus" size=${18} />${t("spotify.create")}</button>
     </div>
-    ${blocked || html`<ul class="sp-rows">${own.map((p) => html`<li key=${p.uri} class=${`sp-row sp-pick${picked.includes(p.uri) ? " now" : ""}`}>
+    ${
+      blocked ||
+      html`<ul class="sp-rows">${own.map(
+        (p) => html`<li key=${p.uri} class=${`sp-row sp-pick${picked.includes(p.uri) ? " now" : ""}`}>
       <button class="sp-hit" role="checkbox" aria-checked=${picked.includes(p.uri)} onClick=${() => toggle(p.uri)}>
         <${Art} item=${p} size=${44} />
         <span class="sp-text"><span class="sp-t" data-fit="0.8">${p.name}</span><span class="sp-s" data-fit="0.8">${p.count != null ? songs(p.count) : ""}</span></span>
         <span class="sp-tick"><${Icon} name=${picked.includes(p.uri) ? "check" : "plus"} size=${20} /></span>
-      </button></li>`)}
-      ${list.more && html`<li><button class="sp-pill sp-moreload" onClick=${list.more}>${t("spotify.show_more")}</button></li>`}</ul>`}
+      </button></li>`
+      )}
+      ${list.more && html`<li><button class="sp-pill sp-moreload" onClick=${list.more}>${t("spotify.show_more")}</button></li>`}</ul>`
+    }
     <div class="sp-footer">
-      <button class="sp-pill on" disabled=${!picked.length} onClick=${() => { act(w, "add_to", { playlists: picked, uri }); done(); }}>
+      <button class="sp-pill on" disabled=${!picked.length} onClick=${() => {
+        act(w, "add_to", { playlists: picked, uri });
+        done();
+      }}>
         <${Icon} name="playlist-add" size=${18} />${picked.length > 1 ? t("spotify.add_to_n_playlists", { n: picked.length }) : t("spotify.add")}</button>
     </div>
   </div>`;
 }
 
-const TYPE_LABEL = { track: "spotify.songs", artist: "spotify.artists", album: "spotify.albums", playlist: "spotify.playlists",
-  show: "spotify.podcasts", episode: "spotify.episodes" };
+const TYPE_LABEL = {
+  track: "spotify.songs",
+  artist: "spotify.artists",
+  album: "spotify.albums",
+  playlist: "spotify.playlists",
+  show: "spotify.podcasts",
+  episode: "spotify.episodes",
+};
 const ONE_LABEL = { track: "spotify.song", artist: "spotify.artist", album: "spotify.album", playlist: "spotify.playlist" };
 
 function Results({ w, q, types, onOpen }) {
@@ -338,14 +443,19 @@ function Results({ w, q, types, onOpen }) {
   const groups = types.map((k) => [k, list.pages.flatMap((p) => p.groups?.[k] ?? [])]).filter(([, items]) => items.length);
   if (!groups.length) return html`<${Empty} icon="search" title=${t("spotify.no_result")} />`;
   return html`<div class="sp-results">
-    ${best && html`<button class="sp-best" onClick=${() => !editing.value && (SONGS.includes(best.type) ? act(w, "play", { uri: best.uri }) : onOpen(best))}>
+    ${
+      best &&
+      html`<button class="sp-best" onClick=${() => !editing.value && (SONGS.includes(best.type) ? act(w, "play", { uri: best.uri }) : onOpen(best))}>
       <${Art} item=${best} size=${96} big />
       <span class="sp-text"><span class="sp-t" data-fit="0.8">${best.name}</span><span class="sp-s" data-fit="0.8">${[t(ONE_LABEL[best.type] ?? TYPE_LABEL[best.type] ?? "spotify.song"), best.sub].filter(Boolean).join(" · ")}</span></span>
-    </button>`}
-    ${groups.map(([k, items]) => html`<section key=${k}>
+    </button>`
+    }
+    ${groups.map(
+      ([k, items]) => html`<section key=${k}>
       <h4 class="sp-sub">${t(TYPE_LABEL[k])}</h4>
       ${SONGS.includes(k) || k === "artist" ? html`<${Rows} w=${w} list=${{ items }} onOpen=${onOpen} />` : html`<${Cards} list=${{ items }} onPick=${onOpen} />`}
-    </section>`)}
+    </section>`
+    )}
     ${list.more && html`<button class="sp-pill sp-moreload" onClick=${list.more}>${t("spotify.show_more")}</button>`}
   </div>`;
 }
@@ -357,8 +467,13 @@ function SearchView({ w, types, onOpen, start = "" }) {
   return html`<div class="sp-search">
     <div class="sp-field"><${Icon} name="search" size=${20} />
       <${TextField} value=${q} onInput=${setQ} label=${t("spotify.search")} placeholder=${t("spotify.search_placeholder")} /></div>
-    ${types.length > 1 && html`<div class="sp-chips">${types.map((k) => html`<button key=${k} class=${`sp-pill${only === k ? " on" : ""}`}
-      aria-pressed=${only === k} onClick=${() => setOnly(only === k ? null : k)}>${t(TYPE_LABEL[k])}</button>`)}</div>`}
+    ${
+      types.length > 1 &&
+      html`<div class="sp-chips">${types.map(
+        (k) => html`<button key=${k} class=${`sp-pill${only === k ? " on" : ""}`}
+      aria-pressed=${only === k} onClick=${() => setOnly(only === k ? null : k)}>${t(TYPE_LABEL[k])}</button>`
+      )}</div>`
+    }
     <${Results} w=${w} q=${q.trim()} types=${shown} onOpen=${onOpen} />
   </div>`;
 }
@@ -372,13 +487,22 @@ function QueueView({ w, onOpen }) {
   const rest = items.filter((i) => !i.added);
   const then = s.desktopMode && s.context?.name ? t("spotify.next_from", { name: s.context.name }) : t(added.length ? "spotify.up_next" : "spotify.next_in_queue");
   return html`<div class="sp-queue">
-    ${data.current && html`<h4 class="sp-sub">${t("spotify.now_playing")}</h4>
-      <ul class="sp-rows"><${Row} w=${w} item=${data.current} onOpen=${onOpen} playing /></ul>`}
+    ${
+      data.current &&
+      html`<h4 class="sp-sub">${t("spotify.now_playing")}</h4>
+      <ul class="sp-rows"><${Row} w=${w} item=${data.current} onOpen=${onOpen} playing /></ul>`
+    }
     ${added.length > 0 && html`<h4 class="sp-sub">${t("spotify.next_in_queue")}</h4><${Rows} w=${w} list=${{ items: added, more: null }} onOpen=${onOpen} />`}
-    ${rest.length > 0 && html`<h4 class="sp-sub">${then}</h4>
-      <${Rows} w=${w} list=${{ items: rest, more: null }} onOpen=${onOpen} />`}
-    ${!items.length && html`<h4 class="sp-sub">${t("spotify.next_in_queue")}</h4>
-      <${Empty} icon="queue" title=${t("spotify.queue_is_empty")} hint=${t("spotify.queue_empty_hint")} />`}
+    ${
+      rest.length > 0 &&
+      html`<h4 class="sp-sub">${then}</h4>
+      <${Rows} w=${w} list=${{ items: rest, more: null }} onOpen=${onOpen} />`
+    }
+    ${
+      !items.length &&
+      html`<h4 class="sp-sub">${t("spotify.next_in_queue")}</h4>
+      <${Empty} icon="queue" title=${t("spotify.queue_is_empty")} hint=${t("spotify.queue_empty_hint")} />`
+    }
   </div>`;
 }
 
@@ -392,9 +516,19 @@ function Volume({ w, level }) {
   return html`<div class="sp-volume" data-noswipe role="slider" aria-label=${t("spotify.volume")} aria-valuemin="0" aria-valuemax="100"
     aria-valuenow=${shown} tabindex="0"
     onKeyDown=${(e) => (e.key === "ArrowRight" || e.key === "ArrowLeft") && act(w, "volume_to", { level: shown + (e.key === "ArrowRight" ? 5 : -5) })}
-    onPointerDown=${(e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(at(e)); }}
+    onPointerDown=${(e) => {
+      if (editing.value) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDrag(at(e));
+    }}
     onPointerMove=${(e) => drag !== null && setDrag(at(e))}
-    onPointerUp=${(e) => { if (drag === null) return; const level = at(e); setDrag(null); act(w, "volume_to", { level }); guess(["spotify", "volume"], level / 100); }}
+    onPointerUp=${(e) => {
+      if (drag === null) return;
+      const level = at(e);
+      setDrag(null);
+      act(w, "volume_to", { level });
+      guess(["spotify", "volume"], level / 100);
+    }}
     onPointerCancel=${() => setDrag(null)}>
     <${Icon} name=${shown ? "volume" : "volume-off"} size=${20} />
     <span class="sp-rail"><span style=${{ width: `${shown}%` }} /></span>
@@ -414,16 +548,19 @@ function DevicesView({ w, volume = true }) {
     return () => clearInterval(id);
   }, [shown]);
   if (!devices) return html`<div class="sp-skeleton" aria-busy="true" ref=${ref}><span /><span /></div>`;
-  if (!devices.length) return html`<i class="sp-seen" ref=${ref} aria-hidden="true"></i><${Empty} icon="devices" title=${t("spotify.no_device_found")} hint=${t("spotify.no_device_hint")} />`;
+  if (!devices.length)
+    return html`<i class="sp-seen" ref=${ref} aria-hidden="true"></i><${Empty} icon="devices" title=${t("spotify.no_device_found")} hint=${t("spotify.no_device_hint")} />`;
   return html`<ul class="sp-rows sp-devices" ref=${ref}>
-    ${devices.map((d) => html`<li key=${d.id} class=${`sp-row sp-device${d.active ? " now" : ""}`}>
+    ${devices.map(
+      (d) => html`<li key=${d.id} class=${`sp-row sp-device${d.active ? " now" : ""}`}>
       <button class="sp-hit" disabled=${d.restricted} aria-pressed=${d.active} onClick=${() => !d.active && act(w, "device", { device: d.id })}>
         <span class="sp-devicon"><${Icon} name=${DEVICE_ICON[d.type] ?? "speaker"} size=${24} /></span>
         <span class="sp-text"><span class="sp-t" data-fit="0.8">${d.name}</span>
           <span class="sp-s" data-fit="0.8">${d.active ? t("spotify.playing_here") : d.restricted ? t("spotify.cant_be_controlled") : t("spotify.tap_to_play_here")}</span></span>
       </button>
       ${volume && d.active && d.volume_ok && html`<${Volume} w=${w} level=${s.volume != null ? Math.round(s.volume * 100) : d.volume} />`}
-    </li>`)}
+    </li>`
+    )}
   </ul>`;
 }
 
@@ -437,17 +574,29 @@ function Browser({ w, start }) {
   const back = stack.length > 1 ? () => setStack(stack.slice(0, -1)) : null;
   const body = useRef(null);
   useEffect(() => body.current?.scrollTo(0, 0), [stack.length]);
-  const title = top.type === "view" ? t(VIEW_LABEL[top.view] ?? "spotify.library") : top.type === "search" ? t("spotify.search")
-    : top.type === "add" ? t("spotify.add_name_to", { name: top.name || t("spotify.this_song") }) : top.name || t(VIEW_LABEL[top.type + "s"] ?? "spotify.library");
+  const title =
+    top.type === "view"
+      ? t(VIEW_LABEL[top.view] ?? "spotify.library")
+      : top.type === "search"
+        ? t("spotify.search")
+        : top.type === "add"
+          ? t("spotify.add_name_to", { name: top.name || t("spotify.this_song") })
+          : top.name || t(VIEW_LABEL[top.type + "s"] ?? "spotify.library");
   return html`<div class="sheet-body sp-sheet">
     <${Mark} title=${title} onBack=${back} />
     <div class="sp-scroll" ref=${body}>
       <${Gate} w=${w}>
-        ${top.type === "view" ? html`<${LibraryView} key=${stack.length} w=${w} view=${top.view} range=${top.range} onOpen=${open} />`
-        : top.type === "search" ? html`<${SearchView} w=${w} types=${top.types} onOpen=${open} />`
-        : top.type === "add" ? html`<${AddView} w=${w} uri=${top.uri} done=${() => (back ? back() : window.DashHub.closeSheet())} />`
-        : top.type === "queue" ? html`<${QueueView} w=${w} onOpen=${open} />`
-        : html`<${ItemView} key=${top.uri} w=${w} uri=${top.uri} onOpen=${open} />`}
+        ${
+          top.type === "view"
+            ? html`<${LibraryView} key=${stack.length} w=${w} view=${top.view} range=${top.range} onOpen=${open} />`
+            : top.type === "search"
+              ? html`<${SearchView} w=${w} types=${top.types} onOpen=${open} />`
+              : top.type === "add"
+                ? html`<${AddView} w=${w} uri=${top.uri} done=${() => (back ? back() : window.DashHub.closeSheet())} />`
+                : top.type === "queue"
+                  ? html`<${QueueView} w=${w} onOpen=${open} />`
+                  : html`<${ItemView} key=${top.uri} w=${w} uri=${top.uri} onOpen=${open} />`
+        }
       <//>
     </div>
   </div>`;
@@ -473,9 +622,12 @@ function Shelf({ w, view }) {
   const fit = useCoverGrid(blocked || rows ? 0 : list.items.length, { min: 90, ideal: 140, scroll: layout === "shelf" ? "horizontal" : "vertical", cover: ".sp-art" });
   return html`<div class=${`sp-tile l-${layout}`}>
     <${Mark} title=${title} sub=${list.first?.total ?? undefined} onTitle=${() => browse(w, { type: "view", view, range: w.range })} />
-    ${blocked || (rows
-      ? html`<${Rows} w=${w} list=${shown} within=${list.first?.context} onOpen=${open} numbered=${view === "top_tracks"} current=${sp().uri} />`
-      : html`<${Cards} list=${shown} onPick=${open} titles=${w.titles !== false} fit=${fit} />`)}
+    ${
+      blocked ||
+      (rows
+        ? html`<${Rows} w=${w} list=${shown} within=${list.first?.context} onOpen=${open} numbered=${view === "top_tracks"} current=${sp().uri} />`
+        : html`<${Cards} list=${shown} onPick=${open} titles=${w.titles !== false} fit=${fit} />`)
+    }
   </div>`;
 }
 
@@ -505,10 +657,14 @@ function Search({ w }) {
 }
 
 function Queue({ w }) {
-  return html`<${Gate} w=${w}>${w.design === "next" ? html`<${NextCard} w=${w} />` : html`<div class="sp-tile l-list">
+  return html`<${Gate} w=${w}>${
+    w.design === "next"
+      ? html`<${NextCard} w=${w} />`
+      : html`<div class="sp-tile l-list">
     <${Mark} title=${t("spotify.up_next")} onTitle=${() => browse(w, { type: "queue" })} />
     <${QueueView} w=${w} onOpen=${(item) => browse(w, item)} />
-  </div>`}<//>`;
+  </div>`
+  }<//>`;
 }
 
 function NextCard({ w }) {
@@ -517,8 +673,11 @@ function NextCard({ w }) {
   const next = data?.items?.[0];
   return html`<button class="sp-next" onClick=${() => !editing.value && browse(w, { type: "queue" })}>
     <span class="sp-kicker">${t("spotify.next_up")}<${Badge} /></span>
-    ${next ? html`<span class="sp-nextitem"><${Art} item=${next} size=${64} /><span class="sp-text"><span class="sp-t" data-fit="0.8">${next.name}</span><span class="sp-s" data-fit="0.8">${next.sub}</span></span></span>`
-      : html`<span class="sp-s" data-fit="0.8">${data ? t("spotify.queue_is_empty") : "…"}</span>`}
+    ${
+      next
+        ? html`<span class="sp-nextitem"><${Art} item=${next} size=${64} /><span class="sp-text"><span class="sp-t" data-fit="0.8">${next.name}</span><span class="sp-s" data-fit="0.8">${next.sub}</span></span></span>`
+        : html`<span class="sp-s" data-fit="0.8">${data ? t("spotify.queue_is_empty") : "…"}</span>`
+    }
   </button>`;
 }
 
@@ -566,35 +725,51 @@ function Jam({ w }) {
   const list = useList("jam", { n: tick }, 8_000);
   const jam = list.first;
   const showCode = w.code !== false;
-  const body = list.error ? html`<${Problem} error=${list.error} icon="group" />`
-    : !jam ? html`<div class="sp-skeleton" aria-busy="true"><span /><span /></div>`
-    : !jam.active ? html`<div class="sp-jamidle">
+  const body = list.error
+    ? html`<${Problem} error=${list.error} icon="group" />`
+    : !jam
+      ? html`<div class="sp-skeleton" aria-busy="true"><span /><span /></div>`
+      : !jam.active
+        ? html`<div class="sp-jamidle">
         <span class="sp-jamring"><${Icon} name="group" size=${30} /></span>
         <b>${t("spotify.jam_idle_title")}</b>
         <span>${t("spotify.jam_idle_hint")}</span>
         <button class="sp-pill on" onClick=${() => act(w, "jam", { state: "on" })}><${Icon} name="play" size=${18} />${t("spotify.jam_start")}</button>
       </div>`
-    : html`<div class=${`sp-jam${showCode && jam.link ? " coded" : ""}`}>
+        : html`<div class=${`sp-jam${showCode && jam.link ? " coded" : ""}`}>
         ${showCode && jam.link && html`<${JamCode} jam=${jam} onOpen=${() => !editing.value && openSheet(JamSheet, { w })} />`}
         <ul class="sp-rows sp-members">
-          ${jam.members.map((m, i) => html`<li key=${m.id} class="sp-row"><div class="sp-line">
+          ${jam.members.map(
+            (m, i) => html`<li key=${m.id} class="sp-row"><div class="sp-line">
             <span class="sp-hit sp-member">
               <${Art} item=${{ type: "artist", art: m.art }} size=${40} />
               <span class="sp-text"><span class="sp-t" data-fit="0.8">${m.name}</span>
                 <span class="sp-s" data-fit="0.8">${[m.me && t("spotify.you"), i === 0 && t("spotify.jam_host")].filter(Boolean).join(" · ")}</span></span>
             </span>
-            ${jam.owner && !m.me && html`<button class="sp-icon" aria-label=${t("spotify.jam_remove_name", { name: m.name })}
-              onClick=${() => act(w, "jam_kick", { user: m.id })}><${Icon} name="user-unfollow" size=${20} /></button>`}
-          </div></li>`)}
+            ${
+              jam.owner &&
+              !m.me &&
+              html`<button class="sp-icon" aria-label=${t("spotify.jam_remove_name", { name: m.name })}
+              onClick=${() => act(w, "jam_kick", { user: m.id })}><${Icon} name="user-unfollow" size=${20} /></button>`
+            }
+          </div></li>`
+          )}
         </ul>
         <div class="sp-jamfoot">
-          ${showCode && jam.link && html`<button class="sp-pill sp-jamshow" aria-label=${t("spotify.jam_scan_bigger")}
-            onClick=${() => !editing.value && openSheet(JamSheet, { w })}><${Icon} name="grid" size=${18} /></button>`}
-          ${jam.owner && html`
+          ${
+            showCode &&
+            jam.link &&
+            html`<button class="sp-pill sp-jamshow" aria-label=${t("spotify.jam_scan_bigger")}
+            onClick=${() => !editing.value && openSheet(JamSheet, { w })}><${Icon} name="grid" size=${18} /></button>`
+          }
+          ${
+            jam.owner &&
+            html`
             <button class=${`sp-pill${jam.queue_only ? " on" : ""}`} aria-pressed=${jam.queue_only}
               onClick=${() => act(w, "jam_rules", { queue_only: !jam.queue_only })}><${Icon} name="queue" size=${18} />${t("spotify.jam_queue_only_short")}</button>
             <button class=${`sp-pill${jam.volume_control ? " on" : ""}`} aria-pressed=${jam.volume_control}
-              onClick=${() => act(w, "jam_rules", { volume_control: !jam.volume_control })}><${Icon} name="volume" size=${18} />${t("spotify.jam_volume_short")}</button>`}
+              onClick=${() => act(w, "jam_rules", { volume_control: !jam.volume_control })}><${Icon} name="volume" size=${18} />${t("spotify.jam_volume_short")}</button>`
+          }
           <button class="sp-pill sp-jamend" onClick=${() => act(w, "jam", { state: "off" })}>
             <${Icon} name=${jam.owner ? "stop" : "door"} size=${18} />${t(jam.owner ? "spotify.jam_stop" : "spotify.jam_leave")}</button>
         </div>
@@ -612,15 +787,23 @@ const stressed = (text) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 
 function Taste({ w }) {
   const list = useList("taste", {}, 3_600_000);
   const data = list.first;
-  const body = list.error ? html`<${Problem} error=${list.error} icon="sparkle" />`
-    : !data ? html`<div class="sp-skeleton" aria-busy="true"><span /><span /><span /></div>`
-    : !data.identity ? html`<${Empty} icon="sparkle" title=${t("spotify.taste_empty")} />`
-    : html`<div class="sp-taste">
+  const body = list.error
+    ? html`<${Problem} error=${list.error} icon="sparkle" />`
+    : !data
+      ? html`<div class="sp-skeleton" aria-busy="true"><span /><span /><span /></div>`
+      : !data.identity
+        ? html`<${Empty} icon="sparkle" title=${t("spotify.taste_empty")} />`
+        : html`<div class="sp-taste">
         <p class="sp-identity">${stressed(data.identity)}</p>
-        ${data.artists?.length > 0 && html`<ul class="sp-faces" aria-label=${t("spotify.taste_artists")}>
-          ${data.artists.map((a) => html`<li key=${a.uri}><button class="sp-face" onClick=${() => act(w, "play", { uri: a.uri })}
-            aria-label=${t("spotify.play_name", { name: a.name })}><${Art} item=${a} size=${56} /><span class="sp-s" data-fit="0.8">${a.name}</span></button></li>`)}
-        </ul>`}
+        ${
+          data.artists?.length > 0 &&
+          html`<ul class="sp-faces" aria-label=${t("spotify.taste_artists")}>
+          ${data.artists.map(
+            (a) => html`<li key=${a.uri}><button class="sp-face" onClick=${() => act(w, "play", { uri: a.uri })}
+            aria-label=${t("spotify.play_name", { name: a.name })}><${Art} item=${a} size=${56} /><span class="sp-s" data-fit="0.8">${a.name}</span></button></li>`
+          )}
+        </ul>`
+        }
       </div>`;
   return html`<${Gate} w=${w}><div class="sp-tile">
     <${Mark} title=${t("spotify.taste")} />
@@ -646,11 +829,15 @@ function About({ w }) {
   const song = data?.track;
   const who = data?.artist;
   const stat = (value, label, cls = "") => value != null && html`<div class=${`sp-stat ${cls}`}><b>${value}</b><span>${label}</span></div>`;
-  const body = !s.uri ? html`<${Empty} icon="info" title=${t("spotify.about_empty")} />`
-    : list.error ? html`<${Problem} error=${list.error} icon="info" />`
-    : !data ? html`<div class="sp-skeleton" aria-busy="true"><span /><span /><span /></div>`
-    : !song ? html`<${Empty} icon="info" title=${t("spotify.about_songs_only")} />`
-    : html`<div class="sp-about">
+  const body = !s.uri
+    ? html`<${Empty} icon="info" title=${t("spotify.about_empty")} />`
+    : list.error
+      ? html`<${Problem} error=${list.error} icon="info" />`
+      : !data
+        ? html`<div class="sp-skeleton" aria-busy="true"><span /><span /><span /></div>`
+        : !song
+          ? html`<${Empty} icon="info" title=${t("spotify.about_songs_only")} />`
+          : html`<div class="sp-about">
         <button class="sp-abouthead" onClick=${() => act(w, "reveal", { uri: song.uri })} aria-label=${t("spotify.show_name_in_spotify", { name: song.name })}>
           <${Art} item=${{ type: "track", art: song.art }} size=${72} />
           <span class="sp-text">
@@ -665,17 +852,23 @@ function About({ w }) {
         </button>
         <div class="sp-stats">
           ${stat(song.bpm, t("spotify.bpm"))}
-          ${stat(song.key && t(song.mode === "minor" ? "spotify.key_minor" : "spotify.key_major", { note: note(song.key) }),
-            [t("spotify.key"), song.camelot].filter(Boolean).join(" · "), "sp-key")}
+          ${stat(
+            song.key && t(song.mode === "minor" ? "spotify.key_minor" : "spotify.key_major", { note: note(song.key) }),
+            [t("spotify.key"), song.camelot].filter(Boolean).join(" · "),
+            "sp-key"
+          )}
           ${stat(song.plays != null ? compact(song.plays) : null, t("spotify.plays"))}
         </div>
-        ${who && html`<button class="sp-aboutartist" onClick=${() => act(w, "reveal", { uri: who.uri })} aria-label=${t("spotify.show_name_in_spotify", { name: who.name })}>
+        ${
+          who &&
+          html`<button class="sp-aboutartist" onClick=${() => act(w, "reveal", { uri: who.uri })} aria-label=${t("spotify.show_name_in_spotify", { name: who.name })}>
           <${Art} item=${{ type: "artist", art: who.art }} size=${44} />
           <span class="sp-text">
             <span class="sp-t" data-fit="0.8">${who.name}${who.verified && html`<span class="sp-verified" aria-label=${t("spotify.verified")}><${Icon} name="check" size=${12} /></span>`}</span>
             <span class="sp-s" data-fit="0.8">${who.listeners != null ? t("spotify.monthly_listeners", { count: compact(who.listeners) }) : who.genres.join(", ")}</span>
           </span>
-        </button>`}
+        </button>`
+        }
         ${w.bio !== false && who?.bio && html`<p class="sp-bio">${who.bio}</p>`}
       </div>`;
   return html`<${Gate} w=${w}><div class="sp-tile">
@@ -693,8 +886,14 @@ function NextLine() {
   return next ? t("spotify.then_name", { name: next.name }) : null;
 }
 
-const shuffleButton = (s) => ({ icon: "shuffle", label: t(s.smart ? "spotify.smart_shuffle" : "spotify.shuffle"), active: s.shuffle,
-  badge: s.smart ? "✦" : undefined, action: "spotify.shuffle", path: ["spotify", "shuffle"] });
+const shuffleButton = (s) => ({
+  icon: "shuffle",
+  label: t(s.smart ? "spotify.smart_shuffle" : "spotify.shuffle"),
+  active: s.shuffle,
+  badge: s.smart ? "✦" : undefined,
+  action: "spotify.shuffle",
+  path: ["spotify", "shuffle"],
+});
 
 const fallback = () => {
   const s = sp();
@@ -712,31 +911,49 @@ const source = {
   },
   path: () => [fallback() ? "media" : "spotify"],
   localAudio: true,
-  art: (m) => (fallback() ? `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}` : sp().art ?? ""),
+  art: (m) => (fallback() ? `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}` : (sp().art ?? "")),
   get actions() {
     return fallback() ? MEDIA : SPOTIFY;
   },
   lyrics: (m) => `/p/media/lyrics?${new URLSearchParams({ title: m.title, artist: m.artist ?? "", dur: m.dur ?? 0 })}`,
-  hint: () => t(sp().desktopMode && !sp().connected ? sp().desktopHint ?? "spotify.desktop_open" : "spotify.play_something_on_spotify"),
+  hint: () => t(sp().desktopMode && !sp().connected ? (sp().desktopHint ?? "spotify.desktop_open") : "spotify.play_something_on_spotify"),
   badge: ({ w }) => html`<${Seen} /><${Badge} float />`,
   buttons: (m, w) => {
     const s = sp();
     if (!s.connected || fallback()) return [];
     const all = {
       shuffle: { ...shuffleButton(s), disabled: s.can?.shuffle === false },
-      repeat: { icon: s.repeat === "track" ? "repeat-one" : "repeat", label: t("spotify.repeat"), active: !!s.repeat && s.repeat !== "off", action: "spotify.repeat", disabled: s.can?.repeat === false },
+      repeat: {
+        icon: s.repeat === "track" ? "repeat-one" : "repeat",
+        label: t("spotify.repeat"),
+        active: !!s.repeat && s.repeat !== "off",
+        action: "spotify.repeat",
+        disabled: s.can?.repeat === false,
+      },
       like: { icon: s.liked ? "heart-fill" : "heart", label: t(s.liked ? "spotify.liked" : "spotify.like"), active: s.liked, action: "spotify.like", path: ["spotify", "liked"] },
       add: { icon: "playlist-add", label: t("spotify.add_to_playlist"), onClick: () => browse(w, { type: "add", uri: s.uri, name: s.track }), disabled: s.kind !== "track" },
       queue: { icon: "queue", label: t("spotify.up_next"), onClick: () => player.sheet(w, source, "queue") },
       devices: { icon: "devices", label: t("spotify.devices"), onClick: () => player.sheet(w, source, "devices") },
-      save: { icon: s.saved ? "check" : "album", label: t(s.saved ? "spotify.album_saved" : "spotify.save_album_short"), active: s.saved, action: "spotify.save", path: ["spotify", "saved"] },
-      follow: { icon: s.following ? "user-unfollow" : "user-follow", label: t(s.following ? "spotify.following" : "spotify.follow"), active: s.following, action: "spotify.follow", path: ["spotify", "following"] },
+      save: {
+        icon: s.saved ? "check" : "album",
+        label: t(s.saved ? "spotify.album_saved" : "spotify.save_album_short"),
+        active: s.saved,
+        action: "spotify.save",
+        path: ["spotify", "saved"],
+      },
+      follow: {
+        icon: s.following ? "user-unfollow" : "user-follow",
+        label: t(s.following ? "spotify.following" : "spotify.follow"),
+        active: s.following,
+        action: "spotify.follow",
+        path: ["spotify", "following"],
+      },
     };
     return (w.controls ?? ["shuffle", "repeat", "like"]).map((k) => all[k]).filter(Boolean);
   },
   details: (m, w) => {
     const s = sp();
-    const pick = fallback() ? [] : w.details ?? [];
+    const pick = fallback() ? [] : (w.details ?? []);
     return [
       pick.includes("album") && s.album && s.album !== s.track && s.album,
       pick.includes("context") && s.context?.name && t("spotify.from_name", { name: s.context.name }),
@@ -751,8 +968,22 @@ const source = {
 };
 
 const PANELS = [
-    { id: "queue", icon: "queue", get label() { return t("spotify.up_next"); }, render: ({ w }) => html`<div class="sp-panel"><${QueueView} w=${w} onOpen=${(item) => browse(w, item)} /></div>` },
-    { id: "devices", icon: "devices", get label() { return t("spotify.devices"); }, render: ({ w }) => html`<div class="sp-panel"><${DevicesView} w=${w} /></div>` },
+  {
+    id: "queue",
+    icon: "queue",
+    get label() {
+      return t("spotify.up_next");
+    },
+    render: ({ w }) => html`<div class="sp-panel"><${QueueView} w=${w} onOpen=${(item) => browse(w, item)} /></div>`,
+  },
+  {
+    id: "devices",
+    icon: "devices",
+    get label() {
+      return t("spotify.devices");
+    },
+    render: ({ w }) => html`<div class="sp-panel"><${DevicesView} w=${w} /></div>`,
+  },
 ];
 
 player.register("spotify.player", source);
@@ -763,6 +994,12 @@ player.extend((m) => {
   return [
     shuffleButton(s),
     { icon: s.repeat === "track" ? "repeat-one" : "repeat", label: t("spotify.repeat"), active: !!s.repeat && s.repeat !== "off", action: "spotify.repeat" },
-    { icon: s.track === m.title && s.liked ? "heart-fill" : "heart", label: t("spotify.like"), active: s.track === m.title && s.liked, action: "spotify.like", path: ["spotify", "liked"] },
+    {
+      icon: s.track === m.title && s.liked ? "heart-fill" : "heart",
+      label: t("spotify.like"),
+      active: s.track === m.title && s.liked,
+      action: "spotify.like",
+      path: ["spotify", "liked"],
+    },
   ];
 });

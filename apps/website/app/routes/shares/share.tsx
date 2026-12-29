@@ -191,7 +191,8 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 	const [open, setOpen] = useState(false);
 	const needs = !theme && Array.isArray(share.data.needs) ? (share.data.needs as string[]) : [];
 	const given: unknown = (share.data as { os?: unknown }).os;
-	const systems = !theme && Array.isArray(given) ? Object.entries({ windows: "Windows", macos: "macOS", linux: "Linux" }).flatMap(([id, name]) => (given.includes(id) ? [name] : [])) : [];
+	const systems =
+		!theme && Array.isArray(given) ? Object.entries({ windows: "Windows", macos: "macOS", linux: "Linux" }).flatMap(([id, name]) => (given.includes(id) ? [name] : [])) : [];
 	return (
 		<main id="main" className="page">
 			<nav aria-label={t("store.breadcrumb")} className="hint" style={{ marginBottom: 20 }}>

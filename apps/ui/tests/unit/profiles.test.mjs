@@ -1,10 +1,24 @@
 import assert from "node:assert/strict";
 import { testAll } from "../../src/core/logic.ts";
-import { activeProfile, dotsSide, eligible, follow, followAll, lingering, landingPage, navOf, pagesOf, pick, restoreChoice, START, switchProfile } from "../../src/core/profiles.ts";
+import {
+	activeProfile,
+	dotsSide,
+	eligible,
+	follow,
+	followAll,
+	lingering,
+	landingPage,
+	navOf,
+	pagesOf,
+	pick,
+	restoreChoice,
+	START,
+	switchProfile,
+} from "../../src/core/profiles.ts";
 
 const profiles = [
-  { id: "stream", name: "Stream", icon: "video", pages: ["p2"], apps: ["obs64.exe"] },
-  { id: "code", name: "Code", icon: "terminal", pages: ["p3"], apps: ["code.exe"] },
+	{ id: "stream", name: "Stream", icon: "video", pages: ["p2"], apps: ["obs64.exe"] },
+	{ id: "code", name: "Code", icon: "terminal", pages: ["p3"], apps: ["code.exe"] },
 ];
 const fullscreen = { ...profiles[0], id: "fullscreen", trigger: "fullscreen" };
 const launch = { ...profiles[1], id: "launch", apps: ["Visual Studio Code.app"], trigger: "launch" };
@@ -59,14 +73,27 @@ assert.equal(restoreChoice({ follow: false }).follow, true);
 assert.equal(restoreChoice({ version: 2, follow: false }).follow, false);
 
 const pages = [{ id: "p1" }, { id: "p2" }, { id: "p3" }];
-assert.deepEqual(pagesOf(pages, profiles, "stream").map((p) => p.id), ["p2"]);
+assert.deepEqual(
+	pagesOf(pages, profiles, "stream").map((p) => p.id),
+	["p2"]
+);
 assert.equal(pagesOf(pages, profiles, null).length, 3);
 assert.equal(pagesOf(pages, [{ ...profiles[0], pages: [] }], "stream").length, 3);
 assert.equal(pagesOf(pages, profiles, "gone").length, 3);
 const home = [{ id: "home" }, { id: "obs" }, { id: "tools" }];
-const shared = [{ ...profiles[0], pages: ["obs", "tools", "home"] }, { ...profiles[1], pages: ["home", "tools"] }];
+const shared = [
+	{ ...profiles[0], pages: ["obs", "tools", "home"] },
+	{ ...profiles[1], pages: ["home", "tools"] },
+];
 assert.equal(landingPage(home, shared, "stream"), 1);
-assert.equal(landingPage(home.filter((p) => p.id !== "obs"), shared, "code"), 0);
+assert.equal(
+	landingPage(
+		home.filter((p) => p.id !== "obs"),
+		shared,
+		"code"
+	),
+	0
+);
 assert.equal(landingPage(home.slice(0, 2), [{ ...profiles[0], pages: ["gone", "obs"] }], "stream"), 1);
 assert.equal(landingPage(home, shared, null), 0);
 console.log("profiles: ok");
@@ -75,13 +102,19 @@ const cockpit = { ...fullscreen, id: "cockpit", bar: "button", side: "top" };
 assert.equal(navOf({}).bar, "show");
 assert.equal(navOf({ handheld: true }).bar, "swipe", "a phone hides it by default");
 assert.equal(navOf({ theme: { bar: "show" }, handheld: true }).bar, "show", "unless Appearance says otherwise");
-assert.deepEqual(navOf({ profile: cockpit, theme: { bar: "show", side: "left" }, look: { bar: "swipe", side: "right", nav: "slim" } }), { bar: "button", side: "top", slim: true, dots: true, size: 48, dotsAt: undefined, swipe: undefined }, "a profile goes before Appearance and the theme");
+assert.deepEqual(
+	navOf({ profile: cockpit, theme: { bar: "show", side: "left" }, look: { bar: "swipe", side: "right", nav: "slim" } }),
+	{ bar: "button", side: "top", slim: true, dots: true, size: 48, dotsAt: undefined, swipe: undefined },
+	"a profile goes before Appearance and the theme"
+);
 assert.equal(navOf({ theme: { side: "bottom" }, look: { bar: "swipe", side: "right" } }).side, "bottom");
 assert.equal(navOf({ screen: { bar: "show" }, profile: cockpit, handheld: true }).bar, "show", "a screen set to keep its navigation keeps it, phone or not");
-for (const nav of ["full", "slim"]) for (const dots of [true, false]) for (const bar of ["show", "swipe", "button"]) {
-	const got = navOf({ look: { nav, dots, bar } });
-	assert.deepEqual([got.slim, got.dots, got.bar], [nav === "slim", dots, bar], "each setting stands on its own");
-}
+for (const nav of ["full", "slim"])
+	for (const dots of [true, false])
+		for (const bar of ["show", "swipe", "button"]) {
+			const got = navOf({ look: { nav, dots, bar } });
+			assert.deepEqual([got.slim, got.dots, got.bar], [nav === "slim", dots, bar], "each setting stands on its own");
+		}
 assert.equal(navOf({ look: { dots: true }, theme: { dots: false } }).dots, false);
 const dotted = (nav, side) => dotsSide(navOf({ profile: { bar: "swipe", ...nav } }), side);
 assert.equal(dotted({}, "left"), "left", "without a choice the dots stay with the bar");
@@ -91,13 +124,31 @@ assert.equal(dotted({ swipe: "y" }, "bottom"), "right");
 assert.equal(dotted({ swipe: "y", dotsAt: "top" }, "left"), "top");
 assert.equal(dotsSide(navOf({ profile: { bar: "show", swipe: "x" } }), "left"), "left", "a visible bar marks the page itself");
 
-const plane = { id: "plane", name: "Cockpit", icon: "plane", pages: [], apps: ["flightsimulator2024.exe"], trigger: "fullscreen", only: { conds: [{ path: "flightsim.kind", op: "==", value: "airplane" }] } };
+const plane = {
+	id: "plane",
+	name: "Cockpit",
+	icon: "plane",
+	pages: [],
+	apps: ["flightsimulator2024.exe"],
+	trigger: "fullscreen",
+	only: { conds: [{ path: "flightsim.kind", op: "==", value: "airplane" }] },
+};
 const heli = { ...plane, id: "heli", only: { conds: [{ path: "flightsim.kind", op: "==", value: "helicopter" }] } };
-const sim = (kind, now = START) => follow(eligible([plane, heli], (only) => testAll({ flightsim: { kind } }, only.conds, only.join)), { app: "FlightSimulator2024.exe", fullscreen: true, started: [] }, now, false);
+const sim = (kind, now = START) =>
+	follow(
+		eligible([plane, heli], (only) => testAll({ flightsim: { kind } }, only.conds, only.join)),
+		{ app: "FlightSimulator2024.exe", fullscreen: true, started: [] },
+		now,
+		false
+	);
 assert.equal(sim("airplane").automatic, "plane");
 assert.equal(sim("helicopter", sim("airplane")).automatic, "heli", "the vehicle picks between two profiles of the same app");
 assert.equal(sim(null, sim("airplane")).automatic, undefined, "no profile while the condition fails, so the screen goes back");
-assert.deepEqual(eligible(profiles, () => false), profiles, "profiles without a condition always qualify");
+assert.deepEqual(
+	eligible(profiles, () => false),
+	profiles,
+	"profiles without a condition always qualify"
+);
 
 const morning = { id: "morning", name: "Morning", icon: "clock", pages: [], apps: [], trigger: "hours", from: "00:00", to: "23:59" };
 const music = { id: "music", name: "Music", icon: "music", pages: [], apps: [], trigger: "state", when: { conds: [{ path: "spotify.playing", op: "true" }] } };
@@ -110,8 +161,15 @@ handover = step([music], "", handover);
 assert.equal(handover.automatic, "music", "a timed profile that ends hands over to one that still holds");
 assert.equal(step([], "", handover).automatic, undefined);
 assert.equal(step([morning, music], "", step([morning], "", START)).automatic, "music", "a state goes before the hours, whatever their order");
-assert.deepEqual(eligible([music], () => false), []);
-assert.deepEqual(eligible([{ ...music, when: undefined }], () => true), [], "a state profile with no condition never shows");
+assert.deepEqual(
+	eligible([music], () => false),
+	[]
+);
+assert.deepEqual(
+	eligible([{ ...music, when: undefined }], () => true),
+	[],
+	"a state profile with no condition never shows"
+);
 let back = step([music, gaming], "", START);
 back = step([music, gaming], "game.exe", back);
 assert.equal(back.automatic, "gaming");

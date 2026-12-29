@@ -6,25 +6,23 @@ order: 30
 
 # Built-in (core) widget: reference for AI agents
 
-Covers adding a widget type that ships inside the web app (`apps/ui/src/widgets/`, no dot in its type, e.g. `gauge`).
-Use `docs/ai/extension.md` instead when the widget needs a Python backend, its own state or actions (type `<plugin>.<name>`).
-Use `docs/ai/custom-html-widget.md` when a user only wants a one-off tile (type `html`, no code change).
+Covers adding a widget type that ships inside the web app (`apps/ui/src/widgets/`, no dot in its type, e.g. `gauge`). Use `docs/ai/extension.md` instead when the widget needs a Python backend, its own state or actions (type `<plugin>.<name>`). Use `docs/ai/custom-html-widget.md` when a user only wants a one-off tile (type `html`, no code change).
 
 ## Touch list
 
-| File                                                                                             | Add                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/ui/src/widgets/<Name>.tsx` (or append to `core.tsx`, `charts.tsx`, `pc.tsx`)                   | component + `registerWidget("<type>", Comp)` at file end                                                                                                      |
-| `apps/ui/src/entries/hub.tsx` and `apps/ui/src/entries/edit.tsx`                                                         | `import "../widgets/<Name>"` (MUST: both, only for a new file)                                                                                                 |
-| `apps/ui/src/widgets/definitions.ts` `CORE_WIDGETS`                                                        | `WidgetMeta` entry: `type, label, icon, w, h, fields, keywords?` (order = Library order)                                                                      |
-| `apps/ui/src/i18n/<lang>/hub.json`, all 16 langs (`de en es fr id it ja ko nb nl pl pt ru tr uk zh`) | every new key (`hub.*` in `hub.json`, `editor.*` in `editor.json`)                                                                                            |
-| `apps/ui/src/styles/deck/<name>.css` + its `@import` in `apps/ui/src/styles/deck.css`                | widget classes. The import goes before `navigation-styles.css`: the order is the cascade                                                                                                                                                |
-| `apps/server/dashhub/dashboard/widget_code.py` `CORE`                                                           | the type, else pasting or importing widget code refuses it (`core.widget_code_unknown_type`)                                                                  |
-| `apps/server/dashhub/ai/deck_tools.py` `CORE`                                                                   | `"<type>": (w, h, "field list with value sets")` so AI agents over MCP can build it                                                                           |
-| `HUB_CREATOR.md` section 5 table                                                                 | row: type, default size, main fields                                                                                                                          |
-| `apps/server/dashhub/stream_deck/keyart.py` `SUPPORT` (+ `VIEWS`)                                                   | optional: Stream Deck drawing. Absent means `static` card                                                                                                     |
-| `apps/server/dashhub/dashboard/catalogue.py`                                                                    | optional: `tile("<type>", x, y, w, h, **fields)` in starter templates                                                                                         |
-| `apps/ui/scripts/icons.mjs` `NAMES`                                                                  | only if the icon is new: `name: "<remixicon-file>-line"`, then `node apps/ui/scripts/icons.mjs` regenerates `apps/ui/src/core/remix.ts` (NEVER edit remix.ts by hand) |
+| File | Add |
+| --- | --- |
+| `apps/ui/src/widgets/<Name>.tsx` (or append to `core.tsx`, `charts.tsx`, `pc.tsx`) | component + `registerWidget("<type>", Comp)` at file end |
+| `apps/ui/src/entries/hub.tsx` and `apps/ui/src/entries/edit.tsx` | `import "../widgets/<Name>"` (MUST: both, only for a new file) |
+| `apps/ui/src/widgets/definitions.ts` `CORE_WIDGETS` | `WidgetMeta` entry: `type, label, icon, w, h, fields, keywords?` (order = Library order) |
+| `apps/ui/src/i18n/<lang>/hub.json`, all 16 langs (`de en es fr id it ja ko nb nl pl pt ru tr uk zh`) | every new key (`hub.*` in `hub.json`, `editor.*` in `editor.json`) |
+| `apps/ui/src/styles/deck/<name>.css` + its `@import` in `apps/ui/src/styles/deck.css` | widget classes. The import goes before `navigation-styles.css`: the order is the cascade |
+| `apps/server/dashhub/dashboard/widget_code.py` `CORE` | the type, else pasting or importing widget code refuses it (`core.widget_code_unknown_type`) |
+| `apps/server/dashhub/ai/deck_tools.py` `CORE` | `"<type>": (w, h, "field list with value sets")` so AI agents over MCP can build it |
+| `HUB_CREATOR.md` section 5 table | row: type, default size, main fields |
+| `apps/server/dashhub/stream_deck/keyart.py` `SUPPORT` (+ `VIEWS`) | optional: Stream Deck drawing. Absent means `static` card |
+| `apps/server/dashhub/dashboard/catalogue.py` | optional: `tile("<type>", x, y, w, h, **fields)` in starter templates |
+| `apps/ui/scripts/icons.mjs` `NAMES` | only if the icon is new: `name: "<remixicon-file>-line"`, then `node apps/ui/scripts/icons.mjs` regenerates `apps/ui/src/core/remix.ts` (NEVER edit remix.ts by hand) |
 
 No server validation of core types or their fields on deck save (`apps/server/dashhub/dashboard/deck.py` only migrates). The deck stores whatever the editor writes.
 

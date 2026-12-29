@@ -175,7 +175,12 @@ export function WidgetStore({ query }: { query?: string }) {
 	const q = (query ?? typed).trim();
 	const shares = useShares("widget", sort, q);
 	const { items, find, loading, failed } = shares;
-	const shown = find ? rank(find, items.map((item) => ({ ...words(item), item }))).map((x) => x.item) : items;
+	const shown = find
+		? rank(
+				find,
+				items.map((item) => ({ ...words(item), item }))
+			).map((x) => x.item)
+		: items;
 	return (
 		<div class="look-store">
 			<p class="mk-warn" role="note">

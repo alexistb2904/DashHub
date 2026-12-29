@@ -21,7 +21,9 @@ export function useRemote(field: Field, values: Values) {
 	const owner = plugins.value.find((p) => field.url?.startsWith(`/p/${p.id}/`));
 	const off = owner && !enabledPlugins.value.has(owner.id) ? t("automate.ext_off", { name: owner.name }) : undefined;
 	const url =
-		off || (searching && sent.length < min) ? null : (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(searching && key === "query" ? sent : (values[key] ?? "")));
+		off || (searching && sent.length < min)
+			? null
+			: (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(searching && key === "query" ? sent : (values[key] ?? "")));
 	useEffect(() => {
 		const timer = setTimeout(() => setSent(q), q ? wait : 0);
 		return () => clearTimeout(timer);

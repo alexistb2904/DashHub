@@ -19,19 +19,43 @@ assert.equal(fuzzy("son", "Maison"), 0, "four letters or less never match inside
 assert.equal(fuzzy("vile", "Ville"), 0, "no typo under five letters");
 assert.ok(fuzzy("veile", "Écran de veille"), "a typo from five letters");
 assert.equal(fuzzy("veile", "Écran de veille", false), 0);
-const ville = rank("ville", [{ name: "Ville", text: "Ville Météo" }, { name: "Veille", text: "Veille écran" }]);
-assert.deepEqual(ville.map((x) => x.name), ["Ville"], "a typo match hides behind an exact one");
-assert.deepEqual(rank("veile", [{ name: "Veille", text: "Veille" }]).map((x) => x.name), ["Veille"]);
+const ville = rank("ville", [
+	{ name: "Ville", text: "Ville Météo" },
+	{ name: "Veille", text: "Veille écran" },
+]);
+assert.deepEqual(
+	ville.map((x) => x.name),
+	["Ville"],
+	"a typo match hides behind an exact one"
+);
+assert.deepEqual(
+	rank("veile", [{ name: "Veille", text: "Veille" }]).map((x) => x.name),
+	["Veille"]
+);
 
-const port = rank("port", [{ name: "Les alertes Claude portent sur", text: "Les alertes Claude portent sur" }, { name: "Réglages réseau", text: "Réglages réseau ip port" }]);
+const port = rank("port", [
+	{ name: "Les alertes Claude portent sur", text: "Les alertes Claude portent sur" },
+	{ name: "Réglages réseau", text: "Réglages réseau ip port" },
+]);
 assert.equal(port[0].name, "Réglages réseau", "a whole word beats the start of a longer one");
-const save = rank("enregistrer", [{ name: "Spotify", text: "Spotify enregistrer", off: true }, { name: "OBS", text: "OBS enregistrer" }]);
+const save = rank("enregistrer", [
+	{ name: "Spotify", text: "Spotify enregistrer", off: true },
+	{ name: "OBS", text: "OBS enregistrer" },
+]);
 assert.equal(save[0].name, "OBS", "turned-off items come after at equal relevance");
-const city = rank("changer la ville", [{ name: "Ville", text: "Ville Météo" }, { name: "Langue", text: "Langue" }]);
-assert.deepEqual(city.map((x) => x.name), ["Ville"], "words nothing has are dropped when nothing is left");
+const city = rank("changer la ville", [
+	{ name: "Ville", text: "Ville Météo" },
+	{ name: "Langue", text: "Langue" },
+]);
+assert.deepEqual(
+	city.map((x) => x.name),
+	["Ville"],
+	"words nothing has are dropped when nothing is left"
+);
 assert.deepEqual(rank("changer la ville", [{ name: "Langue", text: "Langue" }]), [], "no word found stays empty");
 
-for (const q of ["openrgb", "open rgb", "OpenRGB", "open-rgb", "opnrgb", "openrbg", "open rgb profile"]) assert.ok(fuzzy(q, "Lights OpenRGB profile"), `${q} finds what covers OpenRGB`);
+for (const q of ["openrgb", "open rgb", "OpenRGB", "open-rgb", "opnrgb", "openrbg", "open rgb profile"])
+	assert.ok(fuzzy(q, "Lights OpenRGB profile"), `${q} finds what covers OpenRGB`);
 assert.ok(fuzzy("homeassistant", "Home Assistant"), "a name written without its space");
 assert.equal(fuzzy("open zzz", "OpenRGB"), 0, "joining words still needs every one of them");
 

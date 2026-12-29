@@ -5,7 +5,8 @@ const BAD = ["error", "missing"];
 const TWICE_MS = 500; // a double tap must not answer the question it opens
 
 function size(bytes) {
-  let n = bytes, i = 0;
+  let n = bytes,
+    i = 0;
   while (n >= 999.5 && i < UNITS.length - 1) {
     n /= 1000;
     i++;
@@ -55,11 +56,14 @@ function Done({ r }) {
 function Buttons({ w, s, open }) {
   return html`
     <div class="torrents-buttons">
-      ${s.total > 0 && html`
+      ${
+        s.total > 0 &&
+        html`
         <button class=${s.paused ? "is-on" : ""} aria-label=${t(s.paused ? "torrents.resume_all" : "torrents.pause_all")}
           onClick=${press(w, "pause", { what: s.paused ? "resume" : "pause" })}>
           <${Icon} name=${s.paused ? "play" : "pause"} size=${20} /><span>${t(s.paused ? "torrents.resume_all" : "torrents.pause_all")}</span>
-        </button>`}
+        </button>`
+      }
       ${!s.total && open && html`<button aria-label=${t("torrents.add_a_magnet")} onClick=${open}><${Icon} name="plus" size=${20} /><span>${t("torrents.add_a_magnet")}</span></button>`}
       <button class=${s.slow ? "is-on" : ""} aria-label=${t("torrents.slow_mode")} aria-pressed=${s.slow} onClick=${press(w, "slow", { what: s.slow ? "off" : "on" })}>
         <${Icon} name="walk" size=${20} /><span>${t("torrents.slow_mode")}</span>
@@ -69,14 +73,18 @@ function Buttons({ w, s, open }) {
 
 function Downloads({ w }) {
   const s = state.value.torrents;
-  const rows = state.value.torrents_list ?? [], done = state.value.torrents_done ?? [];
+  const rows = state.value.torrents_list ?? [],
+    done = state.value.torrents_done ?? [];
   const lang = locale();
   // every sensor of the PC redraws the widgets: the rows only follow their own part of the state
-  const list = hooks.useMemo(() => html`
+  const list = hooks.useMemo(
+    () => html`
     <ul class="torrents-list">
       ${rows.slice(0, 24).map((r) => html`<${Row} key=${r.id} r=${r} />`)}
       ${w.finished !== false && done.map((r) => html`<${Done} key=${r.id} r=${r} />`)}
-    </ul>`, [rows, done, w.finished, lang]);
+    </ul>`,
+    [rows, done, w.finished, lang]
+  );
   const wait = blocked(s);
   if (wait) return wait;
   const busy = s.total > 0;
@@ -109,7 +117,8 @@ function Card({ w, r, done }) {
     press(w, "remove", { torrent: r.id, files })();
   };
   const paused = r.state === "paused";
-  if (asking) return html`
+  if (asking)
+    return html`
     <li class="torrents-card" role="alertdialog" aria-label=${t("torrents.remove_n", { name: r.name })}>
       <span class="torrents-name">${t("torrents.remove_n", { name: r.name })}</span>
       <div class="torrents-ask">
@@ -127,10 +136,13 @@ function Card({ w, r, done }) {
           ${done ? size(r.size) : [`${r.percent} %`, r.size && size(r.size), r.down && speed(r.down), about(r)].filter(Boolean).join(" · ")}
         </span>
       </div>
-      ${!done && html`
+      ${
+        !done &&
+        html`
         <button class="torrents-tool" aria-label=${t(paused ? "torrents.resume" : "torrents.pause")} onClick=${press(w, "pause", { torrent: r.id, what: paused ? "resume" : "pause" })}>
           <${Icon} name=${paused ? "play" : "pause"} size=${22} />
-        </button>`}
+        </button>`
+      }
       <button class="torrents-tool" aria-label=${t("torrents.remove")} onClick=${() => setAsking(performance.now())}><${Icon} name="trash" size=${20} /></button>
     </li>`;
 }
@@ -138,15 +150,18 @@ function Card({ w, r, done }) {
 function Sheet({ w }) {
   const [link, setLink] = hooks.useState("");
   const s = state.value.torrents;
-  const rows = state.value.torrents_list ?? [], done = state.value.torrents_done ?? [];
+  const rows = state.value.torrents_list ?? [],
+    done = state.value.torrents_done ?? [];
   const add = async (e) => {
     e.preventDefault();
-    if (link.trim() && await run(w, "torrents.add", { link: link.trim() })) setLink("");
+    if (link.trim() && (await run(w, "torrents.add", { link: link.trim() }))) setLink("");
   };
   return html`
     <div class="sheet-body torrents-sheet">
       <h2 class="sheet-title">${t("torrents.downloads")}</h2>
-      ${blocked(s) ?? html`
+      ${
+        blocked(s) ??
+        html`
         <div class="torrents-bar">
           <${Buttons} w=${w} s=${s} />
           <form class="torrents-add" onSubmit=${add}>
@@ -159,10 +174,14 @@ function Sheet({ w }) {
             ${rows.map((r) => html`<${Card} key=${r.id} w=${w} r=${r} />`)}
           </ul>
           ${!rows.length && html`<p class="torrents-none">${t("torrents.nothing")}</p>`}
-          ${done.length > 0 && html`
+          ${
+            done.length > 0 &&
+            html`
             <h3>${t("torrents.finished")}</h3>
-            <ul class="torrents-cards">${done.map((r) => html`<${Card} key=${r.id} w=${w} r=${r} done />`)}</ul>`}
-        </div>`}
+            <ul class="torrents-cards">${done.map((r) => html`<${Card} key=${r.id} w=${w} r=${r} done />`)}</ul>`
+          }
+        </div>`
+      }
     </div>`;
 }
 

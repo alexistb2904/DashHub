@@ -110,12 +110,7 @@ function Names({ title, kind, rows, excluded, onExclude, onErase, onAsk }: Names
 						<li key={label}>
 							<span>{label}</span>
 							<span class="act-time">{format(value, "minutes")}</span>
-							<button
-								type="button"
-								class="btn small"
-								aria-label={t("activity.exclude_name", { name: label })}
-								onClick={() => onExclude({ kind, name: label }, true)}
-							>
+							<button type="button" class="btn small" aria-label={t("activity.exclude_name", { name: label })} onClick={() => onExclude({ kind, name: label }, true)}>
 								{t("activity.exclude_this")}
 							</button>
 						</li>
@@ -228,9 +223,7 @@ export function ActivityHistory() {
 				</p>
 			) : report ? (
 				<>
-					{report.current?.status === "unavailable" && (
-						<p class="hint warn">{t(report.backend === "gnome" ? "activity.gnome_hint" : "activity.platform_hint")}</p>
-					)}
+					{report.current?.status === "unavailable" && <p class="hint warn">{t(report.backend === "gnome" ? "activity.gnome_hint" : "activity.platform_hint")}</p>}
 					<div class="act-head">
 						<span class="hint">
 							{report.paused
@@ -331,12 +324,7 @@ export function ActivityHistory() {
 								<label class="label" for="activity-delete-date">
 									{t("activity.delete_before")}
 								</label>
-								<input
-									id="activity-delete-date"
-									type="date"
-									onInput={(e) => setScope({ ...scope, before: e.currentTarget.value })}
-									value={scope.before ?? ""}
-								/>
+								<input id="activity-delete-date" type="date" onInput={(e) => setScope({ ...scope, before: e.currentTarget.value })} value={scope.before ?? ""} />
 							</div>
 							<Fields
 								fields={["app", "category", "project"].map((key) => ({

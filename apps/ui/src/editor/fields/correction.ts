@@ -7,7 +7,14 @@ export type Spot = { of: "whites" | "colors"; at: number };
 
 export const HEX = /^#[0-9a-f]{6}$/;
 export const partsOf = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-export const hexOf = (rgb: number[]) => `#${rgb.map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, "0")).join("")}`;
+export const hexOf = (rgb: number[]) =>
+	`#${rgb
+		.map((c) =>
+			Math.max(0, Math.min(255, Math.round(c)))
+				.toString(16)
+				.padStart(2, "0")
+		)
+		.join("")}`;
 export const gray = (level: number) => hexOf([level, level, level]);
 
 const GUIDE = [255, 128, 64, 40];
@@ -20,7 +27,9 @@ export function wantedOf(profile: Profile, { of, at }: Spot) {
 }
 
 export function setTo(profile: Profile, { of, at }: Spot, to: string): Profile {
-	return of === "whites" ? { ...profile, whites: profile.whites.map((w, i) => (i === at ? { ...w, to } : w)) } : { ...profile, colors: profile.colors.map((c, i) => (i === at ? { ...c, to } : c)) };
+	return of === "whites"
+		? { ...profile, whites: profile.whites.map((w, i) => (i === at ? { ...w, to } : w)) }
+		: { ...profile, colors: profile.colors.map((c, i) => (i === at ? { ...c, to } : c)) };
 }
 
 // A white that gets dimmer keeps its balance.

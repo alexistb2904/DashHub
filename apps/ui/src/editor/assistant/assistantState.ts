@@ -24,7 +24,15 @@ export type AssistantStatus = {
 	};
 };
 
-export type Step = { kind: "step"; id: string; name: string; args: Record<string, any>; state: "ask" | "run" | "done" | "error" | "refused"; message?: string; preview?: { kind: "pages" | "sequences" | "automations" | "profiles"; before: Saved | null; after: Saved | null } | null };
+export type Step = {
+	kind: "step";
+	id: string;
+	name: string;
+	args: Record<string, any>;
+	state: "ask" | "run" | "done" | "error" | "refused";
+	message?: string;
+	preview?: { kind: "pages" | "sequences" | "automations" | "profiles"; before: Saved | null; after: Saved | null } | null;
+};
 type Saved = { id: string; name: string };
 export type Entry =
 	| { kind: "me"; text: string }

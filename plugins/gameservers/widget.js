@@ -54,7 +54,8 @@ function Sheet({ w }) {
         <//>
       </div>
       <ul class="gameservers-cards">
-        ${servers.map((x) => html`
+        ${servers.map(
+          (x) => html`
           <li key=${x.id} class=${`gameservers-card is-${mood(x)}`}>
             <div class="gameservers-card-top">
               <span class="gameservers-dot" aria-hidden="true"></span>
@@ -72,7 +73,8 @@ function Sheet({ w }) {
             </p>
             ${x.sample?.length ? html`<p class="gameservers-facts">${x.sample.join(", ")}</p>` : null}
             ${x.reason && html`<p class="gameservers-reason">${x.reason}</p>`}
-          </li>`)}
+          </li>`
+        )}
       </ul>
     </div>`;
 }

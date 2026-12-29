@@ -18,7 +18,9 @@ const TRIALS = ["#ffffff", "#808080", "#303030", "#ffb478", "#ff8000", "#8000ff"
 const NAMES: Record<string, string> = { "#ff0000": "editor.red", "#00ff00": "editor.green", "#0000ff": "editor.blue" };
 
 const attempt = async (light: string, shown?: Shown) => {
-	const { errors = [] } = await api<{ errors?: string[] }>("POST", "/api/admin/run", { actions: [{ do: "lights.try_color", light, color: shown?.color ?? "", ...(shown?.profile ? { profile: shown.profile } : {}) }] });
+	const { errors = [] } = await api<{ errors?: string[] }>("POST", "/api/admin/run", {
+		actions: [{ do: "lights.try_color", light, color: shown?.color ?? "", ...(shown?.profile ? { profile: shown.profile } : {}) }],
+	});
 	return errors[0] ?? "";
 };
 
@@ -53,7 +55,20 @@ function useLight(light: string, shown: Shown) {
 	return error;
 }
 
-function Slider({ label, text, ...track }: { label: string; text: string; value: number; min: number; max: number; step: number; background?: string; onChange: (v: number) => void }) {
+function Slider({
+	label,
+	text,
+	...track
+}: {
+	label: string;
+	text: string;
+	value: number;
+	min: number;
+	max: number;
+	step: number;
+	background?: string;
+	onChange: (v: number) => void;
+}) {
 	return (
 		<div class="correct-slider">
 			<span>{label}</span>
@@ -90,7 +105,21 @@ function Mixer({ to, change }: { to: string; change: (to: string) => void }) {
 	);
 }
 
-function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Profile; lamp?: Lamp; lamps: Lamp[]; guide: boolean; onSave: (p: Profile) => Promise<string>; onClose: () => void }) {
+function Calibrate({
+	start,
+	lamp,
+	lamps,
+	guide,
+	onSave,
+	onClose,
+}: {
+	start: Profile;
+	lamp?: Lamp;
+	lamps: Lamp[];
+	guide: boolean;
+	onSave: (p: Profile) => Promise<string>;
+	onClose: () => void;
+}) {
 	const [profile, setProfile] = useState(start);
 	const [light, setLight] = useState(lamp?.value ?? "");
 	const [step, setStep] = useState(guide ? 0 : -1);
@@ -136,7 +165,15 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 		balance.current = null;
 		setProfile(setTo(profile, spot, v));
 	};
-	const hint = !walking ? "" : spot.of === "colors" ? "editor.correct_step_color" : last ? "editor.correct_step_least" : spot.at ? "editor.correct_step_dim" : "editor.correct_step_white";
+	const hint = !walking
+		? ""
+		: spot.of === "colors"
+			? "editor.correct_step_color"
+			: last
+				? "editor.correct_step_least"
+				: spot.at
+					? "editor.correct_step_dim"
+					: "editor.correct_step_white";
 	const save = () => {
 		setBusy(true);
 		void onSave({ ...profile, name: profile.name.trim() || start.name }).then((e) => {
@@ -238,7 +275,11 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 										active
 										value={wanted}
 										label={t("editor.correct_wanted")}
-										onChange={(c) => HEX.test(c) && c !== "#000000" && adjust({ colors: profile.colors.map((m, i) => (i === spot.at ? { from: c, to: m.to === m.from ? c : m.to } : m)) })}
+										onChange={(c) =>
+											HEX.test(c) &&
+											c !== "#000000" &&
+											adjust({ colors: profile.colors.map((m, i) => (i === spot.at ? { from: c, to: m.to === m.from ? c : m.to } : m)) })
+										}
 									/>
 								</div>
 							)}
@@ -277,19 +318,64 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 						<span class="hint">{t("editor.correct_trial_help")}</span>
 						<div class="correct-from">
 							{TRIALS.map((c) => (
-								<button type="button" key={c} class={`swatch${trial === c ? " on" : ""}`} style={{ background: c }} aria-label={c} aria-pressed={trial === c} onClick={() => setTrial(trial === c ? "" : c)} />
+								<button
+									type="button"
+									key={c}
+									class={`swatch${trial === c ? " on" : ""}`}
+									style={{ background: c }}
+									aria-label={c}
+									aria-pressed={trial === c}
+									onClick={() => setTrial(trial === c ? "" : c)}
+								/>
 							))}
-							<ColorPop active={Boolean(trial) && !TRIALS.includes(trial)} value={trial} label={t("editor.other_color")} onChange={(c) => HEX.test(c) && setTrial(c)} />
+							<ColorPop
+								active={Boolean(trial) && !TRIALS.includes(trial)}
+								value={trial}
+								label={t("editor.other_color")}
+								onChange={(c) => HEX.test(c) && setTrial(c)}
+							/>
 						</div>
 					</div>
 					<div class="field">
 						<span class="label">{t("editor.correct_more")}</span>
-						<Slider label={t("editor.correct_least")} text={percent(profile.least / 255)} value={profile.least} min={0} max={128} step={1} onChange={(v) => adjust({ least: Math.round(v) })} />
+						<Slider
+							label={t("editor.correct_least")}
+							text={percent(profile.least / 255)}
+							value={profile.least}
+							min={0}
+							max={128}
+							step={1}
+							onChange={(v) => adjust({ least: Math.round(v) })}
+						/>
 						<span class="hint">{t("editor.correct_least_hint")}</span>
-						<Slider label={t("editor.correct_reach")} text={percent(profile.reach)} value={profile.reach} min={0.05} max={1} step={0.05} onChange={(v) => adjust({ reach: Math.round(v * 20) / 20 })} />
+						<Slider
+							label={t("editor.correct_reach")}
+							text={percent(profile.reach)}
+							value={profile.reach}
+							min={0.05}
+							max={1}
+							step={0.05}
+							onChange={(v) => adjust({ reach: Math.round(v * 20) / 20 })}
+						/>
 						<span class="hint">{t("editor.correct_reach_hint")}</span>
-						<Slider label={t("editor.saturation")} text={percent(profile.vivid)} value={profile.vivid} min={0} max={2} step={0.05} onChange={(v) => adjust({ vivid: Math.round(v * 20) / 20 })} />
-						<Slider label={t("editor.correct_curve")} text={profile.curve.toLocaleString(locale())} value={profile.curve} min={0.3} max={3} step={0.05} onChange={(v) => adjust({ curve: Math.round(v * 20) / 20 })} />
+						<Slider
+							label={t("editor.saturation")}
+							text={percent(profile.vivid)}
+							value={profile.vivid}
+							min={0}
+							max={2}
+							step={0.05}
+							onChange={(v) => adjust({ vivid: Math.round(v * 20) / 20 })}
+						/>
+						<Slider
+							label={t("editor.correct_curve")}
+							text={profile.curve.toLocaleString(locale())}
+							value={profile.curve}
+							min={0.3}
+							max={3}
+							step={0.05}
+							onChange={(v) => adjust({ curve: Math.round(v * 20) / 20 })}
+						/>
 						<span class="hint">{t("editor.correct_curve_hint")}</span>
 					</div>
 				</>
@@ -331,7 +417,10 @@ export function CorrectionField({ field: f, value, set }: { field: Field; value:
 	const save = async (p: Profile) => {
 		const now = latest.current.profiles ?? [];
 		const light = open?.guide && open.lamp?.value;
-		put({ profiles: now.some((x) => x.id === p.id) ? now.map((x) => (x.id === p.id ? p : x)) : [...now, p], ...(light ? { lights: { ...latest.current.lights, [light]: p.id } } : {}) });
+		put({
+			profiles: now.some((x) => x.id === p.id) ? now.map((x) => (x.id === p.id ? p : x)) : [...now, p],
+			...(light ? { lights: { ...latest.current.lights, [light]: p.id } } : {}),
+		});
 		const failed = await api("PUT", "/api/admin/plugin/lights", { config: { [f.key]: latest.current } }).then(
 			() => "",
 			(e: Error) => e.message
@@ -349,7 +438,21 @@ export function CorrectionField({ field: f, value, set }: { field: Field; value:
 					<header>
 						<Icon name="lightbulb" size={18} />
 						<strong>{lamp.label}</strong>
-						<button type="button" class="btn" disabled={!lamp.on} title={lamp.on ? undefined : t("editor.correct_turn_on")} onClick={() => setOpen({ start: guided(t("editor.correct_name", { name: lamp.label }), all.find((p) => p.id === chosen(lamp))), lamp, guide: true })}>
+						<button
+							type="button"
+							class="btn"
+							disabled={!lamp.on}
+							title={lamp.on ? undefined : t("editor.correct_turn_on")}
+							onClick={() =>
+								setOpen({
+									start: guided(
+										t("editor.correct_name", { name: lamp.label }),
+										all.find((p) => p.id === chosen(lamp))
+									),
+									lamp,
+									guide: true,
+								})
+							}>
 							<Icon name="palette" size={16} />
 							{t("editor.correct_start")}
 						</button>
@@ -357,7 +460,11 @@ export function CorrectionField({ field: f, value, set }: { field: Field; value:
 					<Select
 						value={chosen(lamp)}
 						label={t("editor.correct_profile")}
-						options={[{ value: "", label: t("editor.correct_none") }, ...ready.map((p) => ({ value: p.id, label: p.name, group: t("editor.correct_ready") })), ...mine.map((p) => ({ value: p.id, label: p.name, group: t("editor.correct_mine") }))]}
+						options={[
+							{ value: "", label: t("editor.correct_none") },
+							...ready.map((p) => ({ value: p.id, label: p.name, group: t("editor.correct_ready") })),
+							...mine.map((p) => ({ value: p.id, label: p.name, group: t("editor.correct_mine") })),
+						]}
 						onChange={(id) => put({ lights: { ...latest.current.lights, [lamp.value]: id } })}
 					/>
 				</div>
@@ -379,7 +486,12 @@ export function CorrectionField({ field: f, value, set }: { field: Field; value:
 								</button>
 								{own && (
 									<>
-										<button type="button" class="mini" title={t("editor.duplicate")} aria-label={`${t("editor.duplicate")}, ${p.name}`} onClick={() => put({ profiles: [...mine, copy(p)] })}>
+										<button
+											type="button"
+											class="mini"
+											title={t("editor.duplicate")}
+											aria-label={`${t("editor.duplicate")}, ${p.name}`}
+											onClick={() => put({ profiles: [...mine, copy(p)] })}>
 											<Icon name="copy" size={15} />
 										</button>
 										<button
@@ -387,7 +499,12 @@ export function CorrectionField({ field: f, value, set }: { field: Field; value:
 											class="mini danger"
 											title={t("editor.remove_name", { name: p.name })}
 											aria-label={t("editor.remove_name", { name: p.name })}
-											onClick={() => put({ profiles: mine.filter((x) => x.id !== p.id), lights: Object.fromEntries(Object.entries(latest.current.lights ?? {}).filter(([, id]) => id !== p.id)) })}>
+											onClick={() =>
+												put({
+													profiles: mine.filter((x) => x.id !== p.id),
+													lights: Object.fromEntries(Object.entries(latest.current.lights ?? {}).filter(([, id]) => id !== p.id)),
+												})
+											}>
 											<Icon name="x" size={15} />
 										</button>
 									</>

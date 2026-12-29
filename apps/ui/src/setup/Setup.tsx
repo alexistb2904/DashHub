@@ -242,10 +242,10 @@ function AppsStep({ ctx, w, onReady }: { ctx: Ctx; w: Wants; onReady: Ready }) {
 	const listed = (programs ?? []).filter((p) => (needle ? says(p.name) : all || p.known || apps.includes(p.path)));
 	const shown = needle || all ? listed : listed.filter((p, i) => i < FIRST_PROGRAMS || apps.includes(p.path));
 	const covered = new Set((programs ?? []).filter((p) => p.known).map((p) => p.plugin));
-	const extensions = usable
-		.filter((p) => (needle ? says(`${p.name} ${p.description}`) : !covered.has(p.id)))
-		.sort((a, b) => a.name.localeCompare(b.name, locale()));
-	const first = extensions.filter((p) => SERVICES.includes(p.id) || results?.[p.id]?.detected || results?.[p.id]?.suggested).sort((a, b) => Number(!!results?.[b.id]?.detected) - Number(!!results?.[a.id]?.detected));
+	const extensions = usable.filter((p) => (needle ? says(`${p.name} ${p.description}`) : !covered.has(p.id))).sort((a, b) => a.name.localeCompare(b.name, locale()));
+	const first = extensions
+		.filter((p) => SERVICES.includes(p.id) || results?.[p.id]?.detected || results?.[p.id]?.suggested)
+		.sort((a, b) => Number(!!results?.[b.id]?.detected) - Number(!!results?.[a.id]?.detected));
 	const others = extensions.filter((p) => !first.includes(p));
 	const cards = (list: PluginInfo[]) => (
 		<div class="su-apps">
@@ -332,7 +332,10 @@ const nameOf = (p: PluginInfo, macos: boolean) => (p.id === "media" ? t(macos ? 
 
 // One line per sentence: the help of an extension often covers several services, and each reader needs one of them.
 // A sentence that starts with a small letter (iCloud) is not seen as one.
-const sentences = (text: string) => ("Segmenter" in Intl ? [...new Intl.Segmenter(lang.value, { granularity: "sentence" }).segment(text.replaceAll(". iCloud", ".\niCloud"))].map((x) => x.segment.trim()).filter(Boolean) : [text]);
+const sentences = (text: string) =>
+	"Segmenter" in Intl
+		? [...new Intl.Segmenter(lang.value, { granularity: "sentence" }).segment(text.replaceAll(". iCloud", ".\niCloud"))].map((x) => x.segment.trim()).filter(Boolean)
+		: [text];
 
 function AppConfig({ p, macos }: { p: PluginInfo; macos: boolean }) {
 	const wrong = p.status_level === "warn" || p.status_level === "error";
@@ -373,7 +376,23 @@ function AppConfig({ p, macos }: { p: PluginInfo; macos: boolean }) {
 }
 
 /** A name to tick. Pointing at it is enough to see its pages next to the list. */
-function PickTile({ icon, name, text, on, shown, onClick, onShow }: { icon: string; name: string; text: string; on: boolean; shown: boolean; onClick: () => void; onShow: () => void }) {
+function PickTile({
+	icon,
+	name,
+	text,
+	on,
+	shown,
+	onClick,
+	onShow,
+}: {
+	icon: string;
+	name: string;
+	text: string;
+	on: boolean;
+	shown: boolean;
+	onClick: () => void;
+	onShow: () => void;
+}) {
 	const timer = useRef(0);
 	useEffect(() => () => window.clearTimeout(timer.current), []);
 	return (
@@ -556,7 +575,12 @@ function PagePicker({ data, picks, onPick }: { data: CatalogueData; picks: Picks
 	const page = data.templates.find((x) => x.id === seen) ?? pages[0];
 	const count = (list: Template[]) => list.filter((x) => picks.pages.includes(x.id)).length;
 	const chip = (id: string, name: string, icon: string, n: number) => (
-		<button key={id} type="button" class={`su-alt${at === id ? " on" : ""}`} aria-pressed={at === id} onClick={(e) => {
+		<button
+			key={id}
+			type="button"
+			class={`su-alt${at === id ? " on" : ""}`}
+			aria-pressed={at === id}
+			onClick={(e) => {
 				setAt(id);
 				setSeen("");
 				e.currentTarget.scrollIntoView({ behavior: glide(), block: "nearest", inline: "center" });
@@ -659,7 +683,11 @@ async function replace(path: string, body: Record<string, unknown>, autos: boole
 		if (d.sequences) d.sequences = d.sequences.filter((x) => !added.has(x.id));
 		const own = new Set(itemsOf(d).map((x) => x.id));
 		given.forEach(([id, ids]) => attachAutomations(d, id, ids, true));
-		added = new Set(itemsOf(d).map((x) => x.id).filter((id) => !own.has(id)));
+		added = new Set(
+			itemsOf(d)
+				.map((x) => x.id)
+				.filter((id) => !own.has(id))
+		);
 	});
 	await saved();
 }
@@ -698,7 +726,13 @@ function StyleStep({ w, level, setLevel }: { w: Wants; level: Level | null; setL
 			<p class="su-lead">{t("setup.style_lead")}</p>
 			<div class="su-look">
 				<div class="su-look-stage">
-					{pages.length > 0 ? <PageStage item={pages[at] ?? pages[0]} pages={pages} caption={false} /> : error ? <CatalogueState error={error} retry={retry} /> : <div class="su-stage-ghost" role="status" aria-label={t("editor.loading")} />}
+					{pages.length > 0 ? (
+						<PageStage item={pages[at] ?? pages[0]} pages={pages} caption={false} />
+					) : error ? (
+						<CatalogueState error={error} retry={retry} />
+					) : (
+						<div class="su-stage-ghost" role="status" aria-label={t("editor.loading")} />
+					)}
 					<PageTabs pages={pages} at={at} onPick={setAt} />
 				</div>
 				<div class="su-look-controls">
@@ -998,7 +1032,12 @@ function LookStep({ onReady, nav }: { onReady: Ready; nav: boolean }) {
 					</div>
 					{theme && (
 						<>
-							{nav && group("menu", t("access.rail"), <NavField value={theme} under={[look]} look={look} auto onChange={(patch) => mutate((x) => putNav(x.theme, patch))} />)}
+							{nav &&
+								group(
+									"menu",
+									t("access.rail"),
+									<NavField value={theme} under={[look]} look={look} auto onChange={(patch) => mutate((x) => putNav(x.theme, patch))} />
+								)}
 							{group(
 								"palette",
 								t("setup.look_yours"),
@@ -1181,7 +1220,10 @@ export function Setup() {
 		const ticked = Object.entries(results).filter(
 			([id, { suggested }]) =>
 				// Running the setup again only adds: what was already in use stays on.
-				suggested !== null && (suggested || !(view.settings.onboarded || owned.current)) && latest.selections[id] === undefined && plugins.value.some((p) => p.id === id && !p.load_error)
+				suggested !== null &&
+				(suggested || !(view.settings.onboarded || owned.current)) &&
+				latest.selections[id] === undefined &&
+				plugins.value.some((p) => p.id === id && !p.load_error)
 		);
 		// Turned on without being asked for, so its setup waits until a pick needs it.
 		for (const [id] of ticked) quiet.add(id);
@@ -1189,7 +1231,9 @@ export function Setup() {
 		setSelections(latest.selections);
 		const had = view.settings.apps ?? [];
 		const isNew = new Set(ticked.filter(([id, { suggested }]) => suggested && !enabledPlugins.peek().has(id)).map(([id]) => id));
-		const found = programs.filter((p, i) => p.known && (p.plugin && results[p.plugin] ? (had.length ? isNew.has(p.plugin) : results[p.plugin].suggested) : !had.length && i < FIRST_PICKS));
+		const found = programs.filter(
+			(p, i) => p.known && (p.plugin && results[p.plugin] ? (had.length ? isNew.has(p.plugin) : results[p.plugin].suggested) : !had.length && i < FIRST_PICKS)
+		);
 		setApps((picked) => [...new Set([...had, ...found.map((p) => p.path), ...picked])]);
 	}, [view, results, programs, plugins.value]);
 	if (!view || !mac) return <Boot text={t("editor.loading")} />;
@@ -1220,7 +1264,10 @@ export function Setup() {
 	const mine = view.settings.onboarded || owned.current;
 	const { clients, casts, others } = view.settings;
 	const now = desktopOptions.value;
-	const place: Place | null = !now || problem.value || !monitors.value.length ? null : (wanted ?? (!now.on ? "screens" : clients.length || casts.length || others !== "none" || deck.value?.streamdeck ? "both" : "desktop"));
+	const place: Place | null =
+		!now || problem.value || !monitors.value.length
+			? null
+			: (wanted ?? (!now.on ? "screens" : clients.length || casts.length || others !== "none" || deck.value?.streamdeck ? "both" : "desktop"));
 	const screens = place !== "desktop";
 	const toSet = (): ToSet => {
 		const { selections } = latest;
@@ -1237,7 +1284,16 @@ export function Setup() {
 	if (step === "settings") for (const p of [...settings.needed, ...settings.later]) inSettings.add(p.id);
 	// Pages kept as they are leave nothing to add to.
 	const stepsFor = (start: ReturnType<typeof effectiveStart>) =>
-		STEPS.filter((s) => (screens || !SCREENS_ONLY.includes(s)) && (s !== "desktop" || (place && place !== "screens")) && (s !== "linux" || showLinux) && (s !== "macos" || mac.macos) && (s !== "pages" || !mine || start !== "keep") && (level !== "simple" || !BUILDS.includes(s)) && (s !== "settings" || step === s || needsSettings()));
+		STEPS.filter(
+			(s) =>
+				(screens || !SCREENS_ONLY.includes(s)) &&
+				(s !== "desktop" || (place && place !== "screens")) &&
+				(s !== "linux" || showLinux) &&
+				(s !== "macos" || mac.macos) &&
+				(s !== "pages" || !mine || start !== "keep") &&
+				(level !== "simple" || !BUILDS.includes(s)) &&
+				(s !== "settings" || step === s || needsSettings())
+		);
 	const visibleSteps = stepsFor(effectiveStart({ picks, start }));
 	const onScreen = hubLit || !!seen;
 	const preview = onScreen && step !== "settings" && step !== "desktop";
@@ -1490,7 +1546,10 @@ export function Setup() {
 						<span class="su-count">{t("setup.step_n_of_total", { n: visibleSteps.indexOf(step) + 1, total: visibleSteps.length })}</span>
 					)}
 					{todo > 0 && (
-						<button type="button" class="su-todo" onClick={() => {
+						<button
+							type="button"
+							class="su-todo"
+							onClick={() => {
 								const first = document.querySelector<HTMLElement>("[data-todo]");
 								first?.click();
 								first?.scrollIntoView({ behavior: glide(), block: "nearest" });

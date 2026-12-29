@@ -35,8 +35,7 @@ export function ScreenPick({ page }: { page: Page }) {
 	const [picked, setPicked] = useState("");
 	const [custom, setCustom] = useState<Size>([1280, 800, 1]);
 	useEffect(() => {
-		const load = () =>
-			void api<Known[]>("GET", "/api/admin/canvases").then(setKnown, () => {});
+		const load = () => void api<Known[]>("GET", "/api/admin/canvases").then(setKnown, () => {});
 		load();
 		window.addEventListener("focus", load);
 		return () => {

@@ -16,12 +16,15 @@ test("accepts a published companion APK with or without a version suffix", () =>
 });
 
 test("does not offer debug, unsigned, beta, empty or unrelated assets", () => {
-	assert.equal(androidDownload([
-		asset("DashHub-Companion-0.2.3-debug.apk"),
-		asset("DashHub-Companion-release-unsigned.apk"),
-		asset("DashHub-Companion-0.2.3-beta.1.apk"),
-		asset("DashHub-Companion.apk", 0),
-		asset("DashHub-Companion.apk.sig"),
-		asset("some-other-app.apk"),
-	]), null);
+	assert.equal(
+		androidDownload([
+			asset("DashHub-Companion-0.2.3-debug.apk"),
+			asset("DashHub-Companion-release-unsigned.apk"),
+			asset("DashHub-Companion-0.2.3-beta.1.apk"),
+			asset("DashHub-Companion.apk", 0),
+			asset("DashHub-Companion.apk.sig"),
+			asset("some-other-app.apk"),
+		]),
+		null
+	);
 });

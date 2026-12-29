@@ -28,13 +28,18 @@ const KINDS: Kind[] = ["cover", "wide", "logo", "icon"];
 const art = (base: string, id: string, kind: Kind, extra: Record<string, string>) =>
 	`${base}/cover?${new URLSearchParams({ id, ...(kind === "cover" ? {} : { [kind]: "1" }), ...extra })}`;
 // the same changes in another key order are no change
-const flat = (all: Record<string, Override>) => JSON.stringify(Object.keys(all).sort().map((id) => [id, Object.entries(all[id]).sort()]));
+const flat = (all: Record<string, Override>) =>
+	JSON.stringify(
+		Object.keys(all)
+			.sort()
+			.map((id) => [id, Object.entries(all[id]).sort()])
+	);
 // only the games changed here, null for one put back to automatic
 const changes = (draft: Record<string, Override>, saved: Record<string, Override>) =>
 	Object.fromEntries(
 		[...new Set([...Object.keys(saved), ...Object.keys(draft)])]
 			.filter((id) => flat({ [id]: draft[id] ?? {} }) !== flat({ [id]: saved[id] ?? {} }))
-			.map((id) => [id, draft[id] ?? null]),
+			.map((id) => [id, draft[id] ?? null])
 	);
 const empty = (v: unknown) => v === undefined || v === "" || v === 0 || (Array.isArray(v) && !v.length);
 
@@ -127,7 +132,14 @@ export function GameEditor({ base, start, onClose, onSaved }: { base: string; st
 			) : (
 				<div class="gl-layout">
 					<nav class="gl-list ge-list" aria-label={t("games.games_list")}>
-						<input type="search" class="gl-search" placeholder={t("games.search_games")} aria-label={t("games.search_games")} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
+						<input
+							type="search"
+							class="gl-search"
+							placeholder={t("games.search_games")}
+							aria-label={t("games.search_games")}
+							value={query}
+							onInput={(e) => setQuery(e.currentTarget.value)}
+						/>
 						<ul>
 							{shown.map((g) => (
 								<li key={g.id}>
@@ -145,7 +157,10 @@ export function GameEditor({ base, start, onClose, onSaved }: { base: string; st
 										<Thumb
 											src={
 												fresh(draft[g.id]?.cover, data.overrides[g.id]?.cover) ??
-												art(base, g.id, "cover", { ...(g.art ? { v: g.art } : {}), ...(data.overrides[g.id]?.cover && !draft[g.id]?.cover ? { auto: "1" } : {}) })
+												art(base, g.id, "cover", {
+													...(g.art ? { v: g.art } : {}),
+													...(data.overrides[g.id]?.cover && !draft[g.id]?.cover ? { auto: "1" } : {}),
+												})
 											}
 											logo={g.fit === "logo" && !draft[g.id]?.cover}
 										/>
@@ -206,7 +221,16 @@ function Thumb({ src, logo }: { src: string; logo?: boolean }) {
 
 type Auto = { text?: string; genres?: string[] };
 
-function GameForm({ base, game, saved, mine, online, tags, patch, reset }: {
+function GameForm({
+	base,
+	game,
+	saved,
+	mine,
+	online,
+	tags,
+	patch,
+	reset,
+}: {
 	base: string;
 	game: Game;
 	saved: Override;
@@ -259,7 +283,16 @@ function GameForm({ base, game, saved, mine, online, tags, patch, reset }: {
 				<h3>{t("games.pictures")}</h3>
 				<div class="ge-art">
 					{KINDS.map((kind) => (
-						<ArtSlot key={`${kind}${from}`} base={base} game={game} from={from} kind={kind} name={mine[kind]} saved={saved[kind] === mine[kind]} set={(v) => patch({ [kind]: v })} />
+						<ArtSlot
+							key={`${kind}${from}`}
+							base={base}
+							game={game}
+							from={from}
+							kind={kind}
+							name={mine[kind]}
+							saved={saved[kind] === mine[kind]}
+							set={(v) => patch({ [kind]: v })}
+						/>
 					))}
 				</div>
 				<p class="hint">{t("games.pictures_hint")}</p>
@@ -269,7 +302,13 @@ function GameForm({ base, game, saved, mine, online, tags, patch, reset }: {
 				<section class="gl-section">
 					<h3>{t("games.steam_match")}</h3>
 					<MatchSelect base={base} mine={mine} online={online} patch={patch} />
-					<p class="hint">{moved && !from ? t("games.match_after_save") : online ? t("games.steam_match_hint") : t("games.steam_match_offline", { setting: t("games.covers_online") })}</p>
+					<p class="hint">
+						{moved && !from
+							? t("games.match_after_save")
+							: online
+								? t("games.steam_match_hint")
+								: t("games.steam_match_offline", { setting: t("games.covers_online") })}
+					</p>
 				</section>
 			)}
 
@@ -349,7 +388,11 @@ function ArtSlot({ base, game, from, kind, name, saved, set }: { base: string; g
 					e.preventDefault();
 					void add(dropped(e).slice(0, 1));
 				}}>
-				{src ? <CoverImg key={src} src={src} logo={kind === "cover" && !name && game.fit === "logo"} onError={() => setFailed((f) => [...f, src])} /> : <Icon name="image" size={22} />}
+				{src ? (
+					<CoverImg key={src} src={src} logo={kind === "cover" && !name && game.fit === "logo"} onError={() => setFailed((f) => [...f, src])} />
+				) : (
+					<Icon name="image" size={22} />
+				)}
 				<span class="gl-cover-hint">
 					<Icon name={busy ? "upload" : "image"} size={16} />
 				</span>
@@ -412,7 +455,13 @@ function MatchSelect({ base, mine, online, patch }: { base: string; mine: Overri
 			custom={online && !loading && !found.length && !!steamId(typed)}
 			loading={loading}
 			onQuery={setTyped}
-			note={online ? (typed.trim().length < 2 ? t("editor.type_to_search", { n: 2 }) : t("editor.nothing_matches_query", { query: typed.trim() })) : t("games.steam_match_offline", { setting: t("games.covers_online") })}
+			note={
+				online
+					? typed.trim().length < 2
+						? t("editor.type_to_search", { n: 2 })
+						: t("editor.nothing_matches_query", { query: typed.trim() })
+					: t("games.steam_match_offline", { setting: t("games.covers_online") })
+			}
 			selected={value && value !== "none" ? { value, label: mine.match_name || t("games.steam_app", { id: value }), icon: "steam" } : fixed.find((o) => o.value === value)}
 			placeholder={fixed[0].label}
 			label={t("games.steam_match")}

@@ -2,45 +2,148 @@ const { html, hooks, live: state = window.DashHub.state, editing, now, registerW
 const { useState, useEffect, useRef, useMemo } = hooks;
 
 const STATES = {
-  on: "homeassistant.s_on", off: "homeassistant.s_off", open: "homeassistant.s_open", closed: "homeassistant.s_closed",
-  opening: "homeassistant.s_opening", closing: "homeassistant.s_closing", locked: "homeassistant.s_locked",
-  unlocked: "homeassistant.s_unlocked", locking: "homeassistant.s_locking", unlocking: "homeassistant.s_unlocking",
-  jammed: "homeassistant.s_jammed", home: "homeassistant.s_home", not_home: "homeassistant.s_away",
-  playing: "homeassistant.s_playing", paused: "homeassistant.s_paused", idle: "homeassistant.s_idle",
-  standby: "homeassistant.s_standby", buffering: "homeassistant.s_buffering", unavailable: "homeassistant.s_unavailable",
-  unknown: "homeassistant.s_unknown", heat: "homeassistant.s_heat", cool: "homeassistant.s_cool",
-  heat_cool: "homeassistant.s_heat_cool", auto: "homeassistant.s_auto", dry: "homeassistant.s_dry",
-  fan_only: "homeassistant.s_fan_only", cleaning: "homeassistant.s_cleaning", docked: "homeassistant.s_docked",
-  returning: "homeassistant.s_returning", error: "homeassistant.s_error", armed_home: "homeassistant.s_armed_home",
-  armed_away: "homeassistant.s_armed_away", armed_night: "homeassistant.s_armed_night",
-  armed_vacation: "homeassistant.s_armed_vacation", disarmed: "homeassistant.s_disarmed",
-  triggered: "homeassistant.s_triggered", pending: "homeassistant.s_pending", arming: "homeassistant.s_arming",
-  active: "homeassistant.s_running", mowing: "homeassistant.s_mowing", above_horizon: "homeassistant.s_day", below_horizon: "homeassistant.s_night",
-  "clear-night": "homeassistant.s_clear_sky", cloudy: "homeassistant.s_cloudy", exceptional: "homeassistant.s_severe", fog: "homeassistant.s_fog",
-  hail: "homeassistant.s_hail", lightning: "homeassistant.s_storm", "lightning-rainy": "homeassistant.s_storm", partlycloudy: "homeassistant.s_partly_cloudy",
-  pouring: "homeassistant.s_pouring", rainy: "homeassistant.s_rain", snowy: "homeassistant.s_snow", "snowy-rainy": "homeassistant.s_sleet",
-  sunny: "homeassistant.s_sunny", windy: "homeassistant.s_windy", "windy-variant": "homeassistant.s_windy",
+  on: "homeassistant.s_on",
+  off: "homeassistant.s_off",
+  open: "homeassistant.s_open",
+  closed: "homeassistant.s_closed",
+  opening: "homeassistant.s_opening",
+  closing: "homeassistant.s_closing",
+  locked: "homeassistant.s_locked",
+  unlocked: "homeassistant.s_unlocked",
+  locking: "homeassistant.s_locking",
+  unlocking: "homeassistant.s_unlocking",
+  jammed: "homeassistant.s_jammed",
+  home: "homeassistant.s_home",
+  not_home: "homeassistant.s_away",
+  playing: "homeassistant.s_playing",
+  paused: "homeassistant.s_paused",
+  idle: "homeassistant.s_idle",
+  standby: "homeassistant.s_standby",
+  buffering: "homeassistant.s_buffering",
+  unavailable: "homeassistant.s_unavailable",
+  unknown: "homeassistant.s_unknown",
+  heat: "homeassistant.s_heat",
+  cool: "homeassistant.s_cool",
+  heat_cool: "homeassistant.s_heat_cool",
+  auto: "homeassistant.s_auto",
+  dry: "homeassistant.s_dry",
+  fan_only: "homeassistant.s_fan_only",
+  cleaning: "homeassistant.s_cleaning",
+  docked: "homeassistant.s_docked",
+  returning: "homeassistant.s_returning",
+  error: "homeassistant.s_error",
+  armed_home: "homeassistant.s_armed_home",
+  armed_away: "homeassistant.s_armed_away",
+  armed_night: "homeassistant.s_armed_night",
+  armed_vacation: "homeassistant.s_armed_vacation",
+  disarmed: "homeassistant.s_disarmed",
+  triggered: "homeassistant.s_triggered",
+  pending: "homeassistant.s_pending",
+  arming: "homeassistant.s_arming",
+  active: "homeassistant.s_running",
+  mowing: "homeassistant.s_mowing",
+  above_horizon: "homeassistant.s_day",
+  below_horizon: "homeassistant.s_night",
+  "clear-night": "homeassistant.s_clear_sky",
+  cloudy: "homeassistant.s_cloudy",
+  exceptional: "homeassistant.s_severe",
+  fog: "homeassistant.s_fog",
+  hail: "homeassistant.s_hail",
+  lightning: "homeassistant.s_storm",
+  "lightning-rainy": "homeassistant.s_storm",
+  partlycloudy: "homeassistant.s_partly_cloudy",
+  pouring: "homeassistant.s_pouring",
+  rainy: "homeassistant.s_rain",
+  snowy: "homeassistant.s_snow",
+  "snowy-rainy": "homeassistant.s_sleet",
+  sunny: "homeassistant.s_sunny",
+  windy: "homeassistant.s_windy",
+  "windy-variant": "homeassistant.s_windy",
 };
 const OPENS = ["homeassistant.s_open", "homeassistant.s_closed"];
 const SENSES = ["homeassistant.s_detected", "homeassistant.s_clear"];
 const BINARY = {
-  door: OPENS, window: OPENS, opening: OPENS, garage_door: OPENS, motion: SENSES, occupancy: SENSES, presence: SENSES,
-  smoke: SENSES, gas: SENSES, carbon_monoxide: SENSES, moisture: SENSES, sound: SENSES, vibration: SENSES,
-  problem: SENSES, safety: SENSES, tamper: SENSES, lock: ["homeassistant.s_unlocked", "homeassistant.s_locked"],
+  door: OPENS,
+  window: OPENS,
+  opening: OPENS,
+  garage_door: OPENS,
+  motion: SENSES,
+  occupancy: SENSES,
+  presence: SENSES,
+  smoke: SENSES,
+  gas: SENSES,
+  carbon_monoxide: SENSES,
+  moisture: SENSES,
+  sound: SENSES,
+  vibration: SENSES,
+  problem: SENSES,
+  safety: SENSES,
+  tamper: SENSES,
+  lock: ["homeassistant.s_unlocked", "homeassistant.s_locked"],
   connectivity: ["homeassistant.s_connected", "homeassistant.s_disconnected"],
 };
 const TOGGLES = ["light", "switch", "fan", "input_boolean", "siren", "humidifier"];
 const SWITCHED = [...TOGGLES, "automation", "media_player", "water_heater", "remote"];
 const RUNS = ["script", "scene", "button", "input_button"];
-const PASSIVE = ["sensor", "binary_sensor", "person", "device_tracker", "zone", "sun", "weather", "todo", "event", "input_text", "text",
-  "input_datetime", "calendar", "date", "time", "datetime"];
-const KINDS = { light: "light", switch: "switch", input_boolean: "switch", siren: "switch", fan: "fan", cover: "cover", valve: "cover",
-  lock: "lock", climate: "climate", water_heater: "climate", humidifier: "climate", media_player: "media", remote: "media", vacuum: "vacuum",
-  lawn_mower: "vacuum", scene: "scene", script: "scene", sensor: "sensor", binary_sensor: "sensor", alarm_control_panel: "alarm" };
-const ALERTS = { moisture: "leak", smoke: "smoke", gas: "smoke", carbon_monoxide: "smoke", door: "open", window: "open", opening: "open",
-  garage_door: "open", motion: "motion", occupancy: "motion", presence: "motion" };
-const ARMS = { arm_home: ["home", "homeassistant.arm_home"], arm_away: ["shield", "homeassistant.arm_away"], arm_night: ["moon", "homeassistant.arm_night"],
-  arm_vacation: ["plane", "homeassistant.arm_vacation"] };
+const PASSIVE = [
+  "sensor",
+  "binary_sensor",
+  "person",
+  "device_tracker",
+  "zone",
+  "sun",
+  "weather",
+  "todo",
+  "event",
+  "input_text",
+  "text",
+  "input_datetime",
+  "calendar",
+  "date",
+  "time",
+  "datetime",
+];
+const KINDS = {
+  light: "light",
+  switch: "switch",
+  input_boolean: "switch",
+  siren: "switch",
+  fan: "fan",
+  cover: "cover",
+  valve: "cover",
+  lock: "lock",
+  climate: "climate",
+  water_heater: "climate",
+  humidifier: "climate",
+  media_player: "media",
+  remote: "media",
+  vacuum: "vacuum",
+  lawn_mower: "vacuum",
+  scene: "scene",
+  script: "scene",
+  sensor: "sensor",
+  binary_sensor: "sensor",
+  alarm_control_panel: "alarm",
+};
+const ALERTS = {
+  moisture: "leak",
+  smoke: "smoke",
+  gas: "smoke",
+  carbon_monoxide: "smoke",
+  door: "open",
+  window: "open",
+  opening: "open",
+  garage_door: "open",
+  motion: "motion",
+  occupancy: "motion",
+  presence: "motion",
+};
+const ARMS = {
+  arm_home: ["home", "homeassistant.arm_home"],
+  arm_away: ["shield", "homeassistant.arm_away"],
+  arm_night: ["moon", "homeassistant.arm_night"],
+  arm_vacation: ["plane", "homeassistant.arm_vacation"],
+};
 const PICKS = ["effect", "mode", "preset", "source", "option", "fan", "swing", "speed", "sound"];
 
 const link = () => state.value.homeassistant ?? {};
@@ -104,8 +207,17 @@ function alertOf(domain, e) {
   if (domain === "lock" && (e.state === "unlocked" || e.state === "open")) return "unlocked";
 }
 
-const PICKED = { effect: "homeassistant.effect", mode: "homeassistant.mode", preset: "homeassistant.preset", source: "homeassistant.source",
-  option: "homeassistant.option", fan: "homeassistant.fan_mode", swing: "homeassistant.swing", speed: "homeassistant.suction", sound: "homeassistant.sound_mode" };
+const PICKED = {
+  effect: "homeassistant.effect",
+  mode: "homeassistant.mode",
+  preset: "homeassistant.preset",
+  source: "homeassistant.source",
+  option: "homeassistant.option",
+  fan: "homeassistant.fan_mode",
+  swing: "homeassistant.swing",
+  speed: "homeassistant.suction",
+  sound: "homeassistant.sound_mode",
+};
 
 function choice(intent, options, current, named) {
   if (!options?.length) return null;
@@ -119,10 +231,24 @@ function build(id, e) {
   const s = e.state;
   const ratio = (name) => (e.level === undefined || e.fixed ? undefined : { value: Math.round(e.level * 100), name });
   const th = {
-    name: e.name, icon: e.icon, kind: KINDS[domain] ?? "other", text: describe(id, e), on: e.on, online: s !== "unavailable", room: e.area,
-    tap: PASSIVE.includes(domain) ? "none" : TOGGLES.includes(domain) ? "toggle" : RUNS.includes(domain) ? "run"
-      : domain === "media_player" && s !== "off" ? "play_pause" : "sheet",
-    power: SWITCHED.includes(domain), alert: alertOf(domain, e),
+    name: e.name,
+    icon: e.icon,
+    kind: KINDS[domain] ?? "other",
+    text: describe(id, e),
+    on: e.on,
+    online: s !== "unavailable",
+    room: e.area,
+    tap: PASSIVE.includes(domain)
+      ? "none"
+      : TOGGLES.includes(domain)
+        ? "toggle"
+        : RUNS.includes(domain)
+          ? "run"
+          : domain === "media_player" && s !== "off"
+            ? "play_pause"
+            : "sheet",
+    power: SWITCHED.includes(domain),
+    alert: alertOf(domain, e),
   };
   switch (domain) {
     case "light":
@@ -140,9 +266,13 @@ function build(id, e) {
     case "valve":
       th.level = ratio("position");
       th.stop = e.stop;
-      th.commands = [cmd("open", "chevron-up", "homeassistant.open"), e.stop !== false && cmd("stop", "stop", "homeassistant.stop"),
-        cmd("close", "chevron-down", "homeassistant.close"), e.tilt && cmd("tilt_open", "arrow-up", "homeassistant.tilt_open"),
-        e.tilt && cmd("tilt_close", "arrow-down", "homeassistant.tilt_close")];
+      th.commands = [
+        cmd("open", "chevron-up", "homeassistant.open"),
+        e.stop !== false && cmd("stop", "stop", "homeassistant.stop"),
+        cmd("close", "chevron-down", "homeassistant.close"),
+        e.tilt && cmd("tilt_open", "arrow-up", "homeassistant.tilt_open"),
+        e.tilt && cmd("tilt_close", "arrow-down", "homeassistant.tilt_close"),
+      ];
       break;
     case "humidifier":
       th.level = ratio("humidity");
@@ -151,8 +281,7 @@ function build(id, e) {
     case "climate":
     case "water_heater":
       th.climate = { current: e.current, target: e.target, low: e.low, high: e.high, step: e.step, mode: words(s), doing: e.doing };
-      th.choices = [choice("mode", e.modes, s, true), choice("preset", e.presets, e.preset, true), choice("fan", e.fans, e.fan, true),
-        choice("swing", e.swings, e.swing, true)];
+      th.choices = [choice("mode", e.modes, s, true), choice("preset", e.presets, e.preset, true), choice("fan", e.fans, e.fan, true), choice("swing", e.swings, e.swing, true)];
       break;
     case "media_player":
       th.media = { playing: s === "playing", muted: e.muted, skip: e.skip, mute: e.mute, steps: e.steps ?? true, tv: e.cls === "tv" };
@@ -164,22 +293,30 @@ function build(id, e) {
       break;
     case "alarm_control_panel":
       th.alarm = { level: s === "triggered" ? "triggered" : String(s).startsWith("armed") ? "armed" : "disarmed" };
-      th.commands = [...(e.arms ?? ["arm_home", "arm_away", "arm_night"]).map((m) => cmd(m, ARMS[m][0], ARMS[m][1], s === `armed_${m.slice(4)}`)),
-        cmd("disarm", "lock-open", "homeassistant.disarm", s === "disarmed")];
+      th.commands = [
+        ...(e.arms ?? ["arm_home", "arm_away", "arm_night"]).map((m) => cmd(m, ARMS[m][0], ARMS[m][1], s === `armed_${m.slice(4)}`)),
+        cmd("disarm", "lock-open", "homeassistant.disarm", s === "disarmed"),
+      ];
       break;
     case "lawn_mower":
-      th.commands = [cmd("start", "play", "homeassistant.start", s === "mowing"), cmd("pause", "pause", "homeassistant.pause", s === "paused"),
-        cmd("dock", "home", "homeassistant.back_to_the_dock", s === "docked")];
+      th.commands = [
+        cmd("start", "play", "homeassistant.start", s === "mowing"),
+        cmd("pause", "pause", "homeassistant.pause", s === "paused"),
+        cmd("dock", "home", "homeassistant.back_to_the_dock", s === "docked"),
+      ];
       break;
     case "vacuum":
-      th.commands = [cmd("start", "play", "homeassistant.start", s === "cleaning"), cmd("pause", "pause", "homeassistant.pause", s === "paused"),
-        cmd("dock", "home", "homeassistant.back_to_the_dock", s === "docked"), cmd("locate", "map-pin", "homeassistant.locate")];
+      th.commands = [
+        cmd("start", "play", "homeassistant.start", s === "cleaning"),
+        cmd("pause", "pause", "homeassistant.pause", s === "paused"),
+        cmd("dock", "home", "homeassistant.back_to_the_dock", s === "docked"),
+        cmd("locate", "map-pin", "homeassistant.locate"),
+      ];
       th.choices = [choice("speed", e.speeds, e.speed, true)];
       if (e.battery !== undefined) th.facts = [["battery", pct(e.battery / 100)]];
       break;
     case "counter":
-      th.commands = [cmd("decrement", "minus", "homeassistant.remove_one"), cmd("increment", "plus", "homeassistant.add_one"),
-        cmd("reset", "refresh", "homeassistant.reset")];
+      th.commands = [cmd("decrement", "minus", "homeassistant.remove_one"), cmd("increment", "plus", "homeassistant.add_one"), cmd("reset", "refresh", "homeassistant.reset")];
       break;
     case "timer":
       th.ticking = Boolean(s === "active" && e.ends);
@@ -239,10 +376,21 @@ function rooms() {
     const temp = record(r.temp)?.state;
     const humidity = record(r.humidity)?.state;
     out[area] = {
-      name: r.name, things, lights, lit: lit.length, sensors: r.sensors ?? [], alerts: r.alerts ?? [],
+      name: r.name,
+      things,
+      lights,
+      lit: lit.length,
+      sensors: r.sensors ?? [],
+      alerts: r.alerts ?? [],
       level: levels.length ? Math.round((levels.reduce((a, b) => a + b, 0) / levels.length) * 100) : lit.length ? 100 : 0,
       dim: lights.some((id) => record(id).dim) ? undefined : false,
-      temp: typeof temp === "number" ? temp : things.filter((id) => domainOf(id) === "climate").map((id) => record(id).current).find((n) => n !== undefined),
+      temp:
+        typeof temp === "number"
+          ? temp
+          : things
+              .filter((id) => domainOf(id) === "climate")
+              .map((id) => record(id).current)
+              .find((n) => n !== undefined),
       humidity: typeof humidity === "number" ? humidity : undefined,
     };
   }
@@ -279,7 +427,9 @@ function roomSend(w, area, intent, value) {
 const provider = {
   ready: () => Boolean(link().connected),
   offline: () => ({ icon: "home", title: t("homeassistant.not_connected"), hint: t("homeassistant.check_the_extension") }),
-  thing, watch, rooms,
+  thing,
+  watch,
+  rooms,
   key: (w) => w.entity,
   keys: (w) => (w.devices ?? w.entities ?? []).map((d) => d.value ?? d),
   roomKey: (w) => w.area,
@@ -296,9 +446,17 @@ const provider = {
 };
 
 home.register(provider, {
-  tile: "homeassistant.entity", room: "homeassistant.room", home: "homeassistant.home", thermostat: "homeassistant.thermostat",
-  lights: "homeassistant.lights", covers: "homeassistant.covers", sensors: "homeassistant.sensors", scenes: "homeassistant.scenes",
-  remote: "homeassistant.remote", alarm: "homeassistant.alarm", energy: "homeassistant.energy",
+  tile: "homeassistant.entity",
+  room: "homeassistant.room",
+  home: "homeassistant.home",
+  thermostat: "homeassistant.thermostat",
+  lights: "homeassistant.lights",
+  covers: "homeassistant.covers",
+  sensors: "homeassistant.sensors",
+  scenes: "homeassistant.scenes",
+  remote: "homeassistant.remote",
+  alarm: "homeassistant.alarm",
+  energy: "homeassistant.energy",
 });
 
 function Missing({ picked, icon, pick }) {
@@ -342,9 +500,11 @@ function Picture({ id, every }) {
   }, [id, every, off]);
   return html`
     <div class="ha-cam" ref=${box}>
-      ${shot && !broken
-        ? html`<img alt="" src=${`/p/homeassistant/camera?entity=${encodeURIComponent(id)}&t=${shot}`} onError=${() => setBroken(true)} />`
-        : html`<span class="ha-cam-wait"><${Icon} name=${broken ? "eye-off" : "video"} size=${28} /></span>`}
+      ${
+        shot && !broken
+          ? html`<img alt="" src=${`/p/homeassistant/camera?entity=${encodeURIComponent(id)}&t=${shot}`} onError=${() => setBroken(true)} />`
+          : html`<span class="ha-cam-wait"><${Icon} name=${broken ? "eye-off" : "video"} size=${28} /></span>`
+      }
     </div>`;
 }
 
@@ -383,7 +543,10 @@ function Chart({ id, hours }) {
       last = Date.now();
       fetch(`/p/homeassistant/history?entity=${encodeURIComponent(id)}&hours=${hours}`)
         .then((r) => (r.ok ? r.json() : { points: [] }))
-        .then((d) => !gone && setPoints(d.points ?? []), () => (last = 0));
+        .then(
+          (d) => !gone && setPoints(d.points ?? []),
+          () => (last = 0)
+        );
     };
     const seen = new IntersectionObserver(load);
     seen.observe(box.current);
@@ -408,13 +571,16 @@ function Chart({ id, hours }) {
   }, [points, now]);
   return html`
     <div class="ha-chart" ref=${box}>
-      ${drawn ? html`
+      ${
+        drawn
+          ? html`
         <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
           <polygon points=${`0,40 ${drawn.line} 100,40`} /><polyline points=${drawn.line} />
         </svg>
         <span class="ha-chart-foot"><span>${t(HOURS[hours] ?? HOURS[24])}</span>
           <span class="ha-chart-range"><${Icon} name="arrow-down" size=${13} />${fmt(drawn.low)}<${Icon} name="arrow-up" size=${13} />${fmt(drawn.high)}</span></span>`
-      : html`<span class="ha-chart-none">${points && t("homeassistant.no_history")}</span>`}
+          : html`<span class="ha-chart-none">${points && t("homeassistant.no_history")}</span>`
+      }
     </div>`;
 }
 
@@ -460,22 +626,27 @@ function Todo({ w }) {
     <div class="ha-todo">
       <span class="value-head"><${Icon} name="list" size=${18} /><span>${w.name || e.name}</span></span>
       <ul class="ha-todo-list" data-noswipe>
-        ${items.map((i) => html`
+        ${items.map(
+          (i) => html`
           <li key=${i.uid}>
             <button class="ha-todo-item${i.done ? " done" : ""}" role="checkbox" aria-checked=${i.done}
               onClick=${() => !editing.value && act(w, "todo_check", { entity: id, uid: i.uid, done: !i.done })}>
               <span class="ha-tick">${i.done && html`<${Icon} name="check" size=${16} />`}</span><span class="ha-todo-text">${i.summary}</span>
               ${i.due && !i.done && html`<span class="ha-due${late(i.due) ? " late" : ""}">${when(i.due)}</span>`}
             </button>
-          </li>`)}
+          </li>`
+        )}
         ${!items.length && html`<li class="ha-todo-none">${t("homeassistant.nothing_left")}</li>`}
       </ul>
-      ${w.add !== false && html`
+      ${
+        w.add !== false &&
+        html`
         <form class="ha-todo-add" onSubmit=${add}>
           <${TextField} value=${text} placeholder=${t("homeassistant.add_an_item")} label=${t("homeassistant.add_an_item")}
             disabled=${editing.value} onInput=${setText} />
           <button class="ha-round" aria-label=${t("homeassistant.add_an_item")}><${Icon} name="plus" size=${22} /></button>
-        </form>`}
+        </form>`
+      }
     </div>`;
 }
 

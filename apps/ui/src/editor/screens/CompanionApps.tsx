@@ -272,37 +272,36 @@ function PairWizard({
 				{label("preparing")}
 			</p>
 		),
-		rights:
-			linked && (
-				<>
-					<p role="status">{t(right === "control" ? "android.pair_done_control" : "android.pair_done_view", { name: nameOf(linked) })}</p>
-					<div class="pair-rights" role="group" aria-label={label("pair_step_rights")}>
-						{(["control", "view"] as const).map((can) => (
-							<button
-								type="button"
-								key={can}
-								class={`cast-choice${right === can ? " on" : ""}`}
-								aria-pressed={right === can}
-								disabled={busy}
-								onClick={() => void grant(can)}>
-								<Icon name={can === "control" ? "mouse" : "eye"} size={20} />
-								<span class="cast-choice-text">
-									<strong>{t(CAN_LABEL[can])}</strong>
-									<span class="wrap">{t(`access.${can}_means`)}</span>
-								</span>
-							</button>
-						))}
-					</div>
-					{failed && (
-						<>
-							<p class="hint warn" role="alert">
-								{label("save_failed")}
-							</p>
-							<ReportProblem what="the rights of a new Android device were not saved" />
-						</>
-					)}
-				</>
-			),
+		rights: linked && (
+			<>
+				<p role="status">{t(right === "control" ? "android.pair_done_control" : "android.pair_done_view", { name: nameOf(linked) })}</p>
+				<div class="pair-rights" role="group" aria-label={label("pair_step_rights")}>
+					{(["control", "view"] as const).map((can) => (
+						<button
+							type="button"
+							key={can}
+							class={`cast-choice${right === can ? " on" : ""}`}
+							aria-pressed={right === can}
+							disabled={busy}
+							onClick={() => void grant(can)}>
+							<Icon name={can === "control" ? "mouse" : "eye"} size={20} />
+							<span class="cast-choice-text">
+								<strong>{t(CAN_LABEL[can])}</strong>
+								<span class="wrap">{t(`access.${can}_means`)}</span>
+							</span>
+						</button>
+					))}
+				</div>
+				{failed && (
+					<>
+						<p class="hint warn" role="alert">
+							{label("save_failed")}
+						</p>
+						<ReportProblem what="the rights of a new Android device were not saved" />
+					</>
+				)}
+			</>
+		),
 	};
 	const footer = (
 		<>

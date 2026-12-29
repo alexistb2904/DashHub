@@ -55,7 +55,13 @@ export function Looks({ children }: { children: React.ReactNode }) {
 			<div className="looks-shots" role="img" aria-label={t("home.looks_alt", name(LOOKS[at][0]))}>
 				{LOOKS.map(([id], i) => (
 					<picture key={id} className={i === at ? "on" : undefined}>
-						<source media="(max-width: 700px)" srcSet={`/home/look-${id}-tall-720.webp 720w, /home/look-${id}-tall-1080.webp 1080w`} sizes="100vw" width="1080" height="972" />
+						<source
+							media="(max-width: 700px)"
+							srcSet={`/home/look-${id}-tall-720.webp 720w, /home/look-${id}-tall-1080.webp 1080w`}
+							sizes="100vw"
+							width="1080"
+							height="972"
+						/>
 						<img
 							src={`/home/look-${id}-1600.webp`}
 							srcSet={`/home/look-${id}-900.webp 900w, /home/look-${id}-1600.webp 1600w`}

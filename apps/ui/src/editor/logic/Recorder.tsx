@@ -241,7 +241,11 @@ export function SpotField({ value, set }: { value?: Spot; set: (v?: Spot) => voi
 				<span class="hint">{t("automate.spot_mouse")}</span>
 			)}
 			{canRecord() ? (
-				<button type="button" class={`btn small${rec.on ? " primary" : ""}`} aria-pressed={rec.on} onClick={(e) => void (rec.on ? rec.stop(e) : rec.start({ clicks: true, places: true }))}>
+				<button
+					type="button"
+					class={`btn small${rec.on ? " primary" : ""}`}
+					aria-pressed={rec.on}
+					onClick={(e) => void (rec.on ? rec.stop(e) : rec.start({ clicks: true, places: true }))}>
 					<Icon name="target" size={14} />
 					{t(rec.on ? "automate.spot_waiting" : "automate.spot_point")}
 				</button>

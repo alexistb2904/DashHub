@@ -23,7 +23,17 @@ export type Ctx = {
 };
 export type Ready = (save: () => Promise<void>) => void;
 
-export function Choice(props: { on?: boolean; icon?: string; image?: string; mark?: string; art?: ComponentChildren; title: string; hint?: string; disabled?: boolean; onClick: () => void }) {
+export function Choice(props: {
+	on?: boolean;
+	icon?: string;
+	image?: string;
+	mark?: string;
+	art?: ComponentChildren;
+	title: string;
+	hint?: string;
+	disabled?: boolean;
+	onClick: () => void;
+}) {
 	const [failed, setFailed] = useState(false);
 	return (
 		<button

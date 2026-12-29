@@ -38,7 +38,7 @@ The file never goes over 10 MB: when it gets full, DashHub drops fine detail and
 ## Platform support
 
 | System | What works |
-|---|---|
+| --- | --- |
 | Windows 10 / 11 | The app in front, fullscreen, time away, the lock screen, the screen saver, account switching, films and calls, and controllers. |
 | Linux, X11 | The app in front and time away. Lock and sleep when the system reports them. |
 | Linux, KDE Plasma on Wayland | The app in front, with details that vary by app. Time away when the desktop reports it. |

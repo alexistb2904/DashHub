@@ -8,7 +8,9 @@ const SRC = join(REPO, "apps/ui/src");
 const EN = join(SRC, "i18n/en");
 // The two catalogues core/i18n.ts loads by itself. The others come with editor/texts.ts, which a screen never loads.
 const ON_SCREENS = ["hub", "windows"];
-const elsewhere = readdirSync(EN).map((f) => f.replace(".json", "")).filter((ns) => !ON_SCREENS.includes(ns));
+const elsewhere = readdirSync(EN)
+	.map((f) => f.replace(".json", ""))
+	.filter((ns) => !ON_SCREENS.includes(ns));
 const known = new Set(ON_SCREENS.flatMap((ns) => Object.keys(JSON.parse(readFileSync(join(EN, `${ns}.json`), "utf8")))));
 // Their labels and error codes are only shown by the editor.
 const EDITOR_ONLY = ["widgets/definitions.ts", "core/theme.ts"];
@@ -37,8 +39,12 @@ function loadedBy(entry) {
 for (const entry of ["entries/hub.tsx", "entries/desktop.tsx"]) {
 	test(`${entry} only shows texts a screen loads`, () => {
 		const files = loadedBy(entry);
-		for (const file of ["core/i18n.ts", "core/store.ts", "hub/PageGrid.tsx", "hub/FixSheet.tsx", "widgets/core.tsx", ...EDITOR_ONLY]) assert.ok(files.includes(file), `${file} was not followed`);
-		assert.deepEqual(files.filter((f) => f.startsWith("editor/")), []);
+		for (const file of ["core/i18n.ts", "core/store.ts", "hub/PageGrid.tsx", "hub/FixSheet.tsx", "widgets/core.tsx", ...EDITOR_ONLY])
+			assert.ok(files.includes(file), `${file} was not followed`);
+		assert.deepEqual(
+			files.filter((f) => f.startsWith("editor/")),
+			[]
+		);
 		for (const file of files.filter((f) => !EDITOR_ONLY.includes(f))) assert.deepEqual(missingOnScreens(readFileSync(join(SRC, file), "utf8")), [], file);
 	});
 }

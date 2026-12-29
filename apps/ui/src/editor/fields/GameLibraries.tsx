@@ -51,7 +51,12 @@ export function GameLibrariesField({ field: f, value, set }: { field: Field & { 
 						const on = chosen.includes(l.id);
 						const n = gamesOf(l, data!.games, !!f.programs).filter((g) => !l.hidden.includes(g.id)).length;
 						return (
-							<button type="button" key={l.id} class={`chip${on ? " on" : ""}`} aria-pressed={on} onClick={() => set(on ? chosen.filter((x) => x !== l.id) : [...chosen, l.id])}>
+							<button
+								type="button"
+								key={l.id}
+								class={`chip${on ? " on" : ""}`}
+								aria-pressed={on}
+								onClick={() => set(on ? chosen.filter((x) => x !== l.id) : [...chosen, l.id])}>
 								{l.name}
 								<span class="chip-sub">{n}</span>
 							</button>
@@ -88,7 +93,21 @@ export function GameLibrariesField({ field: f, value, set }: { field: Field & { 
 	);
 }
 
-function LibraryManager({ base, data, programsOnly, onClose, onEdited, onSaved }: { base: string; data: Data; programsOnly: boolean; onClose: () => void; onEdited: () => void; onSaved: (d: Data, made?: string) => void }) {
+function LibraryManager({
+	base,
+	data,
+	programsOnly,
+	onClose,
+	onEdited,
+	onSaved,
+}: {
+	base: string;
+	data: Data;
+	programsOnly: boolean;
+	onClose: () => void;
+	onEdited: () => void;
+	onSaved: (d: Data, made?: string) => void;
+}) {
 	const [libs, setLibs] = useState<Lib[]>(() => structuredClone(data.libraries));
 	const [sel, setSel] = useState<string | null>(data.libraries[0]?.id ?? null);
 	const [saving, setSaving] = useState(false);
@@ -176,7 +195,21 @@ function LibraryManager({ base, data, programsOnly, onClose, onEdited, onSaved }
 	);
 }
 
-function LibraryEditor({ lib, games, programsOnly, patch, remove, edit }: { lib: Lib; games: Game[]; programsOnly: boolean; patch: (p: Partial<Lib>) => void; remove: () => void; edit: (id: string) => void }) {
+function LibraryEditor({
+	lib,
+	games,
+	programsOnly,
+	patch,
+	remove,
+	edit,
+}: {
+	lib: Lib;
+	games: Game[];
+	programsOnly: boolean;
+	patch: (p: Partial<Lib>) => void;
+	remove: () => void;
+	edit: (id: string) => void;
+}) {
 	const [picking, setPicking] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const name = useRef<HTMLInputElement>(null);
@@ -191,7 +224,16 @@ function LibraryEditor({ lib, games, programsOnly, patch, remove, edit }: { lib:
 	const shown = all.filter((g) => !q || g.name.toLowerCase().includes(q));
 	const setProgram = (id: string, next: Partial<Program>) => patch({ programs: lib.programs.map((p) => (p.id === id ? { ...p, ...next } : p)) });
 	const pick = (app: { name: string; path: string; process: string; exe?: string }) => {
-		const program = { name: app.name || app.path.split(/[\\/]/).pop()!.replace(/\.(exe|lnk|desktop|app)$/i, ""), path: app.path, process: app.process ?? "" };
+		const program = {
+			name:
+				app.name ||
+				app.path
+					.split(/[\\/]/)
+					.pop()!
+					.replace(/\.(exe|lnk|desktop|app)$/i, ""),
+			path: app.path,
+			process: app.process ?? "",
+		};
 		if (picking === "new") patch({ programs: [...lib.programs, { id: hex(6), cover: "", ...program }] });
 		else if (picking) setProgram(picking, { path: program.path, process: program.process });
 		setPicking(null);
@@ -244,7 +286,13 @@ function LibraryEditor({ lib, games, programsOnly, patch, remove, edit }: { lib:
 				{lib.programs.length > 0 && (
 					<ul class="gl-programs">
 						{lib.programs.map((p) => (
-							<ProgramRow key={p.id} p={p} set={(next) => setProgram(p.id, next)} choose={() => setPicking(p.id)} drop={() => patch({ programs: lib.programs.filter((x) => x.id !== p.id) })} />
+							<ProgramRow
+								key={p.id}
+								p={p}
+								set={(next) => setProgram(p.id, next)}
+								choose={() => setPicking(p.id)}
+								drop={() => patch({ programs: lib.programs.filter((x) => x.id !== p.id) })}
+							/>
 						))}
 					</ul>
 				)}
@@ -259,8 +307,19 @@ function LibraryEditor({ lib, games, programsOnly, patch, remove, edit }: { lib:
 			<section class="gl-section">
 				<div class="gl-games-head">
 					<h3>{t("games.in_this_library")}</h3>
-					<span class="hint">{t("games.n_shown_n_hidden", { shown: all.filter((g) => !hidden.has(g.id)).length, hidden: all.filter((g) => hidden.has(g.id)).length })}</span>
-					{all.length > 12 && <input type="search" class="gl-search" placeholder={t("games.search_games")} aria-label={t("games.search_games")} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />}
+					<span class="hint">
+						{t("games.n_shown_n_hidden", { shown: all.filter((g) => !hidden.has(g.id)).length, hidden: all.filter((g) => hidden.has(g.id)).length })}
+					</span>
+					{all.length > 12 && (
+						<input
+							type="search"
+							class="gl-search"
+							placeholder={t("games.search_games")}
+							aria-label={t("games.search_games")}
+							value={query}
+							onInput={(e) => setQuery(e.currentTarget.value)}
+						/>
+					)}
 				</div>
 				{all.length ? (
 					<ul class="gl-games">
@@ -282,7 +341,12 @@ function LibraryEditor({ lib, games, programsOnly, patch, remove, edit }: { lib:
 										</span>
 									</button>
 									{games.some((x) => x.id === g.id) && (
-										<button type="button" class="gl-pencil" aria-label={t("games.edit_game", { name: g.name })} title={t("games.edit_game", { name: g.name })} onClick={() => edit(g.id)}>
+										<button
+											type="button"
+											class="gl-pencil"
+											aria-label={t("games.edit_game", { name: g.name })}
+											title={t("games.edit_game", { name: g.name })}
+											onClick={() => edit(g.id)}>
 											<Icon name="edit" size={14} />
 										</button>
 									)}
@@ -339,14 +403,33 @@ function ProgramRow({ p, set, choose, drop }: { p: Program; set: (next: Partial<
 	const [cover, fail] = useCover(p, "");
 	return (
 		<li class="gl-program">
-			<button type="button" class={`gl-cover${cover ? "" : " none"}`} disabled={!!busy} aria-busy={!!busy} title={t(cover ? "games.change_cover" : "games.add_cover")} aria-label={t(cover ? "games.change_cover" : "games.add_cover")} onClick={pick}>
-				{cover ? <img key={cover} src={cover} alt="" decoding="async" onError={fail} /> : p.path ? <AppBadge exe={p.path} name={p.name} process={p.process} /> : <Icon name="image" size={18} />}
+			<button
+				type="button"
+				class={`gl-cover${cover ? "" : " none"}`}
+				disabled={!!busy}
+				aria-busy={!!busy}
+				title={t(cover ? "games.change_cover" : "games.add_cover")}
+				aria-label={t(cover ? "games.change_cover" : "games.add_cover")}
+				onClick={pick}>
+				{cover ? (
+					<img key={cover} src={cover} alt="" decoding="async" onError={fail} />
+				) : p.path ? (
+					<AppBadge exe={p.path} name={p.name} process={p.process} />
+				) : (
+					<Icon name="image" size={18} />
+				)}
 				<span class="gl-cover-hint">
 					<Icon name={busy ? "upload" : "image"} size={14} />
 				</span>
 			</button>
 			<div class="gl-program-text">
-				<input aria-label={t("games.program_name")} placeholder={t("games.program_name")} value={p.name} maxLength={120} onInput={(e) => set({ name: e.currentTarget.value })} />
+				<input
+					aria-label={t("games.program_name")}
+					placeholder={t("games.program_name")}
+					value={p.name}
+					maxLength={120}
+					onInput={(e) => set({ name: e.currentTarget.value })}
+				/>
 				<div class="gl-target">
 					<input
 						ref={target}

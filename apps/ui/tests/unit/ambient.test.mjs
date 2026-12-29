@@ -13,13 +13,23 @@ test("a strip that goes down the right side and stops half way down the left one
 
 test("the usual way round, through the bottom too", () => {
 	const all = arrange("s", paint(["left", 9], ["top", 16], ["right", 9], ["bottom", 5]));
-	assert.deepEqual(all.map((s) => s.flip), [true, false, false, true]);
+	assert.deepEqual(
+		all.map((s) => s.flip),
+		[true, false, false, true]
+	);
 	assert.deepEqual([all[3].from, all[3].to], [0.69, 1]);
 });
 
 test("a gap cuts a strip, a lone section takes its whole side", () => {
 	const out = arrange("s", paint(["top", 2], ["", 2], ["right", 3], ["all", 1]));
-	assert.deepEqual(out.map((s) => [s.side, s.first, s.last]), [["top", 1, 2], ["right", 5, 7], ["all", 8, 8]]);
+	assert.deepEqual(
+		out.map((s) => [s.side, s.first, s.last]),
+		[
+			["top", 1, 2],
+			["right", 5, 7],
+			["all", 8, 8],
+		]
+	);
 	assert.deepEqual([out[1].from, out[1].to], [0, 1]);
 	assert.deepEqual(zonesOf(out, "s", 8), paint(["top", 2], ["", 2], ["right", 3], ["all", 1]));
 	assert.deepEqual(zonesOf(out, "other", 2), ["", ""]);
@@ -28,7 +38,12 @@ test("a gap cuts a strip, a lone section takes its whole side", () => {
 test("painting one side after the other ends like painting them all at once", () => {
 	const whole = paint(["right", 9], ["top", 12], ["left", 4]);
 	let sections = [];
-	for (const end of [9, 21, 25]) sections = arrange("s", whole.map((zone, i) => (i < end ? zone : "")), sections);
+	for (const end of [9, 21, 25])
+		sections = arrange(
+			"s",
+			whole.map((zone, i) => (i < end ? zone : "")),
+			sections
+		);
 	assert.deepEqual(sections, arrange("s", whole));
 });
 
@@ -75,7 +90,13 @@ test("a strip can go past the ends of its side, and its zone stays on the screen
 	assert.deepEqual(slide({ ...left, side: "top" }, -9), { from: -0.25, to: 0.75 });
 	assert.deepEqual(clip(settle({ ...left, from: -0.2, to: 0.5, far: 0.2 }, false).zone), [0, 0, 0.22, 0.5]);
 	assert.deepEqual(clip([0, -0.4, 0.3, -0.1]), [0, 0, 0.3, 0.02]);
-	assert.deepEqual([edgeZone([0, 0, 0.5, 0.5], 2, 0.333), edgeZone([0, 0, 0.5, 0.5], 1, 9)], [[0, 0, 0.333, 0.5], [0, 0.48, 0.5, 0.5]]);
+	assert.deepEqual(
+		[edgeZone([0, 0, 0.5, 0.5], 2, 0.333), edgeZone([0, 0, 0.5, 0.5], 1, 9)],
+		[
+			[0, 0, 0.333, 0.5],
+			[0, 0.48, 0.5, 0.5],
+		]
+	);
 });
 
 test("painting more LEDs keeps the distance and the zone of the side", () => {

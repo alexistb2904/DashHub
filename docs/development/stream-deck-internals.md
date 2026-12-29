@@ -11,15 +11,15 @@ order: 120
 DashHub drives the device with the Python `streamdeck` library (version 0.10.0), over its own HID transport.
 
 | Model | Keys | Dials | Touch strip or screen | Lights | In DashHub |
-|---|---|---|---|---|---|
-| Original, MK.2, 15-key module | 15 (5 × 3), 72 px | | | | Yes |
-| Mini, Mini MK.2, 6-key module | 6 (3 × 2), 80 px | | | | Yes |
-| XL, 32-key module | 32 (8 × 4), 96 px | | | | Yes |
-| Neo | 8 (4 × 2), 96 px, and 2 touch keys | | Info screen 248 × 58 | Touch key LEDs | Yes |
-| + | 8 (4 × 2), 120 px | 4, push and turn | Touch strip 800 × 100: tap, long press, swipe | | Yes |
-| + XL | 36 (9 × 4), 112 px | 6, push and turn | Touch strip 1200 × 100 | | Yes |
-| Studio | 32 (16 × 2), 80 × 120 px | 2, push and turn | | Knob colour, a ring of 24 LEDs | Not yet |
-| Pedal | 3 pedals, no picture | | | | Not yet |
+| --- | --- | --- | --- | --- | --- |
+| Original, MK.2, 15-key module | 15 (5 × 3), 72 px |  |  |  | Yes |
+| Mini, Mini MK.2, 6-key module | 6 (3 × 2), 80 px |  |  |  | Yes |
+| XL, 32-key module | 32 (8 × 4), 96 px |  |  |  | Yes |
+| Neo | 8 (4 × 2), 96 px, and 2 touch keys |  | Info screen 248 × 58 | Touch key LEDs | Yes |
+| + | 8 (4 × 2), 120 px | 4, push and turn | Touch strip 800 × 100: tap, long press, swipe |  | Yes |
+| + XL | 36 (9 × 4), 112 px | 6, push and turn | Touch strip 1200 × 100 |  | Yes |
+| Studio | 32 (16 × 2), 80 × 120 px | 2, push and turn |  | Knob colour, a ring of 24 LEDs | Not yet |
+| Pedal | 3 pedals, no picture |  |  |  | Not yet |
 
 What the library gives: a picture per key, part or all of the touch strip, the Neo screen, brightness, the Elgato logo, serial and firmware numbers, and events for keys, dials and touches. A touch on the strip is reported once it ends: there is no live finger tracking.
 

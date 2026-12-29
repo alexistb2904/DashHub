@@ -37,7 +37,13 @@ const notSetUp = () => {
   return html`<${Empty} icon="cloud-sun" title=${t("weather.weather_not_set_up")} hint=${t("weather.set_your_city_in_the_editor")} />`;
 };
 
-const UV = [[3, "weather.uv_low"], [6, "weather.uv_moderate"], [8, "weather.uv_high"], [11, "weather.uv_very_high"], [Infinity, "weather.uv_extreme"]];
+const UV = [
+  [3, "weather.uv_low"],
+  [6, "weather.uv_moderate"],
+  [8, "weather.uv_high"],
+  [11, "weather.uv_very_high"],
+  [Infinity, "weather.uv_extreme"],
+];
 const uvWord = (uv) => t(UV.find(([top]) => (uv ?? 0) < top)[1]);
 
 const METRICS = {
@@ -53,8 +59,16 @@ const METRICS = {
   precip: (w) => ({ icon: "rain", value: fmt(w.precip, 1), unit: w.units?.rain }),
 };
 const METRIC_LABELS = {
-  feels: "weather.feels_like", humidity: "weather.humidity", wind: "weather.wind", gusts: "weather.gusts", pressure: "weather.pressure",
-  uv: "weather.uv_index", visibility: "weather.visibility", dew: "weather.dew_point", clouds: "weather.cloud_cover", precip: "weather.precipitation",
+  feels: "weather.feels_like",
+  humidity: "weather.humidity",
+  wind: "weather.wind",
+  gusts: "weather.gusts",
+  pressure: "weather.pressure",
+  uv: "weather.uv_index",
+  visibility: "weather.visibility",
+  dew: "weather.dew_point",
+  clouds: "weather.cloud_cover",
+  precip: "weather.precipitation",
 };
 const DEFAULT_METRICS = ["feels", "humidity", "wind", "uv", "pressure", "visibility"];
 
@@ -92,10 +106,15 @@ function Details({ w: widget }) {
   if (!ready(w)) return notSetUp();
   const plan = grid(size.width, size.height, names.length, 96, 58);
   const cellH = (size.height - 6 * (plan.rows - 1)) / plan.rows;
-  return frame(widget, "details", t("weather.details_in_city", { city: w.city }), html`
+  return frame(
+    widget,
+    "details",
+    t("weather.details_in_city", { city: w.city }),
+    html`
     <div ref=${ref} class=${`wd${cellH < 62 ? " tight" : ""}`} style=${{ "--cols": plan.cols }}>
       ${names.slice(0, plan.shown).map((name) => html`<${Cell} key=${name} name=${name} w=${w} wide=${cellH >= 78} />`)}
-    </div>`);
+    </div>`
+  );
 }
 
 function Hours({ w: widget }) {
@@ -105,7 +124,8 @@ function Hours({ w: widget }) {
   const count = Math.max(2, Math.min(w.hours.length, Math.floor(size.width / 58) || 6));
   const hours = w.hours.slice(0, count);
   const temps = hours.map((h) => h.temp);
-  const lo = Math.min(...temps), hi = Math.max(...temps);
+  const lo = Math.min(...temps),
+    hi = Math.max(...temps);
   const y = (temp) => (hi === lo ? 62 : 90 - ((temp - lo) / (hi - lo)) * 56);
   const showRain = widget.rain !== false;
   // Each hour draws its own piece of the curve, from the middle of the gap with the hour before to the one after.
@@ -116,9 +136,14 @@ function Hours({ w: widget }) {
     const side = (j) => (hours[j] ? (at + y(hours[j].temp)) / 2 : at);
     return `0,${side(i - 1)} 50,${at} ${right(i)},${side(i + 1)}`;
   };
-  return frame(widget, "hours", t("weather.next_hours_in_city", { city: w.city }), html`
+  return frame(
+    widget,
+    "hours",
+    t("weather.next_hours_in_city", { city: w.city }),
+    html`
     <ol ref=${ref} class="wh" style=${{ "--n": count }}>
-      ${hours.map((h, i) => html`
+      ${hours.map(
+        (h, i) => html`
         <li key=${h.time} class=${i === 0 ? "now" : ""}>
           <span class="wh-time">${i === 0 ? t("weather.now") : hm(h.time)}</span>
           <${Icon} name=${h.icon} size=${22} />
@@ -130,8 +155,10 @@ function Hours({ w: widget }) {
             <span class="wh-temp" style=${{ top: `${y(h.temp)}%` }}>${h.temp}°</span>
           </span>
           ${showRain && html`<span class=${`wh-rain${(h.rain ?? 0) >= 50 ? " wet" : ""}`}>${t("weather.n", { n: h.rain ?? 0 })}</span>`}
-        </li>`)}
-    </ol>`);
+        </li>`
+      )}
+    </ol>`
+  );
 }
 
 function Days({ w: widget }) {
@@ -146,12 +173,18 @@ function Days({ w: widget }) {
   const across = size.width / Math.max(size.height, 1) > 2.2;
   const count = Math.max(1, Math.min(w.days.length, across ? Math.floor(size.width / 70) : Math.floor(size.height / 30)));
   const days = w.days.slice(0, count);
-  const lo = Math.min(...days.map((d) => d.low)), hi = Math.max(...days.map((d) => d.high));
+  const lo = Math.min(...days.map((d) => d.low)),
+    hi = Math.max(...days.map((d) => d.high));
   const pos = (v) => (hi === lo ? 0 : ((v - lo) / (hi - lo)) * 100);
   const short = size.width < 300;
-  return frame(widget, "days", t("weather.week_in_city", { city: w.city }), html`
+  return frame(
+    widget,
+    "days",
+    t("weather.week_in_city", { city: w.city }),
+    html`
     <ol ref=${ref} class=${`wk${across ? " across" : ""}${short ? " short" : ""}`} style=${{ "--n": count }}>
-      ${days.map((d, i) => html`
+      ${days.map(
+        (d, i) => html`
         <li key=${d.date} class=${i === 0 ? "today" : ""}>
           <span class="wk-day" data-fit="0.8">${dayName(d.date, i, across || short || tight ? "short" : "long")}</span>
           <${Icon} name=${d.icon} size=${20} />
@@ -159,15 +192,21 @@ function Days({ w: widget }) {
           <span class="wk-low">${d.low}°</span>
           <span class="wk-bar" aria-hidden="true"><i style=${{ left: `${pos(d.low)}%`, right: `${100 - pos(d.high)}%` }} /></span>
           <span class="wk-high">${d.high}°</span>
-        </li>`)}
-    </ol>`);
+        </li>`
+      )}
+    </ol>`
+  );
 }
 
 function Wind({ w: widget }) {
   const w = weather();
   if (!ready(w)) return notSetUp();
   const ticks = [0, 45, 90, 135, 180, 225, 270, 315];
-  return frame(widget, "wind", t("weather.wind_label", { speed: fmt(w.wind), unit: w.units?.wind, dir: cardinal(w.wind_dir) }), html`
+  return frame(
+    widget,
+    "wind",
+    t("weather.wind_label", { speed: fmt(w.wind), unit: w.units?.wind, dir: cardinal(w.wind_dir) }),
+    html`
     <div class="ww">
       <div class="ww-dial">
         <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -182,7 +221,8 @@ function Wind({ w: widget }) {
         <span class="ww-dir" data-fit="0.8">${t(`weather.from_${CARDINALS[Math.round(((w.wind_dir ?? 0) % 360) / 45) % 8]}`)}</span>
         ${w.gusts != null && html`<span class="ww-gust" data-fit="0.8">${t("weather.gusts_n", { n: fmt(w.gusts), unit: w.units?.wind })}</span>`}
       </div>
-    </div>`);
+    </div>`
+  );
 }
 
 const clock = (ts, offset) => hm(new Date((ts + offset) * 1000).toISOString().slice(11, 16));
@@ -196,10 +236,14 @@ function Sun({ w: widget }) {
   const at = now();
   const up = at >= rise && at < set;
   const p = Math.min(1, Math.max(0, (at - rise) / (set - rise)));
-  const x = 10 + 180 * p, y = 92 - Math.sin(Math.PI * p) * 78;
-  const label = up ? t("weather.sunset_at", { time: clock(set, offset) })
-    : t("weather.sunrise_at", { time: clock(at < rise ? rise : nextRise ?? rise, offset) });
-  return frame(widget, "sun", label, html`
+  const x = 10 + 180 * p,
+    y = 92 - Math.sin(Math.PI * p) * 78;
+  const label = up ? t("weather.sunset_at", { time: clock(set, offset) }) : t("weather.sunrise_at", { time: clock(at < rise ? rise : (nextRise ?? rise), offset) });
+  return frame(
+    widget,
+    "sun",
+    label,
+    html`
     <div class=${`ws${up ? " up" : ""}`}>
       <svg class="ws-arc" viewBox="0 0 200 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <path class="ws-path" d="M10 92 A90 78 0 0 1 190 92" />
@@ -211,7 +255,8 @@ function Sun({ w: widget }) {
       <span class="ws-time set"><${Icon} name="moon" size=${14} />${clock(set, offset)}</span>
       <span class="ws-main" data-fit="0.8">${label}</span>
       <span class="ws-sub" data-fit="0.8">${t("weather.daylight", { time: duration(daylight ?? set - rise) })}</span>
-    </div>`);
+    </div>`
+  );
 }
 
 const SYNODIC = 29.530588853;
@@ -235,7 +280,11 @@ function Moon({ w: widget }) {
   const south = (w.place?.lat ?? 0) < 0;
   const days = Math.round(m.full);
   const name = t(`weather.moon_${m.name}`);
-  return frame(widget, "moon", `${name}, ${t("weather.n", { n: Math.round(m.lit * 100) })}`, html`
+  return frame(
+    widget,
+    "moon",
+    `${name}, ${t("weather.n", { n: Math.round(m.lit * 100) })}`,
+    html`
     <div class="wm">
       <svg class="wm-disc" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="40" class="wm-dark" />
@@ -246,7 +295,8 @@ function Moon({ w: widget }) {
         <span class="wm-sub">${t("weather.lit_n", { n: Math.round(m.lit * 100) })}</span>
         <span class="wm-next">${m.name === "full" ? "" : days <= 1 ? t("weather.full_moon_tomorrow") : t("weather.full_moon_in_n_days", { n: days })}</span>
       </span>
-    </div>`);
+    </div>`
+  );
 }
 
 const WET = 0.1;
@@ -268,7 +318,11 @@ function Rain({ w: widget }) {
   const top = Math.max(0.5, ...soon.map((s) => s.mm));
   const [key, values] = rainSentence(soon);
   const sentence = t(key, values);
-  return frame(widget, "rain", sentence, html`
+  return frame(
+    widget,
+    "rain",
+    sentence,
+    html`
     <div class="wr">
       <span class="wr-head"><${Icon} name=${key === "weather.no_rain_for_2_hours" ? "cloud" : "rain"} size=${18} /><span>${sentence}</span></span>
       <div class="wr-bars" aria-hidden="true">
@@ -277,12 +331,33 @@ function Rain({ w: widget }) {
       <span class="wr-ticks" aria-hidden="true">
         <span>${t("weather.now")}</span><span>${hm(soon[4]?.time) ?? ""}</span><span>${t("weather.in_2_h")}</span>
       </span>
-    </div>`);
+    </div>`
+  );
 }
 
 const LEVELS = {
-  eu: { top: 100, steps: [[20, "good"], [40, "fair"], [60, "moderate"], [80, "poor"], [100, "very_poor"], [Infinity, "extremely_poor"]] },
-  us: { top: 300, steps: [[51, "good"], [101, "moderate"], [151, "sensitive"], [201, "unhealthy"], [301, "very_unhealthy"], [Infinity, "hazardous"]] },
+  eu: {
+    top: 100,
+    steps: [
+      [20, "good"],
+      [40, "fair"],
+      [60, "moderate"],
+      [80, "poor"],
+      [100, "very_poor"],
+      [Infinity, "extremely_poor"],
+    ],
+  },
+  us: {
+    top: 300,
+    steps: [
+      [51, "good"],
+      [101, "moderate"],
+      [151, "sensitive"],
+      [201, "unhealthy"],
+      [301, "very_unhealthy"],
+      [Infinity, "hazardous"],
+    ],
+  },
 };
 const POLLEN_ORDER = ["grass", "birch", "alder", "ragweed", "mugwort", "olive"];
 
@@ -297,7 +372,11 @@ function Air({ w: widget }) {
   const ratio = Math.min(1, value / LEVELS[scale].top);
   const pollen = POLLEN_ORDER.filter((k) => (w.air.pollen?.[k] ?? 0) >= 1).sort((a, b) => w.air.pollen[b] - w.air.pollen[a]);
   const hasPollen = w.air.pollen && Object.keys(w.air.pollen).length > 0;
-  return frame(widget, "air", t("weather.air_label", { n: value, level: t(`weather.aqi_${level}`) }), html`
+  return frame(
+    widget,
+    "air",
+    t("weather.air_label", { n: value, level: t(`weather.aqi_${level}`) }),
+    html`
     <div class=${`wa${bad ? " bad" : ""}`}>
       <div class="wa-dial">
         <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -312,10 +391,21 @@ function Air({ w: widget }) {
           <span>PM2.5 <b>${fmt(w.air.pm2_5)}</b></span><span>PM10 <b>${fmt(w.air.pm10)}</b></span>
           <span>O₃ <b>${fmt(w.air.ozone)}</b></span><span>NO₂ <b>${fmt(w.air.no2)}</b></span>
         </span>
-        ${widget.pollen !== false && hasPollen && html`<span class="wa-pollen" data-fit="0.8"><${Icon} name="leaf" size=${13} />${pollen.length
-          ? pollen.slice(0, 2).map((k) => t(`weather.pollen_${k}`)).join(", ") : t("weather.no_pollen")}</span>`}
+        ${
+          widget.pollen !== false &&
+          hasPollen &&
+          html`<span class="wa-pollen" data-fit="0.8"><${Icon} name="leaf" size=${13} />${
+            pollen.length
+              ? pollen
+                  .slice(0, 2)
+                  .map((k) => t(`weather.pollen_${k}`))
+                  .join(", ")
+              : t("weather.no_pollen")
+          }</span>`
+        }
       </div>
-    </div>`);
+    </div>`
+  );
 }
 
 const degrees = (v, pos, neg) => `${fmt(Math.abs(v), 2)}° ${v >= 0 ? pos : neg}`;
@@ -325,7 +415,11 @@ function Place({ w: widget }) {
   if (!ready(w) || !w.place) return notSetUp();
   const p = w.place;
   const local = clock(now(), p.offset ?? 0);
-  return frame(widget, "place", [p.name, p.region, p.country].filter(Boolean).join(", "), html`
+  return frame(
+    widget,
+    "place",
+    [p.name, p.region, p.country].filter(Boolean).join(", "),
+    html`
     <div class="wp">
       <span class="wp-head"><${Icon} name="map-pin" size=${16} /><span data-fit="0.8">${p.name}</span></span>
       <span class="wp-where" data-fit="0.8">${[p.region, p.country].filter(Boolean).join(", ")}</span>
@@ -334,7 +428,8 @@ function Place({ w: widget }) {
         <span><${Icon} name="map" size=${13} />${degrees(p.lat, t("weather.dir_N"), t("weather.dir_S"))}, ${degrees(p.lon, t("weather.dir_E"), t("weather.dir_W"))}</span>
         ${p.elevation != null && html`<span><${Icon} name="flag" size=${13} />${t("weather.elevation_n", { n: fmt(p.elevation), unit: w.units?.height })}</span>`}
       </span>
-    </div>`);
+    </div>`
+  );
 }
 
 function Forecast() {
@@ -361,23 +456,27 @@ function Forecast() {
         <ul class="wf-facts">${facts.map(([icon, text]) => html`<li key=${text}><${Icon} name=${icon} size=${15} />${text}</li>`)}</ul>
       </div>
       <ol class="wf-hours" aria-label=${t("weather.next_hours")}>
-        ${(w.hours ?? []).slice(0, 12).map((h) => html`
+        ${(w.hours ?? []).slice(0, 12).map(
+          (h) => html`
           <li key=${h.time}>
             <span class="wf-time">${hm(h.time)}</span>
             <${Icon} name=${h.icon} size=${26} />
             <span class="wf-temp">${h.temp}°</span>
             <span class="wf-rain"><${Icon} name="drop" size=${13} />${t("weather.n", { n: h.rain ?? 0 })}</span>
-          </li>`)}
+          </li>`
+        )}
       </ol>
       <ol class="wf-days" aria-label=${t("weather.next_days")}>
-        ${(w.days ?? []).map((d, i) => html`
+        ${(w.days ?? []).map(
+          (d, i) => html`
           <li key=${d.date}>
             <span class="wf-day">${dayName(d.date, i)}</span>
             <${Icon} name=${d.icon} size=${22} />
             <span class="wf-cond" data-fit="0.8">${d.condition}</span>
             <span class="wf-rain"><${Icon} name="drop" size=${13} />${t("weather.n", { n: d.rain ?? 0 })}</span>
             <span class="wf-range">${d.low}° / ${d.high}°</span>
-          </li>`)}
+          </li>`
+        )}
       </ol>
     </div>`;
 }

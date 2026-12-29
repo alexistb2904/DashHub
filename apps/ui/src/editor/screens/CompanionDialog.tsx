@@ -111,9 +111,7 @@ const DEFAULTS: Preferences = {
 };
 
 function lastSeen(device: Device) {
-	return typeof device.lastSeen === "number" && Number.isFinite(device.lastSeen) && device.lastSeen > 0
-		? dateTimeText(device.lastSeen)
-		: label("unknown");
+	return typeof device.lastSeen === "number" && Number.isFinite(device.lastSeen) && device.lastSeen > 0 ? dateTimeText(device.lastSeen) : label("unknown");
 }
 
 function batteryTemperature(value?: number | null) {
@@ -343,7 +341,14 @@ function NativeSettings({ pref, set }: { pref: Preferences; set: <K extends keyo
 	const level = (key: "activeBrightness" | "idleBrightness" | "batteryFloor" | "mediaVolume", min: number, max: number, step: number) => (
 		<Setting label={label(key)} hint={label(`${key}_hint`)}>
 			<div class="row companion-level">
-				<Track label={label(key)} value={pref[key] ?? min} min={min} max={max} step={step} onChange={(v) => set(key, Math.round(Math.min(max, Math.max(min, v)) / step) * step)} />
+				<Track
+					label={label(key)}
+					value={pref[key] ?? min}
+					min={min}
+					max={max}
+					step={step}
+					onChange={(v) => set(key, Math.round(Math.min(max, Math.max(min, v)) / step) * step)}
+				/>
 				<output>{pref[key] == null ? label("system_value") : percent(pref[key])}</output>
 			</div>
 		</Setting>

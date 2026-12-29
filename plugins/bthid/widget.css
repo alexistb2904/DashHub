@@ -52,7 +52,9 @@
   color: var(--text);
   font-size: calc(18px * var(--ts, 1));
   touch-action: manipulation;
-  transition: background 120ms var(--ease), color 120ms var(--ease);
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
 }
 
 .hid-key:active,

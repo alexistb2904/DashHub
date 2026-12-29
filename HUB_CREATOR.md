@@ -37,7 +37,7 @@ If they want more than that, plan several profiles of two to six pages each (wor
 **Think in stacks.** A `stack` puts several widgets in one place and shows the one that matters now. It's what turns a wall of buttons into a page that follows the user: the call controls appear during a call, the player while music plays, the clock the rest of the time. For each large area of a page, ask yourself whether its content is useful all day. If it isn't, use a `first` stack:
 
 | the area shows | while | and otherwise |
-|---|---|---|
+| --- | --- | --- |
 | `discord.voice` or `meetings.controls` | a call is on (`discord.channel`, `meetings.in_call`) | the calendar or the reminders |
 | `media.player` with its lyrics | `media.playing` is true | a clock or the weather |
 | `agents.sessions` | `agents.attention` is above 0 | the tasks of the day |
@@ -51,9 +51,9 @@ Leave it out where it brings nothing. A button the user presses without looking 
 **If you can run commands on the user's PC**, read the live catalog instead of trusting the lists below:
 
 1. Read the port from `settings.json` in the data folder:
-   - Windows: `%APPDATA%\com.dashhub.desktop\settings.json`
-   - Linux: `~/.local/share/com.dashhub.desktop/settings.json`
-   - macOS: `~/Library/Application Support/com.dashhub.desktop/settings.json`
+    - Windows: `%APPDATA%\com.dashhub.desktop\settings.json`
+    - Linux: `~/.local/share/com.dashhub.desktop/settings.json`
+    - macOS: `~/Library/Application Support/com.dashhub.desktop/settings.json`
 2. `GET http://127.0.0.1:<port>/api/manifest`. Each entry in `plugins` has `enabled`, and for enabled extensions its `widgets`, `actions` and `controls`, each with its `fields`. Use only those. `status` tells when an extension is on but not set up or not connected: leave its widgets out, or tell the user what is missing.
 3. `GET http://127.0.0.1:<port>/api/admin/export` returns the user's current pages as a profile file. Read it to see what they already have, and reuse the exact values it holds (scene names, Discord channels, Home Assistant entities, app paths).
 4. `GET http://127.0.0.1:<port>/api/events` streams the live state, one `state` event after another. Read the first few seconds, then close it. Check there that every path you use in a condition exists: a path with a typo never fails, it only stays false.
@@ -75,12 +75,12 @@ Leave it out where it brings nothing. A button the user presses without looking 
 ```
 
 - `profile.trigger` says when the profile comes up:
-  - `manual`: the user picks it on the screen.
-  - `foreground`: while one of `apps` is in front. `apps` are process names such as `obs64.exe`, `code.exe`, `steam.exe`, `spotify`.
-  - `fullscreen`: while one of `apps` is in front and fullscreen. `"anyFullscreen": true` takes any fullscreen app, except those in `exclude`.
-  - `launch`: when one of `apps` starts.
-  - `state`: while `when` is true, such as `"when": { "conds": [{ "path": "games.playing", "op": "true" }], "join": "and" }`. `hold` (seconds, up to 3600) keeps the profile that long after it stops, so a quick look at another window does not switch the screen.
-  - `hours`: from `from` to `to`, such as `"from": "22:00", "to": "07:00"`, on the days in `days` (1 is Monday, empty for every day).
+    - `manual`: the user picks it on the screen.
+    - `foreground`: while one of `apps` is in front. `apps` are process names such as `obs64.exe`, `code.exe`, `steam.exe`, `spotify`.
+    - `fullscreen`: while one of `apps` is in front and fullscreen. `"anyFullscreen": true` takes any fullscreen app, except those in `exclude`.
+    - `launch`: when one of `apps` starts.
+    - `state`: while `when` is true, such as `"when": { "conds": [{ "path": "games.playing", "op": "true" }], "join": "and" }`. `hold` (seconds, up to 3600) keeps the profile that long after it stops, so a quick look at another window does not switch the screen.
+    - `hours`: from `from` to `to`, such as `"from": "22:00", "to": "07:00"`, on the days in `days` (1 is Monday, empty for every day).
 - An app in front wins over `state`, and `state` wins over `hours`. Between two profiles of the same kind, the first in the user's list wins. When they already have a profile with the same trigger, say so: theirs keeps coming up until they move the new one above it.
 - The navigation bar can be set for this profile. Leave these out to follow the user's own settings: `bar` (show, swipe, button), `side` (left, right, top, bottom), `nav` (full, slim), `dots` (true or false, the page dots), `dotsAt` (left, right, top, bottom) and `swipe` (`x` to change page sideways, `y` to change page up and down). They fit a profile that needs the whole screen, such as a game dashboard with `"bar": "swipe"`.
 - `profile.only` (conditions, written like `when`) limits any trigger. `profile.defaultPage` is the id of the page to open on, else the first one.
@@ -117,7 +117,7 @@ y:8 [           ][          ][ btn 4×2 ][ btn 2×2 ][ btn 3×2 ]
 **Core widgets** (always there):
 
 | type | default size | main fields |
-|---|---|---|
+| --- | --- | --- |
 | `button` | 2 × 2 | `label`, `labels` (up to 4 texts, each `text`, `pos`, `size`, `color`), `icon`, `iconOn`, `iconSize` (s, m, l, fill), `iconFit` (cover or contain, for a fill image), `bgOn`, `textColorOn`, `iconColorOn` (colors while on), `actions`, `holdActions`, `holdTime` (0.3 to 3 seconds), `doubleActions`, `holdSlider` (a control to drag after a long press, see section 6), `confirm`, `holdConfirm`, `doubleConfirm` (none, tap, pin), `rules`, `cycle` |
 | `slider` | 2 × 6 | `control` (see section 6), `label`, `icon`, `design` (fill, glass, rail, seg, knob), `direction` (auto, v, h), `showValue`, `swipePages` (vertical only, default true: a sideways swipe changes page instead of moving the slider) |
 | `stack` | 4 × 4 | `mode` (swipe, rotate, first), `every` (seconds, for rotate), `children` (see section 7) |
@@ -151,7 +151,7 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 **Extension widgets** (only when the extension is on). The part before the dot is the extension:
 
 | type | size | fields |
-|---|---|---|
+| --- | --- | --- |
 | `windows.mixer` | 6 × 6 | Windows and Linux only |
 | `windows.open_windows` | 6 × 6 |  |
 | `system.stats` | 4 × 2 | `metrics` |

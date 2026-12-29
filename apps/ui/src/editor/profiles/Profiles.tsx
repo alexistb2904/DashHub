@@ -78,7 +78,14 @@ const readable = (id: string) => {
 function Review({ p }: { p: Profile }) {
 	const { widgets, actions, apis, autos } = pending(deck.value!, p);
 	const label = (w: Widget) => w.label || allWidgets().find((m) => m.type === w.type)?.label || w.type;
-	const names = [...new Set([...widgets.map(label), ...actions.map((a) => actionMeta.value.get(a.do)?.label ?? readable(a.do)), ...apis.map((x) => `api.${x.name}`), ...autos.filter((a) => a.onApproval).map((a) => a.name)])];
+	const names = [
+		...new Set([
+			...widgets.map(label),
+			...actions.map((a) => actionMeta.value.get(a.do)?.label ?? readable(a.do)),
+			...apis.map((x) => `api.${x.name}`),
+			...autos.filter((a) => a.onApproval).map((a) => a.name),
+		]),
+	];
 	const approve = () =>
 		mutate((d) => {
 			const own = d.profiles?.find((x) => x.id === p.id);
@@ -185,12 +192,20 @@ function Pages({ p, onChange }: { p: Profile; onChange: (p: Profile) => void }) 
 		<section class="prof-card prof-pages">
 			<div class="prof-card-head">
 				<h3>{t("hub.pages")}</h3>
-				<span class="hint">{t(!own.length ? "profiles.no_page_yet_screens_show_all" : own.length > 1 ? "profiles.pages_hint" : "profiles.screens_on_this_profile_show_one")}</span>
+				<span class="hint">
+					{t(!own.length ? "profiles.no_page_yet_screens_show_all" : own.length > 1 ? "profiles.pages_hint" : "profiles.screens_on_this_profile_show_one")}
+				</span>
 			</div>
 			{own.length > 0 && (
 				<div class="prof-shots">
 					{own.map((page) => (
-						<PageShot key={page.id} page={page} first={own.length > 1 && page === opens} onFirst={() => onChange({ ...p, defaultPage: page.id })} onToggle={() => toggle(page.id)} />
+						<PageShot
+							key={page.id}
+							page={page}
+							first={own.length > 1 && page === opens}
+							onFirst={() => onChange({ ...p, defaultPage: page.id })}
+							onToggle={() => toggle(page.id)}
+						/>
 					))}
 				</div>
 			)}
@@ -274,7 +289,9 @@ function Attached({ p, onChange, onOpen }: { p: Profile; onChange: (p: Profile) 
 		{ key: "automations" as const, all: (deck.value!.automations ?? []) as Automation[], icon: (x: Automation) => triggerIcon(x.trigger) },
 		{ key: "sequences" as const, all: deck.value!.sequences ?? [], icon: () => "play" },
 	];
-	const rows = kinds.flatMap(({ key, all, icon }) => all.filter((x) => p[key]?.includes(x.id)).map((x) => ({ key, id: x.id, name: x.name || t("logic.untitled"), icon: icon(x as Automation) })));
+	const rows = kinds.flatMap(({ key, all, icon }) =>
+		all.filter((x) => p[key]?.includes(x.id)).map((x) => ({ key, id: x.id, name: x.name || t("logic.untitled"), icon: icon(x as Automation) }))
+	);
 	const others = kinds.flatMap(({ key, all, icon }) =>
 		all.filter((x) => !p[key]?.includes(x.id)).map((x) => ({ value: `${key}:${x.id}`, label: x.name || t("logic.untitled"), icon: icon(x as Automation) }))
 	);
@@ -375,12 +392,7 @@ function Detail({ p, first, last, onMove, onChange, onRemove, onOpen }: DetailPr
 						</button>
 					)}
 				</div>
-				<NavField
-					value={p}
-					under={[theme, look]}
-					look={look}
-					onChange={(patch) => onChange(withNav(p, patch))}
-				/>
+				<NavField value={p} under={[theme, look]} look={look} onChange={(patch) => onChange(withNav(p, patch))} />
 			</section>
 			<Pages p={p} onChange={onChange} />
 			<When p={p} onChange={onChange} />
@@ -498,7 +510,9 @@ export function AiProfile({ onDone }: { onDone: (id: string, needs: string[]) =>
 		setOpen(false);
 		setIncoming(null);
 	};
-	const names = list().map((p) => p.name).filter(Boolean);
+	const names = list()
+		.map((p) => p.name)
+		.filter(Boolean);
 	return (
 		<>
 			<AiCard about="profile" onClick={() => setOpen(true)} />
@@ -551,13 +565,7 @@ function FromCatalogue({ onDone, onCancel }: { onDone: (id: string) => void; onC
 				</button>
 				<h3 class="settings-title">{t("profiles.from_catalogue")}</h3>
 			</header>
-			{data ? (
-				<Catalogue data={data} start="profiles" asProfile {...adding} />
-			) : error ? (
-				<CatalogueState error={error} retry={retry} />
-			) : (
-				<CatalogueGhost />
-			)}
+			{data ? <Catalogue data={data} start="profiles" asProfile {...adding} /> : error ? <CatalogueState error={error} retry={retry} /> : <CatalogueGhost />}
 		</div>
 	);
 }

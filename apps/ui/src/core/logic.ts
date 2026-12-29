@@ -50,7 +50,10 @@ export function test(state: State, path: string, op: string, value?: any): boole
 	const a = num(v),
 		b = num(value);
 	if (op === "==" || op === "!=") {
-		const text = (x: unknown) => String(x).toLowerCase().replace(path === "system.focus" ? APP_SUFFIX : "", "");
+		const text = (x: unknown) =>
+			String(x)
+				.toLowerCase()
+				.replace(path === "system.focus" ? APP_SUFFIX : "", "");
 		const same = a !== null && b !== null ? a === b : text(v) === text(value);
 		return same === (op === "==");
 	}

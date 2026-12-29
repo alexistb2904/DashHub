@@ -97,13 +97,13 @@ Your apps, your music and your volume are already there. In the picture, Gaming 
 
 <img src="docs/media/readme/screens.webp" alt="The same setup on four screens: a phone, a tablet and a Google Nest Hub with DashHub pages, and the keys of a Stream Deck" width="100%">
 
-| Screen                                            | How it connects                                                                   |
-| :------------------------------------------------ | :-------------------------------------------------------------------------------- |
-| **Android phone or tablet**                       | The free [Companion app](docs/screens/android.md), from Android 5                         |
-| **Older Android tablet**                          | [A small separate app](docs/screens/old-android.md), from Android 2.3 to 4.4 |
-| **iPad, iPhone, Echo Show, laptop, Raspberry Pi** | The address DashHub shows, opened in the browser                                  |
-| **Google Nest Hub, Chromecast**                   | One click in DashHub, with no jailbreak or custom firmware                        |
-| **Elgato Stream Deck**                            | [Its keys, over USB](docs/screens/stream-deck.md)                                          |
+| Screen | How it connects |
+| :-- | :-- |
+| **Android phone or tablet** | The free [Companion app](docs/screens/android.md), from Android 5 |
+| **Older Android tablet** | [A small separate app](docs/screens/old-android.md), from Android 2.3 to 4.4 |
+| **iPad, iPhone, Echo Show, laptop, Raspberry Pi** | The address DashHub shows, opened in the browser |
+| **Google Nest Hub, Chromecast** | One click in DashHub, with no jailbreak or custom firmware |
+| **Elgato Stream Deck** | [Its keys, over USB](docs/screens/stream-deck.md) |
 
 Hold a phone on its side or upright: the page fits the screen either way. Each screen can show its own pages, and you choose whether it can only view or also control. [Screens](docs/screens/overview.md) lists the devices that were tested.
 
@@ -211,6 +211,7 @@ Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/th
 </table>
 
 ## More than 50 extensions, all free
+
 <img width="100%" alt="The icons of 27 apps and games that work with DashHub, such as Spotify, Discord, Steam, Home Assistant, Claude Code, Minecraft and YouTube" src="https://github.com/user-attachments/assets/1996135a-3498-4889-8942-f1cebbd574cd" />
 
 Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Write your first extension](docs/extensions/first-extension.md).
@@ -221,21 +222,21 @@ Only the PC and the screens you allow can connect, each one as view only or with
 
 ## How it compares
 
-|                                         |            DashHub            |                Stream Deck                |            Macro Deck            |        PhoneBox         |
-| --------------------------------------- | :---------------------------: | :---------------------------------------: | :------------------------------: | :---------------------: |
-| **Price**                               | **Free, everything included** |             Keys from $59.99              |      Free, phone app €8.99       |          Free           |
-| **Android phone or tablet**             |        ✅ **Free app**        |                6 free keys                |      Paid app, or a browser      |           ✅            |
-| **iPhone, iPad, any browser**           |              ✅               |           iOS app, 6 free keys            |                ✅                |           ✅            |
-| **Widgets on the PC's desktop**         |              ✅               | A grid of keys, if you're a customer      |    With a third-party plugin     |           ❌            |
-| **Built-in Bluetooth link**             |        ✅ **Android**         |                    ❌                     |                ❌                |           ❌            |
-| **Google Nest Hub**                     |              ✅               |                    ❌                     |                ❌                |           ❌            |
-| **Drives a Stream Deck**                |              ✅               |                    ✅                     | With a plugin, without the dials |           ❌            |
-| **Live stats from CS2, Dota 2 and LoL** |              ✅               |          With plugins, some paid          |  With plugins, for a few games  | With a community add-on |
-| **Allow or deny Claude Code and Codex** |              ✅               |         With a third-party plugin         |           In its beta            |           ✅            |
-| **Lyrics in time with the music**       |      ✅ **Word by word**      |                    ❌                     |          With a plugin           |   Mostly line by line   |
-| **Extension store**                     |        ✅ **All free**        |               Free and paid               |                ✅                |           ❌            |
-| **Windows, Linux and macOS**            |              ✅               |                 No Linux                  |                ✅                |           ✅            |
-| **Open source**                         |   ✅ **PC and phone apps**    |              Plugin SDK only              |        Not the phone apps        |           ✅            |
+|  | DashHub | Stream Deck | Macro Deck | PhoneBox |
+| --- | :-: | :-: | :-: | :-: |
+| **Price** | **Free, everything included** | Keys from $59.99 | Free, phone app €8.99 | Free |
+| **Android phone or tablet** | ✅ **Free app** | 6 free keys | Paid app, or a browser | ✅ |
+| **iPhone, iPad, any browser** | ✅ | iOS app, 6 free keys | ✅ | ✅ |
+| **Widgets on the PC's desktop** | ✅ | A grid of keys, if you're a customer | With a third-party plugin | ❌ |
+| **Built-in Bluetooth link** | ✅ **Android** | ❌ | ❌ | ❌ |
+| **Google Nest Hub** | ✅ | ❌ | ❌ | ❌ |
+| **Drives a Stream Deck** | ✅ | ✅ | With a plugin, without the dials | ❌ |
+| **Live stats from CS2, Dota 2 and LoL** | ✅ | With plugins, some paid | With plugins, for a few games | With a community add-on |
+| **Allow or deny Claude Code and Codex** | ✅ | With a third-party plugin | In its beta | ✅ |
+| **Lyrics in time with the music** | ✅ **Word by word** | ❌ | With a plugin | Mostly line by line |
+| **Extension store** | ✅ **All free** | Free and paid | ✅ | ❌ |
+| **Windows, Linux and macOS** | ✅ | No Linux | ✅ | ✅ |
+| **Open source** | ✅ **PC and phone apps** | Plugin SDK only | Not the phone apps | ✅ |
 
 DashHub is the only one of the four that does all of this for free. Checked in December 2026.
 
@@ -243,15 +244,15 @@ See each one side by side: [DashHub vs Stream Deck](https://dashhub.alexistb.com
 
 ## Minimum versions
 
-| Device                      | Minimum version                                                                                                                     |
-| :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| **Windows PC**              | Windows 10, 64-bit                                                                                                                  |
-| **Linux PC**                | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64)                                                 |
-| **Mac**                     | Apple Silicon or Intel                                                                                                              |
-| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later                                                            |
-| **Older Android device**    | Android 2.3 to 4.4 with [a small separate app](docs/screens/old-android.md). The PC then needs Chrome, Edge, Brave or Chromium |
-| **iPhone or iPad**          | iOS or iPadOS 15.4                                                                                                                  |
-| **Any other browser**       | Chrome or Edge 95, Firefox 121, Safari 15.4                                                                                         |
+| Device | Minimum version |
+| :-- | :-- |
+| **Windows PC** | Windows 10, 64-bit |
+| **Linux PC** | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64) |
+| **Mac** | Apple Silicon or Intel |
+| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later |
+| **Older Android device** | Android 2.3 to 4.4 with [a small separate app](docs/screens/old-android.md). The PC then needs Chrome, Edge, Brave or Chromium |
+| **iPhone or iPad** | iOS or iPadOS 15.4 |
+| **Any other browser** | Chrome or Edge 95, Firefox 121, Safari 15.4 |
 
 ## Documentation
 

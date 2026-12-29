@@ -204,7 +204,10 @@ export function When({ p, onChange }: { p: Profile; onChange: (p: Profile) => vo
 									onChange={(conds, join) => onChange({ ...p, only: conds.length ? { conds, join } : undefined })}
 								/>
 							) : (
-								<button type="button" class="btn dashed small prof-add" onClick={() => onChange({ ...p, only: { conds: [{ path: "", op: "true" }], join: "and" } })}>
+								<button
+									type="button"
+									class="btn dashed small prof-add"
+									onClick={() => onChange({ ...p, only: { conds: [{ path: "", op: "true" }], join: "and" } })}>
 									<Icon name="plus" size={14} />
 									{t("editor.condition")}
 								</button>

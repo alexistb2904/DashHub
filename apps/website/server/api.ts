@@ -27,11 +27,7 @@ async function loadInstallInfo(slug: string, app: string | null) {
 	if (!row || row.ext.status !== "published") return null;
 	const { ext } = row;
 	const needed = ext.dependencies.flatMap((x) => (x.kind === "extension" ? [x.slug] : []));
-	const [rels, info, found] = await Promise.all([
-		listReleases(ext.id),
-		dashhub(),
-		publishedTitles(needed),
-	]);
+	const [rels, info, found] = await Promise.all([listReleases(ext.id), dashhub(), publishedTitles(needed)]);
 	const version = app ?? info.versions[0] ?? rels[0]?.dashhub ?? "0.0.0";
 	const advice = advise(rels, version, info.breaks);
 	const out = (r: (typeof rels)[number] | null) =>
@@ -49,8 +45,8 @@ async function loadInstallInfo(slug: string, app: string | null) {
 		warning = advice.needsUpdate
 			? `The latest release (${advice.latest.version}) needs DashHub ${advice.latest.dashhub} or later. ${advice.recommended ? `Release ${advice.recommended.version} works with DashHub ${version}.` : "Update DashHub to install it."} ${changes}`.trim()
 			: advice.recommended
-			? `The latest release (${advice.latest.version}) was built for DashHub ${advice.latest.dashhub}, and the extension API changed since then. Release ${advice.recommended.version} works with DashHub ${version}. ${changes}`.trim()
-			: `No release of this extension was built for an API that matches DashHub ${version}. ${changes}`.trim();
+				? `The latest release (${advice.latest.version}) was built for DashHub ${advice.latest.dashhub}, and the extension API changed since then. Release ${advice.recommended.version} works with DashHub ${version}. ${changes}`.trim()
+				: `No release of this extension was built for an API that matches DashHub ${version}. ${changes}`.trim();
 	}
 	return {
 		slug: ext.slug,

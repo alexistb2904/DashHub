@@ -33,6 +33,10 @@ assert.deepEqual(named(bySection(parts, undefined, true)), ["WLED", "Hue", "Open
 assert.equal(bySection(parts)[2].items.length, 2);
 const list = [{ name: "Spotify" }, { name: "Discord", off: true }, { name: "Flow" }, { name: "Agents" }];
 assert.deepEqual(named(alphabetical(list, "en", (x) => x.name === "Flow")), ["Flow", "Agents", "Spotify", "Discord"]);
-assert.deepEqual(named(alphabetical(list, "en", (x) => ["Discord", "Spotify"].includes(x.name))), ["Spotify", "Discord", "Agents", "Flow"], "one that leads stays ahead of the others when it is off");
+assert.deepEqual(
+	named(alphabetical(list, "en", (x) => ["Discord", "Spotify"].includes(x.name))),
+	["Spotify", "Discord", "Agents", "Flow"],
+	"one that leads stays ahead of the others when it is off"
+);
 
 console.log("groups ok");

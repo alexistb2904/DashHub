@@ -21,8 +21,7 @@ const TO_FILL = ["action", "game", "light"];
 const shape = ({ id: _i, name: _n, enabled: _e, review: _r, onApproval: _o, ...rest }: Record<string, any>) =>
 	JSON.stringify(rest, (key, value) => (key === "off" || key === "review" || key === "todo" ? undefined : value));
 
-export const usable = (ids: string[]): Template[] =>
-	ids.map((id) => TEMPLATES.find((x) => x.id === id)).filter((x): x is Template => !!x && !blocking(usesOf(x)).length);
+export const usable = (ids: string[]): Template[] => ids.map((id) => TEMPLATES.find((x) => x.id === id)).filter((x): x is Template => !!x && !blocking(usesOf(x)).length);
 
 export function attachAutomations(draft: Deck, profileId: string, ids: string[], on: boolean) {
 	const profile = draft.profiles?.find((x) => x.id === profileId);

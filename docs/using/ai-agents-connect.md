@@ -9,12 +9,12 @@ order: 90
 1. Open **Editor → Extensions → AI Agents**. During the first run, it is in the **Settings** step.
 2. On each agent's card, click **Install hooks**. **Install all** does it for every agent found on this PC, and the ones it did not find are under **Other agents**. Hooks are small entries in the agent's settings that tell DashHub what the agent is doing. The card shows whether they're installed, and lets you update or remove them later. DashHub keeps a copy of the agent's settings before it changes them. **Remove DashHub hooks** takes out only what DashHub added.
 3. Finish on the agent's side:
-   - **Claude Code:** open a new session.
-   - **Codex:** approve DashHub once, and again after an update that adds a hook, with `/hooks` in the terminal version or **Settings → Hooks** in the desktop app. Codex asks before it lets another app follow it.
-   - **Hermes Agent:** run `hermes plugins enable dashhub` once in a terminal, then restart Hermes.
-   - **Cline:** turn on hooks in **Settings → Features**, then switch on each DashHub hook in the **Hooks** tab.
-   - **Pi:** run `/reload`, or start Pi again.
-   - **The others:** restart the agent.
+    - **Claude Code:** open a new session.
+    - **Codex:** approve DashHub once, and again after an update that adds a hook, with `/hooks` in the terminal version or **Settings → Hooks** in the desktop app. Codex asks before it lets another app follow it.
+    - **Hermes Agent:** run `hermes plugins enable dashhub` once in a terminal, then restart Hermes.
+    - **Cline:** turn on hooks in **Settings → Features**, then switch on each DashHub hook in the **Hooks** tab.
+    - **Pi:** run `/reload`, or start Pi again.
+    - **The others:** restart the agent.
 
 | Agent | Allow or deny from the screen | Answer its questions from the screen |
 | --- | --- | --- |

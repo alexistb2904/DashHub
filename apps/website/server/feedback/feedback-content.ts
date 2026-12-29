@@ -14,22 +14,73 @@ const MAX_ENCODED_IMAGE = 160 * 1024;
 const MAX_PIXELS = 12_000_000;
 
 // Shared by Postgres and the test, so only ASCII words: \y becomes \b in JavaScript.
-export const QUESTION = "[?？؟]|\\y(" + [
-	"able", "possible", "possibility", "would", "could", "can", "cannot", "how", "why", "when", "where", "will", "should", "is there", "are there",
-	"please", "add", "wish", "need", "want", "help", "bug", "crash(es|ed)?", "broken", "fix", "issue", "problem", "error", "not working", "doesn[\u2019']?t",
-	"comment", "pourquoi", "est[- ]ce", "peut", "pouvez", "pouvoir", "pourrait", "pourriez", "serait", "ajouter", "ajoutez", "svp", "bogue", "erreur", "marche pas",
-].join("|") + ")\\y";
+export const QUESTION =
+	"[?？؟]|\\y(" +
+	[
+		"able",
+		"possible",
+		"possibility",
+		"would",
+		"could",
+		"can",
+		"cannot",
+		"how",
+		"why",
+		"when",
+		"where",
+		"will",
+		"should",
+		"is there",
+		"are there",
+		"please",
+		"add",
+		"wish",
+		"need",
+		"want",
+		"help",
+		"bug",
+		"crash(es|ed)?",
+		"broken",
+		"fix",
+		"issue",
+		"problem",
+		"error",
+		"not working",
+		"doesn[\u2019']?t",
+		"comment",
+		"pourquoi",
+		"est[- ]ce",
+		"peut",
+		"pouvez",
+		"pouvoir",
+		"pourrait",
+		"pourriez",
+		"serait",
+		"ajouter",
+		"ajoutez",
+		"svp",
+		"bogue",
+		"erreur",
+		"marche pas",
+	].join("|") +
+	")\\y";
 
 export const receipt = () => randomBytes(32).toString("base64url");
-export const receiptHash = (value: unknown) =>
-	typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value) ? createHash("sha256").update(value).digest("hex") : null;
+export const receiptHash = (value: unknown) => (typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value) ? createHash("sha256").update(value).digest("hex") : null);
 
 export const replyBody = (status: number, content: unknown) =>
 	Response.json(content, { status, headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
 
 export function replyParts(raw: string, rawLinks: string) {
 	const text = raw.trim();
-	const links = [...new Set(rawLinks.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))];
+	const links = [
+		...new Set(
+			rawLinks
+				.split(/\r?\n/)
+				.map((line) => line.trim())
+				.filter(Boolean)
+		),
+	];
 	if (text.length > 4000 || links.length > 8) return null;
 	try {
 		for (const link of links) {
@@ -50,7 +101,11 @@ export async function feedbackImage(file: File) {
 		const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: MAX_PIXELS, failOn: "warning" });
 		const meta = await image.metadata();
 		if (!["jpeg", "png", "webp"].includes(meta.format ?? "") || (meta.pages ?? 1) !== 1) return null;
-		for (const [width, quality] of [[1600, 76], [1280, 65], [960, 50]]) {
+		for (const [width, quality] of [
+			[1600, 76],
+			[1280, 65],
+			[960, 50],
+		]) {
 			const output = await image.clone().rotate().resize({ width, height: width, fit: "inside", withoutEnlargement: true }).webp({ quality }).toBuffer();
 			if (output.length <= MAX_ENCODED_IMAGE) return output.toString("base64");
 		}

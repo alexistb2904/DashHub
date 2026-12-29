@@ -88,7 +88,8 @@ function draw(page: Page) {
 		} else if (kind === "month" && high > 150) {
 			const [w7, h6] = [(wide - 2 * pad) / 7, (high - 2 * pad) / 6];
 			d.bold += box(x + pad, y + pad, wide * 0.36, 16, 8);
-			for (let i = 0; i < 33; i++) d[i === 16 ? "tint" : "track"] += round(x + pad + w7 * ((i % 7) + 0.5), y + pad + h6 * (Math.floor(i / 7) + 1.5), Math.min(w7, h6) * (i === 16 ? 0.42 : 0.26));
+			for (let i = 0; i < 33; i++)
+				d[i === 16 ? "tint" : "track"] += round(x + pad + w7 * ((i % 7) + 0.5), y + pad + h6 * (Math.floor(i / 7) + 1.5), Math.min(w7, h6) * (i === 16 ? 0.42 : 0.26));
 		} else if (PICTURES.has(kind) && high > 150) {
 			d.track += box(x + pad / 2, y + pad / 2, wide - pad, high - pad, 10);
 			d.bold += `M${cx - 24} ${cy - 32}l52 32l-52 32z`;
@@ -118,7 +119,12 @@ export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 	const dark = !light.value;
 	const d = useMemo(() => draw(asGrid(page)), [page, dark]);
 	return (
-		<svg class="page-preview deck-tint" data-light={dark ? undefined : ""} style={{ "--accent-raw": accentOf(deck.value?.theme) }} viewBox={`-12 -12 ${W + 24} ${H + 24}`} aria-hidden="true">
+		<svg
+			class="page-preview deck-tint"
+			data-light={dark ? undefined : ""}
+			style={{ "--accent-raw": accentOf(deck.value?.theme) }}
+			viewBox={`-12 -12 ${W + 24} ${H + 24}`}
+			aria-hidden="true">
 			<path class="pp-tile" d={d.tile} />
 			{d.painted.map((p) => (
 				<path key={p.d} style={{ fill: p.fill }} d={p.d} />
@@ -136,9 +142,21 @@ export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 			{icons ? (
 				d.icons.map((i) =>
 					i.name.startsWith("img:") ? (
-						<image key={`${i.x} ${i.y}`} href={`/icons/${encodeURIComponent(i.name.slice(4))}`} x={i.x - i.size / 2} y={i.y - i.size / 2} width={i.size} height={i.size} />
+						<image
+							key={`${i.x} ${i.y}`}
+							href={`/icons/${encodeURIComponent(i.name.slice(4))}`}
+							x={i.x - i.size / 2}
+							y={i.y - i.size / 2}
+							width={i.size}
+							height={i.size}
+						/>
 					) : (
-					<path key={`${i.x} ${i.y}`} class="pp-icon" transform={`translate(${i.x - i.size / 2} ${i.y - i.size / 2}) scale(${i.size / 24})`} d={ICONS[i.name] ?? ICONS.grid} />
+						<path
+							key={`${i.x} ${i.y}`}
+							class="pp-icon"
+							transform={`translate(${i.x - i.size / 2} ${i.y - i.size / 2}) scale(${i.size / 24})`}
+							d={ICONS[i.name] ?? ICONS.grid}
+						/>
 					)
 				)
 			) : (
@@ -176,7 +194,8 @@ async function examples(ids: string[], item: Template) {
 	// The name of a list follows the language, so its example goes with the page.
 	const list = (all.notes_pages as Record<string, unknown>)[item.id] ?? all.notes.lists.groceries;
 	if (mine.notes)
-		for (const { type, list: name = "" } of tilesOf(item.page)) if (type === "notes.list") mine.notes = setIn(mine.notes, ["lists", listKey(name)], { ...(list as object), name });
+		for (const { type, list: name = "" } of tilesOf(item.page))
+			if (type === "notes.list") mine.notes = setIn(mine.notes, ["lists", listKey(name)], { ...(list as object), name });
 	return today(mine, "", Date.now() / 1000 - TAKEN) as State;
 }
 

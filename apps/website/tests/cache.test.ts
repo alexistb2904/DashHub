@@ -11,7 +11,11 @@ test("one load per key while fresh", async () => {
 });
 
 test("a failed load is not kept", async () => {
-	await assert.rejects(cached("c", 60_000, async () => { throw new Error("x"); }));
+	await assert.rejects(
+		cached("c", 60_000, async () => {
+			throw new Error("x");
+		})
+	);
 	assert.equal(await cached("c", 60_000, async () => 3), 3);
 });
 

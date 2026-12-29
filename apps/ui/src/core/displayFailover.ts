@@ -9,8 +9,14 @@ export function backupOrigin(value: unknown, current: string): string | null {
 		if (
 			(url.protocol !== "http:" && url.protocol !== "https:") ||
 			(current.startsWith("https:") && url.protocol !== "https:") ||
-			url.origin === current || url.username || url.password || url.pathname !== "/" || url.search || url.hash
-		) return null;
+			url.origin === current ||
+			url.username ||
+			url.password ||
+			url.pathname !== "/" ||
+			url.search ||
+			url.hash
+		)
+			return null;
 		return url.origin;
 	} catch {
 		return null;
@@ -35,9 +41,7 @@ export class DisplayFailover {
 	}
 
 	get retryDelay() {
-		return this.enabled && this.misses > 0
-			? Math.min(MAX_RETRY_MS, MIN_RETRY_MS * 2 ** (this.misses - 1))
-			: null;
+		return this.enabled && this.misses > 0 ? Math.min(MAX_RETRY_MS, MIN_RETRY_MS * 2 ** (this.misses - 1)) : null;
 	}
 
 	recovered() {
@@ -49,7 +53,8 @@ export class DisplayFailover {
 		if (!this.origin || this.navigating || !visible()) return false;
 		this.misses = Math.min(this.misses + 1, 4);
 		if (this.misses < 2) return false;
-		const origin = this.origin, epoch = this.epoch;
+		const origin = this.origin,
+			epoch = this.epoch;
 		const ready = await probe(origin).catch(() => false);
 		if (!ready || epoch !== this.epoch || this.navigating || !visible()) return false;
 		this.navigating = true;

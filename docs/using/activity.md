@@ -24,7 +24,7 @@ The Activity page in **Extensions** shows your time at the PC, the time away, th
 ## Choose how much it collects
 
 | Level | What's collected |
-|---|---|
+| --- | --- |
 | Essential | Foreground apps, categories, game classification, active and idle time where supported. |
 | Standard | Essential, plus editor, project, language, Git branch when known, and signals from Agents when it is on. |
 | Advanced | Standard, and can remember file **names** by enabling the separate setting. No recursive project or file-content history. |
@@ -36,7 +36,7 @@ To put an app in a category, write `app=category` in **App categories**, for exa
 Every minute of the day goes into one of these, and together they add up to the time since midnight:
 
 | Shown as | Meaning |
-|---|---|
+| --- | --- |
 | Time at the PC | You used the keyboard, the mouse or a controller recently, or a video or a call was playing. |
 | Time away | Nothing was touched for longer than **Count as idle after (seconds)** (five minutes at the start), the PC was locked, the screen saver was on, another account was in use, or the PC was asleep. |
 | Not tracked | DashHub was closed, Activity was off or paused, or the system could not tell. |
@@ -83,7 +83,7 @@ The library shows the most useful reports as ready-made items. There are 55 repo
 Automations use DashHub's **A condition is met** and **A value changes** triggers. These variables are available in the editor:
 
 | Path | Example |
-|---|---|
+| --- | --- |
 | `activity.active_seconds`, `activity.coding_seconds`, `activity.gaming_seconds`, `activity.ai_seconds` | Daily time rises past a threshold (in seconds). |
 | `activity.app_seconds.<app>` | Daily foreground time for one app. The current app appears in the variable picker. App names in custom paths can use percent encoding, e.g. a period is `%2E`. |
 | `activity.daily_goal`, `activity.weekly_goal` | A configured goal becomes true. |

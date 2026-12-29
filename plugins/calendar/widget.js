@@ -1,8 +1,7 @@
 const { html, hooks, live: state = window.DashHub.state, registerWidget, registerOpener, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
 
 const cal = () => state.value.calendar ?? {};
-const events = (w) => (state.value.calendar_events ?? cal().events ?? [])
-  .filter((e) => !w?.calendar || e.calendar_id === w.calendar);
+const events = (w) => (state.value.calendar_events ?? cal().events ?? []).filter((e) => !w?.calendar || e.calendar_id === w.calendar);
 
 // Times are shown in the PC's time zone: each event carries the PC's UTC offset at its start.
 const clock = (ts, offset) => new Date((ts + (offset ?? 0)) * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
@@ -49,9 +48,10 @@ function useTick(ms) {
 
 const notSetUp = () => html`<${Empty} icon="calendar" title=${t("calendar.no_calendar")} hint=${t("calendar.add_one_in_extensions")} />`;
 const failed = () => (cal().calendars ?? []).length > 0 && cal().calendars.every((s) => !s.ok);
-const nothing = () => failed()
-  ? html`<${Empty} icon="wifi-off" title=${t("calendar.agenda_unreachable")} hint=${cal().problem} />`
-  : html`<${Empty} icon="check" title=${t("calendar.nothing_coming_up")} hint=${t("calendar.free_for_n_days", { n: cal().days ?? 7 })} />`;
+const nothing = () =>
+  failed()
+    ? html`<${Empty} icon="wifi-off" title=${t("calendar.agenda_unreachable")} hint=${cal().problem} />`
+    : html`<${Empty} icon="check" title=${t("calendar.nothing_coming_up")} hint=${t("calendar.free_for_n_days", { n: cal().days ?? 7 })} />`;
 const ready = () => cal().configured === true;
 
 function frame(w, cls, label, body) {
@@ -70,11 +70,13 @@ function Row({ e, where, full }) {
 }
 
 function Days({ list, where, full }) {
-  return byDay(list).map(([day, items]) => html`
+  return byDay(list).map(
+    ([day, items]) => html`
     <li class="cal-group" key=${day}>
       <span class="cal-day">${dayLabel(day)}</span>
       <ul>${items.map((e) => html`<${Row} key=${e.id} e=${e} where=${where} full=${full} />`)}</ul>
-    </li>`);
+    </li>`
+  );
 }
 
 function AgendaSheet({ w }) {
@@ -84,10 +86,16 @@ function AgendaSheet({ w }) {
     <div class="sheet-body cal-sheet">
       <h2 class="sheet-title">${t("calendar.agenda")}</h2>
       <p class="sheet-sub">${c.offline ? t("calendar.offline_last_copy") : t("calendar.next_n_days", { n: c.days ?? 7 })}</p>
-      ${!ready() ? notSetUp() : !list.length ? nothing() : html`
+      ${
+        !ready()
+          ? notSetUp()
+          : !list.length
+            ? nothing()
+            : html`
         <ol class="cal-list cal-full">
           <${Days} list=${list} where=${true} full=${(c.calendars ?? []).length > 1} />
-        </ol>`}
+        </ol>`
+      }
     </div>`;
 }
 
@@ -105,15 +113,15 @@ function Next({ w }) {
   useTick(15000);
   if (!ready()) return notSetUp();
   const c = cal();
-  const at = now(), timed = w.calendar ? events(w).filter((e) => !e.all_day) : [];
+  const at = now(),
+    timed = w.calendar ? events(w).filter((e) => !e.all_day) : [];
   const cur = w.calendar ? timed.filter((e) => e.start <= at && e.end > at && !e.free).at(-1) : c.current;
   const next = w.calendar ? timed.find((e) => e.start > at) : c.next;
   if (!cur && !next) return frame(w, "cal-next", t("calendar.next_up"), nothing());
   const e = cur ?? next;
   const left = cur ? cur.end - now() : next.start - now();
   const soon = cur || next.day === todayIso();
-  const when = cur ? t("calendar.ends_in", { time: wait(left) })
-    : soon ? t("calendar.starts_in", { time: wait(left) }) : `${dayLabel(next.day)}`;
+  const when = cur ? t("calendar.ends_in", { time: wait(left) }) : soon ? t("calendar.starts_in", { time: wait(left) }) : `${dayLabel(next.day)}`;
   const body = html`
     <span class="cal-label">${cur ? t("calendar.now") : t("calendar.next_up")}</span>
     <span class="cal-big">${e.title || t("calendar.untitled")}</span>

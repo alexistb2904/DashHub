@@ -292,7 +292,13 @@ function BluetoothPanel({ direct, busy, error, change, onLinked }: PanelProps) {
 		<>
 			{b.on ? (
 				<>
-					<On title={t("direct.bt_on")} detail={t("direct.bt_linked", { n: b.linked.length })} off={t("direct.bt_stop")} busy={busy} onOff={() => void change({ bluetooth: false })} />
+					<On
+						title={t("direct.bt_on")}
+						detail={t("direct.bt_linked", { n: b.linked.length })}
+						off={t("direct.bt_stop")}
+						busy={busy}
+						onOff={() => void change({ bluetooth: false })}
+					/>
 					<p class="hint">{t("direct.bt_known")}</p>
 					<CompanionApps bluetooth onLinked={onLinked} />
 					{!b.linked.length && (
@@ -310,7 +316,13 @@ function BluetoothPanel({ direct, busy, error, change, onLinked }: PanelProps) {
 			) : (
 				<Before
 					title={t("direct.bt_title")}
-					facts={[t("direct.bt_fact_android"), t("direct.bt_fact_slow"), t("direct.bt_fact_near"), t("direct.bt_fact_settings"), direct.hotspot.os === "darwin" && t("direct.bt_fact_mac")]}>
+					facts={[
+						t("direct.bt_fact_android"),
+						t("direct.bt_fact_slow"),
+						t("direct.bt_fact_near"),
+						t("direct.bt_fact_settings"),
+						direct.hotspot.os === "darwin" && t("direct.bt_fact_mac"),
+					]}>
 					{why && (
 						<p class="hint warn" role="alert">
 							{t(`direct.why_bt_${why}`)}

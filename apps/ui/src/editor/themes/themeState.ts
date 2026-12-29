@@ -53,7 +53,11 @@ const BUILTIN_NAMES: Record<string, string> = {
 	terminal: "Terminal",
 };
 export const lookName = (look?: Look) =>
-	!look ? t("settings.theme_default") : BUILTIN_NAMES[look.id] === look.name && builtinIds().has(look.id) ? t(`settings.theme_name_${look.id.replace("dashhub-", "")}`) : look.name;
+	!look
+		? t("settings.theme_default")
+		: BUILTIN_NAMES[look.id] === look.name && builtinIds().has(look.id)
+			? t(`settings.theme_name_${look.id.replace("dashhub-", "")}`)
+			: look.name;
 
 const navIn = (from: Nav): Nav => Object.fromEntries(NAV.filter((key) => from[key] !== undefined).map((key) => [key, from[key]]));
 const snapshot = (theme: Theme) => ({ ...(theme.look ? { look: theme.look } : {}), accent: theme.accent, ...(theme.css ? { css: theme.css } : {}), ...navIn(theme) });
@@ -297,7 +301,9 @@ async function fontAnswer(res: Response | null, fallback: string): Promise<FontA
 	if (res.status === 404) return { error: "settings.theme_font_missing" };
 	if (!res.ok) return { error: "settings.theme_font_error_type" };
 	const body = await res.json().catch(() => ({}));
-	return typeof body.name === "string" && FONT_FILE.test(body.name) ? { name: body.name, family: String(body.family || fallback).slice(0, 40) } : { error: "settings.theme_font_error_type" };
+	return typeof body.name === "string" && FONT_FILE.test(body.name)
+		? { name: body.name, family: String(body.family || fallback).slice(0, 40) }
+		: { error: "settings.theme_font_error_type" };
 }
 
 // The fonts installed on the PC that runs DashHub, by family name.

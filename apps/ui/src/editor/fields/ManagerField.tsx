@@ -70,7 +70,12 @@ export function ManagerField({ field: f }: { field: Field }) {
 	useEffect(() => {
 		if (step && !step.busy) return;
 		const timer = window.setTimeout(
-			() => (step ? api<Data>("GET", ask(url, "step=1")).then((out) => open.current && take(out)).catch((e: Error) => setStep({ done: true, title: step.title, error: e.message })) : load()),
+			() =>
+				step
+					? api<Data>("GET", ask(url, "step=1"))
+							.then((out) => open.current && take(out))
+							.catch((e: Error) => setStep({ done: true, title: step.title, error: e.message }))
+					: load(),
 			step || data?.scanning ? POLL : IDLE
 		);
 		return () => clearTimeout(timer);
@@ -139,11 +144,13 @@ export function ManagerField({ field: f }: { field: Field }) {
 							<span class="manager-keys">
 								{sure === d.id ? (
 									<>
-										{d.actions!.filter((a) => a.danger).map((a) => (
-											<button key={a.do} type="button" class="btn small danger" onClick={() => start(a.do, d.id)}>
-												{a.label}
-											</button>
-										))}
+										{d
+											.actions!.filter((a) => a.danger)
+											.map((a) => (
+												<button key={a.do} type="button" class="btn small danger" onClick={() => start(a.do, d.id)}>
+													{a.label}
+												</button>
+											))}
 										<button type="button" class="btn small" onClick={() => setSure("")}>
 											{t("hosting.cancel")}
 										</button>
@@ -155,7 +162,13 @@ export function ManagerField({ field: f }: { field: Field }) {
 												{a.label}
 											</button>
 										) : (
-											<button key={a.do} type="button" class="mini" title={a.label} aria-label={`${a.label}, ${d.label}`} onClick={() => (a.danger ? setSure(d.id) : start(a.do, d.id))}>
+											<button
+												key={a.do}
+												type="button"
+												class="mini"
+												title={a.label}
+												aria-label={`${a.label}, ${d.label}`}
+												onClick={() => (a.danger ? setSure(d.id) : start(a.do, d.id))}>
 												<Icon name={a.icon} size={15} />
 											</button>
 										)
@@ -243,7 +256,9 @@ export function ManagerField({ field: f }: { field: Field }) {
 								{step.error}
 							</span>
 						)}
-						{!step.busy && !step.done && !!step.fields?.length && <Fields fields={step.fields} values={values} onChange={(patch) => setValues((v) => ({ ...v, ...patch }))} />}
+						{!step.busy && !step.done && !!step.fields?.length && (
+							<Fields fields={step.fields} values={values} onChange={(patch) => setValues((v) => ({ ...v, ...patch }))} />
+						)}
 					</form>
 				</Modal>
 			)}

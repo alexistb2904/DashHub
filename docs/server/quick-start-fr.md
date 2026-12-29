@@ -16,18 +16,18 @@ Il te faut une machine Linux avec [Docker](https://docs.docker.com/engine/instal
 
 1. Récupère le fichier Compose :
 
-   ```sh
-   mkdir dashhub && cd dashhub
-   curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
-   ```
+    ```sh
+    mkdir dashhub && cd dashhub
+    curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
+    ```
 
 2. Si tu vis ailleurs, change `TZ: Europe/Paris` dans `compose.yaml`. Les horaires et les automatisations suivent ce fuseau.
 3. Lance le serveur et lis son journal :
 
-   ```sh
-   docker compose up -d
-   docker compose logs dashhub
-   ```
+    ```sh
+    docker compose up -d
+    docker compose logs dashhub
+    ```
 
 Pour construire l'image toi-même, suis [Build it yourself](quick-start.md#build-it-yourself), en anglais.
 

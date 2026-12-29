@@ -12,7 +12,32 @@ import { nameOf } from "./catalog";
 import type { Template } from "./profiles/Catalogue";
 import { useExamples } from "./profiles/PagePreview";
 import { Fields } from "./fields/Fields";
-import { blockOf, carried, currentPage, deskGrid, dialog, duplicateWidget, menu, monitorOf, monitors, mutate, pageOfMonitor, pick, picked, placeWidget, placeWidgets, removePage, removeWidget, seatMonitors, selected, showPanel, spotUnder, surface, undo, type Monitor } from "./model";
+import {
+	blockOf,
+	carried,
+	currentPage,
+	deskGrid,
+	dialog,
+	duplicateWidget,
+	menu,
+	monitorOf,
+	monitors,
+	mutate,
+	pageOfMonitor,
+	pick,
+	picked,
+	placeWidget,
+	placeWidgets,
+	removePage,
+	removeWidget,
+	seatMonitors,
+	selected,
+	showPanel,
+	spotUnder,
+	surface,
+	undo,
+	type Monitor,
+} from "./model";
 import { EDGES, follow } from "./pointer";
 import { reopen, settingsJump } from "./settings/Settings";
 import { AccentPicker, Group, Select, Setting, Switch } from "./ui";
@@ -166,7 +191,13 @@ export function MonitorMap({ onPick }: { onPick?: (m: Monitor) => void }) {
 						aria-pressed={!!page && page.id === here}
 						disabled={!page}
 						title={`${m.name}, ${w} × ${h}${m.scale === 1 ? "" : `, ${Math.round(m.scale * 100)} %`}`}
-						style={{ left: `${((x - left) / wide) * 100}%`, top: `${((y - top) / high) * 100}%`, width: `${(w / wide) * 100}%`, height: `${(h / high) * 100}%`, "--shape": cw / ch }}
+						style={{
+							left: `${((x - left) / wide) * 100}%`,
+							top: `${((y - top) / high) * 100}%`,
+							width: `${(w / wide) * 100}%`,
+							height: `${(h / high) * 100}%`,
+							"--shape": cw / ch,
+						}}
 						onClick={() => {
 							onPick?.(m);
 							pageIndex.value = deck.value!.pages.indexOf(page!);
@@ -190,7 +221,8 @@ function wallpaperOf(m: Monitor, image?: string) {
 	if (!url || !size) return base;
 	const picture = { ...base, backgroundImage: `url("${url}")`, backgroundRepeat: position === "tile" ? "repeat" : "no-repeat" };
 	const px = (n: number) => `${n / m.scale}px`;
-	if (position === "center" || position === "tile") return { ...picture, backgroundSize: `${px(size[0])} ${px(size[1])}`, backgroundPosition: position === "tile" ? "0 0" : "center" };
+	if (position === "center" || position === "tile")
+		return { ...picture, backgroundSize: `${px(size[0])} ${px(size[1])}`, backgroundPosition: position === "tile" ? "0 0" : "center" };
 	if (position === "span") {
 		const all = monitors.value.map((o) => o.area);
 		const x = Math.min(...all.map((a) => a[0])),
@@ -259,7 +291,9 @@ export function DeskPreview({ item, without }: { item?: Template; without: strin
 					data-light={light.value ? "" : undefined}
 					style={{ width: `${w * scale}px`, height: `${h * scale}px`, "--accent-raw": desktopOptions.value?.accent || accentOf(deck.value!.theme) }}>
 					<div class="desk-screen" style={{ width: `${w}px`, height: `${h}px`, transform: `scale(${scale})`, "--k": scale, ...wallpaperOf(m) }} inert>
-						<div class="desk ed-desk" style={placed({ x: (m.work[0] - m.area[0]) / m.scale, y: (m.work[1] - m.area[1]) / m.scale, w: page.monitor!.w, h: page.monitor!.h })}>
+						<div
+							class="desk ed-desk"
+							style={placed({ x: (m.work[0] - m.area[0]) / m.scale, y: (m.work[1] - m.area[1]) / m.scale, w: page.monitor!.w, h: page.monitor!.h })}>
 							<Still widgets={own} />
 							{item && <Sample key={item.id} item={item} others={own as Box[]} w={page.monitor!.w} h={page.monitor!.h} />}
 						</div>
@@ -384,10 +418,7 @@ export function DesktopStage({ page }: { page: Page }) {
 	const block = chosen ? blockOf(page, chosen) : [];
 	const at = placed;
 	return (
-		<div
-			class="stage desk-stage"
-			ref={wrap}
-			onPointerDown={lasso}>
+		<div class="stage desk-stage" ref={wrap} onPointerDown={lasso}>
 			<Problem />
 			{!m && monitors.value.length > 0 && (
 				<p class="stage-mirror" role="status">
@@ -399,7 +430,9 @@ export function DesktopStage({ page }: { page: Page }) {
 				class="hub-frame deck-tint desk-frame"
 				data-light={light.value ? "" : undefined}
 				style={{ width: `${frame.w * scale}px`, height: `${frame.h * scale}px`, "--accent-raw": accent }}>
-				<div class="desk-screen" style={{ width: `${frame.w}px`, height: `${frame.h}px`, transform: `scale(${scale})`, "--k": scale, ...(m && wallpaperOf(m, page.image)) }}>
+				<div
+					class="desk-screen"
+					style={{ width: `${frame.w}px`, height: `${frame.h}px`, transform: `scale(${scale})`, "--k": scale, ...(m && wallpaperOf(m, page.image)) }}>
 					<div
 						class="desk ed-desk"
 						ref={desk}
@@ -499,7 +532,17 @@ function Pick<K extends "grid" | "rate" | "fps" | "pictures">({ name, choices }:
 
 const pixels = (n: number) => t("desktop.n_pixels", { n });
 const GridPick = () => (
-	<Pick name="grid" choices={[[0, t("desktop.grid_none")], [8, pixels(8)], [16, pixels(16)], [32, pixels(32)], [64, t("desktop.grid_half", { n: 64 })], [128, t("desktop.grid_button", { n: 128 })]]} />
+	<Pick
+		name="grid"
+		choices={[
+			[0, t("desktop.grid_none")],
+			[8, pixels(8)],
+			[16, pixels(16)],
+			[32, pixels(32)],
+			[64, t("desktop.grid_half", { n: 64 })],
+			[128, t("desktop.grid_button", { n: 128 })],
+		]}
+	/>
 );
 
 /** The desktop's own colour is kept apart from the theme, so another theme leaves it alone. */
@@ -521,7 +564,9 @@ export function DesktopSettings() {
 	if (!now) return null;
 	const seconds = (n: number) => t("desktop.every_n_seconds", { n });
 	const frames = (n: number) => t("desktop.n_frames", { n });
-	const flip = (name: "on" | "motion" | "game") => <Switch label={t(`desktop.${name === "on" ? "show" : name}`)} checked={now[name]} onChange={(on) => void setOptions({ [name]: on })} />;
+	const flip = (name: "on" | "motion" | "game") => (
+		<Switch label={t(`desktop.${name === "on" ? "show" : name}`)} checked={now[name]} onChange={(on) => void setOptions({ [name]: on })} />
+	);
 	const always = ["covered", "monitor", ...(fullScreen.value ? ["locked"] : [])];
 	return (
 		<>
@@ -563,16 +608,39 @@ export function DesktopSettings() {
 					))}
 				</ul>
 				<Setting id="desktop-rate" label={t("desktop.rate")} hint={t("desktop.rate_help")}>
-					<Pick name="rate" choices={[[0, t("desktop.rate_live")], [1000, t("desktop.every_second")], [2000, seconds(2)], [5000, seconds(5)], [10000, seconds(10)]]} />
+					<Pick
+						name="rate"
+						choices={[
+							[0, t("desktop.rate_live")],
+							[1000, t("desktop.every_second")],
+							[2000, seconds(2)],
+							[5000, seconds(5)],
+							[10000, seconds(10)],
+						]}
+					/>
 				</Setting>
 				<Setting id="desktop-motion" label={t("desktop.motion")} hint={t("desktop.motion_help")}>
 					{flip("motion")}
 				</Setting>
 				<Setting id="desktop-fps" label={t("desktop.fps")} hint={t("desktop.fps_help")}>
-					<Pick name="fps" choices={[[0, t("desktop.fps_max")], [60, frames(60)], [30, frames(30)], [15, frames(15)]]} />
+					<Pick
+						name="fps"
+						choices={[
+							[0, t("desktop.fps_max")],
+							[60, frames(60)],
+							[30, frames(30)],
+							[15, frames(15)],
+						]}
+					/>
 				</Setting>
 				<Setting id="desktop-pictures" label={t("desktop.pictures")} hint={t("desktop.pictures_help")}>
-					<Pick name="pictures" choices={[["sharp", t("desktop.pictures_sharp")], ["light", t("desktop.pictures_light")]]} />
+					<Pick
+						name="pictures"
+						choices={[
+							["sharp", t("desktop.pictures_sharp")],
+							["light", t("desktop.pictures_light")],
+						]}
+					/>
 				</Setting>
 				{fullScreen.value && (
 					<Setting id="desktop-game" label={t("desktop.game")} hint={t("desktop.game_help")}>
@@ -597,9 +665,7 @@ export function DesktopPanel({ page }: { page: Page }) {
 				</span>
 				<span class="lib-text">
 					<span>{page.name}</span>
-					<span class="lib-hint">
-						{m ? `${m.area[2]} × ${m.area[3]}, ${Math.round(m.scale * 100)} %` : t("desktop.disconnected")}
-					</span>
+					<span class="lib-hint">{m ? `${m.area[2]} × ${m.area[3]}, ${Math.round(m.scale * 100)} %` : t("desktop.disconnected")}</span>
 				</span>
 			</header>
 			<div class="desk-options">
@@ -622,7 +688,11 @@ export function DesktopPanel({ page }: { page: Page }) {
 				{monitors.value.length > 1 && <MonitorMap />}
 				{m && !m.wallpaper.url && (
 					<>
-						<Fields fields={[{ key: "image", label: t("desktop.picture"), kind: "image" }]} values={page} onChange={(patch) => mutate((d) => Object.assign(d.pages[index], patch))} />
+						<Fields
+							fields={[{ key: "image", label: t("desktop.picture"), kind: "image" }]}
+							values={page}
+							onChange={(patch) => mutate((d) => Object.assign(d.pages[index], patch))}
+						/>
 						<span class="hint">{t("desktop.picture_help")}</span>
 					</>
 				)}

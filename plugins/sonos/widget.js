@@ -8,13 +8,16 @@ const pct = (n) => t("sonos.n_percent", { n: Math.round(n ?? 0) });
 const live = (w, name, params) => !editing.value && run(w, `sonos.${name}`, params);
 const groupOf = (w) => {
   const all = rooms();
-  const id = w.room && all[w.room] ? w.room : Object.keys(all).find((k) => all[k].coordinator && all[k].playing) ?? Object.keys(all).find((k) => all[k].coordinator);
+  const id = w.room && all[w.room] ? w.room : (Object.keys(all).find((k) => all[k].coordinator && all[k].playing) ?? Object.keys(all).find((k) => all[k].coordinator));
   return all[id]?.group;
 };
 
 function line(id, r) {
   const g = groups()[r.group];
-  const others = (g?.members ?? []).filter((k) => k !== id).map((k) => rooms()[k]?.name).filter(Boolean);
+  const others = (g?.members ?? [])
+    .filter((k) => k !== id)
+    .map((k) => rooms()[k]?.name)
+    .filter(Boolean);
   if (others.length) return t("sonos.with_rooms", { names: others.join(", ") });
   if (!g?.has) return t("sonos.nothing_playing");
   return [g.title, g.artist].filter(Boolean).join(" · ") + (g.playing ? "" : ` · ${t("sonos.paused")}`);
@@ -24,7 +27,9 @@ function GroupSheet({ w, id }) {
   const all = rooms();
   const me = all[id];
   if (!me) return html`<div class="sheet-body"><h2 class="sheet-title">${t("sonos.room_gone")}</h2></div>`;
-  const others = Object.keys(all).filter((k) => k !== id).sort((a, b) => all[a].name.localeCompare(all[b].name));
+  const others = Object.keys(all)
+    .filter((k) => k !== id)
+    .sort((a, b) => all[a].name.localeCompare(all[b].name));
   return html`
     <div class="sheet-body sonos-sheet">
       <h2 class="sheet-title">${t("sonos.play_room_with", { name: me.name })}</h2>
@@ -44,20 +49,32 @@ function Room({ w, id, r }) {
   return html`
     <div class="sonos-room${r.playing ? " on" : ""}">
       <div class="sonos-room-head">
-        ${art ? html`<img class="sonos-art" src=${art} alt="" loading="lazy" />`
-          : html`<span class="sonos-art sonos-art-icon"><${Icon} name=${r.group !== id || g?.members?.length > 1 ? "group" : "speaker"} size=${20} /></span>`}
+        ${
+          art
+            ? html`<img class="sonos-art" src=${art} alt="" loading="lazy" />`
+            : html`<span class="sonos-art sonos-art-icon"><${Icon} name=${r.group !== id || g?.members?.length > 1 ? "group" : "speaker"} size=${20} /></span>`
+        }
         <span class="sonos-room-text"><span class="sonos-room-name" data-fit="0.8">${r.name}</span><span class="sonos-room-state" data-fit="0.8">${line(id, r)}</span></span>
-        ${Object.keys(rooms()).length > 1 && html`<button class="sonos-round" aria-label=${t("sonos.play_room_with", { name: r.name })}
-          onClick=${() => !editing.value && openSheet(GroupSheet, { w, id })}><${Icon} name="group" size=${20} /></button>`}
-        ${g?.has && html`<button class="sonos-round" aria-label=${t(r.playing ? "sonos.pause" : "sonos.play")}
-          onClick=${() => live(w, "command", { room: id, command: "play_pause" })}><${Icon} name=${r.playing ? "pause" : "play"} size=${22} /></button>`}
+        ${
+          Object.keys(rooms()).length > 1 &&
+          html`<button class="sonos-round" aria-label=${t("sonos.play_room_with", { name: r.name })}
+          onClick=${() => !editing.value && openSheet(GroupSheet, { w, id })}><${Icon} name="group" size=${20} /></button>`
+        }
+        ${
+          g?.has &&
+          html`<button class="sonos-round" aria-label=${t(r.playing ? "sonos.pause" : "sonos.play")}
+          onClick=${() => live(w, "command", { room: id, command: "play_pause" })}><${Icon} name=${r.playing ? "pause" : "play"} size=${22} /></button>`
+        }
       </div>
-      ${r.volume != null && html`
+      ${
+        r.volume != null &&
+        html`
         <div class="sonos-room-volume">
           <button class="sonos-mute${r.muted ? " on" : ""}" aria-pressed=${Boolean(r.muted)} aria-label=${t("sonos.mute")}
             onClick=${() => live(w, "mute", { room: id })}><${Icon} name=${r.muted ? "volume-off" : "volume"} size=${18} /></button>
           <${Range} label=${t("sonos.volume_label")} value=${Math.round(r.volume * 100)} show=${pct} onSet=${(v) => live(w, "set_volume", { room: id, percent: v })} />
-        </div>`}
+        </div>`
+      }
     </div>`;
 }
 
