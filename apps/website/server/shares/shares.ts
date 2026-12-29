@@ -234,7 +234,6 @@ export const isRisky = (id: string) => RISKY.has(id) || RISKY_ENDS.some((end) =>
 
 const ACTION_LISTS = new Set(["actions", "holdActions", "doubleActions", "leftActions", "rightActions", "then", "else"]);
 
-/** What a widget does beyond drawing itself, read from every child, look and nested action. */
 // A name before an @ or look-alike letters would pass for another site: such an address is shown as the browser reads it.
 function plainAddress(url: string) {
 	if (/^[\x21-\x7e]+$/.test(url) && !url.includes("@")) return url;
@@ -247,6 +246,7 @@ function plainAddress(url: string) {
 	}
 }
 
+/** What a widget does beyond drawing itself, read from every child, look and nested action. */
 export function widgetFlags(widget: unknown): Flags {
 	const runs = new Set<string>();
 	const addresses = new Set<string>();

@@ -12,7 +12,23 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 - **Install.** The Install button opens `dashhub://install/<name>`. The desktop app reads `/api/v1/extensions/<name>` and downloads the tag from `/api/v1/extensions/<name>/download/<tag>`, which counts the download and redirects to the GitHub or GitLab zip.
 - **Updates.** The app records the tag it installed. At startup it asks `/api/v1/updates?dashhub=<version>&have=<name>@<tag>,...` which extensions have a newer release that fits its DashHub version, then offers them in the editor and on the cast screens.
 - **DashHub updates.** The desktop app and Companion read `/api/v1/latest.json`, a cached copy of the latest release's updater manifest. The site looks for a new release every 5 minutes at most.
-- **Built-in extensions** (`server/builtin.json`) are listed so people can find them, and are marked as included with DashHub. The site copies that file into the database when it starts. To add one, give it a `description` in Markdown and a picture in `public/shots` if there is one.
+- **Built-in extensions** (`server/extensions/builtin.json`) are listed so people can find them, and are marked as included with DashHub. The site copies that file into the database when it starts. To add one, give it a `description` in Markdown and a picture in `public/shots` if there is one.
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `app/routes` | One file per page or API address, listed in `app/routes.ts` |
+| `app/components` | What the pages are made of, by area: `ui` (icons, links), `site`, `home`, `compare`, `docs`, `download`, `store`, `forms`, `admin` |
+| `app/content` | What the pages list: guides, questions, code samples, brands, comparisons |
+| `app/locales` | Every text, one file per page in `en`, `fr` and `es` |
+| `app/styles` | One sheet per area. The large ones only import the files of the folder of the same name, in the order of the cascade |
+| `server` | Everything that runs on the server only, by subject: `accounts`, `admin`, `announcements`, `downloads`, `extensions`, `feedback`, `pictures`, `profiles`, `releases`, `repositories`, `seo`, `shares`. `server/db` holds the tables |
+| `drizzle` | The database migrations, made by `pnpm db:generate` |
+| `demo` | The real Hub and editor on made-up data, built by `apps/ui` and shown on the landing page |
+| `tests` | The tests |
+
+The tests run on Node without a build step, so a module they reach needs the `.ts` ending on its imports and imports nothing but types from a `.tsx` file.
 
 ## Deploy on Coolify
 
@@ -21,8 +37,8 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
    - GitHub: Settings, Developer settings, OAuth Apps. Callback URL: `https://<your domain>/auth/github/callback`.
    - Discord: Developer Portal, your application, OAuth2. Redirect: `https://<your domain>/auth/discord/callback`. The site only asks for the `identify` scope.
 3. In Coolify, add a resource from this Git repository with the **Docker Compose** build pack:
-   - Base directory: `/` (the build needs `web/`, `apps/website/demo` and `plugins/` for the live demo on the landing page)
-   - Docker Compose location: `/market/docker-compose.yaml`
+   - Base directory: `/apps/website`. The image is still built from the whole repository, because the live demo on the landing page needs `apps/ui`, `apps/server` and `plugins`
+   - Docker Compose location: `/docker-compose.yaml`
    - Give the `market` service its domain, on port `3000`.
 
    The pictures the site keeps itself go to `/srv/dashhub-market/uploads` on the server, so they survive redeploys. The site runs as uid 1000, so create that folder once on the server (over SSH, not in the container) before the first deploy:
@@ -97,7 +113,7 @@ pnpm demo        # builds the live Hub and editor for the landing page into publ
 pnpm dev
 ```
 
-Other scripts: `pnpm test` (compatibility and Markdown tests), `pnpm typecheck`, `pnpm build`, `pnpm db:generate` (a new migration after a schema change).
+Other scripts: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm db:generate` (a new migration after a schema change).
 
 ## For search engines and AI assistants
 

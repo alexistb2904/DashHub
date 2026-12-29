@@ -247,7 +247,7 @@ export const shareRatings = pgTable(
 	(t) => [primaryKey({ columns: [t.userId, t.shareId] }), index().on(t.shareId), check("share_ratings_stars", sql`${t.stars} between 1 and 5`)]
 );
 
-/** Pictures uploaded to Imgur. The delete hash is the only way to take one down again. */
+/** Uploaded pictures. The delete hash is the only way to take one down from Imgur, and is empty for those the site keeps. */
 export const uploads = pgTable("uploads", {
 	id: serial("id").primaryKey(),
 	userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
