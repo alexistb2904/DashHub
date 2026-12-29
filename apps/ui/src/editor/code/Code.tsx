@@ -8,9 +8,9 @@ import { widgetFor } from "../../core/registry";
 import { deck, type Widget } from "../../core/store";
 import { copyWidgetCode } from "./WidgetCode";
 import { customSheet } from "../../core/theme";
-import { PageGrid, tileStyle } from "../../hub/Deck";
 import { variableOptions } from "../fields/Fields";
 import { Modal, Select } from "../controls/ui";
+import { PageGrid, tileStyle } from "../../hub/PageGrid";
 
 const INDENT = "  ";
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);

@@ -11,7 +11,6 @@ import "../src/widgets/Video";
 import "../src/widgets/Stack";
 import "../src/widgets/charts";
 import "../src/widgets/pc";
-import { PageGrid } from "../src/hub/Deck";
 import { applyAccent } from "../src/core/appearance";
 import { Icon } from "../src/core/icons";
 import { closeSheet, connect, editing, loadPlugins, sheet, type Page, type Widget, type WidgetMeta } from "../src/core/store";
@@ -19,6 +18,7 @@ import { check, summary } from "./checks";
 import type { Fixture, MakeFixture } from "./fixture";
 import "./debug.css";
 import { allWidgets } from "../src/widgets/definitions";
+import { PageGrid } from "../src/hub/PageGrid";
 
 const q = new URLSearchParams(location.search);
 const list = (key: string) => (q.get(key) ?? "").split(",").filter(Boolean);

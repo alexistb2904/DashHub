@@ -19,10 +19,10 @@ Branch `feat/dashboard-server`. Paths are relative to the repo root. Nothing her
 - Manifest: `GET /api/manifest` (web.py:282-294) calls `Host.manifest()` (host.py:281-322). It lists `host.plugins` only. `script`, `style`, `strings` are given only when the plugin is on (host.py:295-297), `widgets` and `presets` when on or admin (293-294).
 - On a server, `discover()` skips the bundled `SESSION_ONLY` folders before importing them (host.py:72, builtin/**init**.py:30-33). They have no manifest entry. Their folders still ship in the image (`Dockerfile:25 COPY plugins/ plugins/`), with `widget.js`, `widget.css` and `locales/`.
 - Widget JS: `loadPlugins()` (apps/ui/src/core/store.ts:414-438) does `import("/ext/<pid>/widget.js")`. The route (web.py:359-371) needs a loaded, enabled plugin. The module runs in the page's origin with `window.DashHub` (apps/ui/src/core/registry.ts:335-343). The editor and `/api/admin/*` share that origin.
-- No registered component: `Tile` shows `editor.extension_turned_off` (apps/ui/src/hub/Deck.tsx:129-136). This is today's bug for a PC-only widget on a server screen.
-- State: SSE `/api/events` (web.py:79-150) sends `host.visible(...)` (host.py:325-341), which redacts through `plugins.get(key.split("_")[0])`. Keys are `<pid>` and `<pid>_<part>` (api.py:199-200). Plugin widgets read the global `state.value.<pid>` (plugins/game_launcher/widget.js:3, plugins/discord/widget.js:47, plugins/media/widget.js:8). Only core widgets use the `data` prop `Tile` passes (Deck.tsx:118,130, apps/ui/src/widgets/core.tsx:138).
+- No registered component: `Tile` shows `editor.extension_turned_off` (apps/ui/src/hub/PageGrid.tsx). This is today's bug for a PC-only widget on a server screen.
+- State: SSE `/api/events` (web.py:79-150) sends `host.visible(...)` (host.py:325-341), which redacts through `plugins.get(key.split("_")[0])`. Keys are `<pid>` and `<pid>_<part>` (api.py:199-200). Plugin widgets read the global `state.value.<pid>` (plugins/game_launcher/widget.js:3, plugins/discord/widget.js:47, plugins/media/widget.js:8). Only core widgets use the `data` prop `Tile` passes (PageGrid.tsx, apps/ui/src/widgets/core.tsx:138).
 - Data routes: `/p/<pid>/<name>` (web.py:374-388), enabled plugins only. Widgets use it for images too (`/p/steam/cover`, `/p/steam/avatar`, `/p/media/art`).
-- `requires` on a page or a widget hides it while the plugin is off (store.ts:206, Deck.tsx:77).
+- `requires` on a page or a widget hides it while the plugin is off (store.ts:206, PageGrid.tsx).
 
 **How `pc-<cid>` reaches the server and its screens**
 
@@ -35,7 +35,7 @@ Branch `feat/dashboard-server`. Paths are relative to the repo root. Nothing her
 
 - `machine` is validated by `devices.TARGET` (deck.py:82,90, devices.py:20-22). `Host.machine_of` (host.py:450-461) resolves it, `devices.aim` carries it per press (web.py:297-301).
 - `Host.aimed` renames to `pc-<cid>.<name>` only for `permissions.MACHINE_PLUGINS` (host.py:463-472, permissions.py:24-25). The same set drives `_Named` (host.py:627), `machine_use` (609-617), and goes to screens as `deck.machine.bound` (web.py:172-178).
-- Front: `aimOf`, `scoped`, `reachable` (store.ts:324-377) overlay only system, media, windows, at page level (`show()`, store.ts:379-383). The away overlay "X est hors ligne" exists: `machineStatus` and `tile-away` (Deck.tsx:101-128), server twin `Aimed.blocked` (host.py:655-662).
+- Front: `aimOf`, `scoped`, `reachable` (store.ts:324-377) overlay only system, media, windows, at page level (`show()`, store.ts:379-383). The away overlay "X est hors ligne" exists: `machineStatus` and `tile-away` (PageGrid.tsx), server twin `Aimed.blocked` (host.py:655-662).
 - Editor: tile select (apps/ui/src/editor/Editor.tsx:392-398), page select (530-535), `machineOptions` (apps/ui/src/editor/model/model.ts:333-342).
 
 **The mirror**
@@ -185,7 +185,7 @@ Tests run with `apps/server/.venv/Scripts/python.exe apps/server/tests/hosting/t
 
 **Phase 2, front of step 1.** Two parts, in parallel with phase 1.
 
-- 2A Screens. Files: `apps/ui/src/core/store.ts`, `apps/ui/src/hub/Deck.tsx`. Goal: `machines` on `PluginInfo`, `machineFor`, overlay in `scoped()` and `show()`, new tile states.
+- 2A Screens. Files: `apps/ui/src/core/store.ts`, `apps/ui/src/hub/PageGrid.tsx`. Goal: `machines` on `PluginInfo`, `machineFor`, overlay in `scoped()` and `show()`, new tile states.
 - 2B Editor (designer). Files: `apps/ui/src/editor/library/Library.tsx`, `model.ts`, `Editor.tsx`, `Fields.tsx`, `Extensions.tsx`, and `Hosting.tsx` for the new right (the PC rights list). Goal: "Steam · MRED" on relayed items, machine stamped on drop, select limited to machines that have it, siblings aligned, relayed entries out of the toggle list.
 - Sequential last: locale keys in every language (`apps/server/dashhub/locales/*.json`, `apps/ui/src/i18n/*/hub.json`, `editor.json`, `hosting.json`), `docs/SERVER.md`, then a manual check on a local server and PC pair on spare ports. Never port 42829, never 100.85.97.82.
 

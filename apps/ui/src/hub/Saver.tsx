@@ -5,7 +5,7 @@ import { Icon } from "../core/icons";
 import { deck, live as state, type Idle, type Saver } from "../core/store";
 import { shuffled, Slideshow } from "../widgets/Gallery";
 import { PHOTO_DIM } from "../widgets/definitions";
-import { PageGrid } from "./Deck";
+import { PageGrid } from "./PageGrid";
 import { clock, SleepFace, sleepShows, useClock } from "./SleepFace";
 
 const art = (m: { title: string; artist: string }) => `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}`;

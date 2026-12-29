@@ -5,7 +5,6 @@ import { lang, locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { widgetFor } from "../../core/registry";
 import { actionMeta, deck, hosting, platformOf, plugins, say, type PluginInfo, type Widget } from "../../core/store";
-import { tileStyle } from "../../hub/Deck";
 import { cpuTemperatureSetup } from "../../widgets/cpuTemperature";
 import { CORE_WIDGETS } from "../../widgets/definitions";
 import { qualifyLabels } from "./catalog";
@@ -18,6 +17,7 @@ import { useStored } from "./stored";
 import { badgeOf, noteOf, shot } from "../streamdeck/StreamDeck";
 import { pasteCode, WidgetStore } from "../code/WidgetCode";
 import { missingFields, WidgetSetup } from "../extensions/WidgetSetup";
+import { tileStyle } from "../../hub/PageGrid";
 
 const units = (n: number) => (n / 2).toLocaleString(locale());
 

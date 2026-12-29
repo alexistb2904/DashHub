@@ -41,7 +41,7 @@ type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/
 - Server actions: `send("/api/do/" + w.id, { do, ...params })` (store) only if a builtin plugin handles it (see `apps/server/dashhub/builtin/timers.py`).
 - Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
 - Errors: `registerWidget` wraps in an error boundary (shows `.missing`). Do not add your own try around render.
-- Tile (`apps/ui/src/hub/Deck.tsx`) renders `<div class="tile" data-type={w.type} data-id={w.id}><Comp w data/></div>`. Tile applies background, colours, opacity, corners, text scale. The component fills it.
+- Tile (`apps/ui/src/hub/PageGrid.tsx`) renders `<div class="tile" data-type={w.type} data-id={w.id}><Comp w data/></div>`. Tile applies background, colours, opacity, corners, text scale. The component fills it.
 
 ## Settings schema (`Field`, `core/store.ts`)
 

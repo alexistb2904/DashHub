@@ -27,7 +27,6 @@ import {
 	type Page,
 	type Widget,
 } from "../core/store";
-import { isShown, Missing, place, tileStyle } from "../hub/Deck";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
@@ -123,6 +122,7 @@ import { NeedsNotice } from "./code/Requirements";
 import { missingFields, WidgetSetup } from "./extensions/WidgetSetup";
 import { Looks } from "./logic/Looks";
 import { copyWidgetCode, parseCode, pasteCode, PasteCode, SharedNotice } from "./code/WidgetCode";
+import { isShown, Missing, place, tileStyle } from "../hub/PageGrid";
 
 const HUB = { w: 1024, h: 600 };
 const KEY = 116,
