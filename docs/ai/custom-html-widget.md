@@ -1,3 +1,9 @@
+---
+title: "DashHub Custom HTML widget: agent reference"
+description: Everything an AI agent needs to write the code of a Custom HTML widget.
+order: 20
+---
+
 # DashHub Custom HTML widget: agent reference
 
 Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing.

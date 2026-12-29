@@ -17,9 +17,9 @@ Any program that can send an HTTP request can put something on your screens, wit
 | A sequence to run on the PC | `POST /api/run/<sequence>` |
 | Another program to read the values | `GET /api/push` |
 | Your own widget in HTML, CSS and JavaScript | the **Custom HTML** widget, see [below](#your-own-widget-in-html) |
-| A full integration with settings, actions and its own widgets | an [extension](PLUGINS.md) |
+| A full integration with settings, actions and its own widgets | an [extension](../extensions/overview.md) |
 
-Webhooks sit next to [extensions](PLUGINS.md), they don't replace them. An extension runs inside DashHub, in Python, and can read devices and run actions on the PC. A webhook is the quickest way in from anything else, in any language, from any machine.
+Webhooks sit next to [extensions](../extensions/overview.md), they don't replace them. An extension runs inside DashHub, in Python, and can read devices and run actions on the PC. A webhook is the quickest way in from anything else, in any language, from any machine.
 
 ## Push a value
 

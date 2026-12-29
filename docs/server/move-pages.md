@@ -21,7 +21,7 @@ The button needs the "Edit the server's pages" right. Right after linking, DashH
 
 - **Phone, tablet or browser.** Open the server's screens address on it (or scan the QR code in Settings, Server), then allow it in the server's Settings, Devices.
 - **Android app.** Add the server's address in the app.
-- **Cast.** Add the TV in the server's Settings, Devices and remove it from the PC. This needs host networking, see [Docker networking and Cast](#docker-networking-and-cast).
-- **Stream Deck.** Plug it into the server, see [Stream Deck on the server](#stream-deck-on-the-server).
+- **Cast.** Add the TV in the server's Settings, Devices and remove it from the PC. This needs host networking, see [Docker networking and Cast](networking-cast.md).
+- **Stream Deck.** Plug it into the server, see [Stream Deck on the server](hardware.md#stream-deck-on-the-server).
 
 Then remove the screen from the PC's Devices.

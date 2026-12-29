@@ -6,7 +6,7 @@ order: 30
 
 # Browsers, tablets and Echo Show
 
-**Any recent browser.** DashHub needs Chrome or Edge 95 or newer (late 2021), Firefox 121 or newer, or Safari 15.4 or newer. An older tablet that can't update its browser shows a message saying so after a few seconds. Open the address that DashHub shows (`http://<PC address>:<port>/`) in Chrome, Firefox, Safari or Edge on a tablet, a phone, an old laptop or a Raspberry Pi with a touch screen in kiosk mode. You pick which devices may do that, and whether they can only view or also control (see [Privacy and security](PRIVACY.md)).
+**Any recent browser.** DashHub needs Chrome or Edge 95 or newer (late 2021), Firefox 121 or newer, or Safari 15.4 or newer. An older tablet that can't update its browser shows a message saying so after a few seconds. Open the address that DashHub shows (`http://<PC address>:<port>/`) in Chrome, Firefox, Safari or Edge on a tablet, a phone, an old laptop or a Raspberry Pi with a touch screen in kiosk mode. You pick which devices may do that, and whether they can only view or also control (see [Privacy and security](../using/privacy.md)).
 
 **Amazon Echo Show.** An Echo Show with the Amazon Silk browser opens the same page. Start DashHub on the PC, connect the Echo Show to the same local network, then open the address DashHub shows in Silk and allow the Echo Show in **Access**. You don't need Google Cast, an Alexa skill or Home Assistant, and nothing changes on the Echo. It works like any other browser: there's no native integration, and it hasn't been tested on every model. Silk can go back to the Echo's home screen after a while without use or after a restart, so you may have to open the page again.
 

@@ -17,6 +17,6 @@ You need Google Chrome, Microsoft Edge, Brave or Chromium on the PC. On Linux, t
 3. Tap **Download the app** and install it. Android may ask you to allow unknown sources in its security settings.
 4. Go back to the page and tap **Open the app**. Your dashboard appears.
 
-On a Wi-Fi that keeps devices apart, use the [hotspot of the PC](SETUP.md#direct-connection) and open the address shown there. This app can't connect over Bluetooth.
+On a Wi-Fi that keeps devices apart, use the [hotspot of the PC](direct-connection.md) and open the address shown there. This app can't connect over Bluetooth.
 
 Press the tablet's Back button to change the address or quit. The tablet has no sound: DashHub's sounds play on the PC. This option isn't available on a DashHub server.

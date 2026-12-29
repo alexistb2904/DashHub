@@ -88,4 +88,4 @@ Most widgets of the bundled extensions have keys of their own:
 - lists (notifications, reminders, pull requests) and counters
 - PC sensors, game servers, monitors, market prices, the weather and race data
 
-Where the screen widget reacts to a tap, its keys do too (a scene to switch, a light to toggle, a reminder to tick). A few widgets show only their name: camera and video pictures, web pages, track maps, and lists the screens load on demand (Spotify library and search, activity charts). Extension authors can describe their own keys: see "Stream Deck keys" in [PLUGINS.md](PLUGINS.md).
+Where the screen widget reacts to a tap, its keys do too (a scene to switch, a light to toggle, a reminder to tick). A few widgets show only their name: camera and video pictures, web pages, track maps, and lists the screens load on demand (Spotify library and search, activity charts). Extension authors can describe their own keys: see "Stream Deck keys" in [Draw a widget on Stream Deck keys](../extensions/stream-deck-keys.md).

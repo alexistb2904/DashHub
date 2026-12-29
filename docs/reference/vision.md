@@ -71,7 +71,7 @@ is shared by extensions and runs offline. Both workers stop independently after
 **Platform status:** actual capture uses MSS on Windows (GDI), macOS (Quartz,
 with Screen Recording permission), and Linux X11. Wayland is rejected before
 starting workers or preparing a pack. No screenshot is sent by the Vision API.
-See [OCR pack release and testing](OCR_PACK.md) for artifacts and local checks.
+See [OCR pack release and testing](../development/ocr-pack.md) for artifacts and local checks.
 
 ## Named regions for extensions
 
@@ -95,7 +95,7 @@ and save its rectangle. Required slots must be configured before reading starts.
 Call read_calibrated() without an aspect override in production; DashHub picks
 the matching profile for the current display. Catch VisionCalibrationRequired
 (from dashhub.vision_profiles) to show a setup hint. A missing OCR pack is
-reported independently. See the [complete HUD example](../examples/vision-hud).
+reported independently. See the [complete HUD example](https://github.com/alexistb2904/DashHub/tree/main/examples/vision-hud).
 
 Coordinates are fractions of the display, not pixel counts. A 16:9 profile is
 reused across 16:9 resolutions, including nominal 16:9 1366×768. If the HUD

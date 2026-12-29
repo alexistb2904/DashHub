@@ -7,7 +7,7 @@ order: 60
 # Discord
 
 <p align="center">
-  <img src="media/discord.webp" alt="The Discord page on a Nest Hub: the voice channel with who's talking, the text channel, mic and output faders, and keys for mute, deafen and push to talk" width="480">
+  <img src="../media/discord.webp" alt="The Discord page on a Nest Hub: the voice channel with who's talking, the text channel, mic and output faders, and keys for mute, deafen and push to talk" width="480">
 </p>
 
 Discord wants you to create a small app of your own before DashHub can connect. It sounds technical, but you only click and paste. There is no code to write and nothing to pay, and you do it once. It takes about two minutes.

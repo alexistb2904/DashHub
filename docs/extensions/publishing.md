@@ -20,7 +20,7 @@ The root of the repository is the plugin folder: `plugin.py` sits at the top, ne
 ```
 
 - `id` is the plugin id. It's also the folder name DashHub installs into and the name of the extension on the marketplace, so the three must match.
-- `dashhub` is the oldest DashHub this release runs on, usually the one you built and tested it with. DashHub never offers this release to an older version. If your release uses something added in DashHub 0.2.9, set `"dashhub": "0.2.9"`, and people still on 0.2.8 keep getting your previous release (as an install and as an update). The marketplace also compares it with the versions where the plugin API changed ([`plugin-api-breaks.json`](plugin-api-breaks.json)): when someone runs a DashHub on the other side of such a change, it warns them and offers the last release that fits their version instead.
+- `dashhub` is the oldest DashHub this release runs on, usually the one you built and tested it with. DashHub never offers this release to an older version. If your release uses something added in DashHub 0.2.9, set `"dashhub": "0.2.9"`, and people still on 0.2.8 keep getting your previous release (as an install and as an update). The marketplace also compares it with the versions where the plugin API changed ([`plugin-api-breaks.json`](../plugin-api-breaks.json)): when someone runs a DashHub on the other side of such a change, it warns them and offers the last release that fits their version instead.
 
 ## Releases are tags
 

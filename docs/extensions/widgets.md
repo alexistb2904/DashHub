@@ -37,7 +37,7 @@ widgets = [dict(type="counter.big", may=["counter.add"], label="counter.big_coun
 - `openSheet(Component, props)` opens a full-screen view over the pages, like the music player or the weather forecast. The component gets its props and a `close` function. The `sheet-body` and `sheet-title` classes give the shared layout.
 - `Empty` is the placeholder for a widget that has nothing to show yet.
 
-The [reference](PLUGIN_API.md#the-widget-api) lists the whole API.
+The [reference](../reference/widget-api.md#the-widget-api) lists the whole API.
 
 ## Style
 

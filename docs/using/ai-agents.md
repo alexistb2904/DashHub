@@ -6,7 +6,7 @@ order: 80
 
 # AI coding agents
 
-<img src="media/agents.webp" alt="The work page with agent sessions and a pending permission request, next to the agent usage sheet with Claude and Codex quotas and two stored Codex resets" width="100%">
+<img src="../media/agents.webp" alt="The work page with agent sessions and a pending permission request, next to the agent usage sheet with Claude and Codex quotas and two stored Codex resets" width="100%">
 
 DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse, Antigravity, OpenCode, Amp, Hermes Agent, Grok, Qwen Code, WorkBuddy, ZCode, Kiro, Kimi Code, Mistral Vibe, Cline, Command Code, Factory Droid, Auggie and Pi through their hooks. Each session shows its real name and what it's doing right now, on this PC, in WSL or on another PC of your network.
 
@@ -16,7 +16,7 @@ DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse
 - Remove a finished session with its cross, or let it clear itself twelve hours after its last activity.
 - Each request shows how long it has left. Claude Code on this PC waits up to an hour for your answer. Once one screen answers, the others can't answer again. A request that times out, or whose agent went away, goes back to the agent's own dialog: it is never allowed by default.
 
-<img src="media/sessions.webp" alt="A session sheet showing a live diff of the file the agent just edited, and a sub-agent conversation with its tool calls" width="100%">
+<img src="../media/sessions.webp" alt="A session sheet showing a live diff of the file the agent just edited, and a sub-agent conversation with its tool calls" width="100%">
 
 Tap a session to open it. If the agent is waiting for you, its request comes up first. The rest is split into views, and a view only shows when it has something in it:
 

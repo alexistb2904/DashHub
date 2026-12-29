@@ -33,4 +33,4 @@ Only the latest release gets security fixes: the latest DashHub, the latest Comp
 - Attacks that need admin access to the PC, or physical access to an unlocked device
 - A screen you allowed to control the PC doing what you allowed it to do
 
-[docs/PRIVACY.md](docs/PRIVACY.md) describes who can connect, what each right allows and what data leaves the PC.
+[Privacy and security](docs/using/privacy.md) describes who can connect, what each right allows and what data leaves the PC.

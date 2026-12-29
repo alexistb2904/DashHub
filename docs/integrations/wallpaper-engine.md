@@ -16,6 +16,6 @@ Buttons and automations can set a wallpaper, pick one at random among those you 
 
 If Wallpaper Engine shows the same wallpaper on every monitor, or stretches one across them, a change applies to all of them.
 
-The [desktop widgets](DESKTOP.md) show your real wallpaper in the editor. To get that picture, Wallpaper Engine draws the wallpaper once, for about a second, in a window outside your monitors. DashHub keeps the picture and draws it again only for another wallpaper or other settings. It waits while a game is in full screen.
+The [desktop widgets](../screens/desktop-widgets.md) show your real wallpaper in the editor. To get that picture, Wallpaper Engine draws the wallpaper once, for about a second, in a window outside your monitors. DashHub keeps the picture and draws it again only for another wallpaper or other settings. It waits while a game is in full screen.
 
 On Linux, install [linux-wallpaperengine](https://github.com/Almamu/linux-wallpaperengine), and have Wallpaper Engine and its wallpapers in your Steam library. Playlists are not available there, and pictures are the small previews of the authors. If your desktop draws its own background, as GNOME and KDE do, linux-wallpaperengine may not be able to show anything.

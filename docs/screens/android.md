@@ -19,7 +19,7 @@ On a dedicated screen, you can separately choose DashHub as Android's Home app. 
 ## Connect over Wi-Fi (recommended)
 
 1. On the PC, open **Settings → Companion apps** and choose **Pair an Android device**.
-2. **Say whether the app is installed.** If it isn't, scan the **download code** with the phone's own camera app, open the downloaded file and install it. Android may ask you to allow installs from your browser. Then click **The app is installed**. For a device on Android 4.4 or older, see [Android 2.3 to 4.4](#android-23-to-44).
+2. **Say whether the app is installed.** If it isn't, scan the **download code** with the phone's own camera app, open the downloaded file and install it. Android may ask you to allow installs from your browser. Then click **The app is installed**. For a device on Android 4.4 or older, see [Android 2.3 to 4.4](old-android.md).
 3. **Scan the code.** Open DashHub Companion, tap **Scan the code** and point the camera at the **pairing code**. The download code only downloads the app: if you scan that one with DashHub Companion, the app tells you to go to the next code. You can paste the pairing link instead. Both devices must be on the same local network. A code works once and lasts two minutes, then DashHub shows a new one by itself.
 4. **Check what it can do.** The phone's taps control this PC right away. If it should only show the pages, choose that here, or later in **Settings → Devices**. A phone you paired before keeps the choice it had.
 
@@ -41,4 +41,4 @@ An older version of the app doesn't know this code and refuses it, so update the
 
 A phone already paired over Wi-Fi needs no new code. It learns the PC's Bluetooth address the next time it connects over the network, goes to Bluetooth by itself when the network stops working, and goes back to the network when it answers again. After DashHub or the PC restarts, or once Bluetooth is back on, it reconnects by itself, usually within half a minute. You can turn this off in the **Connection** page of the app with **Bluetooth when the network fails**.
 
-Bluetooth carries about 1 to 2 Mbit/s and reaches a few meters. Pages, buttons, covers and lyrics work. Cameras, videos and screen mirroring are too heavy. iPhone and iPad can't use it, because iOS doesn't give web pages or this kind of app access to it: use a hotspot there, see [Direct connection](SETUP.md#direct-connection).
+Bluetooth carries about 1 to 2 Mbit/s and reaches a few meters. Pages, buttons, covers and lyrics work. Cameras, videos and screen mirroring are too heavy. iPhone and iPad can't use it, because iOS doesn't give web pages or this kind of app access to it: use a hotspot there, see [Direct connection](direct-connection.md).

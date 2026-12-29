@@ -34,11 +34,11 @@ You need a Linux machine with Docker on your home network. The published image r
 3. Open the editor address from any device on your network. The browser warns about the certificate the first time, because it comes from the server's own authority. In the certificate details, choose the top certificate of the chain, named "DashHub server CA", and check that its SHA-256 fingerprint matches the one in the log. Then continue. Enter the setup code and choose a password of 10 characters or more. The editor starts in your browser's language.
 
 4. In the editor, Settings, Server shows three first steps. Each one ticks itself once it is done, and the list stays until all three are done or you hide it:
-   1. **Link a PC and copy its pages.** See [Move my pages to the server](#move-my-pages-to-the-server).
+   1. **Link a PC and copy its pages.** See [Move my pages to the server](move-pages.md).
    2. **Add a screen.** Scan the QR code or open the screens' address on a phone, a tablet or a TV browser, then allow it in Settings, Devices.
    3. **Check the time zone.** The server shows the zone it runs on. Press "It's right" if it is, or change `TZ` in `compose.yaml` and run `docker compose up -d` again.
 
-The file uses host networking, because Cast needs it to find your TVs. If host networking isn't available (Docker Desktop on Windows or macOS, some NAS systems), use `deploy/docker/compose.bridge.yaml` instead and read [Docker networking and Cast](#docker-networking-and-cast).
+The file uses host networking, because Cast needs it to find your TVs. If host networking isn't available (Docker Desktop on Windows or macOS, some NAS systems), use `deploy/docker/compose.bridge.yaml` instead and read [Docker networking and Cast](networking-cast.md).
 
 Data lives in the `dashhub-data` volume (`/data` in the container): settings, profiles, the admin password hash, the certificate authority and the linked PCs. Back up that volume to keep everything.
 

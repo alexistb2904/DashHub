@@ -24,7 +24,7 @@ The script finds the latest release, checks the download against the release's S
 
 - Windows: it runs `DashHub_x.y.z_x64-setup.exe` silently, which installs in `%LOCALAPPDATA%\DashHub` without admin rights.
 - macOS: it puts the app for your processor (Apple silicon or Intel) in Applications, or in `~/Applications` if your account can't write to Applications. It removes the download quarantine, so the first launch doesn't stop at Gatekeeper. If you have Homebrew, it asks about the optional tools: `ffmpeg` for videos, `brightness` for external monitors on an Intel Mac, and `nowplaying-cli` before macOS 15.4.
-- Linux: it installs the `.deb` with apt, the `.rpm` with dnf or zypper, and the AppImage on other distributions. The AppImage goes in `~/.local/share/DashHub`, with a menu entry and a `dashhub` command in `~/.local/bin`, and the script offers to install the udev rule described in [LINUX.md](LINUX.md). Only x86_64 is built for Linux. If the package can't be installed, the script offers the AppImage instead. It then offers the tools DashHub uses and the optional ones. [LINUX.md](LINUX.md#install) lists the distributions and the tools.
+- Linux: it installs the `.deb` with apt, the `.rpm` with dnf or zypper, and the AppImage on other distributions. The AppImage goes in `~/.local/share/DashHub`, with a menu entry and a `dashhub` command in `~/.local/bin`, and the script offers to install the udev rule described in [DashHub on Linux](linux.md). Only x86_64 is built for Linux. If the package can't be installed, the script offers the AppImage instead. It then offers the tools DashHub uses and the optional ones. [DashHub on Linux](linux.md#install) lists the distributions and the tools.
 
 Run the same command again to update or repair DashHub. If DashHub is running, the script closes it, installs over it and starts it again. Your settings and pages stay.
 
@@ -52,4 +52,4 @@ curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.s
 
 ## Download an installer yourself
 
-Download the latest installer from the Releases page: `DashHub_x.y.z_x64-setup.exe` for Windows. It installs for your account only, without admin rights. Linux gets a `.deb`, a `.rpm` and an AppImage, set up as described in [LINUX.md](LINUX.md). A macOS build exists too, with fewer integrations.
+Download the latest installer from the Releases page: `DashHub_x.y.z_x64-setup.exe` for Windows. It installs for your account only, without admin rights. Linux gets a `.deb`, a `.rpm` and an AppImage, set up as described in [DashHub on Linux](linux.md). A macOS build exists too, with fewer integrations.

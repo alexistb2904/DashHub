@@ -10,13 +10,13 @@ DashHub Server is the same DashHub, running on a machine that stays on: a Raspbe
 
 It is a mode of the existing server, not a second app. The editor, the profiles, the automations, screen pairing and Cast are the ones you already know. On a PC nothing changes: "This computer" stays the default.
 
-- [Start in 10 minutes (Pi, NAS)](#start-in-10-minutes-pi-nas)
-- [VPS and Coolify](#vps-and-coolify)
-- [How it works](#how-it-works)
-- [Move my pages to the server](#move-my-pages-to-the-server)
-- [Reference](#reference)
+- [Start in 10 minutes (Pi, NAS)](quick-start.md)
+- [VPS and Coolify](vps-coolify.md)
+- [How it works](overview.md#hosting-and-showing)
+- [Move my pages to the server](move-pages.md)
+- [Reference](settings.md)
 
-Releases and tests are described in [SERVER-DEV.md](SERVER-DEV.md). A French quick start is in [SERVER_FR.md](SERVER_FR.md).
+Releases and tests are described in [Release DashHub Server](../development/releasing-server.md). A French quick start is in [Démarrage rapide du serveur](quick-start-fr.md).
 
 ## Hosting and showing
 

@@ -19,7 +19,7 @@ It works on Windows, macOS and Linux with the desktop app. A DashHub server (Doc
 
 The widgets appear on the desktop as you place them. They stay when you close the editor, as long as DashHub runs, and they come back when it starts.
 
-If you use Wallpaper Engine, turn on its extension: the preview then shows the wallpaper it draws. See [Wallpaper Engine](INTEGRATIONS.md#wallpaper-engine).
+If you use Wallpaper Engine, turn on its extension: the preview then shows the wallpaper it draws. See [Wallpaper Engine](../integrations/wallpaper-engine.md).
 
 If DashHub can't read a wallpaper, the preview has a plain background and you can pick a picture for it. That picture and the wallpaper are only served to the editor on this computer.
 

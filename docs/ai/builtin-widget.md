@@ -1,3 +1,9 @@
+---
+title: "Built-in (core) widget: reference for AI agents"
+description: Everything an AI agent needs to add a widget to the DashHub interface.
+order: 30
+---
+
 # Built-in (core) widget: reference for AI agents
 
 Covers adding a widget type that ships inside the web app (`apps/ui/src/widgets/`, no dot in its type, e.g. `gauge`).

@@ -1,7 +1,13 @@
+---
+title: "DashHub extension: AI agent reference"
+description: Everything an AI agent needs to build, test and publish an extension.
+order: 10
+---
+
 # DashHub extension: AI agent reference
 
 Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`.
-Depth: [../PLUGIN_API.md](../PLUGIN_API.md) (reference), [../PLUGINS.md](../PLUGINS.md) (tour).
+Depth: [The Plugin class](../reference/plugin-class.md) (reference), [How extensions work](../extensions/overview.md) (tour).
 Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
@@ -27,7 +33,7 @@ Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/e
 | Attr | Default | Notes |
 |---|---|---|
 | `id`, `name`, `description` | `""` | name/description are locale keys |
-| `icon` | `"puzzle"` | core icon (`apps/ui/src/core/remix.ts`, PLUGIN_API.md#icons) |
+| `icon` | `"puzzle"` | core icon (`apps/ui/src/core/remix.ts`, see [Icons](../reference/icons.md)) |
 | `interval` | `None` | seconds between `poll()`, `None` = push only |
 | `always` | `False` | poll with no screen |
 | `on_demand` | `False` | poll only while something uses it. Off if it watches events itself |
@@ -43,7 +49,7 @@ Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/e
 | `private_state` | `False` | state never sent to remote screens |
 | `setup_help` | `None` | locale key shown when a widget is added |
 | `retired` | `()` | setting keys erased on load |
-| `stream_deck_support` | none | `{"<type>": "full"\|"keys"\|"simple"}` + `stream_deck(self, w, wide, high)` (PLUGINS.md#stream-deck-keys) |
+| `stream_deck_support` | none | `{"<type>": "full"\|"keys"\|"simple"}` + `stream_deck(self, w, wide, high)` (see [Draw a widget on Stream Deck keys](../extensions/stream-deck-keys.md)) |
 
 NEVER name a method `settings`, `presets`, `widgets`.
 

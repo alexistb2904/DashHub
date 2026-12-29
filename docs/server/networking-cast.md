@@ -20,4 +20,4 @@ Without host networking, use `deploy/docker/compose.bridge.yaml`:
 - Browsers, phones, the Android app, the editor and linked PCs all work.
 - Cast discovery by mDNS doesn't work. The editor also looks for Cast devices at every address in the /24 around `DASHHUB_ADDRESS`, so it still finds the TVs on that network. A macvlan network gives the container its own address on your LAN and brings mDNS back.
 
-On a bridge, a device on your LAN usually keeps its own address as seen by DashHub. Requests sent from the Docker host itself appear to come from the bridge gateway. When every device appears at the gateway, see [VPS and Coolify](#vps-and-coolify).
+On a bridge, a device on your LAN usually keeps its own address as seen by DashHub. Requests sent from the Docker host itself appear to come from the bridge gateway. When every device appears at the gateway, see [VPS and Coolify](vps-coolify.md).

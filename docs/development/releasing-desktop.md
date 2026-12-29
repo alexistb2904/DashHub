@@ -28,7 +28,7 @@ What updates itself:
 
 An install made with `tools/local-install/install-linux.sh`, or run from the repository, doesn't update itself: Settings says so, and `git pull` updates it.
 
-DashHub Server has its own version and releases (`apps/server/VERSION`, tags `server-v*`): see [SERVER.md, Update](SERVER.md#update).
+DashHub Server has its own version and releases (`apps/server/VERSION`, tags `server-v*`): see [Update the server](../server/update.md).
 
 ### Keys and secrets
 

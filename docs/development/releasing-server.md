@@ -6,7 +6,7 @@ order: 50
 
 # Release DashHub Server
 
-For people who build and release DashHub Server. To install and use it, see [SERVER.md](SERVER.md).
+For people who build and release DashHub Server. To install and use it, see [How DashHub Server works](../server/overview.md).
 
 ## Releasing a server version
 

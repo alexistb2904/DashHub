@@ -34,4 +34,4 @@ The HDMI-CEC part of the universal remote needs the `cec-client` program, which 
 
 ## Docker containers on the server
 
-The Docker extension can show and restart the host's containers. The server's container needs the Docker socket for that, and mounting it read-only doesn't make Docker read-only. [Apps and devices](INTEGRATIONS.md#dashhub-server-in-docker) shows how to give it access, and how a socket proxy limits it.
+The Docker extension can show and restart the host's containers. The server's container needs the Docker socket for that, and mounting it read-only doesn't make Docker read-only. [Apps and devices](../integrations/docker.md#dashhub-server-in-docker) shows how to give it access, and how a socket proxy limits it.

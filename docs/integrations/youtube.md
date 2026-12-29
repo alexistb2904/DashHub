@@ -16,7 +16,7 @@ Google only lets DashHub read your channel through a small project in your own G
 
 If the page says the YouTube API is off, wait a minute after enabling it and click **Check again**.
 
-On a [DashHub Server](SERVER.md), which has no setup page, create an OAuth client of type **TVs and Limited Input devices** in a Google Cloud project where YouTube Data API v3 is on. Paste its client ID and secret in the extension's settings, and the card shows a code to type at Google.
+On a [DashHub Server](../server/overview.md), which has no setup page, create an OAuth client of type **TVs and Limited Input devices** in a Google Cloud project where YouTube Data API v3 is on. Paste its client ID and secret in the extension's settings, and the card shows a code to type at Google.
 
 You get two widgets:
 

@@ -8,7 +8,7 @@ order: 20
 
 ## Start from the template
 
-[`plugins/_template/`](../plugins/_template/) is a working plugin that uses every feature: settings, polling, actions, a lit on/off button, a slider, ready-made buttons, an HTTP route, a custom widget and two languages. Copy it and rename it:
+[`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template/) is a working plugin that uses every feature: settings, polling, actions, a lit on/off button, a slider, ready-made buttons, an HTTP route, a custom widget and two languages. Copy it and rename it:
 
 ```sh
 cp -r plugins/_template plugins/my_plugin

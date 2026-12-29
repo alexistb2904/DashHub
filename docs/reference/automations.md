@@ -79,7 +79,7 @@ With `keys` and `click`, DashHub works as a macro tool: three clicks on the whee
 - Keys and clicks sent by DashHub itself (the Keyboard and Mouse actions) never trigger an automation. On Windows this covers every program that injects input, such as a remapping tool.
 - Pointer movement never triggers anything. Linux and macOS do not even report it to DashHub. Windows has no way to send clicks without it, so while the mouse moves DashHub wakes about 30 times a second, checks what piled up in one read, and a click is seen at most 30 ms late.
 - Windows reports five mouse buttons. A mouse with more (DPI or thumb buttons) handles the others itself or through its own software: give them a key there, F13 to F24 are free on most keyboards, and use a `keys` trigger.
-- DashHub compares each press with the ones your automations wait for and keeps nothing else. No key is stored or sent anywhere, except during a recording you start yourself (see [Keys and clicks](#keys-and-clicks)).
+- DashHub compares each press with the ones your automations wait for and keeps nothing else. No key is stored or sent anywhere, except during a recording you start yourself (see [Keys and clicks](deck-format.md#keys-and-clicks)).
 
 The listener only runs while an enabled automation has one of these triggers, and the mouse is only listened to while one of them is a `click`.
 
@@ -89,7 +89,7 @@ The listener only runs while an enabled automation has one of these triggers, an
 | Linux   | the event devices, read without grabbing them               | pointer motion is filtered by the kernel (4.4+). KDE Wayland also checks the active layout while the listener is enabled. |
 | macOS   | a listen-only event tap for key presses and button presses  | nothing while idle. macOS never calls it for pointer movement                                                               |
 
-`python apps/server/benchmarks/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [LINUX.md](LINUX.md). macOS needs Accessibility, see [MACOS.md](MACOS.md). When DashHub cannot listen, the automation shows it as a failed run.
+`python apps/server/benchmarks/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [DashHub on Linux](../getting-started/linux.md#optional-keyboard-and-mouse-triggers). macOS needs Accessibility, see [DashHub on macOS](../getting-started/macos.md#permissions). When DashHub cannot listen, the automation shows it as a failed run.
 
 `POST /api/admin/automation/<id>/run` runs an automation right away (the editor's Run button). It skips `only` and `cooldown`. `GET /api/admin/automations/activity` returns the last 60 runs since startup (`id`, `name`, `at`, `ms`, `source` as `trigger` or `manual`, `errors`) and the ids of the ones running now.
 

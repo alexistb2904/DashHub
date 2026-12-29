@@ -13,7 +13,7 @@ Twitch only lets apps you register yourself use your channel, so you make a smal
 3. Copy the app's **Client ID** back into the setup page and click **Save**.
 4. The page shows a code. Click **Open Twitch**, check that Twitch shows the same code and allow DashHub. The last step turns to **Connected** by itself.
 
-On a [DashHub Server](SERVER.md), which has no setup page, register the app at [dev.twitch.tv/console](https://dev.twitch.tv/console) with `http://localhost` under **OAuth Redirect URLs** and **Public** as the **Client Type**. Paste its Client ID in the extension's settings, and the card shows the code.
+On a [DashHub Server](../server/overview.md), which has no setup page, register the app at [dev.twitch.tv/console](https://dev.twitch.tv/console) with `http://localhost` under **OAuth Redirect URLs** and **Public** as the **Client Type**. Paste its Client ID in the extension's settings, and the card shows the code.
 
 You get three widgets:
 

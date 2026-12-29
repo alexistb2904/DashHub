@@ -24,4 +24,4 @@ The **i** button at the top of the panel shows what the conversation has used so
 
 The microphone writes what you say. The first time, DashHub asks before it downloads a dictation model (Nemotron 3.5 by default, about 500 MB). In the settings you can change the model, remove it or install it again.
 
-What is sent, and to whom, is in [Privacy](PRIVACY.md#what-leaves-your-pc). To use an AI app outside DashHub instead, turn on the MCP extension.
+What is sent, and to whom, is in [Privacy](privacy.md#what-leaves-your-pc). To use an AI app outside DashHub instead, turn on the MCP extension.

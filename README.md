@@ -77,15 +77,15 @@ On Linux or macOS, in a terminal:
 curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.sh | bash
 ```
 
-The script downloads the latest release, checks its SHA-256 checksum and installs it for your account. Run it again to update. To remove DashHub, use [the uninstall command](docs/SETUP.md#uninstall). You can also download an installer from the [Releases page](https://github.com/alexistb2904/DashHub/releases/latest): `DashHub_x.y.z_x64-setup.exe` for Windows, or a `.deb`, a `.rpm` or an AppImage for Linux. A macOS build exists too, with fewer integrations.
+The script downloads the latest release, checks its SHA-256 checksum and installs it for your account. Run it again to update. To remove DashHub, use [the uninstall command](docs/getting-started/uninstall.md). You can also download an installer from the [Releases page](https://github.com/alexistb2904/DashHub/releases/latest): `DashHub_x.y.z_x64-setup.exe` for Windows, or a `.deb`, a `.rpm` or an AppImage for Linux. A macOS build exists too, with fewer integrations.
 
-On first launch, an assistant finds your screen, connects the apps you use and builds the pages. [Install and first launch](docs/SETUP.md) walks through it and lists the install script's options.
+On first launch, an assistant finds your screen, connects the apps you use and builds the pages. [First launch](docs/getting-started/first-launch.md) walks through it, and [Install DashHub](docs/getting-started/install.md) lists the install script's options.
 
 ### 2. Pair a phone with a QR code
 
 <img src="docs/media/readme/pair.webp" alt="A phone held up to a PC. The PC shows the DashHub pairing code, and the same code is in the phone's camera, ready to scan" width="100%">
 
-Install the [Android app](docs/ANDROID.md), scan the code your PC shows, and the phone becomes a full-screen deck over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. For an iPhone, an iPad or a Nest Hub, see [the screens below](#use-any-screen-you-have).
+Install the [Android app](docs/screens/android.md), scan the code your PC shows, and the phone becomes a full-screen deck over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. For an iPhone, an iPad or a Nest Hub, see [the screens below](#use-any-screen-you-have).
 
 ### 3. Tap a key
 
@@ -99,13 +99,13 @@ Your apps, your music and your volume are already there. In the picture, Gaming 
 
 | Screen                                            | How it connects                                                                   |
 | :------------------------------------------------ | :-------------------------------------------------------------------------------- |
-| **Android phone or tablet**                       | The free [Companion app](docs/ANDROID.md), from Android 5                         |
-| **Older Android tablet**                          | [A small separate app](docs/ANDROID.md#android-23-to-44), from Android 2.3 to 4.4 |
+| **Android phone or tablet**                       | The free [Companion app](docs/screens/android.md), from Android 5                         |
+| **Older Android tablet**                          | [A small separate app](docs/screens/old-android.md), from Android 2.3 to 4.4 |
 | **iPad, iPhone, Echo Show, laptop, Raspberry Pi** | The address DashHub shows, opened in the browser                                  |
 | **Google Nest Hub, Chromecast**                   | One click in DashHub, with no jailbreak or custom firmware                        |
-| **Elgato Stream Deck**                            | [Its keys, over USB](docs/STREAMDECK.md)                                          |
+| **Elgato Stream Deck**                            | [Its keys, over USB](docs/screens/stream-deck.md)                                          |
 
-Hold a phone on its side or upright: the page fits the screen either way. Each screen can show its own pages, and you choose whether it can only view or also control. [Screens](docs/SCREENS.md) lists the devices that were tested.
+Hold a phone on its side or upright: the page fits the screen either way. Each screen can show its own pages, and you choose whether it can only view or also control. [Screens](docs/screens/overview.md) lists the devices that were tested.
 
 A phone can stay awake while it charges, then dim to a clock or go black when nobody touches it. From the PC you see each phone's battery and set its brightness, standby and volume. On a tablet that stays on the desk, DashHub can be the Android Home app.
 
@@ -119,7 +119,7 @@ No second screen at hand? The same widgets also live on the desktop of the PC, a
 2. Pick **Desktop** in the switch at the top of the editor, then a monitor. You see your real wallpaper.
 3. Drag widgets onto it, or start from a page of the catalogue.
 
-It works with the desktop app on Windows, macOS and Linux, and next to Wallpaper Engine. [Desktop widgets](docs/DESKTOP.md) says what was tested on each system.
+It works with the desktop app on Windows, macOS and Linux, and next to Wallpaper Engine. [Desktop widgets](docs/screens/desktop-widgets.md) explains how to set them up, and [what was tested](docs/development/desktop-widgets-internals.md#what-was-tested) on each system is listed too.
 
 ## What you can do with it
 
@@ -145,7 +145,7 @@ The player shows the cover, the controls and the lyrics, in time with the song w
 
 <img src="docs/media/readme/agents.webp" alt="Claude Code waits for a permission on a PC. The same question is on the phone in front of it, with Allow, Deny and Allow for this session" width="100%">
 
-DashHub follows Claude Code, Codex, GitHub Copilot CLI, Cursor and eighteen other agents through their hooks. When one that supports it asks for permission, the request shows on your phone and you allow or deny it there. Each session also shows its live diffs, and a tile tracks your usage limits. See [AI agents](docs/AI_AGENTS.md).
+DashHub follows Claude Code, Codex, GitHub Copilot CLI, Cursor and eighteen other agents through their hooks. When one that supports it asks for permission, the request shows on your phone and you allow or deny it there. Each session also shows its live diffs, and a tile tracks your usage limits. See [AI agents](docs/using/ai-agents.md).
 
 ### Run your home
 
@@ -169,7 +169,7 @@ DashHub controls Lepro LED strips over Bluetooth, on Windows and Linux, without 
 
 You can then change its color, brightness and effects, color it LED by LED, or place it around your monitor so each LED takes the color of the part of the screen next to it. Some strips turn red when they show a dim white, and a color profile corrects that. Only the Lepro S1-5 has been tested so far. If you have another model, [tell us whether it works](https://github.com/alexistb2904/DashHub/issues).
 
-[Set up your lights](docs/INTEGRATIONS.md#lights-govee-wiz-lifx-nanoleaf-tapo-kasa-yeelight-twinkly-lepro-and-openrgb) has the steps for each brand.
+[Set up your lights](docs/integrations/lights.md#lights-govee-wiz-lifx-nanoleaf-tapo-kasa-yeelight-twinkly-lepro-and-openrgb) has the steps for each brand.
 
 ### Save the last 30 seconds of a game
 
@@ -177,7 +177,7 @@ You can then change its color, brightness and effects, color it LED by LED, or p
 
 Something great just happened? Press a key on your phone, or a keyboard shortcut, and the last 30 seconds land in a folder as a video. Each screen you record gets its own file.
 
-The graphics card does the work, and nothing is written to the disk until you save a clip. On our test PC, recording a 1440p and a 1080p screen together took less than 10% of one processor core and about 125 MB of memory. Clips can run only while you play or during a Discord call. It is still experimental: [how to set up Clips](docs/INTEGRATIONS.md#clips).
+The graphics card does the work, and nothing is written to the disk until you save a clip. On our test PC, recording a 1440p and a 1080p screen together took less than 10% of one processor core and about 125 MB of memory. Clips can run only while you play or during a Discord call. It is still experimental: [how to set up Clips](docs/integrations/clips.md).
 
 ### Automate the rest
 
@@ -189,7 +189,7 @@ Pick what starts it, such as a shortcut, a time, an app that comes to the front 
 
 <img src="docs/media/readme/editor.webp" alt="The DashHub editor on a PC, with the library on the left, the page in the middle and the settings of the player on the right. The phone in front shows the same page" width="100%">
 
-Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/EDITOR.md) and [Button logic](docs/LOGIC.md), or [try the editor in your browser](https://dashhub.alexistb.com/demo/editor.html).
+Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/using/editor.md) and [Button logic](docs/reference/deck-format.md), or [try the editor in your browser](https://dashhub.alexistb.com/demo/editor.html).
 
 ### Pick a theme, or make one
 
@@ -213,11 +213,11 @@ Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/th
 ## More than 50 extensions, all free
 <img width="100%" alt="The icons of 27 apps and games that work with DashHub, such as Spotify, Discord, Steam, Home Assistant, Claude Code, Minecraft and YouTube" src="https://github.com/user-attachments/assets/1996135a-3498-4889-8942-f1cebbd574cd" />
 
-Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
+Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [How extensions work](docs/extensions/overview.md).
 
 ## Private by default
 
-Only the PC and the screens you allow can connect, each one as view only or with control. Data leaves the PC only when an extension needs it. [Privacy and security](docs/PRIVACY.md) says exactly what goes where.
+Only the PC and the screens you allow can connect, each one as view only or with control. Data leaves the PC only when an extension needs it. [Privacy and security](docs/using/privacy.md) says exactly what goes where.
 
 ## How it compares
 
@@ -249,30 +249,24 @@ See each one side by side: [DashHub vs Stream Deck](https://dashhub.alexistb.com
 | **Linux PC**                | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64)                                                 |
 | **Mac**                     | Apple Silicon or Intel                                                                                                              |
 | **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later                                                            |
-| **Older Android device**    | Android 2.3 to 4.4 with [a small separate app](docs/ANDROID.md#android-23-to-44). The PC then needs Chrome, Edge, Brave or Chromium |
+| **Older Android device**    | Android 2.3 to 4.4 with [a small separate app](docs/screens/old-android.md). The PC then needs Chrome, Edge, Brave or Chromium |
 | **iPhone or iPad**          | iOS or iPadOS 15.4                                                                                                                  |
 | **Any other browser**       | Chrome or Edge 95, Firefox 121, Safari 15.4                                                                                         |
 
 ## Documentation
 
-| Guide                                             | What's in it                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Install and first launch](docs/SETUP.md)         | The setup assistant, themes, where your data lives, what works on each platform                  |
-| [Screens](docs/SCREENS.md)                        | Cast displays, browsers, Echo Show, and what happens when the PC sleeps                          |
-| [Android Companion](docs/ANDROID.md)              | Pairing a phone or tablet, the dedicated tablet mode, USB and ADB, managing it from the PC       |
-| [AI agents](docs/AI_AGENTS.md)                    | What the Hub shows for each agent, and how to install the hooks                                  |
-| [Link Discord](docs/DISCORD.md)                   | Creating the small Discord app DashHub needs, step by step                                       |
-| [Apps and devices](docs/INTEGRATIONS.md)          | OBS, Twitch, Kick, YouTube, Spotify, Home Assistant, lights, work apps, sim racing, windows, NAS |
-| [The editor](docs/EDITOR.md)                      | Pages, profiles, sequences, importing and exporting a profile                                    |
-| [Desktop widgets](docs/DESKTOP.md)                | Widgets on the desktop of the PC: setup, monitors, what was tested on each system                |
-| [Privacy and security](docs/PRIVACY.md)           | Who can connect, view or control access, and what data leaves the PC                             |
-| [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits                                                       |
-| [DashHub Server](docs/SERVER.md)                  | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it                     |
-| [Writing a plugin](docs/PLUGINS.md)               | Your own extension, with the reference in [PLUGIN_API.md](docs/PLUGIN_API.md)                    |
-| [Webhooks](docs/WEBHOOKS.md)                      | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job          |
-| [Build from source](docs/BUILD.md)                | Running the server alone, building the desktop app and the installers                            |
+| Guide | What's in it |
+| --- | --- |
+| [Install DashHub](docs/getting-started/install.md) | The install command and the installers, then the [first launch](docs/getting-started/first-launch.md) |
+| [Which screens work](docs/screens/overview.md) | Cast displays, browsers, [Android](docs/screens/android.md), [Stream Deck](docs/screens/stream-deck.md) and [desktop widgets](docs/screens/desktop-widgets.md) |
+| [Apps and devices](docs/integrations/overview.md) | One page per app or device: OBS, Discord, Spotify, Home Assistant, lights, sim racing, NAS and more |
+| [The editor](docs/using/editor.md) | Pages, profiles, automations, [AI agents](docs/using/ai-agents.md) and [webhooks](docs/using/webhooks.md) |
+| [Privacy and security](docs/using/privacy.md) | Who can connect, view or control access, and what data leaves the PC |
+| [DashHub Server](docs/server/overview.md) | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it |
+| [Write an extension](docs/extensions/overview.md) | Your own extension, with the [reference](docs/reference/plugin-class.md) |
+| [Build from source](docs/development/running-from-source.md) | Running the server alone, building the desktop app, and the [architecture](docs/development/architecture.md) |
 
-[docs/](docs/README.md) lists everything.
+[The documentation index](docs/README.md) lists every page.
 
 ## Contributing
 

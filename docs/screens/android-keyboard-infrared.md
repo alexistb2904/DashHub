@@ -18,8 +18,8 @@ Under **More options**, choose the **Keyboard of the other device** (its layout,
 
 If a device you paired earlier refuses to connect, remove the phone from its Bluetooth settings and pair it again: it learned the phone before it was a keyboard. Some makers turn this part of Android off, and the app then says so. On Android 5 to 8, the rest of DashHub Companion works as before.
 
-When the phone is paired with DashHub on a PC, the dashboard and your automations can use this keyboard too. See [Bluetooth keyboard and mouse](INTEGRATIONS.md#bluetooth-keyboard-and-mouse).
+When the phone is paired with DashHub on a PC, the dashboard and your automations can use this keyboard too. See [Bluetooth keyboard and mouse](../integrations/bluetooth-keyboard.md).
 
 ## Infrared
 
-If your phone has an infrared emitter, the **Universal remote** extension of DashHub can use it to send the buttons of an old TV or amplifier. DashHub Companion must be open on the phone, close to the device and pointed at it. See [Universal remote](INTEGRATIONS.md#universal-remote).
+If your phone has an infrared emitter, the **Universal remote** extension of DashHub can use it to send the buttons of an old TV or amplifier. DashHub Companion must be open on the phone, close to the device and pointed at it. See [Universal remote](../integrations/universal-remote.md).

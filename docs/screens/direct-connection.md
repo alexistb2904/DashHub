@@ -20,4 +20,4 @@ Before it turns the hotspot on, DashHub tells you what will change: people nearb
 - **Linux:** DashHub uses NetworkManager. A Wi-Fi card usually can't stay on a Wi-Fi network and make a hotspot at the same time, so the PC leaves its Wi-Fi unless it has a cable. If your firewall blocks the page, allow DashHub's TCP port for the `DashHub direct` connection.
 - **macOS:** an app can't turn on Internet Sharing, so DashHub opens the right settings and shows the steps. A Mac can't share the Wi-Fi it's using. Without a cable, use the phone's hotspot or Bluetooth.
 
-A device on the hotspot still has to be allowed, like on any other network. A device with Android 2.3 to 4.4 joins the hotspot, then opens the address DashHub shows for it in its browser. It can't use Bluetooth. For Bluetooth, see [Connect over Bluetooth](ANDROID.md#connect-over-bluetooth).
+A device on the hotspot still has to be allowed, like on any other network. A device with Android 2.3 to 4.4 joins the hotspot, then opens the address DashHub shows for it in its browser. It can't use Bluetooth. For Bluetooth, see [Connect over Bluetooth](android.md#connect-over-bluetooth).

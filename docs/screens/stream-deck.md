@@ -30,8 +30,8 @@ The page panel also lists ready-made pages: PC controls, Music, This PC and Focu
 The page panel also has the settings of the device itself:
 
 - "Key brightness". DashHub applies it when it takes the device, and again each time you move it.
-- "Theme of the keys". See [The theme on the keys](#the-theme-on-the-keys).
-- "Buttons that ask for a PIN". See [PIN codes](#pin-codes).
+- "Theme of the keys". See [The theme on the keys](stream-deck-keys.md#the-theme-on-the-keys).
+- "Buttons that ask for a PIN". See [PIN codes](stream-deck-keys.md#pin-codes).
 - "Turn the keys off". After 5, 10, 30 or 60 minutes without anyone at the PC, or as soon as the PC is locked, the keys go dark. The first press lights them up again and does nothing else, so you never press a key you can't read.
 
 ## DashHub and the Elgato app

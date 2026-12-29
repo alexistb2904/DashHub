@@ -21,7 +21,7 @@ my_plugin/
 
 Many plugins only need `plugin.py` and their locales. The core widgets (button, value, gauge, graph, slider) can already show any state a plugin publishes and run any of its actions.
 
-This guide walks through a plugin from start to finish. [PLUGIN_API.md](PLUGIN_API.md) has the complete reference.
+This guide walks through a plugin from start to finish. [The Plugin class](../reference/plugin-class.md) has the complete reference.
 
 ## Where plugins live
 

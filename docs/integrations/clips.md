@@ -22,7 +22,7 @@ order: 270
 - **Performance** sets the length, resolution, frame rate and quality together. **Automatic** adapts to your PC. **Ultimate** records at the full size and rate of your screen for one minute. Change any of these yourself and it becomes **Custom**.
 - **Video format**, in the advanced options: H.264 plays everywhere. H.265 makes smaller files and shows up only if your graphics card can record it.
 
-- **Shortcut to save a clip** works in every app, full screen games included. It is empty until you choose one. Linux needs [one more permission](LINUX.md#optional-keyboard-and-mouse-triggers) for it.
+- **Shortcut to save a clip** works in every app, full screen games included. It is empty until you choose one. Linux needs [one more permission](../getting-started/linux.md#optional-keyboard-and-mouse-triggers) for it.
 - **Also show a notification on the PC** is on at first. Turn it off to keep only the banner on your screens.
 
 Windows lets only a few programs record a screen at the same time. If Clips says the screen can't be recorded, close another recorder.

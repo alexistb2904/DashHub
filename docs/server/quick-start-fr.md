@@ -8,7 +8,7 @@ order: 30
 
 DashHub Server, c'est DashHub sur une machine qui reste allumée : un Raspberry Pi, un NAS ou un petit serveur Linux. Il garde tes pages, les affiche sur tes écrans, pilote le Cast et lance tes automatisations, même quand tous tes PC sont éteints.
 
-Ce guide couvre l'installation à la maison. La référence complète, en anglais, est dans [SERVER.md](SERVER.md).
+Ce guide couvre l'installation à la maison. La référence complète, en anglais, est dans [How DashHub Server works](overview.md).
 
 ## 1. Lancer le serveur
 

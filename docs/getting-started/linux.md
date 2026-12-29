@@ -43,7 +43,7 @@ The AppImage, `.deb` and `.rpm` update themselves: DashHub downloads a new versi
 
 ### One-time step for the AppImage
 
-DashHub needs two device permissions: `/dev/uinput`, to press keys and move the mouse, and your SteelSeries headset over hidraw, to read its battery and ChatMix. Download [`70-dashhub.rules`](../packaging/linux/70-dashhub.rules) and run:
+DashHub needs two device permissions: `/dev/uinput`, to press keys and move the mouse, and your SteelSeries headset over hidraw, to read its battery and ChatMix. Download [`70-dashhub.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/70-dashhub.rules) and run:
 
 ```sh
 sudo install -m 644 70-dashhub.rules /etc/udev/rules.d/
@@ -54,7 +54,7 @@ The rule gives these devices to the user sitting at the computer, the way Steam'
 
 ### Optional: keyboard and mouse triggers
 
-The automation triggers **A shortcut is pressed** and **A mouse button is clicked** read your keyboards and mice, on Wayland and X11 alike. Linux keeps those devices for root and the `input` group, so this needs one more rule, [`71-dashhub-triggers.rules`](../packaging/linux/71-dashhub-triggers.rules). No package installs it for you:
+The automation triggers **A shortcut is pressed** and **A mouse button is clicked** read your keyboards and mice, on Wayland and X11 alike. Linux keeps those devices for root and the `input` group, so this needs one more rule, [`71-dashhub-triggers.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/71-dashhub-triggers.rules). No package installs it for you:
 
 ```sh
 sudo install -m 644 71-dashhub-triggers.rules /etc/udev/rules.d/

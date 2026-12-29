@@ -32,7 +32,7 @@ What `cargo tauri build` produces, in `apps/desktop/src-tauri/target/release/bun
 
 - Windows: `nsis/DashHub_0.1.0_x64-setup.exe` (per-user install, no admin rights). `cargo tauri build --bundles nsis` saves you from installing WiX for the `.msi`.
 - macOS: `macos/DashHub.app` and `dmg/DashHub_0.1.0_aarch64.dmg` on Apple Silicon or `dmg/DashHub_0.1.0_x64.dmg` on Intel, ad-hoc signed. The release workflow builds both natively, including the bundled Python executable and architecture-specific updater signatures.
-- Linux: `deb/`, `rpm/` and `appimage/`. The `.deb` and `.rpm` install the udev rule `deploy/linux/70-dashhub.rules` (SteelSeries headsets over hidraw, `/dev/uinput`). `sh tools/local-install/install-linux.sh` installs the local build into `~/.local` instead, without root (see [LINUX.md](LINUX.md)).
+- Linux: `deb/`, `rpm/` and `appimage/`. The `.deb` and `.rpm` install the udev rule `deploy/linux/70-dashhub.rules` (SteelSeries headsets over hidraw, `/dev/uinput`). `sh tools/local-install/install-linux.sh` installs the local build into `~/.local` instead, without root (see [DashHub on Linux](../getting-started/linux.md)).
 
 ## The clip engine
 

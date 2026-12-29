@@ -12,7 +12,7 @@ Add **Sensor reading** from the Computer widget library, then choose a sensor in
 
 - **Windows:** DashHub uses its existing native GPU readings and can list temperature and fan sensors from LibreHardwareMonitor or OpenHardwareMonitor when either is running. It also reads HWiNFO when its DashHub extension is enabled (see below). For AIDA64, open **Preferences → Hardware Monitoring → External Applications**, enable **Shared Memory**, and select which sensors to share. DashHub never starts these programs or changes their settings.
 - **Linux:** DashHub reads temperature and fan channels from the kernel's [hwmon interface](https://docs.kernel.org/hwmon/sysfs-interface.html), without running `sensors` or requesting root access. If hwmon has no readable temperature, it also checks the kernel thermal zones. Which channels exist depends on the loaded drivers and their permissions.
-- **macOS:** DashHub reuses its native Apple SMC reader to list CPU and GPU temperature keys and fan speeds where the Mac exposes them. It doesn't require a third-party app. See [macOS hardware support](MACOS.md) for model and OS limitations.
+- **macOS:** DashHub reuses its native Apple SMC reader to list CPU and GPU temperature keys and fan speeds where the Mac exposes them. It doesn't require a third-party app. See [macOS hardware support](../getting-started/macos.md) for model and OS limitations.
 
 The data stays on the PC and the DashHub screens you've authorized. Individual readings are also available to automations and other widgets through `sensors.items.<sensor_id>.value`.
 

@@ -6,7 +6,7 @@ order: 10
 
 # The editor
 
-<img src="media/editor.webp" alt="The DashHub editor with the library on the left, a live preview of the page in the middle and, on the right, the settings of the selected widget stack, which shows the call, the song or the weather" width="100%">
+<img src="../media/editor.webp" alt="The DashHub editor with the library on the left, a live preview of the page in the middle and, on the right, the settings of the selected widget stack, which shows the call, the song or the weather" width="100%">
 
 The first time you open the editor, a short tutorial walks you through it on a practice page: place a widget, move and resize it, add a page, hide the side bar. Do what the card asks and it moves on by itself. Nothing you do there touches your own pages, and you can leave it at any step.
 
