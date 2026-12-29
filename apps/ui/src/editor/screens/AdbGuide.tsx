@@ -4,7 +4,7 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, deck } from "../../core/store";
 import { ReportProblem } from "../help/ReportProblem";
-import { PathStep, Select, Setting, Waiting } from "../ui";
+import { CopyField, PathStep, Select, Setting, Waiting } from "../ui";
 
 const ENDPOINT = "/api/admin/android";
 type Device = { serial: string; state: "device" | "unauthorized" | "offline" | "no_permissions" | "recovery"; model: string; wireless: boolean; installed?: boolean | null };
@@ -234,25 +234,11 @@ function DeviceList({ adb, devices }: { adb: Adb; devices: Device[] }) {
 }
 
 function GetTool({ os }: { os?: string }) {
-	const [copied, setCopied] = useState(false);
 	const [hint, command] = TOOL[os ?? ""] ?? ["android.usb_tool_linux", ""];
-	const copy = async () => {
-		await navigator.clipboard.writeText(command);
-		setCopied(true);
-		setTimeout(() => setCopied(false), 1600);
-	};
 	return (
 		<>
 			<span>{t(hint)}</span>
-			{command && (
-				<div class="row access-url">
-					<input readOnly dir="ltr" value={command} aria-label={t(hint)} onFocus={(e) => e.currentTarget.select()} />
-					<button type="button" class="btn" onClick={() => void copy()}>
-						<Icon name={copied ? "check" : "copy"} size={16} />
-						{t(copied ? "access.copied" : "access.copy")}
-					</button>
-				</div>
-			)}
+			{command && <CopyField value={command} label={t(hint)} />}
 			<span class="hint">
 				{t("android.usb_tool_wait")} <PlatformTools />
 			</span>

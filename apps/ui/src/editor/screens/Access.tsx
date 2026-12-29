@@ -20,7 +20,7 @@ import {
 import { api, deck, hosting, say } from "../../core/store";
 import { tilesOf } from "../model";
 import { CAN_LABEL, companionScreen, openScreen, ScreenDialog, screenSummary } from "./ScreenDialog";
-import { Select, Waiting } from "../ui";
+import { CopyField, Select, Waiting } from "../ui";
 
 const sv = () => (hosting.value === "server" ? "_server" : "");
 
@@ -214,23 +214,11 @@ export function pageAddress(view: SettingsView, detected?: string) {
 
 export function WebAddress({ view, detected, bare }: { view: SettingsView; detected?: string; bare?: boolean }) {
 	const url = pageAddress(view, detected);
-	const [copied, setCopied] = useState(false);
-	const copy = async () => {
-		await navigator.clipboard.writeText(url);
-		setCopied(true);
-		setTimeout(() => setCopied(false), 1600);
-	};
 	const later = view.restart || view.settings.port !== view.running.port;
 	return (
 		<div class="field access-address">
 			{!bare && <span class="label">{t("access.address_to_open")}</span>}
-			<div class="row access-url">
-				<input readOnly value={url} aria-label={t("access.address_to_open")} onFocus={(e) => e.currentTarget.select()} />
-				<button type="button" class="btn" onClick={() => void copy()}>
-					<Icon name={copied ? "check" : "copy"} size={16} />
-					{copied ? t("access.copied") : t("access.copy")}
-				</button>
-			</div>
+			<CopyField value={url} label={t("access.address_to_open")} />
 			<span class="hint">{later ? t("access.it_will_work_after_dashhub_restarts") : t(`access.open_it_in_the_browser_of${sv()}`)}</span>
 		</div>
 	);

@@ -461,6 +461,25 @@ export function Info({ text }: { text: string }) {
 	);
 }
 
+/** An address or a command to take elsewhere, with its Copy button. */
+export function CopyField({ value, label, buttonLabel }: { value: string; label: string; buttonLabel?: string }) {
+	const [copied, setCopied] = useState(false);
+	const copy = async () => {
+		await navigator.clipboard.writeText(value);
+		setCopied(true);
+		setTimeout(() => setCopied(false), 1600);
+	};
+	return (
+		<div class="row access-url">
+			<input readOnly dir="ltr" value={value} aria-label={label} onFocus={(e) => e.currentTarget.select()} />
+			<button type="button" class="btn" aria-label={buttonLabel} onClick={() => void copy()}>
+				<Icon name={copied ? "check" : "copy"} size={16} />
+				{t(copied ? "access.copied" : "access.copy")}
+			</button>
+		</div>
+	);
+}
+
 /** Opens under the mouse, and with a click or a key like any other. A click under the mouse keeps it open. */
 export function HoverInfo({ label, children }: { label: string; children: ComponentChildren }) {
 	const uid = useId().replace(/[^a-z0-9]/gi, "");

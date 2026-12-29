@@ -7,7 +7,7 @@ import { getNetwork, getSettings, saveSettings, type Network, type Settings } fr
 import { api } from "../../core/store";
 import { AccessAsking, useAccess, usePhoneAddress } from "./Access";
 import { CompanionApps } from "./CompanionApps";
-import { PathStep, Setting, Switch } from "../ui";
+import { CopyField, PathStep, Setting, Switch } from "../ui";
 
 type Hotspot = {
 	on: boolean;
@@ -36,22 +36,10 @@ const NEVER = ["policy", "hardware", "operator", "edition", "no_manager"];
 const sameNetwork = (a?: string, b?: string) => !!a && !!b && a.split(".").slice(0, 3).join(".") === b.split(".").slice(0, 3).join(".");
 
 function Copied({ label, value }: { label: string; value: string }) {
-	const [copied, setCopied] = useState(false);
-	const copy = async () => {
-		await navigator.clipboard.writeText(value);
-		setCopied(true);
-		setTimeout(() => setCopied(false), 1600);
-	};
 	return (
 		<div class="direct-value">
 			<span class="hint">{label}</span>
-			<div class="row access-url">
-				<input readOnly value={value} aria-label={label} onFocus={(e) => e.currentTarget.select()} />
-				<button type="button" class="btn" aria-label={`${t("access.copy")}: ${label}`} onClick={() => void copy()}>
-					<Icon name={copied ? "check" : "copy"} size={16} />
-					{t(copied ? "access.copied" : "access.copy")}
-				</button>
-			</div>
+			<CopyField value={value} label={label} buttonLabel={`${t("access.copy")}: ${label}`} />
 		</div>
 	);
 }
