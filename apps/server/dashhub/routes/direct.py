@@ -1,10 +1,8 @@
-import io
-
 from aiohttp import web
 
 from ..mobile.hotspot import HotspotError
 from ..core.paths import save_settings
-from .companion import NO_STORE, json_body, reply
+from .companion import NO_STORE, json_body, qr_svg, reply
 from .preferences import follow_addresses
 
 routes = web.RouteTableDef()
@@ -79,11 +77,7 @@ def wifi_code(ssid, password):
 
 @routes.get("/api/admin/direct/wifi-qr")
 async def wifi_qr(req):
-    import segno
-
     now = await req.app["hotspot"].status()
     if not now["on"] or not now.get("ssid") or not now.get("password"):
         raise web.HTTPNotFound()
-    out = io.BytesIO()
-    segno.make(wifi_code(now["ssid"], now["password"]), error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
-    return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers=NO_STORE)
+    return web.Response(body=qr_svg(wifi_code(now["ssid"], now["password"])), content_type="image/svg+xml", headers=NO_STORE)

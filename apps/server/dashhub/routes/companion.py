@@ -152,16 +152,20 @@ async def ticket(req):
     return reply({"url": _url(req, ticket), "expires": ticket["expires"], "left": TICKET_TTL})
 
 
-@routes.get("/api/admin/companion/qr")
-async def qr(req):
+def qr_svg(text):
     import segno
 
+    out = io.BytesIO()
+    segno.make(text, error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
+    return out.getvalue()
+
+
+@routes.get("/api/admin/companion/qr")
+async def qr(req):
     active = req.app["companion"].current()
     if not active:
         raise web.HTTPNotFound()
-    out = io.BytesIO()
-    segno.make(_url(req, active), error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
-    return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers=NO_STORE)
+    return web.Response(body=qr_svg(_url(req, active)), content_type="image/svg+xml", headers=NO_STORE)
 
 
 DOWNLOAD = "https://github.com/alexistb2904/DashHub/releases/latest/download/DashHub-Companion.apk"
@@ -169,11 +173,7 @@ DOWNLOAD = "https://github.com/alexistb2904/DashHub/releases/latest/download/Das
 
 @routes.get("/api/admin/companion/download-qr")
 async def download_qr(req):
-    import segno
-
-    out = io.BytesIO()
-    segno.make(DOWNLOAD, error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
-    return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
+    return web.Response(body=qr_svg(DOWNLOAD), content_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
 
 
 @routes.get("/api/admin/companion")
