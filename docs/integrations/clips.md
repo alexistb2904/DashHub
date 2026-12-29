@@ -16,12 +16,11 @@ order: 270
 ## Settings
 
 - **My microphone** is off at first. Flip its switch to be heard in the clip, and pick another microphone if you have several.
-- **Audio sources** starts with what you hear on the PC. **Add a sound** adds another output or a single app. Each one has its own switch and volume. With SteelSeries Sonar, you can add Gaming and Chat, then turn off the first one to leave Media out.
+- **Audio sources** starts with what you hear on the PC. **Add a sound** adds another output or a single app. Each one has its own switch and volume. On Linux, an app always records at full volume. With SteelSeries Sonar, you can add Gaming and Chat, then turn off the first one to leave Media out.
 - **When to record** decides when Clips runs: all the time, while you play a game, during a Discord call, or only when you start it. The rest of the time its recorder is closed and uses nothing. For any other moment, make an automation that runs **Turn clip recording on or off**.
 - **Screens to record** shows your screens where they stand on your desk, with their numbers. Click one to record it or leave it out. At first only the main one is on. With several, a clip is one video per screen, and a screen you unplug is recorded again when it comes back.
 - **Performance** sets the length, resolution, frame rate and quality together. **Automatic** adapts to your PC. **Ultimate** records at the full size and rate of your screen for one minute. Change any of these yourself and it becomes **Custom**.
-- **Video format**, in the advanced options: H.264 plays everywhere. H.265 makes smaller files and shows up only if your graphics card can record it.
-
+- **Video format**, under **Advanced options**: H.264 plays everywhere. H.265 makes smaller files and shows up only if your graphics card can record it.
 - **Shortcut to save a clip** works in every app, full screen games included. It is empty until you choose one. Linux needs [one more permission](../getting-started/linux.md#optional-keyboard-and-mouse-triggers) for it.
 - **Also show a notification on the PC** is on at first. Turn it off to keep only the banner on your screens.
 

@@ -18,7 +18,7 @@ Shows the CI of your repositories with the job that failed, the pull requests wa
     - **Pull requests** lists the ones you still have to review, then yours, with their CI and whether they can be merged.
     - **Notifications** lists what you haven't read. A check mark removes a line.
     - **Assigned issues** lists yours, the ones with a due date first.
-7. For keys, pick these actions: **Open a Forgejo / Gitea page on the PC**, **Re-run failed CI**, **Cancel a running CI**, **Run a Forgejo / Gitea workflow** and **Mark all Forgejo / Gitea notifications as read**. A workflow can only be started this way when its file lists `workflow_dispatch` under `on:`.
+7. For keys, pick these actions: **Open a Forgejo / Gitea page on the PC**, **Re-run failed CI (Forgejo / Gitea)**, **Cancel a running CI (Forgejo / Gitea)**, **Run a Forgejo / Gitea workflow** and **Mark all Forgejo / Gitea notifications as read**. A workflow can only be started this way when its file lists `workflow_dispatch` under `on:`.
 
 Tap a line to open it in the PC's browser. On the smallest tile, each widget shows one number or one state, and a tap opens the list.
 
@@ -32,7 +32,7 @@ DashHub checks your server every 2 minutes, every 30 seconds for the repositorie
 
 - The re-run button needs Forgejo 17 or Gitea 1.26, and the cancel button Forgejo 16 or Gitea 28. Both only work on runs of Actions. With Woodpecker or Drone, tap the line to open the page of the commit.
 - A mirror is left out of the automatic list. Pick it in the widget if you want it.
-- "The certificate of this server isn't trusted": if it's your own server, turn on **Accept a self-signed certificate** under Advanced.
+- "The certificate of this server isn't trusted": if it's your own server, turn on **Accept a self-signed certificate** under **Advanced options**.
 - An address in plain `http` only works on your own network.
 
 The token stays in DashHub and only goes to your server.

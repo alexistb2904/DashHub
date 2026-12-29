@@ -46,4 +46,4 @@ docker-proxy:
         - 127.0.0.1:2375:2375
 ```
 
-With the root `docker-compose.yaml` (host networking), **Docker host** is then `tcp://127.0.0.1:2375`. This proxy only lets DashHub read the containers and their logs. To look for updates, also set `IMAGES: 1` and `DISTRIBUTION: 1`. For the Restart, Stop and Start buttons, also set `POST: 1`, `ALLOW_RESTARTS: 1`, `ALLOW_STOP: 1` and `ALLOW_START: 1`. DashHub then shows "Docker refused it" for anything the proxy blocks.
+With the root `docker-compose.yaml` (host networking), **Docker host** is then `tcp://127.0.0.1:2375`. This proxy only lets DashHub read the containers and their logs. To look for updates, also set `IMAGES: 1` and `DISTRIBUTION: 1`. For the Restart, Stop and Start buttons, also set `POST: 1`, `ALLOW_RESTARTS: 1`, `ALLOW_STOP: 1` and `ALLOW_START: 1`. If the proxy blocks one of these buttons, DashHub shows "Docker refused it" with a hint about the proxy.

@@ -42,8 +42,8 @@ Add these from the editor, or start from a ready-made page: **Discord voice**, *
 | Open a channel or a conversation in Discord | **Open conversation** button |
 | Get Discord's notifications on my screens | On by default, in **Extensions → Discord**. Tap one to read the conversation |
 | See who is in a server's voice channels and join one | **Server voice channels** widget |
-| Turn noise suppression, echo cancellation or the automatic mic level on or off | **Turn a voice option on or off** button |
-| Switch between my headset and my speakers, or change mic | **Change the mic or headset** button |
+| Turn noise suppression, echo cancellation or the automatic mic level on or off | A button with the **Turn a voice option on or off** action |
+| Switch between my headset and my speakers, or change mic | A button with the **Change the mic or headset Discord uses** action |
 | Set the mic sensitivity, or the left/right balance of each person | **Microphone settings** and **Call mixer** widgets. Turn on **Voice tuning widgets** in **Extensions → Discord** first |
 | Talk in push to talk without holding a key | **Talk** button: one press opens the mic, another closes it |
 | Invite someone to my call | **Discord invite** button. Choose when the link expires and how many people can use it. It arrives as a notification, and in the clipboard when the Clipboard extension is on |
@@ -64,7 +64,7 @@ DashHub can't show what the other people in the call are sharing, because Discor
 
 ### Direct messages and groups
 
-Discord doesn't give other apps the list of your conversations. DashHub adds each one when it notifies you or when you're in its call, and remembers it. Keep **Show Discord notifications** on for that.
+Discord doesn't give other apps the list of your conversations. DashHub adds each one when it notifies you or when you're in its call, and remembers it. Keep **Read messages** on in **Extensions → Discord** for that. It also works with **Show Discord notifications** off, as long as the Direct messages widget is on a page.
 
 To add a conversation yourself, turn on **Developer Mode** in Discord (**Settings → Advanced**), right-click the conversation and choose **Copy Channel ID**. Then paste the ID under **Pinned conversations** in the widget's settings.
 
@@ -94,7 +94,7 @@ While the window is open, the other Discord buttons and widgets wait for your an
 | What you see | What to do |
 |---|---|
 | Nothing happens after pasting the ID | Check that the Discord app is open on this PC, not only in a browser. Its window can also hide behind the others: look at the taskbar. |
-| A message about a missing "redirect" | Step 4 is missing or has a typo. Under **Redirects**, there must be exactly `http://localhost`. Click **Save Changes**, then save the Discord settings in DashHub again. |
+| A message about a missing "redirect" | Step 4 is missing or has a typo. Under **Redirects**, there must be exactly `http://localhost`. Click **Save Changes**, then click **Ask Discord again** in **Extensions → Discord**. |
 | "Not authenticated or invalid scope" when you tap a sound | Your DashHub is too old to ask for this permission. Update it, then click **Ask Discord again** in **Extensions → Discord** and **Authorize** in Discord's window. |
 | Discord asks you to approve DashHub every week | Turn on **Public Client** (step 5). The Discord status in DashHub has a link to the right page. |
 | No window after clicking Cancel the first time | Click **Ask Discord again** in **Extensions → Discord**. |
@@ -105,7 +105,7 @@ Discord installed as Flatpak or Snap, or Vesktop, works too.
 
 ## Your privacy
 
-Your Client ID and your Discord login stay on your PC. DashHub talks to the Discord app on that PC, and asks only for the permissions of the features you use. It contacts Discord's website for the login, and to check whether you have Nitro when you use the soundboard.
+Your Client ID and your Discord login stay on your PC. DashHub talks to the Discord app on that PC, and asks only for the permissions of the features you use. It contacts Discord's website for the login, and to check whether you have Nitro when you use the soundboard. Your screens load profile pictures, images and videos from Discord's servers.
 
 DashHub keeps the name and picture of your conversations on the PC, never their messages.
 
