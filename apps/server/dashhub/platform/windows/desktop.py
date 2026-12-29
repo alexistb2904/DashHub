@@ -1,8 +1,13 @@
 import asyncio
 import ctypes
+import sys
 from ctypes import HRESULT, POINTER, c_int, c_uint, c_wchar_p
 from ctypes import wintypes
 from pathlib import Path
+
+# comtypes ties the thread that loads it to a message loop, which asyncio does not run: the covers of the player then never arrive.
+if not hasattr(sys, "coinit_flags"):
+    sys.coinit_flags = 0  # COINIT_MULTITHREADED
 
 from comtypes import COMMETHOD, GUID, IUnknown, CoInitialize, CoUninitialize
 from comtypes.client import CreateObject
