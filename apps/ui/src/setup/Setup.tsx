@@ -1,6 +1,7 @@
 import { joined, parted } from "../core/layout/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { accentOf, applyAccent } from "../core/appearance";
 import { OldEngine } from "../core/engine";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
@@ -23,7 +24,7 @@ import {
 	type SettingsView,
 } from "../core/server";
 import { asLook } from "../core/theme";
-import { accentOf, api, applyAccent, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
+import { api, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
 import { AccessList, Allow, connections, useAccess, usePhoneAddress, WebAddress } from "../editor/screens/Access";
 import { AgentHooks } from "../editor/extensions/AgentHooks";
 import { PageCode, useCast } from "../editor/screens/Cast";

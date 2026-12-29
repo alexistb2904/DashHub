@@ -1,9 +1,10 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { appearance } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { getNetwork, getSettings, saveSettings, type Network, type Settings } from "../../core/server";
-import { api, appearance } from "../../core/store";
+import { api } from "../../core/store";
 import { AccessAsking, useAccess, usePhoneAddress } from "./Access";
 import { CompanionApps } from "./CompanionApps";
 import { PathStep, Setting, Switch } from "../controls/ui";

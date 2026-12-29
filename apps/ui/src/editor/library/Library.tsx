@@ -1,9 +1,10 @@
 import { Fragment } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { accentOf, light } from "../../core/appearance";
 import { lang, locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { CORE_WIDGETS, widgetFor } from "../../core/registry";
-import { accentOf, actionMeta, deck, hosting, light, platformOf, plugins, say, type PluginInfo, type Widget } from "../../core/store";
+import { actionMeta, deck, hosting, platformOf, plugins, say, type PluginInfo, type Widget } from "../../core/store";
 import { tileStyle } from "../../hub/Deck";
 import { cpuTemperatureSetup } from "../../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";

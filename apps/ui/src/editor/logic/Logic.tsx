@@ -1,9 +1,10 @@
 import { useContext, useEffect, useState } from "preact/hooks";
+import { ink } from "../../core/appearance";
 import { clockTime, locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { resolve } from "../../core/logic";
 import { CORE_WIDGETS, translateField } from "../../core/registry";
-import { actionMeta, api, controlMeta, deck, hosting, ink, say, state, type Action, type Field, type Widget } from "../../core/store";
+import { actionMeta, api, controlMeta, deck, hosting, say, state, type Action, type Field, type Widget } from "../../core/store";
 import { MAX_LABELS } from "../../widgets/labels";
 import { actionLabels } from "../library/catalog";
 import { drops, grab, zone, type Carry } from "./drag";

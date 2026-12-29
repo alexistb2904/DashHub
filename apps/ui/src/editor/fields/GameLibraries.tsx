@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { photoUrl } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { api, photoUrl, say, type Field } from "../../core/store";
+import { api, say, type Field } from "../../core/store";
 import { AppBadge, AppPicker, usePhotoUpload } from "./Fields";
 import { CoverImg, GameEditor } from "./GameEditor";
 import { Modal } from "../controls/ui";

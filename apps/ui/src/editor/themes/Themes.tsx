@@ -1,8 +1,9 @@
 import { signal } from "@preact/signals";
 import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { accentOf, day, DEFAULT_ACCENT } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { accentOf, day, deck, DEFAULT_ACCENT, say, type Deck, type Side } from "../../core/store";
+import { deck, say, type Deck, type Side } from "../../core/store";
 import { asLook, contrast, deskOf, fontFace, legible, fontOf, FONTS, LOOK_BYTES, NAV, readLook, slug, type Bar, type Look, type Nav, type Palette, type Theme } from "../../core/theme";
 import { dotsSide, navOf } from "../../core/profiles";
 import { NavField, putNav } from "./NavField";

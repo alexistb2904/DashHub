@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { photoUrl } from "../../core/appearance";
 import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { api, photoUrl, say, type Field } from "../../core/store";
+import { api, say, type Field } from "../../core/store";
 import { ListField, usePhotoUpload } from "./Fields";
 import { Modal, Select, type Option } from "../controls/ui";
 

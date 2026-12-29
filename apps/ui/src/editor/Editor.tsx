@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals";
 import { Fragment } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { accentOf, backdrop, light, useTheme } from "../core/appearance";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
@@ -8,15 +9,12 @@ import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT
 import { editorColor } from "../core/server";
 import { asLook } from "../core/theme";
 import {
-	accentOf,
 	actionMeta,
-	backdrop,
 	deck,
 	desktopOptions,
 	editingServer,
 	enabledPlugins,
 	hosting,
-	light,
 	linkInfo,
 	machineFor,
 	pageIndex,
@@ -29,7 +27,7 @@ import {
 	type Page,
 	type Widget,
 } from "../core/store";
-import { isShown, Missing, place, tileStyle, useTheme } from "../hub/Deck";
+import { isShown, Missing, place, tileStyle } from "../hub/Deck";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { AccessAsks } from "./screens/Access";

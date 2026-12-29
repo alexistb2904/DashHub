@@ -13,9 +13,10 @@ import "../../ui/src/widgets/Video";
 import "../../ui/src/widgets/Stack";
 import "../../ui/src/widgets/charts";
 import "../../ui/src/widgets/pc";
+import { useTheme } from "../../ui/src/core/appearance";
 import { widgetFor } from "../../ui/src/core/registry";
 import { connect, deck, loadPlugins, type Widget } from "../../ui/src/core/store";
-import { tileStyle, useTheme } from "../../ui/src/hub/Deck";
+import { tileStyle } from "../../ui/src/hub/Deck";
 import { untrusted } from "./untrusted";
 
 // WebKit can name the parent itself as the source of a message sent later, so each message carries the name the parent gave this frame.

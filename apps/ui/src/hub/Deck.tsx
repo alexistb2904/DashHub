@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { backdrop, ink, onPhoto, shownLook, textInk, useTheme } from "../core/appearance";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { KeyboardLayer } from "../core/keyboard";
@@ -9,14 +10,8 @@ import { NumpadLayer } from "../core/numpad";
 import { activeProfile, dotsSide, eligible, followAll, navOf, lingering, pick, watches } from "../core/profiles";
 import { openNotification, PHOTO_DIM, TEXT_SIZES, widgetFor } from "../core/registry";
 import {
-	accentOf,
-	applyAccent,
 	access,
 	aimOf,
-	ambient,
-	autoAccent,
-	lookOverride,
-	backdrop,
 	banner,
 	closeSheet,
 	deck,
@@ -27,11 +22,9 @@ import {
 	enabledPlugins,
 	goToPage,
 	hosting,
-	ink,
 	machineFor,
 	machinesInSight,
 	online,
-	onPhoto,
 	openProfile,
 	openSheet,
 	pageIndex,
@@ -43,12 +36,10 @@ import {
 	say,
 	scoped,
 	sheet,
-	shownLook,
 	shownPages,
 	live as state,
 	viewport,
 	systemOf,
-	textInk,
 	toast,
 	type Deck as DeckConfig,
 	type Page,
@@ -335,14 +326,6 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 			))}
 		</div>
 	);
-}
-
-export function useTheme(d: DeckConfig | null, accent?: string, fixed?: string) {
-	const tint = editing.value ? null : (ambient.value ?? autoAccent.value);
-	const screens = (editing.value ? undefined : lookOverride.value?.accent) ?? accentOf(d?.theme);
-	useEffect(() => {
-		if (d) applyAccent(fixed || (tint ?? accent ?? screens));
-	}, [screens, tint, accent, fixed]);
 }
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {

@@ -1,12 +1,13 @@
 import "../core/legacy";
-// Before the store, which adds the theme's own sheet: under Vite's dev server the last one added wins.
+// Before core/appearance.ts, which adds the theme's own sheet: under Vite's dev server the last one added wins.
 import "../styles/deck.css";
 import "../styles/edit.css";
 import "../styles/direct.css";
 import "../styles/setup.css";
 import { render } from "preact";
+import { applyAccent } from "../core/appearance";
 import { editorColor, openNewTabLinks } from "../core/server";
-import { applyAccent, connect, editing, loadPlugins } from "../core/store";
+import { connect, editing, loadPlugins } from "../core/store";
 import { Setup } from "../setup/Setup";
 import "../widgets/charts";
 import "../widgets/pc";

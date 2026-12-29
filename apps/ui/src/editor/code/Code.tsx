@@ -1,10 +1,11 @@
 import type { ComponentChildren } from "preact";
 import { createPortal } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { accentOf, backdrop, light } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { widgetFor } from "../../core/registry";
-import { accentOf, backdrop, deck, light, type Widget } from "../../core/store";
+import { deck, type Widget } from "../../core/store";
 import { copyWidgetCode } from "./WidgetCode";
 import { customSheet } from "../../core/theme";
 import { PageGrid, tileStyle } from "../../hub/Deck";

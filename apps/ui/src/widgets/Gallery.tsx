@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { photoUrl } from "../core/appearance";
 import { t } from "../core/i18n";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { api, editing, editingServer, photoUrl } from "../core/store";
+import { api, editing, editingServer } from "../core/store";
 import { Empty } from "./core";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

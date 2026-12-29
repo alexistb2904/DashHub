@@ -1,9 +1,10 @@
 import { useState } from "preact/hooks";
+import { ink } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import type { Look } from "../../core/logic";
 import { BACKGROUND, INK, TILE_STYLE } from "../../core/registry";
-import { ink, type Field, type Widget } from "../../core/store";
+import { type Field, type Widget } from "../../core/store";
 import { Fields } from "../fields/Fields";
 import { CondList, condsText } from "./Logic";
 

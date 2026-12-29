@@ -1,10 +1,11 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useState } from "preact/hooks";
+import { shownLook } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import type { Can } from "../../core/server";
-import { api, deck, editingServer, hosting, linkInfo, say, shownLook, type DeckSummary, type Rail, type Saver } from "../../core/store";
+import { api, deck, editingServer, hosting, linkInfo, say, type DeckSummary, type Rail, type Saver } from "../../core/store";
 import { navOf } from "../../core/profiles";
 import { BARS, SIDES, type Bar, type Side } from "../../core/theme";
 import { SAVERS } from "../../hub/idle";

@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals";
+import { systemAccent } from "./appearance";
 import { t } from "./i18n";
-import { api, systemAccent, type Rail } from "./store";
+import { api, type Rail } from "./store";
 
 export type Can = "view" | "control";
 export type Others = "none" | Can;

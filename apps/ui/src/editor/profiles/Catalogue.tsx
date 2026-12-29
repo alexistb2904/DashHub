@@ -1,10 +1,11 @@
 import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { accentOf, backdrop, light, paint, shownLook } from "../../core/appearance";
 import { locale, t } from "../../core/i18n";
 import { Icon, ICONS } from "../../core/icons";
 import { testAll, type State } from "../../core/logic";
 import { appName, dotsSide, navOf, type Profile } from "../../core/profiles";
-import { accentOf, api, backdrop, borrowWidgets, deck, lent, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, shownLook, state, type Page, type Widget } from "../../core/store";
+import { api, borrowWidgets, deck, lent, loadPlugins, pageIndex, plugins, sample, say, setIn, state, type Page, type Widget } from "../../core/store";
 import { NavDots, OPENS, PageGrid } from "../../hub/Deck";
 import { LAST_EXTENSION } from "../extensions/Extensions";
 import { asGrid } from "../../core/layout/desktop";

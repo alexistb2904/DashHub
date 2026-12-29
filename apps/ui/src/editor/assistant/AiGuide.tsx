@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { appearance } from "../../core/appearance";
 import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { appearance, plugins } from "../../core/store";
+import { plugins } from "../../core/store";
 import { forTheAi, jsonIn } from "./prompt";
 import { Modal, PathStep } from "../controls/ui";
 

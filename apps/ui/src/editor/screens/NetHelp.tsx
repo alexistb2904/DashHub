@@ -1,6 +1,6 @@
+import { appearance } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { appearance } from "../../core/store";
 
 /** No Cast device found, no answer at the address, an answer but no page, a page that can't reach the PC, or a browser nobody saw. */
 export type Trouble = "none" | "silent" | "refused" | "blocked" | "browser";

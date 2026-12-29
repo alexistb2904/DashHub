@@ -1,18 +1,19 @@
 import { effect, signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { autoAccent, ink, legible, light, photoUrl, textInk } from "../core/appearance";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookIndex, lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, TEXT_SIZES, type WidgetProps } from "../core/registry";
-import { askKeyboard,
+import {
+	askKeyboard,
 	actionMeta,
 	aimOf,
 	aimedId,
 	ambient,
 	api,
-	autoAccent,
 	now as clockNow,
 	controlMeta,
 	covered,
@@ -21,15 +22,10 @@ import { askKeyboard,
 	everyPage,
 	editing,
 	guess,
-	ink,
-	legible,
-	light,
-	photoUrl,
 	playSound,
 	say,
 	send,
 	live as state,
-	textInk,
 	type Rule,
 	enabledPlugins,
 	hostPlatform,

@@ -1,11 +1,12 @@
 import { signal } from "@preact/signals";
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { accentOf, appearance, systemAccent } from "../../core/appearance";
 import { OldEngine } from "../../core/engine";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { PHOTO_DIM } from "../../core/registry";
 import { asLook, LOOK_BYTES, type Theme } from "../../core/theme";
-import { accentOf, actionMeta, api, appearance, deck, desktopOptions, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver, type Side } from "../../core/store";
+import { actionMeta, api, deck, desktopOptions, editingServer, hosting, linkInfo, plugins, state, type Idle, type Saver, type Side } from "../../core/store";
 import { OVERLAYS, SAVERS } from "../../hub/idle";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../../hub/SleepFace";
 import { SaverFace, saverLabel } from "../../hub/Saver";

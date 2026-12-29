@@ -1,7 +1,25 @@
 import { computed, effect, signal } from "@preact/signals";
+import { shownLook } from "../../core/appearance";
 import { locale, t } from "../../core/i18n";
 import { allWidgets } from "../../core/registry";
-import { api, ask, deck, deckRev, desktopOptions, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../../core/store";
+import {
+	api,
+	ask,
+	deck,
+	deckRev,
+	desktopOptions,
+	editingServer,
+	machineFor,
+	pageIndex,
+	plugins,
+	say,
+	state,
+	type Deck,
+	type Page,
+	type PluginInfo,
+	type Rail,
+	type Widget,
+} from "../../core/store";
 import { moving, without } from "../logic/drag";
 import { navOf } from "../../core/profiles";
 import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../../core/layout/desktop";

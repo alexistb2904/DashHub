@@ -1,10 +1,11 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { accentOf, light, photoUrl } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { widgetFor } from "../../core/registry";
-import { accentOf, api, deck, desktopChanged, desktopOptions, editingServer, light, pageIndex, photoUrl, say, type DesktopOptions, type Page, type Widget } from "../../core/store";
+import { api, deck, desktopChanged, desktopOptions, editingServer, pageIndex, say, type DesktopOptions, type Page, type Widget } from "../../core/store";
 import { around, asBlock, gridOf, inPixels, inside, LEAST, scaled } from "../../core/layout/desktop";
 import { isShown, Missing, tileStyle } from "../../hub/Deck";
 import { nameOf } from "../library/catalog";

@@ -1,10 +1,11 @@
 import { computed, signal } from "@preact/signals";
 import { createContext, Fragment, type ComponentChildren } from "preact";
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { appearance, paint, photoUrl } from "../../core/appearance";
 import { clockTime, locale, t } from "../../core/i18n";
 import { Icon, ICONS } from "../../core/icons";
 import { paths, resolve } from "../../core/logic";
-import { actionMeta, api, appearance, controlMeta, deck, editingServer, enabledPlugins, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../../core/store";
+import { actionMeta, api, controlMeta, deck, editingServer, enabledPlugins, playSound, plugins, say, state, type Action, type Field } from "../../core/store";
 import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "../../widgets/labels";
 import { editorPlugins } from "../library/catalog";
 import { alphabetical } from "../library/groups";
