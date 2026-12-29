@@ -15,7 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, ProxyHandler, Request
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "apps" / "server"))
+sys.path[:0] = [str(ROOT / "apps/server"), str(ROOT / "apps/server/tests/screen_vision")]
 STATUS_PATH = "/api/admin/vision/ocr"
 HTTP = build_opener(ProxyHandler({}))
 
@@ -109,7 +109,7 @@ def server(executable, data, port):
 
 
 def smoke(executable, assets):
-    from dashhub.screen_vision import packs as packs
+    from dashhub.screen_vision import packs
     from vision_test_fixture import seed_signed_pack
 
     verify_base_payload(executable)

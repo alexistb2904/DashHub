@@ -8,6 +8,8 @@ data
 **/.venv
 **/target
 apps/ui/dist
+apps/server/tests
+apps/server/benchmarks
 apps/android
 apps/android-legacy
 apps/website

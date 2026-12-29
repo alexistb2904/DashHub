@@ -290,7 +290,7 @@ The listener only runs while an enabled automation has one of these triggers, an
 | Linux   | the event devices, read without grabbing them               | pointer motion is filtered by the kernel (4.4+). KDE Wayland also checks the active layout while the listener is enabled. |
 | macOS   | a listen-only event tap for key presses and button presses  | nothing while idle. macOS never calls it for pointer movement                                                               |
 
-`python apps/server/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [LINUX.md](LINUX.md). macOS needs Accessibility, see [MACOS.md](MACOS.md). When DashHub cannot listen, the automation shows it as a failed run.
+`python apps/server/benchmarks/bench_input_watch.py` repeats the Windows measurement. Linux needs a permission, see [LINUX.md](LINUX.md). macOS needs Accessibility, see [MACOS.md](MACOS.md). When DashHub cannot listen, the automation shows it as a failed run.
 
 `POST /api/admin/automation/<id>/run` runs an automation right away (the editor's Run button). It skips `only` and `cooldown`. `GET /api/admin/automations/activity` returns the last 60 runs since startup (`id`, `name`, `at`, `ms`, `source` as `trigger` or `manual`, `errors`) and the ids of the ones running now.
 

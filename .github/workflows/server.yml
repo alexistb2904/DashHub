@@ -76,10 +76,9 @@ jobs:
                   pnpm install --frozen-lockfile
                   pnpm build
             - name: Translations
-              run: python apps/server/test_i18n.py
+              run: python apps/server/tests/i18n/test_i18n.py
             - name: Server mode, end to end (server and PC processes, pairing, rights, Home Assistant, restart)
-              working-directory: apps/server
-              run: python test_hosting.py
+              run: python apps/server/tests/hosting/test_hosting.py
 
     image:
         name: docker image

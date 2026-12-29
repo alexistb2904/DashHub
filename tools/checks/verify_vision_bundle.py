@@ -235,7 +235,8 @@ async def run(exe, folder, hud, assets, monitor=1):
             print("Color and icon from the synthetic desktop through extension + SSE; no models", flush=True)
             if not assets:
                 return
-            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "server"))
+            server = Path(__file__).resolve().parents[2] / "apps" / "server"
+            sys.path[:0] = [str(server), str(server / "tests" / "screen_vision")]
             from vision_test_fixture import seed_signed_pack
             marker = await asyncio.to_thread(seed_signed_pack, folder, assets)
             await set_plugin(base,"hudocr",True,{k:regions[k] for k in ("score","name")})

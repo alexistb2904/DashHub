@@ -55,10 +55,10 @@ jobs:
               run: python -m pip install -r apps/server/requirements.txt pyinstaller ${{ runner.os == 'Windows' && '--no-binary pyinstaller' || '' }}
 
             - name: Targeted Vision regressions
-              working-directory: apps/server
+              working-directory: apps/server/tests/screen_vision
               run: |
                   python -m unittest -v test_vision test_vision_display test_vision_profiles test_vision_studio test_vision_composition test_vision_packs
-                  python ../../engines/ocr/test_build.py
+                  python ../../../../engines/ocr/test_build.py
 
             - uses: pnpm/action-setup@v5
               with:

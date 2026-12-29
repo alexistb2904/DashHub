@@ -16,7 +16,7 @@ class BluetoothTunnelTest {
 
     @Test
     fun agreesWithThePcOnKeysAndRecords() {
-        // The same numbers as test_vectors in apps/server/test_direct.py.
+        // The same numbers as test_vectors in apps/server/tests/mobile/test_direct.py.
         val transcript = "DHB1D".toByteArray() + 3 + "abc".toByteArray() + ByteArray(32) { it.toByte() }
         val key = derive("secret".toByteArray(), "key phone", transcript)
         assertEquals("8812d3fbd0387ae4f86433b73a893b1cd9233a24bad78739aa61e6c825df7e32", hex(key))

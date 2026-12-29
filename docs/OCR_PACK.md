@@ -59,7 +59,7 @@ downloaded Python package is installed via the user's system pip.
 Use a dedicated X11 display with only the synthetic HUD. Start without the pack:
 
 ~~~sh
-python apps/server/bench_vision_hud.py --allow-isolated-display --non-ocr-only --rates 5 20
+python apps/server/benchmarks/bench_vision_hud.py --allow-isolated-display --non-ocr-only --rates 5 20
 python tools/checks/verify_vision_bundle.py --isolated-display /path/to/dashhub-server
 ~~~
 

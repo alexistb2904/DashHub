@@ -12,8 +12,9 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 SECONDS = 180
 BROWSER_SECONDS = 900
+SERVER = ROOT / "apps" / "server"
 UI = ROOT / "apps" / "ui"
-tests = [ROOT / name for name in sys.argv[1:]] or sorted((ROOT / "apps" / "server").glob("test_*.py")) + sorted((ROOT / "plugins").glob("*/test_*.py"))
+tests = [ROOT / name for name in sys.argv[1:]] or sorted((SERVER / "tests").glob("*/test_*.py")) + sorted((ROOT / "plugins").glob("*/test_*.py"))
 assert tests, "No test found"
 # A browser suite keeps several cores busy: more than two at once miss their delays on a CI runner.
 WORKERS = min(2 if any(UI in t.parents for t in tests) else 4, os.cpu_count() or 1)

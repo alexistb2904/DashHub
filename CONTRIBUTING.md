@@ -44,7 +44,7 @@ Run the checks for what you touched before you open a pull request. CI runs them
 
 | Area                  | Command                                                                    |
 | --------------------- | -------------------------------------------------------------------------- |
-| Server and extensions | `python tools/checks/test_all.py`, or a single `python apps/server/test_<name>.py` |
+| Server and extensions | `python tools/checks/test_all.py`, or a single `python apps/server/tests/<area>/test_<name>.py` |
 | Web app               | `pnpm --dir web check`                                                     |
 | Website               | `pnpm --dir market test` and `pnpm --dir market typecheck`                 |
 | Android app           | `./gradlew :app:testDebugUnitTest` in `companion/`                         |

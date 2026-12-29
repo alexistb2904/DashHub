@@ -69,7 +69,7 @@ Helpers in registry.ts: `text(key, label, extra)`, `bool(key, label, default)`, 
 ## i18n
 
 - Web keys live in `apps/ui/src/i18n/<lang>/<ns>.json`, key prefix = file name (`hub.foo` in `hub.json`). en and fr are bundled, others lazy.
-- `apps/server/test_i18n.py` fails on: a key missing in any of the 16 langs, a key not in English, `t("a.b")` with an unknown key, literal text inside `t()`. Write real translations, not English copies.
+- `apps/server/tests/i18n/test_i18n.py` fails on: a key missing in any of the 16 langs, a key not in English, `t("a.b")` with an unknown key, literal text inside `t()`. Write real translations, not English copies.
 
 ## Minimal complete example (`meter`)
 
@@ -126,7 +126,7 @@ Plus: imports in `hub.tsx` and `edit.tsx`, `hub.meter` + `hub.meter_keywords` in
 ## Tests and checks
 
 - `pnpm --dir web check` (tsc).
-- `apps/server/.venv` python: `apps/server/test_i18n.py`, `apps/server/test_catalogue.py` (template tiles must be core or extension types, core list = `registerWidget("...")` calls), `apps/server/test_widget_code.py`. Full: `python tools/checks/test_all.py`.
+- `apps/server/.venv` python: `apps/server/tests/i18n/test_i18n.py`, `apps/server/tests/dashboard/test_catalogue.py` (template tiles must be core or extension types, core list = `registerWidget("...")` calls), `apps/server/tests/dashboard/test_widget_code.py`. Full: `python tools/checks/test_all.py`.
 - `apps/ui/test_ui.py` (Chromium + WebKit): hovers every Library item, asserts a preview and zero `.missing`. A widget that throws in the editor fails it. If you change editor DOM, labels or flows, MUST update its selectors in the same commit. In WebKit a click does not focus: assert focus only after a key press.
 - New pure logic (a parser, a plan like `ringPlan.ts`): export it and add a small assert test.
 

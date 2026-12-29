@@ -227,7 +227,7 @@ A bridge plugin is still worth building later for people who want to keep the El
 
 ## What was tested
 
-Everything below ran against the simulated MK.2 and the simulated Stream Deck +, in automated tests (`apps/server/test_streamdeck.py`) and by hand in the editor. DashHub has since been tried on a real Stream Deck and works. The last column lists what is worth checking on each model.
+Everything below ran against the simulated MK.2 and the simulated Stream Deck +, in automated tests (`apps/server/tests/stream_deck/test_streamdeck.py`) and by hand in the editor. DashHub has since been tried on a real Stream Deck and works. The last column lists what is worth checking on each model.
 
 | Area | With the simulated device | Worth checking on your model |
 | --- | --- | --- |

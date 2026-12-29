@@ -174,7 +174,7 @@ No. The attribute is additive and its default keeps today's behaviour. `docs/plu
 
 ## 5. Implementation plan
 
-Tests run with `apps/server/.venv/Scripts/python.exe apps/server/test_union.py` (new file, style of apps/server/test_hosting.py: `SimpleNamespace` hosts, plain asserts, a `main()`), then `apps/server/test_hosting.py`, `apps/server/test_usage.py`, and `pnpm --dir web check`. Review by the `security` agent after phase 1 and after phase 3.
+Tests run with `apps/server/.venv/Scripts/python.exe apps/server/tests/hosting/test_union.py` (new file, style of apps/server/tests/hosting/test_hosting.py: `SimpleNamespace` hosts, plain asserts, a `main()`), then `apps/server/tests/hosting/test_hosting.py`, `apps/server/tests/extensions/test_usage.py`, and `pnpm --dir web check`. Review by the `security` agent after phase 1 and after phase 3.
 
 **Phase 1, backend of step 1.** Three parts in parallel against the contract in 2.2 to 2.6.
 

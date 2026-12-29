@@ -157,7 +157,7 @@ async def devices(self, req):
 
 - Flat `locales/<lang>.json`, keys `<id>.<short_english>`, `{name}` placeholders. Langs: `de en es fr id it ja ko nb nl pl pt ru tr uk zh`.
 - Keys, never text, in name, description, labels, help, choices. Runtime: `self.t()`, JS `t()`. Missing key: English, then the key.
-- Check: `python apps/server/test_i18n.py` (bundled: same keys as en, every `t("...")` exists, none unused).
+- Check: `python apps/server/tests/i18n/test_i18n.py` (bundled: same keys as en, every `t("...")` exists, none unused).
 
 ## OS-specific
 
