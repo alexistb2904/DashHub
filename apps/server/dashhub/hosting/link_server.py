@@ -1144,9 +1144,8 @@ class LinkHub:
                 path = photos.find(name) or await asyncio.to_thread(photos.folder_file, name, photos.folders(self.host.deck))
                 return {"ok": True, "data": base64.b64encode(path.read_bytes()).decode()} if path else {"ok": False}
             if data.get("op") == "list":
-                widget = deck.find(self.host.deck, str(data.get("wid") or ""))
-                roots = photos.folders({"pages": [{"widgets": [widget]}]}) if widget else None
-                return {"ok": True, "photos": list(await asyncio.to_thread(photos.scan, roots.pop()))} if roots else {"ok": False}
+                names = await photos.in_folders.shown(deck.find(self.host.deck, str(data.get("wid") or "")))
+                return {"ok": False} if names is None else {"ok": True, "photos": names}
             raw = data.get("data")
             if data.get("op") != "put" or not grants["edit"]:
                 raise PermissionError(i18n.t("core.edit_not_allowed"))

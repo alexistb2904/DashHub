@@ -846,9 +846,8 @@ class LinkClient:
         if op == "fetch":
             return await self.ext_get(str(data.get("url") or ""), pages=True)
         if op == "gallery":
-            widget = deck.find(host.deck, str(data.get("wid") or ""))
-            roots = photos.folders({"pages": [{"widgets": [widget]}]}) if widget else None
-            return {"photos": list(await asyncio.to_thread(photos.scan, roots.pop()))} if roots else {"missing": True}
+            names = await photos.in_folders.shown(deck.find(host.deck, str(data.get("wid") or "")))
+            return {"missing": True} if names is None else {"photos": names}
         if not rights.get("control"):
             return {"refused": True}
         widget = deck.find(host.deck, str(data.get("wid") or ""))

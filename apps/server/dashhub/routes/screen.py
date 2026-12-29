@@ -1,5 +1,4 @@
 """What an open screen asks: the manifest, the files of the extensions, and what a press, a slider or a page does."""
-import asyncio
 import base64
 import binascii
 import contextlib
@@ -150,8 +149,8 @@ async def gallery(req):
             names = ((await host.hub.screen(cid, device, {"op": "gallery", "wid": wid})) or {}).get("photos")
         elif host.mirror and (host.mirror.serves(device) or (req.query.get("deck") == "server" and req["role"] == "admin")):
             names = await host.mirror.gallery(wid)
-        elif (widget := deck.find(host.deck, wid)) and (roots := photos.folders({"pages": [{"widgets": [widget]}]})):
-            names = list(await asyncio.to_thread(photos.scan, roots.pop()))
+        else:
+            names = await photos.in_folders.shown(deck.find(host.deck, wid))
     if not isinstance(names, list):
         raise web.HTTPNotFound()
     return web.json_response({"photos": [n for n in names if isinstance(n, str) and photos.FOLDER_NAME.fullmatch(n)][:photos.MAX_FOLDER]},

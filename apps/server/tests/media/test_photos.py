@@ -152,6 +152,9 @@ def test_folder():
     cfg = {"pages": [{"widgets": [{"type": "gallery", "source": "folder", "folder": str(root)}, {"type": "gallery", "folder": "/elsewhere"}]}]}
     roots = photos.folders(cfg)
     assert roots == {str(root)}
+    empty = {"type": "gallery", "source": "folder", "folder": tempfile.mkdtemp()}
+    shown = [asyncio.run(photos.in_folders.shown(w)) for w in (*cfg["pages"][0]["widgets"], empty, None)]
+    assert shown == [names, None, [], None], "an empty folder is not a gallery without a folder"
     assert photos.folder_file(small, roots) == root / "a.png"
     assert photos.folder_file(fake, roots) is None, "a file whose bytes are not what its name says is never sent"
     shrunk = photos.folder_file(big, roots)

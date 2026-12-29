@@ -1,4 +1,5 @@
 """The photos and the videos of the folders of this machine that widgets show, subfolders included."""
+import asyncio
 import hashlib
 import os
 import threading
@@ -60,6 +61,11 @@ class FolderFiles:
             if len(found) >= MAX_FOLDER or visits >= MAX_VISITS:
                 break
         return found
+
+    async def shown(self, widget):
+        """The names of the files in the folder of this widget, None when it shows no folder."""
+        roots = self.of({"pages": [{"widgets": [widget]}]}) if widget else None
+        return list(await asyncio.to_thread(self.scan, roots.pop())) if roots else None
 
     def path(self, name, roots):
         """The file these folders hold under this name, None when none does. Blocking: call it in a thread."""
