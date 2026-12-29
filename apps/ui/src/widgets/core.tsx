@@ -828,14 +828,29 @@ function Value({ w, data }: WidgetProps) {
 	const text = render(w.text ?? "", data ?? state.value) || "…";
 	return (
 		<div class="value">
-			<span class="value-head">
-				{w.icon && <Icon name={w.icon} size={18} />}
-				<span>{w.label}</span>
-			</span>
+			<ValueHead icon={w.icon}>{w.label}</ValueHead>
 			<span class="value-text" data-fit={w.fit === false ? undefined : ""}>
 				{text}
 			</span>
 		</div>
+	);
+}
+
+export function ValueHead({ icon, children }: { icon?: string; children: ComponentChildren }) {
+	return (
+		<span class="value-head">
+			{icon && <Icon name={icon} size={18} />}
+			<span>{children}</span>
+		</span>
+	);
+}
+
+export function ChartHead({ icon, label, value }: { icon?: string; label?: string; value?: string }) {
+	return (
+		<span class="chart-head">
+			<ValueHead icon={icon}>{label}</ValueHead>
+			{value && <span class="chart-now">{value}</span>}
+		</span>
 	);
 }
 
@@ -1093,7 +1108,7 @@ registerWidget("web", Web);
 registerWidget("system.stats", SystemStats);
 registerWidget("rings", Rings);
 
-export function Empty({ icon, title, hint }: { icon: string; title: string; hint?: string }) {
+export function Empty({ icon, title, hint }: { icon: string; title: string; hint?: ComponentChildren }) {
 	return (
 		<div class="empty-state">
 			<span class="es-icon">

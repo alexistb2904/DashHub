@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { api, editing, editingServer } from "../core/store";
 import { Empty } from "./core";
@@ -32,23 +31,6 @@ function useInfo(w: WidgetProps["w"], shown: boolean) {
 		return () => clearInterval(id);
 	}, [folder, shown]);
 	return info;
-}
-
-export function NoFfmpeg({ hint }: { hint: string }) {
-	return (
-		<div class="empty-state">
-			<span class="es-icon">
-				<Icon name="alert" size={26} />
-			</span>
-			<span class="es-title">{t("hub.video_no_ffmpeg")}</span>
-			<span class="es-hint">
-				{hint}{" "}
-				<a href={FFMPEG_URL} target="_blank" rel="noopener noreferrer">
-					{t("hub.video_get_ffmpeg")}
-				</a>
-			</span>
-		</div>
-	);
 }
 
 // The first video that can play from `at` on. A video still being converted is asked again a little later.
@@ -117,7 +99,21 @@ function Video({ w }: WidgetProps) {
 	let body;
 	if (!info) body = null;
 	else if (info.remote) body = <Empty icon="video" title={t("hub.video_remote")} hint={t("hub.video_remote_hint")} />;
-	else if (!info.ffmpeg) body = <NoFfmpeg hint={t("hub.video_no_ffmpeg_hint")} />;
+	else if (!info.ffmpeg)
+		body = (
+			<Empty
+				icon="alert"
+				title={t("hub.video_no_ffmpeg")}
+				hint={
+					<>
+						{t("hub.video_no_ffmpeg_hint")}{" "}
+						<a href={FFMPEG_URL} target="_blank" rel="noopener noreferrer">
+							{t("hub.video_get_ffmpeg")}
+						</a>
+					</>
+				}
+			/>
+		);
 	else if (!list.length)
 		body =
 			fromFolder && w.folder ? (

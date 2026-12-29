@@ -1,8 +1,7 @@
 import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { live as state } from "../core/store";
-import { Bar, Empty } from "./core";
+import { Bar, ChartHead, Empty } from "./core";
 import { useSize } from "./useSize";
 
 type App = { name: string; cpu: number; ram_mb: number; count: number };
@@ -11,18 +10,6 @@ const number = (n: number, digits = 0) => n.toLocaleString(locale(), { minimumFr
 export const megabytes = (n: number) => (n >= 1024 ? t("hub.n_gb", { n: number(n / 1024, 1) }) : t("hub.n_mb", { n: number(n) }));
 const percent = (n?: number) => t("hub.n", { n: n === undefined || n === null ? "…" : number(n, n < 10 && !Number.isInteger(n) ? 1 : 0) });
 const appName = (name: string) => name.replace(/\.exe$/i, "");
-
-function Head({ icon, title, value }: { icon: string; title: string; value?: string }) {
-	return (
-		<span class="chart-head">
-			<span class="value-head">
-				<Icon name={icon} size={18} />
-				<span>{title}</span>
-			</span>
-			{value && <span class="chart-now">{value}</span>}
-		</span>
-	);
-}
 
 function SystemTop({ w, data }: WidgetProps) {
 	const sys = (data ?? state.value).system ?? {};
@@ -35,7 +22,7 @@ function SystemTop({ w, data }: WidgetProps) {
 	const top = Math.max(...shown.map(size), memory ? 1 : 0.1);
 	return (
 		<div class="ranks apps">
-			<Head icon={w.icon || "app"} title={title} value={percent(memory ? sys.ram : sys.cpu)} />
+			<ChartHead icon={w.icon || "app"} label={title} value={percent(memory ? sys.ram : sys.cpu)} />
 			<div class="bars">
 				{shown.map((a) => (
 					<Bar
@@ -71,7 +58,7 @@ function SystemCores({ w, data }: WidgetProps) {
 	const title = w.label || t("hub.cpu_cores");
 	return (
 		<div class="ranks cores">
-			<Head icon={w.icon || "cpu"} title={title} value={percent(sys.cpu)} />
+			<ChartHead icon={w.icon || "cpu"} label={title} value={percent(sys.cpu)} />
 			<span
 				class="core-grid"
 				ref={box}
