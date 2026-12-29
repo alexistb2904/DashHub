@@ -29,7 +29,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev \
 COPY apps/server/ apps/server/
 COPY plugins/ plugins/
 # The base image leaves Python's own library uncompiled. Compiled here, each start takes a quarter of the time and 7 MB less.
-RUN python -m compileall -q -j 0 -x '/(ensurepip|idlelib|lib2to3|pydoc_data|tkinter|turtledemo)/|/test_' /usr/local/lib/python3.12 apps/server plugins
+RUN --mount=type=bind,source=tools/bundle/without_docstrings.py,target=/tmp/without_docstrings.py \
+    python /tmp/without_docstrings.py /usr/local/lib/python3.12 apps/server plugins
 COPY apps/desktop/src-tauri/tauri.conf.json apps/desktop/src-tauri/tauri.conf.json
 COPY --from=ui /src/apps/ui/dist apps/ui/dist
 COPY LICENSE tools/bundle/licenses.py /tmp/licenses/tools/bundle/

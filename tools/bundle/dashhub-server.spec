@@ -3,6 +3,7 @@ import base64
 import json
 import os
 import py_compile
+import runpy
 import shutil
 import subprocess
 import sys
@@ -36,12 +37,7 @@ def compiled(files):
         yield str(out), f"{target}/__pycache__"
 
 
-def without_docstrings(path):
-    tree = ast.parse(Path(path).read_bytes())
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(node, clean=False) is not None:
-            node.body = node.body[1:] or [ast.copy_location(ast.Pass(), node.body[0])]
-    return compile(tree, path, "exec", dont_inherit=True)
+without_docstrings = runpy.run_path(str(ROOT / "tools" / "bundle" / "without_docstrings.py"))["without_docstrings"]
 
 
 # shortcut: only finds Python source, list a compiled submodule in `hidden` by hand.
@@ -187,7 +183,6 @@ for entry, *_ in [*a.datas, *a.binaries, *a.pure]:
         raise SystemExit(f"Base server unexpectedly contains an OCR pack component: {entry}")
 version = version_info("DashHub server", "dashhub-server.exe") if sys.platform == "win32" else None
 
-# A running server never reads its docstrings, and they took 1.6 MB of its memory. Its asserts stay: dateutil needs them to refuse a time zone.
 CONF["code_cache"][id(a.pure)] = {name: without_docstrings(path) for name, path, _ in a.pure if path and path.endswith(".py")}
 pyz = PYZ(a.pure)
 exe = EXE(

@@ -63,6 +63,7 @@ jobs:
                   python tools/checks/test_moved_files.py
                   python tools/checks/test_migrate.py
                   python tools/checks/test_docs.py
+                  python tools/checks/test_without_docstrings.py
                   python -m unittest discover -s .github/scripts -p 'test_*.py'
             - uses: actions/setup-node@v5
               with:
