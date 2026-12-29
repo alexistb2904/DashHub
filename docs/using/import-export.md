@@ -25,7 +25,7 @@ The names of your buttons and the messages your automations show stay in the fil
 ## Import a profile
 
 1. In **Editor → Profiles**, click **Import** and choose a profile file, or a `deck.json` from an older DashHub.
-2. Check what the file holds: the pages, the extensions you don't have, and the actions DashHub will switch off. If the file has automations, one switch says whether to turn them on.
+2. Check what the file holds: the pages, the extensions you don't have, and the actions DashHub will switch off. If the file has automations, **Turn on this profile's automations** says whether they start right away. It is on at first.
 3. Click **Import as a new profile**. The pages arrive next to yours, and nothing runs during the import.
 4. Open the profile's settings to approve what is switched off.
 
@@ -36,7 +36,8 @@ These stay off until you approve them:
 - any action of Home Assistant, Google Home or MQTT
 - actions that post, moderate, restart or delete something in another service, such as a Twitch message, a Docker container or a torrent
 - actions from extensions you don't have
-- automations that hold one of these. Those their author had turned off stay off too
+
+An automation starts right away only if all it does is harmless: show a message, change page or profile, set a variable, play a sound, set a timer, the brightness or the volume, or play, pause and skip the music. With any other action, it waits for your approval too. An automation its author had turned off stays off.
 
 On a profile, **Automations and sequences** lists what travels with it, and lets you add or remove some. In the catalogue, a profile with ready-made automations has the same kind of switch.
 
