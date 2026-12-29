@@ -10,9 +10,10 @@ order: 20
 
 1. On the PC, open **Settings → Devices** and click **Add a screen**.
 2. Choose **Cast screen (Nest Hub, Chromecast)**.
-3. Pick your device in the list, or type its address. The Google Home app shows the address under **Device information**.
-4. Click **Start casting**.
-5. Choose what it shows: a profile, or some pages.
+3. Click **Search the network** and pick your device, or type its address and click **Add**. The Google Home app shows the address under **Device information**. The cast starts by itself.
+4. In the window that opens, choose what the device shows, such as a profile or some pages, and click **Save**.
+
+To stop the cast and start it again later, use **Stop casting** and **Start casting** in the list of screens.
 
 A Cast screen paired to a PC can always press buttons.
 
