@@ -1,5 +1,3 @@
-/* ---- The look, with its page next to it */
-
 .su-look {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);

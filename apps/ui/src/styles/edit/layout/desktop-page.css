@@ -1,5 +1,3 @@
-/* ---- Desktop */
-
 .desk-frame {
 	--bezel: min(8px * var(--round), 10px);
 	overflow: hidden;

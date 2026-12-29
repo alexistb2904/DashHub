@@ -1,5 +1,3 @@
-/* ---- Stack */
-
 .tile[data-type="stack"],
 .photo .tile[data-type="stack"],
 .tile:has(> .ed-inner > .stack-box) {

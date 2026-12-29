@@ -1,5 +1,3 @@
-/* The AI assistant */
-
 .assist-open {
 	grid-area: stage;
 	place-self: end;
