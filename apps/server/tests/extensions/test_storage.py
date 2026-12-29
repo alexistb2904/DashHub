@@ -5,6 +5,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
@@ -133,6 +134,26 @@ async def isolation(host):
     assert await make("broken", host).storage.get("a") == 1
 
 
+async def locked(host):
+    first = make("locked", host)
+    await first.storage.set("a", 1)
+    await first.storage.close()
+    connect = sqlite3.connect
+    holder = connect(host.data / "storage" / "locked.db", isolation_level=None)
+    holder.execute("PRAGMA locking_mode=EXCLUSIVE")
+    holder.execute("BEGIN EXCLUSIVE")
+    second = make("locked", host)
+    with patch.object(sqlite3, "connect", lambda *args, **options: connect(*args, timeout=0, **options)):
+        try:
+            await second.storage.get("a")
+            raise AssertionError("a locked file was read")
+        except sqlite3.OperationalError:
+            pass
+    holder.close()
+    assert not list((host.data / "storage").glob("locked.bad*"))
+    assert await second.storage.get("a") == 1
+
+
 async def template(host):
     folder = SERVER.parents[1] / "plugins" / "_template"
     spec = importlib.util.spec_from_file_location("dashhub_ext_template_test", folder / "plugin.py")
@@ -150,7 +171,7 @@ async def template(host):
 
 async def main():
     host = FakeHost(tempfile.mkdtemp())
-    for check in (basics, sql, privacy, isolation, template):
+    for check in (basics, sql, privacy, isolation, locked, template):
         await check(host)
 
 

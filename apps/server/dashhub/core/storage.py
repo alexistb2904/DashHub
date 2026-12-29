@@ -47,7 +47,10 @@ class Storage:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             try:
                 self._db = _connect(self.path)
-            except sqlite3.DatabaseError:
+            except sqlite3.DatabaseError as error:
+                # a full disk or a locked file says nothing about the data
+                if error.sqlite_errorcode & 0xFF not in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB):
+                    raise
                 self.path.replace(self.path.with_suffix(f".bad{int(time.time())}"))
                 self._db = _connect(self.path)
         return self._db

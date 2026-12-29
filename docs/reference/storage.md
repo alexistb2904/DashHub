@@ -55,6 +55,6 @@ streaks = await self.storage.of("habits").get("streaks", {})
 
 ## Limits and safety
 
-A database holds at most 10 MB, your tables included. Past that, the write raises `sqlite3.OperationalError` ("database or disk is full") and the database stays as it was. Each write is an SQLite transaction, so a crash or a power cut leaves either the old data or the new. If the file can't be read as a database, it is set aside as `<id>.bad<time>` and an empty one takes its place.
+A database holds at most 10 MB, your tables included. Past that, the write raises `sqlite3.OperationalError` ("database or disk is full") and the database stays as it was. Each write is an SQLite transaction, so a crash or a power cut leaves either the old data or the new. If the file is damaged, it is set aside as `<id>.bad<time>` and an empty one takes its place. If it can't be opened for another reason, such as a full disk or another program that locks it, the call raises `sqlite3.OperationalError`, the file stays as it is, and the next call tries again.
 
 The database doesn't reach the screens by itself. To show stored data in a widget, `publish()` what the widget needs, and it arrives in `state` like the rest of the plugin's state. Use `redact()` to keep part of it from view-only screens.
