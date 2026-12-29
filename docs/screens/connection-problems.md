@@ -45,7 +45,7 @@ The screen is on **Display only**. On the PC, open **Settings → Devices** and 
 | The device answers but refuses the page | Check that nothing else plays on it and that it has internet access, which it needs to open the page. Then unplug it for ten seconds |
 | The page shows but is not connected | The screen can't reach the PC. Follow [The page does not open](#the-page-does-not-open), from step 3 |
 
-Then choose **Cast again**.
+Then open the screen's settings in **Settings → Devices** and click the button next to the line that failed, such as **Show DashHub** or **Check again**.
 
 When something is wrong, DashHub also shows a QR code of the page address, to open the page in a browser instead. The code holds only the address: the device still has to be allowed in **Settings → Devices**, and DashHub never opens access by itself.
 
