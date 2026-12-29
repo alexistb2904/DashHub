@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { useLocaleFrom } from "../app/i18n.ts";
 import english from "../app/locales/en/store.json" with { type: "json" };
+import { readLook } from "../../ui/src/core/theme.ts";
 import {
 	type Draft,
 	MAX_BYTES,
@@ -120,20 +121,56 @@ test("lists what a widget runs, nested children, looks and branches included", (
 	assert.deepEqual(flags.risky, ["homeassistant.toggle", "keyboard.hotkey", "windows.command"]);
 });
 
+const sly = [
+	"@im@im@im@import a;port b;port c;port url(data:text/css;base64,QUJD);",
+	"@im\\port url(data:text/css;base64,QUJD);",
+	".a{background:url(https:sly-552718.invalid/k)}",
+	'.a{background:url("/\t/sly-552718.invalid/k")}',
+	".a{background:url(ht//tps:sly-552718.invalid/k)}",
+];
+
 test("a theme's CSS names no other site, however the address is split", () => {
-	const sly = [
-		"@im@im@im@import a;port b;port c;port url(data:text/css;base64,QUJD);",
-		"@im\\port url(data:text/css;base64,QUJD);",
-		".a{background:url(https:sly-552718.invalid/k)}",
-		'.a{background:url("/\t/sly-552718.invalid/k")}',
-		".a{background:url(ht//tps:sly-552718.invalid/k)}",
-	];
 	for (const css of sly) {
 		const out = (readTheme({ dashhub_theme: 1, name: "Sly", accent: "#123456", css }) as { css?: string }).css ?? "";
 		assert.ok(!/\/\/|https?:|ftp:|[a-z]:\/|@import|\\|\t/i.test(out), `${JSON.stringify(css)} leaves ${JSON.stringify(out)}`);
 	}
 	const kept = ".tile{background:url(data:image/png;base64,AAAA)}";
 	assert.equal((readTheme({ dashhub_theme: 1, name: "Plain", accent: "#123456", css: kept }) as { css?: string }).css, kept);
+});
+
+test("reads a theme as the app does", () => {
+	const base = { dashhub_theme: 1, name: "X", accent: "#123456" };
+	const themes: unknown[] = [
+		null,
+		3,
+		[],
+		{},
+		{ name: "X", accent: "#000" },
+		{ ...base, dashhub_theme: 2 },
+		{ ...base, name: " " },
+		{ ...base, accent: "red" },
+		{ ...base, dark: null },
+		{ ...base, dark: { ground: "#000" } },
+		{ ...base, dark: { ground: "#000", tile: "#111", text: "#fff", desk: "#222" }, light: { ground: "#FFF", tile: "#eee", text: "#111" } },
+		{ ...base, id: "sea-1", name: ` ${"é".repeat(60)} `, author: ` ${"a".repeat(60)} `, editor: "#abc" },
+		{ ...base, vivid: true, exact: true, clear: true, keys: "badge", nav: "slim", bar: "swipe", side: "top", dots: false, dotsAt: "left", swipe: "y" },
+		{ ...base, vivid: 1, keys: "huge", nav: "full", bar: "never", side: ["top"], dots: "yes", dotsAt: "middle", swipe: ["x"] },
+		{ ...base, radius: 99, blur: 3.4, opacity: 0.456 },
+		{ ...base, radius: -1, blur: 99, opacity: 1 },
+		...["Fira Sans", "sans", "serif", "constructor", 'Arial"; }', " ", "f".repeat(41)].map((font) => ({ ...base, font })),
+		{ ...base, fontFile: "0123456789abcdef01234567.woff2", fontName: "Mine" },
+		...[...sly, 'a{b:url(ht//tps://x.y)}@im@import;port "//z";\\', "x".repeat(70_000)].map((css) => ({ ...base, css })),
+	];
+	for (const theme of themes) {
+		const app = readLook(theme);
+		const site = readTheme(theme);
+		const said = JSON.stringify(theme)?.slice(0, 200);
+		assert.equal(typeof site, typeof app, said);
+		if (typeof app === "string") continue;
+		// A shared theme cannot bring its font file.
+		const { fontFile: _file, fontName: _name, ...look } = app;
+		assert.deepEqual(site, look, said);
+	}
 });
 
 test("flags what the app holds for a check: chat actions, controls and home widgets", () => {
