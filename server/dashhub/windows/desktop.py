@@ -1,8 +1,13 @@
 import asyncio
 import ctypes
+import sys
 from ctypes import HRESULT, POINTER, c_int, c_uint, c_wchar_p
 from ctypes import wintypes
 from pathlib import Path
+
+# Keep the main asyncio thread MTA so WinRT async calls (e.g. media cover art) do not deadlock.
+if not hasattr(sys, "coinit_flags"):
+    sys.coinit_flags = 0
 
 from comtypes import COMMETHOD, GUID, IUnknown, CoInitialize, CoUninitialize
 from comtypes.client import CreateObject
