@@ -260,6 +260,32 @@ def check_page_swipe(browser, base):
     print("page swipe: starts from buttons, still lists and frames, and leaves sliders and scrolling lists alone")
 
 
+def check_printer_countdown(browser, base):
+    """A printer that sends nothing new: its card still counts down, because the clock draws it again."""
+    page = browser.new_page(service_workers="block")
+    try:
+        page.goto(f"{base}/")
+        page.wait_for_function("window.DashHub?.deck.value?.pages")
+        deck = page.evaluate("window.DashHub.deck.value")
+        deck["pages"] = [{"id": "print", "name": "Print", "cols": 12, "rows": 6, "widgets": [{"id": "print-status", "type": "printers.status", "x": 0, "y": 0, "w": 12, "h": 6}]}]
+        at = 1_800_000_000
+        printer = {"slot": 1, "name": "Voron", "type": "klipper", "online": True, "problem": None, "state": "printing", "progress": 0.5,
+                   "remaining": 2990, "eta": at + 2990}
+        events = [("time", at), ("deck", deck), ("state", {"printers": {"count": 1, "online": 1, "printing": 1, "any_printing": True, "list": [printer]}})]
+        body = "retry: 100000000\n\n" + "".join(f"event: {name}\ndata: {json.dumps(data)}\n\n" for name, data in events)
+        page.route("**/api/events*", lambda route: route.fulfill(content_type="text/event-stream", body=body))
+        page.clock.install()
+        page.goto(f"{base}/")
+        card = page.locator(".printers-card")
+        card.wait_for()
+        assert "50 min" in card.inner_text(), card.inner_text()
+        page.clock.run_for(65_000)  # less than the silence after which the page opens the stream again
+        assert "49 min" in card.inner_text(), f"a minute later: {card.inner_text()}"
+    finally:
+        page.close()
+    print("printer card: counts down without news from the printer")
+
+
 def check_live_stream(browser, base):
     page = browser.new_page(service_workers="block")
     streams = []

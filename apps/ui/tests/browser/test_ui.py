@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from check_html_widgets import check_html_colours, check_html_cover, check_html_early_state, check_html_pace, check_html_sound, check_html_widget, check_shared_webrtc, check_widget_code
-from check_hub import check_agent_conversation, check_guess, check_hold_slider, check_live_stream, check_page_swipe, check_readouts, check_waiting_requests
+from check_hub import check_agent_conversation, check_guess, check_hold_slider, check_live_stream, check_page_swipe, check_printer_countdown, check_readouts, check_waiting_requests
 from check_themes import CONTRAST, check_light_mode, check_themes
 from harness import free_port, start
 
@@ -180,6 +180,7 @@ def main():
                 if browser_name == "chromium":
                     check_page_swipe(page.context.browser, base)
                 check_html_pace(page.context.browser, base)
+                check_printer_countdown(page.context.browser, base)
                 check_live_stream(page.context.browser, base)
                 check_themes(page, base)
         finally:

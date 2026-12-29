@@ -80,6 +80,7 @@ function Ring({ p }) {
 }
 
 function Card({ p, w }) {
+  void state.value; // drawn again with the clock: the time left moves even when the printer sends nothing new
   const k = kind(p);
   const n = pct(p);
   const temps = w.temps !== false && p.online && (p.nozzle != null || p.bed != null);
