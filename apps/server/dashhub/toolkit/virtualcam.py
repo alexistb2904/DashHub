@@ -3,8 +3,6 @@ import io
 import struct
 import sys
 
-from PIL import Image
-
 # The queue OBS and Streamlabs share with their virtual camera on Windows:
 # https://github.com/obsproject/obs-studio/blob/master/plugins/win-dshow/shared-memory-queue.c
 QUEUE = "OBSVirtualCamVideo"
@@ -58,6 +56,8 @@ def frame():
 
 
 def picture(width):
+    from PIL import Image
+
     seen = frame()
     if seen is None:
         raise RuntimeError("the virtual camera sends no picture")
