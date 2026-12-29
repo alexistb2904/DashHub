@@ -14,7 +14,7 @@ from ..platform.linux import deps as linuxdeps
 from ..platform.apps import app_icon
 from ..hosting.mirror import filled
 from ..core.paths import PLUGINS, raw_settings
-from .base import NO_CACHE, _host, _installed
+from .base import NO_CACHE, _host, _installed, json_object
 from .images import _save_program_icon
 
 routes = web.RouteTableDef()
@@ -340,12 +340,7 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
 async def apply_catalogue(req):
     from ..dashboard import catalogue
 
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest()
+    body = await json_object(req)
     ids, profile, packs, mode = body.get("templates"), body.get("profile"), body.get("packs", []), body.get("mode", "add")
     if (not isinstance(packs, list) or not all(isinstance(i, str) and i in catalogue.PACK_BY_ID for i in packs) or (packs and profile is not None)
             or not isinstance(ids, list) or not (ids or packs) or len(ids) > 40 or not all(isinstance(i, str) and catalogue.current(i) in catalogue.BY_ID for i in ids)
@@ -360,13 +355,8 @@ async def apply_catalogue(req):
 @routes.post("/api/admin/starter")
 async def use_starter(req):
     _this_pc_only(req)
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    kind = body.get("kind") if isinstance(body, dict) else None
-    landing = body.get("landing", "general") if isinstance(body, dict) else None
-    template = body.get("template") if isinstance(body, dict) else None
+    body = await json_object(req)
+    kind, landing, template = body.get("kind"), body.get("landing", "general"), body.get("template")
     if kind == "template":
         from ..dashboard import catalogue
 

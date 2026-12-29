@@ -21,8 +21,8 @@ from ..dashboard.deck import walk
 from ..hosting.link_server import _name
 from ..hosting.mirror import filled
 from ..core.paths import save_settings
-from .base import _announce, shared_address
-from .login import _json, _server, _session_cookie, admin_network, network_refusal, scope
+from .base import _announce, json_object, shared_address
+from .login import _server, _session_cookie, admin_network, network_refusal, scope
 
 routes = web.RouteTableDef()
 
@@ -58,7 +58,7 @@ async def link_pair(req):
         raise web.HTTPForbidden(text="proxy" if network_refusal(req) == "core.server_login_proxy" else "network")
     if hub.limits.blocked(ip):
         raise web.HTTPTooManyRequests()
-    body = await _json(req)
+    body = await json_object(req)
     csr = body.get("csr")
     if not isinstance(csr, str) or len(csr) > 8000:
         raise web.HTTPBadRequest()
@@ -122,7 +122,7 @@ async def hosting(req):
 @routes.put("/api/admin/hosting/start")
 async def hosting_start(req):
     _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     patch = {f"start_{k}": True for k in ("timezone", "dismissed") if body.get(k) is True}
     if not patch:
         raise web.HTTPBadRequest()
@@ -134,7 +134,7 @@ async def hosting_start(req):
 @routes.put("/api/admin/hosting/name")
 async def hosting_name(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     name = _name(body.get("name"), "DashHub Server")
     req.app["settings"]["server_name"] = save_settings({"server_name": name})["server_name"]
     for cid in list(hub.sockets):
@@ -145,7 +145,7 @@ async def hosting_name(req):
 @routes.post("/api/admin/hosting/pair")
 async def hosting_pair(req):
     hub, _ = _server(req)
-    body = await _json(req) if req.can_read_body else {}
+    body = await json_object(req) if req.can_read_body else {}
     again = body.get("pc") if isinstance(body.get("pc"), str) and body.get("pc") in hub.clients else None
     grants = hub.clients[again].get("grants") if again else body.get("grants") if isinstance(body.get("grants"), dict) else None
     code, expires = hub.new_code(grants, again)
@@ -161,7 +161,7 @@ async def hosting_pair(req):
 @routes.patch("/api/admin/hosting/pcs/{cid}")
 async def hosting_rename(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     if not hub.rename(req.match_info["cid"], body.get("name")):
         raise web.HTTPNotFound()
     return web.json_response({"ok": True})
@@ -178,7 +178,7 @@ async def hosting_remove(req):
 @routes.put("/api/admin/hosting/pcs/{cid}/grants")
 async def hosting_grants(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     grants = ROLES.get(body["role"]) if isinstance(body.get("role"), str) else body.get("grants")
     if not isinstance(grants, dict) or not hub.set_grants(req.match_info["cid"], grants):
         raise web.HTTPNotFound()
@@ -188,7 +188,7 @@ async def hosting_grants(req):
 @routes.put("/api/admin/hosting/rules")
 async def hosting_rules(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     if str(body.get("pc")) not in hub.clients:
         raise web.HTTPNotFound()
     if "/" in str(body.get("device") or ""):
@@ -206,7 +206,7 @@ async def hosting_rules(req):
 @routes.put("/api/admin/hosting/partner")
 async def hosting_partner(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     pc = str(body.get("pc") or "")
     if pc and pc != "server" and pc not in hub.clients:
         raise web.HTTPNotFound()
@@ -221,7 +221,7 @@ async def hosting_partner(req):
 @routes.put("/api/admin/hosting/sources")
 async def hosting_sources(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     try:
         hub.set_sources(str(body.get("device") or ""), body.get("sources"))
     except ValueError:
@@ -234,7 +234,7 @@ async def hosting_sources(req):
 @routes.put("/api/admin/hosting/devices/can")
 async def hosting_device_can(req):
     hub, _ = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     try:
         found = devices.set_can(req.app, str(body.get("device") or ""), body.get("can"))
     except ValueError:
@@ -248,7 +248,7 @@ async def hosting_device_can(req):
 
 @routes.put("/api/admin/devices/name")
 async def device_name(req):
-    body = await _json(req)
+    body = await json_object(req)
     try:
         found = devices.set_name(req.app, str(body.get("device") or ""), body.get("name"))
     except ValueError:
@@ -271,7 +271,7 @@ async def hosting_choices(req):
 @routes.post("/api/admin/hosting/password")
 async def hosting_password(req):
     _, auth = _server(req)
-    body = await _json(req)
+    body = await json_object(req)
     try:
         token = auth.change_password(body.get("current"), body.get("password"))
     except PermissionError:
@@ -296,7 +296,7 @@ async def hosting_close_sessions(req):
 @routes.post("/api/admin/link/pair")
 async def link_client_pair(req):
     client = _client(req)
-    body = await _json(req)
+    body = await json_object(req)
     rights = permissions.PRESETS.get(body.get("preset")) if body.get("preset") else body.get("permissions")
     try:
         return web.json_response(await client.pair(body.get("link"), str(body.get("name") or "").strip()[:40],
@@ -317,7 +317,7 @@ async def link_client_pair(req):
 @routes.put("/api/admin/link/permissions")
 async def link_client_permissions(req):
     client = _client(req)
-    body = await _json(req)
+    body = await json_object(req)
     rights = permissions.PRESETS.get(body.get("preset")) if body.get("preset") else body.get("permissions")
     if not isinstance(rights, dict):
         raise web.HTTPBadRequest()
@@ -328,7 +328,7 @@ async def link_client_permissions(req):
 @routes.put("/api/admin/link/commands")
 async def link_client_commands(req):
     client = _client(req)
-    body = await _json(req)
+    body = await json_object(req)
     await client.set_commands(body.get("commands"))
     return web.json_response(client.snapshot())
 
@@ -336,7 +336,7 @@ async def link_client_commands(req):
 @routes.put("/api/admin/link/delay")
 async def link_client_delay(req):
     client = _client(req)
-    body = await _json(req)
+    body = await json_object(req)
     try:
         client.set_delay(int(body.get("delay")))
     except (TypeError, ValueError):
@@ -347,7 +347,7 @@ async def link_client_delay(req):
 @routes.put("/api/admin/link/pages")
 async def link_client_pages(req):
     client = _client(req)
-    body = await _json(req)
+    body = await json_object(req)
     device = body.get("device")
     if device is None and body.get("pages") not in ("server", "pc"):
         raise web.HTTPBadRequest()
@@ -443,7 +443,7 @@ async def link_client_after_done(req):
 @routes.post("/api/admin/link/manage")
 async def link_client_manage(req):
     client = _client(req)
-    body = await _json(req)
+    body = await json_object(req)
     change = {k: body[k] for k in ("op", "device", "pc", "allow", "can", "on", "name", "grants", "sources") if k in body}
     before = client.overview
     try:

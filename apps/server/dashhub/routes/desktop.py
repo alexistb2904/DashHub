@@ -2,7 +2,7 @@ import asyncio
 
 from aiohttp import web
 
-from .base import LOCAL, _device, devices
+from .base import LOCAL, _device, devices, json_object
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
@@ -20,11 +20,8 @@ async def _page(req):
     desktop = _desktop(req)
     if _device(req) != devices.DESKTOP:
         raise web.HTTPForbidden()
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict) or not any(p["id"] == body.get("page") for p in desktop.pages):
+    body = await json_object(req)
+    if not any(p["id"] == body.get("page") for p in desktop.pages):
         raise web.HTTPBadRequest()
     return desktop, body
 

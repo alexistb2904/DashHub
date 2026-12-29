@@ -4,7 +4,7 @@ import json
 from aiohttp import web
 
 from ..stream_deck import hardware, keyart, streamdeck
-from .base import _host
+from .base import _host, json_object
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
@@ -12,16 +12,6 @@ NO_STORE = {"Cache-Control": "no-store"}
 
 def _decks(req) -> streamdeck.StreamDecks:
     return req.app["streamdeck"]
-
-
-async def _body(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest()
-    return body
 
 
 def _picture(data):
@@ -48,7 +38,7 @@ async def about(req):
 async def preset(req):
     from ..dashboard import catalogue
 
-    host, body = _host(req), await _body(req)
+    host, body = _host(req), await json_object(req)
     grid = body.get("grid") if isinstance(body.get("grid"), dict) else host.deck.get("streamdeck") or {}
     try:
         cols, rows = min(max(int(grid.get("cols", 5)), 1), 16), min(max(int(grid.get("rows", 3)), 1), 8)
@@ -98,7 +88,7 @@ async def key(req):
 @routes.post("/api/admin/streamdeck/choice")
 async def choice(req):
     decks = _decks(req)
-    decks.save(**{"yield": (await _body(req)).get("keep") is True})
+    decks.save(**{"yield": (await json_object(req)).get("keep") is True})
     return _answer(decks)
 
 
@@ -112,13 +102,13 @@ async def quit_elgato(req):
 @routes.post("/api/admin/streamdeck/page")
 async def page(req):
     decks = _decks(req)
-    decks.go(str((await _body(req)).get("id", "")))
+    decks.go(str((await json_object(req)).get("id", "")))
     return _answer(decks)
 
 
 @routes.post("/api/admin/streamdeck/sim")
 async def sim(req):
-    decks, body = _decks(req), await _body(req)
+    decks, body = _decks(req), await json_object(req)
     for key in ("plugged", "busy", "elgato"):
         if isinstance(body.get(key), bool):
             setattr(decks.sim, key, body[key])
@@ -133,7 +123,7 @@ async def sim(req):
 
 @routes.post("/api/admin/streamdeck/sim/key")
 async def sim_key(req):
-    decks, body = _decks(req), await _body(req)
+    decks, body = _decks(req), await json_object(req)
     key = body.get("key")
     if not decks.simulated() or not isinstance(key, int) or not 0 <= key < decks.sim.KEYS:
         raise web.HTTPBadRequest()
@@ -143,7 +133,7 @@ async def sim_key(req):
 
 @routes.post("/api/admin/streamdeck/sim/dial")
 async def sim_dial(req):
-    decks, body = _decks(req), await _body(req)
+    decks, body = _decks(req), await json_object(req)
     dial, turn = body.get("dial"), body.get("turn")
     if not decks.simulated() or not isinstance(dial, int) or not 0 <= dial < decks.sim.DIALS:
         raise web.HTTPBadRequest()
@@ -156,7 +146,7 @@ async def sim_dial(req):
 
 @routes.post("/api/admin/streamdeck/sim/touch")
 async def sim_touch(req):
-    decks, body = _decks(req), await _body(req)
+    decks, body = _decks(req), await json_object(req)
     x, to = body.get("x"), body.get("to")
     wide = decks.sim.DIALS * 200
     if not decks.simulated() or not isinstance(x, int) or not 0 <= x < wide or not (to is None or isinstance(to, int) and 0 <= to < wide):

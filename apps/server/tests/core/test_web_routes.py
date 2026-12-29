@@ -58,4 +58,22 @@ async def web_app_manifest():
 
 asyncio.run(web_app_manifest())
 
+
+async def json_bodies():
+    from aiohttp.test_utils import TestClient, TestServer
+
+    from dashhub.routes.base import json_object
+
+    async def echo(req):
+        return web.json_response(await json_object(req))
+
+    app = web.Application()
+    app.router.add_post("/", echo)
+    async with TestClient(TestServer(app)) as client:
+        assert (await client.post("/", data="not json")).status == (await client.post("/", json=[1])).status == 400
+        assert await (await client.post("/", json={"a": 1})).json() == {"a": 1}
+
+
+asyncio.run(json_bodies())
+
 print("web routes: ok")

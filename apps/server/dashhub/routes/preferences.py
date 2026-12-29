@@ -17,7 +17,7 @@ from ..dashboard.deck import BARS, SAVERS, SIDES
 from ..extensions.market import app_version
 from ..core.updates import ACTIONS
 from ..core.paths import KEYBOARDS, LOG, hub_url, locate, offered, port_free, raw_settings, save_settings, up_addresses
-from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, shared_address, device_address, claim_of, settle_claim, _host, _announce
+from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, shared_address, device_address, claim_of, settle_claim, json_object, _host, _announce
 from .device_names import known_names
 
 routes = web.RouteTableDef()
@@ -179,11 +179,8 @@ async def get_updates(req):
 
 @routes.post("/api/admin/updates")
 async def post_updates(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict) or body.get("action") not in ACTIONS:
+    body = await json_object(req)
+    if body.get("action") not in ACTIONS:
         raise web.HTTPBadRequest()
     if body["action"] == "automatic" and type(body.get("value")) is not bool:
         raise web.HTTPBadRequest()
@@ -224,11 +221,8 @@ async def whats_new_seen(req):
 
 
 async def _feedback_text(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    text = body["text"].strip() if isinstance(body, dict) and isinstance(body.get("text"), str) else ""
+    body = await json_object(req)
+    text = body["text"].strip() if isinstance(body.get("text"), str) else ""
     if not text or len(text) > whatsnew.MAX_FEEDBACK:
         raise web.HTTPBadRequest()
     return body, text

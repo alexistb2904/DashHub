@@ -575,6 +575,16 @@ def guard(settings):
     return middleware
 
 
+async def json_object(req):
+    try:
+        body = await req.json()
+    except ValueError:
+        raise web.HTTPBadRequest() from None
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest()
+    return body
+
+
 def _host(req) -> Host:
     return req.app["host"]
 

@@ -9,6 +9,7 @@ from aiohttp import web
 from ..core import i18n
 from ..core.paths import raw_settings, save_settings
 from ..hosting.admin_auth import COOKIE, MIN_PASSWORD, SESSION_DAYS, network_allowed
+from .base import json_object
 
 routes = web.RouteTableDef()
 
@@ -47,16 +48,6 @@ def secure_url(req, path):
     host = host or req.app["settings"]["pc_ip"]
     host = f"[{host}]" if ":" in host else host
     return f"https://{host}:{req.app['tls_port']}{path}"
-
-
-async def _json(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest()
-    return body
 
 
 @routes.get("/healthz")
@@ -254,7 +245,7 @@ async def login_post(req):
     _, auth = _server(req)
     if not req.secure:
         raise web.HTTPForbidden()
-    form = await req.post() if req.content_type != "application/json" else await _json(req)
+    form = await req.post() if req.content_type != "application/json" else await json_object(req)
     wants_json = req.content_type == "application/json"
     next_path = str(form.get("next") or "/edit")
     next_path = next_path if next_path.startswith("/") and not next_path.startswith("//") else "/edit"

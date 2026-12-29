@@ -17,7 +17,7 @@ from ..media import fonts, photos
 from ..core import i18n
 from ..builtin.sound import SOUNDS, wav
 from ..platform.apps import browse_program, process_for, process_list, running_apps
-from .base import LOCAL, _host, _installed
+from .base import LOCAL, _host, _installed, json_object
 from .device_names import address_label, known_names
 
 routes = web.RouteTableDef()
@@ -56,11 +56,7 @@ async def pin_state(req):
 
 @routes.put("/api/admin/pin")
 async def set_pin(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    code = body.get("pin") if isinstance(body, dict) else None
+    code = (await json_object(req)).get("pin")
     if not isinstance(code, str):
         raise web.HTTPBadRequest()
     try:

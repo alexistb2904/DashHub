@@ -4,7 +4,7 @@ import asyncio
 from aiohttp import web
 
 from ..core.paths import raw_settings
-from .base import _host
+from .base import _host, json_object
 
 routes = web.RouteTableDef()
 
@@ -25,12 +25,7 @@ async def agents_hooks(req):
 @routes.post("/api/admin/agents/install")
 async def agents_install(req):
     plugin = _agents_plugin(req)
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest()
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest()
+    body = await json_object(req)
     agents = body.get("agents", list(plugin.hook_agents))
     remove, statusline = body.get("remove", False), body.get("statusline")
     if (not isinstance(agents, list) or not agents or len(agents) > len(plugin.hook_agents)

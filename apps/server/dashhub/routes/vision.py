@@ -13,7 +13,7 @@ from aiohttp import web
 
 from ..screen_vision.packs import OCRPackRequired
 from ..screen_vision.studio import REFERENCE, create_automation, format_aspect, grant_source, lookup_monitor, reference_folder, synthetic_plugin
-from .base import _host
+from .base import _host, json_object
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
@@ -39,11 +39,7 @@ async def ocr_status(req):
 
 @routes.post("/api/admin/vision/ocr")
 async def ocr_install(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict) or body.get("confirmed") is not True:
+    if (await json_object(req)).get("confirmed") is not True:
         raise web.HTTPBadRequest()
     return web.json_response(req.app["ocr_install"].begin(), headers=NO_STORE)
 
