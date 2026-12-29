@@ -5,7 +5,7 @@ import { getSettings, saveSettings } from "../../core/server";
 import { api, deck, say, state, type ApiSource } from "../../core/store";
 import { Empty } from "./Automations";
 import { addPreset, currentPage, mutate, uid } from "../model";
-import { Select, Setting, Switch } from "../ui";
+import { RadioBar, Select, Setting, Switch } from "../ui";
 import { ago } from "../fields/time";
 
 type Answer = {
@@ -438,23 +438,18 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 						)}
 						<div class="api-block">
 							<h3>{t("automate.api_keep")}</h3>
-							<div class="segmented small" role="radiogroup" aria-label={t("automate.api_keep")}>
-								<button type="button" role="radio" aria-checked={!js} class={js ? "" : "on"} onClick={() => patch({ mode: "path" })}>
-									<Icon name="branch" size={14} />
-									{t("automate.api_mode_path")}
-								</button>
-								<button
-									type="button"
-									role="radio"
-									aria-checked={js}
-									class={js ? "on" : ""}
-									onClick={() =>
-										patch({ mode: "js", script: selected.script || (selected.path ? `return ${jsOf(selected.path.split("."))};` : "return data;") })
-									}>
-									<Icon name="terminal" size={14} />
-									{t("automate.api_mode_js")}
-								</button>
-							</div>
+							<RadioBar
+								small
+								label={t("automate.api_keep")}
+								value={js ? "js" : "path"}
+								options={[
+									{ value: "path", label: t("automate.api_mode_path"), icon: "branch" },
+									{ value: "js", label: t("automate.api_mode_js"), icon: "terminal" },
+								]}
+								onChange={(mode) =>
+									patch(mode === "path" ? { mode } : { mode, script: selected.script || (selected.path ? `return ${jsOf(selected.path.split("."))};` : "return data;") })
+								}
+							/>
 							{js ? (
 								<>
 									<textarea
@@ -514,16 +509,16 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 						</div>
 						<div class="api-block">
 							<h3>{t("automate.api_when")}</h3>
-							<div class="segmented small" role="radiogroup" aria-label={t("automate.api_when")}>
-								<button type="button" role="radio" aria-checked={!selected.manual} class={selected.manual ? "" : "on"} onClick={() => patch({ manual: false })}>
-									<Icon name="refresh" size={14} />
-									{t("automate.api_run_auto")}
-								</button>
-								<button type="button" role="radio" aria-checked={!!selected.manual} class={selected.manual ? "on" : ""} onClick={() => patch({ manual: true })}>
-									<Icon name="send" size={14} />
-									{t("automate.api_run_manual")}
-								</button>
-							</div>
+							<RadioBar
+								small
+								label={t("automate.api_when")}
+								value={selected.manual ? "manual" : "auto"}
+								options={[
+									{ value: "auto", label: t("automate.api_run_auto"), icon: "refresh" },
+									{ value: "manual", label: t("automate.api_run_manual"), icon: "send" },
+								]}
+								onChange={(when) => patch({ manual: when === "manual" })}
+							/>
 							{selected.manual ? (
 								<span class="hint">{t("automate.api_run_manual_help", { name: selected.name })}</span>
 							) : (
@@ -561,14 +556,16 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 							) : (
 								<span>{sending ? t("automate.api_sending") : answer?.error ? t("automate.api_no_answer") : t("automate.api_press_send")}</span>
 							)}
-							<div class="segmented small" role="radiogroup" aria-label={t("automate.api_response")}>
-								<button type="button" role="radio" aria-checked={view === "body"} class={view === "body" ? "on" : ""} onClick={() => setView("body")}>
-									{t("automate.api_response")}
-								</button>
-								<button type="button" role="radio" aria-checked={view === "headers"} class={view === "headers" ? "on" : ""} onClick={() => setView("headers")}>
-									{t("automate.api_response_headers")}
-								</button>
-							</div>
+							<RadioBar
+								small
+								label={t("automate.api_response")}
+								value={view}
+								options={[
+									{ value: "body", label: t("automate.api_response") },
+									{ value: "headers", label: t("automate.api_response_headers") },
+								]}
+								onChange={setView}
+							/>
 						</div>
 						<div class="api-answer">
 							{answer?.error && !answer.status && (

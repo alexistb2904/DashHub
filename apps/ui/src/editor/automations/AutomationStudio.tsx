@@ -12,7 +12,7 @@ import { AutomationsTab, Empty, guide, list, save, tplName, type Activity } from
 import { Sequences } from "./Sequences";
 import { blocking, CATEGORIES, TEMPLATES, usesOf, type Category, type Template } from "./templates";
 import type { Automation } from "./Triggers";
-import { Toast } from "../ui";
+import { RadioBar, Toast } from "../ui";
 import { usePolling } from "../usePolling";
 import { Webhooks } from "./Webhooks";
 import { WidgetSetup } from "../extensions/WidgetSetup";
@@ -133,19 +133,17 @@ function Templates({ onUse }: { onUse: (tpl: Template) => void }) {
 						onInput={(e) => setQuery(e.currentTarget.value)}
 					/>
 				</div>
-				<div class="segmented small" role="radiogroup" aria-label={t("automate.templates")}>
-					{(
-						[
-							["all", "automate.show_all"],
-							["automation", "automate.show_automation"],
-							["sequence", "automate.show_sequence"],
-						] as const
-					).map(([k, label]) => (
-						<button type="button" key={k} role="radio" aria-checked={only === k} class={only === k ? "on" : ""} onClick={() => setOnly(k)}>
-							{t(label)}
-						</button>
-					))}
-				</div>
+				<RadioBar
+					small
+					label={t("automate.templates")}
+					value={only}
+					options={[
+						{ value: "all", label: t("automate.show_all") },
+						{ value: "automation", label: t("automate.show_automation") },
+						{ value: "sequence", label: t("automate.show_sequence") },
+					]}
+					onChange={setOnly}
+				/>
 			</div>
 			<div class="chips tpl-cats" role="group" aria-label={t("automate.template_category")}>
 				<button type="button" class={`chip${cat === "all" ? " on" : ""}`} aria-pressed={cat === "all"} onClick={() => setCat("all")}>

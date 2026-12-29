@@ -9,7 +9,7 @@ import { count, Downloads, Tags } from "../library/Shelf";
 import { WidgetStore } from "../library/WidgetStore";
 import { ThemeStore } from "../themes/Themes";
 import { themesWanted } from "../themes/themeState";
-import { Modal } from "../ui";
+import { Modal, RadioBar } from "../ui";
 
 const SHELVES = { extensions: ["puzzle", "editor.extensions"], themes: ["palette", "settings.themes"], widgets: ["grid", "editor.widgets"] } as const;
 
@@ -563,19 +563,12 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 									</p>
 								)}
 								{choices.length > 1 && (
-									<div class="segmented" role="radiogroup" aria-label={t("editor.market_which_version")}>
-										{choices.map((r) => (
-											<button
-												type="button"
-												key={r.tag}
-												role="radio"
-												aria-checked={tag === r.tag}
-												class={tag === r.tag ? "on" : ""}
-												onClick={() => setTag(r.tag)}>
-												{t(r.tag === info.recommended?.tag ? "editor.market_pick_fits" : "editor.market_pick_latest", { version: r.version })}
-											</button>
-										))}
-									</div>
+									<RadioBar
+										label={t("editor.market_which_version")}
+										value={tag}
+										options={choices.map((r) => ({ value: r.tag, label: t(r.tag === info.recommended?.tag ? "editor.market_pick_fits" : "editor.market_pick_latest", { version: r.version }) }))}
+										onChange={setTag}
+									/>
 								)}
 								<dl class="mk-facts">
 									{chosen && (

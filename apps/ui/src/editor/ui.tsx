@@ -465,6 +465,22 @@ export function Info({ text }: { text: string }) {
 	);
 }
 
+type RadioBarProps<T extends string> = { label: string; value: T | undefined; options: { value: T; label: string; icon?: string }[]; onChange: (value: T) => void; small?: boolean };
+
+/** One choice among a few, side by side. A click on the chosen one also calls `onChange`. */
+export function RadioBar<T extends string>({ label, value, options, onChange, small }: RadioBarProps<T>) {
+	return (
+		<div class={`segmented${small ? " small" : ""}`} role="radiogroup" aria-label={label}>
+			{options.map((o) => (
+				<button type="button" key={o.value} role="radio" aria-checked={o.value === value} class={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>
+					{o.icon && <Icon name={o.icon} size={small ? 14 : 16} />}
+					{o.label}
+				</button>
+			))}
+		</div>
+	);
+}
+
 /** An address or a command to take elsewhere, with its Copy button. */
 export function CopyField({ value, label, buttonLabel }: { value: string; label: string; buttonLabel?: string }) {
 	const [copied, setCopied] = useState(false);

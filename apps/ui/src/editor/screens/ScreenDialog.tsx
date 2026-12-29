@@ -10,7 +10,7 @@ import { navOf } from "../../core/profiles";
 import { BARS, SIDES, type Bar, type Side } from "../../core/theme";
 import { SAVERS } from "../../hub/idle";
 import { loadSetup, pilotOf, setupOverview } from "../machines";
-import { Group, Modal, Select, Setting, Switch } from "../ui";
+import { Group, Modal, RadioBar, Select, Setting, Switch } from "../ui";
 
 export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | ""; display_failover?: string };
 /** A companion merges what it receives: an empty value takes its own setting away. */
@@ -234,13 +234,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 				</div>
 			</Group>
 			<Group icon="layers" title={t("setup.what_this_screen_shows")}>
-				<div class="segmented" role="radiogroup" aria-label={t("setup.what_this_screen_shows")}>
-					{SHOWS.map(([id, label]) => (
-						<button type="button" key={id} role="radio" aria-checked={show === id} class={show === id ? "on" : ""} onClick={() => setShow(id)}>
-							{t(label)}
-						</button>
-					))}
-				</div>
+				<RadioBar label={t("setup.what_this_screen_shows")} value={show} options={SHOWS.map(([value, label]) => ({ value, label: t(label) }))} onChange={setShow} />
 				{show === "pc" && <p class="hint">{autoHint(source)}</p>}
 				{show === "profile" &&
 					(profiles.length ? (

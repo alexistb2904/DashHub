@@ -11,7 +11,7 @@ import { Fields } from "../fields/Fields";
 import { PhotoField } from "../fields/PhotoField";
 import { TimeSelect } from "../fields/time";
 import { mutate } from "../model";
-import { AccentPicker, Group, Select, Setting, Switch, Track } from "../ui";
+import { AccentPicker, Group, RadioBar, Select, Setting, Switch, Track } from "../ui";
 import { CssField } from "../code/Code";
 import { NavField, putNav } from "../themes/NavField";
 import { LookSettings } from "../themes/Themes";
@@ -427,20 +427,12 @@ export function ThemeField({ theme, set }: { theme: Theme; set: (next: Theme) =>
 			</div>
 			{shown === "auto" && (
 				<>
-					<div class="segmented" role="radiogroup" aria-label={t("editor.theme_auto")}>
-						{(["hours", "sun", "system"] as const).map((by) => (
-							<button
-								type="button"
-								key={by}
-								role="radio"
-								aria-checked={theme.mode === by}
-								class={theme.mode === by ? "on" : ""}
-								onClick={() => set({ ...theme, mode: by })}>
-								<Icon name={{ hours: "timer", sun: "sun", system: "monitor" }[by]} size={16} />
-								{t(`editor.theme_by_${by}`)}
-							</button>
-						))}
-					</div>
+					<RadioBar
+						label={t("editor.theme_auto")}
+						value={theme.mode}
+						options={(["hours", "sun", "system"] as const).map((by) => ({ value: by, label: t(`editor.theme_by_${by}`), icon: { hours: "timer", sun: "sun", system: "monitor" }[by] }))}
+						onChange={(mode) => set({ ...theme, mode })}
+					/>
 					{theme.mode === "hours" ? (
 						<div class="row mode-hours">
 							<label for="light-from">{t("editor.theme_light_from")}</label>

@@ -7,7 +7,7 @@ import { Duration } from "../fields/time";
 import { summarize } from "./Logic";
 import { LOOPBACK, onServer } from "../machines";
 import { toActions, withPauses, type Pace, type Step } from "./macro";
-import { Switch } from "../ui";
+import { RadioBar, Switch } from "../ui";
 
 type Reading = { on: boolean; failed: boolean; full: boolean; steps: Step[] };
 
@@ -128,13 +128,12 @@ export function Recorder({ onAdd, onClose }: { onAdd: (actions: Action[]) => voi
 					<>
 						<div class="field">
 							<span class="label">{t("automate.rec_waits")}</span>
-							<div class="segmented" role="radiogroup" aria-label={t("automate.rec_waits")}>
-								{(["mine", "same", "none"] as const).map((p) => (
-									<button type="button" key={p} role="radio" aria-checked={pace === p} class={pace === p ? "on" : ""} onClick={() => (setPace(p), setChanged({}))}>
-										{t(`automate.rec_pace_${p}`)}
-									</button>
-								))}
-							</div>
+							<RadioBar
+								label={t("automate.rec_waits")}
+								value={pace}
+								options={(["mine", "same", "none"] as const).map((p) => ({ value: p, label: t(`automate.rec_pace_${p}`) }))}
+								onChange={(p) => (setPace(p), setChanged({}))}
+							/>
 							{pace === "same" && <Duration value={gap} max={10} label={t("automate.rec_waits")} onChange={(s) => (setGap(s), setChanged({}))} />}
 							{pace !== "none" && <span class="hint">{t("automate.rec_click_pause")}</span>}
 						</div>

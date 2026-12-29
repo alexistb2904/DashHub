@@ -18,7 +18,7 @@ import { Palette } from "./ActionPalette";
 import { canRecord, Recorder } from "./Recorder";
 import { saveAsSequence } from "../automations/Sequences";
 import { reopen, settingsJump } from "../settings/Settings";
-import { Modal, Switch } from "../ui";
+import { Modal, RadioBar, Switch } from "../ui";
 import type { ComponentChildren } from "preact";
 
 type Branch = { join?: "and" | "or"; conds: Cond[]; then: Action[] };
@@ -294,24 +294,16 @@ function ActionCard({ a, startOpen, onChange, onRemove }: CardProps) {
 	let body = null;
 	if (a.do === "flow.if") body = <IfBlock a={a} onChange={onChange} />;
 	else if (a.do === "flow.repeat") {
+		const repeat = a.until?.conds?.length ? untilKind(a.until.conds) : "times";
 		body = (
 			<>
-				<div class="segmented small" role="radiogroup" aria-label={t("logic.repeat")}>
-					{(["times", "for", "cond"] as const).map((k) => {
-						const on = k === (a.until?.conds?.length ? untilKind(a.until.conds) : "times");
-						return (
-							<button
-								type="button"
-								key={k}
-								role="radio"
-								aria-checked={on}
-								class={on ? "on" : ""}
-								onClick={() => !on && onChange({ ...a, until: k === "times" ? undefined : { conds: untilConds(k), join: "and" } })}>
-								{t(`logic.repeat_${k}`)}
-							</button>
-						);
-					})}
-				</div>
+				<RadioBar
+					small
+					label={t("logic.repeat")}
+					value={repeat}
+					options={(["times", "for", "cond"] as const).map((k) => ({ value: k, label: t(`logic.repeat_${k}`) }))}
+					onChange={(k) => k !== repeat && onChange({ ...a, until: k === "times" ? undefined : { conds: untilConds(k), join: "and" } })}
+				/>
 				{a.until?.conds?.length ? (
 					<UntilFields key={untilKind(a.until.conds)} conds={a.until.conds} join={a.until.join} onChange={(conds, join) => onChange({ ...a, until: conds.length ? { conds, join } : undefined })} />
 				) : (

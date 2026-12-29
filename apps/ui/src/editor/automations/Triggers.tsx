@@ -11,7 +11,7 @@ import { appCond, CondList, condsText, lasts, untilText, type Cond } from "../lo
 import { summarize } from "../logic/Logic";
 import { loadServerActions, onServer, serverZone } from "../machines";
 import { tilesOf } from "../model";
-import { Select } from "../ui";
+import { RadioBar, Select } from "../ui";
 import { describeVision, type VisionSource } from "../vision/VisionAutomation";
 
 type Kind = "time" | "interval" | "when" | "change" | "timer" | "keys" | "click" | "start" | "vision";
@@ -232,19 +232,13 @@ function PressSetup({ tr, onChange }: { tr: Trigger; onChange: (tr: Trigger) => 
 			<KeysField id="auto-keys" mouse value={pressOf(tr)} set={(press) => onChange(withPress(tr, press))} />
 			{plain && <span class="hint warn">{t("automate.every_click_hint")}</span>}
 			<div class="press-style">
-				<div class="segmented small" role="radiogroup" aria-label={t("automate.press_style")}>
-					{(["once", "times", "hold"] as const).map((s) => (
-						<button
-							type="button"
-							key={s}
-							role="radio"
-							aria-checked={style === s}
-							class={style === s ? "on" : ""}
-							onClick={() => style !== s && set({ count: s === "times" ? 2 : 1, hold: s === "hold" ? 1 : undefined })}>
-							{t(`automate.press_${s}`)}
-						</button>
-					))}
-				</div>
+				<RadioBar
+					small
+					label={t("automate.press_style")}
+					value={style}
+					options={(["once", "times", "hold"] as const).map((s) => ({ value: s, label: t(`automate.press_${s}`) }))}
+					onChange={(s) => style !== s && set({ count: s === "times" ? 2 : 1, hold: s === "hold" ? 1 : undefined })}
+				/>
 				{style === "times" && (
 					<label class="act-inline">
 						<input
