@@ -9,7 +9,7 @@ order: 70
 ## Export a profile
 
 1. Open **Editor → Profiles** and select the profile.
-2. Click **Export**. DashHub saves a JSON file with its pages, its automations and its sequences, plus the sequences and automations they use.
+2. Open **More options** (the three dots next to its name) and click **Export**. DashHub saves a JSON file with its pages, its automations and its sequences, plus the sequences and automations they use.
 
 **Export every page** saves the whole deck. Your own profile isn't changed, and the file isn't copied to your clipboard.
 
