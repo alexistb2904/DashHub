@@ -1,7 +1,7 @@
 import { and, count, eq, gt } from "drizzle-orm";
 import { data, useNavigation } from "react-router";
 import { log } from "../../../server/admin/audit";
-import { canModerate, requireUser } from "../../../server/accounts/auth";
+import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
 import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";

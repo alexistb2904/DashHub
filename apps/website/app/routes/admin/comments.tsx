@@ -1,7 +1,7 @@
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { Form, Link, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { comments, db, extensions, shareComments, shares, users } from "../../../server/db";
 import { KINDS } from "../../../server/shares/shares";
 import { Ago, Head, Pager, UserCell, query } from "../../components/admin/ui";

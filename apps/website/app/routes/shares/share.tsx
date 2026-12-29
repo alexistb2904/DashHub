@@ -2,7 +2,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { useRef, useState } from "react";
 import { data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
-import { canModerate, getUser } from "../../../server/accounts/auth";
+import { canModerate, getUser } from "../../../server/auth";
 import { db, shareComments, shareRatings, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { renderMarkdown } from "../../../server/markdown";

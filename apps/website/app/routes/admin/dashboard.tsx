@@ -1,6 +1,6 @@
 import { Link, useFetcher } from "react-router";
 import { activity } from "../../../server/admin/audit";
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { dashhub, refreshDashhub } from "../../../server/releases/dashhub";
 import { traffic } from "../../../server/admin/rybbit";
 import { marketStats } from "../../../server/admin/stats";

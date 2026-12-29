@@ -1,5 +1,5 @@
 import { and, count, eq, gt } from "drizzle-orm";
-import { getUser } from "../../../server/accounts/auth";
+import { getUser } from "../../../server/auth";
 import { db, uploads } from "../../../server/db";
 import { MAX_UPLOAD, Refused, compress, storePicture, storeSvg } from "../../../server/pictures/imgur";
 import { MAX_SVG } from "../../../server/pictures/svg";

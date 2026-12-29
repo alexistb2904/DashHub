@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Form, useNavigation } from "react-router";
+import { requireOwner } from "../../../server/auth";
 import { env } from "../../../server/env";
 import { MAX_TITLE, SUBREDDIT, redditPost, submitLink } from "../../../server/announcements/reddit";
-import { dashhubReleases, requireOwner, stableRelease } from "../../../server/announcements/webhooks";
+import { dashhubReleases, stableRelease } from "../../../server/announcements/webhooks";
 import { Head } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/reddit";

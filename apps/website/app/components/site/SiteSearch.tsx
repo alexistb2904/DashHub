@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
-import type { Results } from "../../../server/seo/search";
+import type { Results } from "../../../server/search";
 import { localPath, t } from "../../i18n";
 import { Form, Link } from "../../link";
 import { DISCORD } from "../../seo";

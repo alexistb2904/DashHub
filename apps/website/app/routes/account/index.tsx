@@ -1,6 +1,6 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import { data, useNavigation } from "react-router";
-import { USERNAME, cookie, requireUser } from "../../../server/accounts/auth";
+import { USERNAME, cookie, requireUser } from "../../../server/auth";
 import { db, extensions, packs, shares, users } from "../../../server/db";
 import { KINDS } from "../../../server/shares/shares";
 import { purgeUploads } from "../../../server/pictures/imgur";

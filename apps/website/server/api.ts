@@ -1,4 +1,4 @@
-import { getUser, canModerate } from "./accounts/auth";
+import { getUser, canModerate } from "./auth";
 import { cached, limited, tooMany } from "./cache";
 import { advise } from "./extensions/compat";
 import { getExtension, listReleases } from "./extensions/catalog";

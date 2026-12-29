@@ -1,5 +1,5 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
-import { canModerate, getUser } from "../accounts/auth";
+import { canModerate, getUser } from "../auth";
 import { PRIVATE, json } from "../api";
 import { cached, forget, limited } from "../cache";
 import { db, shareComments, shareRatings, shares, users } from "../db";

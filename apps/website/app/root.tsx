@@ -1,7 +1,7 @@
 import { DISCORD, REDDIT } from "./seo";
 import { memo, useEffect, useRef, useState } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigation, useRouteLoaderData } from "react-router";
-import { getUser } from "../server/accounts/auth";
+import { getUser } from "../server/auth";
 import { dashhub } from "../server/releases/dashhub";
 import { env } from "../server/env";
 import { inLocale } from "../server/locale";

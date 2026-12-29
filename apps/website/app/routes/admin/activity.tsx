@@ -1,5 +1,5 @@
 import { activity } from "../../../server/admin/audit";
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { ActivityLog } from "../../components/admin/Activity";
 import { Head, Pager, Tabs, query } from "../../components/admin/ui";
 import type { Route } from "./+types/activity";

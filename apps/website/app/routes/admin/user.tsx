@@ -1,11 +1,10 @@
 import { and, count, desc, eq, gt, ne } from "drizzle-orm";
 import { Link, data, redirect, useFetcher } from "react-router";
 import { activity, log } from "../../../server/admin/audit";
-import { USERNAME, requireAdmin } from "../../../server/accounts/auth";
+import { USERNAME, isOwner, requireAdmin } from "../../../server/auth";
 import { comments, db, extensions, likes, sessions, shareComments, shares, users } from "../../../server/db";
 import { KINDS } from "../../../server/shares/shares";
 import { purgeUploads } from "../../../server/pictures/imgur";
-import { isOwner } from "../../../server/announcements/webhooks";
 import { ActivityLog } from "../../components/admin/Activity";
 import { Ago, ExtCell, Figure, Flags, Head, ROLES, RoleBadge, StatusBadge, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";

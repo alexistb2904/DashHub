@@ -1,7 +1,8 @@
 import { Link, data, useFetcher } from "react-router";
+import { requireOwner } from "../../../server/auth";
 import { changelogs, db } from "../../../server/db";
 import { MAX_TEXT } from "../../../server/announcements/discord-message";
-import { dashhubReleases, getHooks, requireOwner, sendChangelog } from "../../../server/announcements/webhooks";
+import { dashhubReleases, getHooks, sendChangelog } from "../../../server/announcements/webhooks";
 import { Ago, Head } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/changelogs";

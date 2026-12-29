@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { useEffect } from "react";
 import { data, useFetcher, useLocation, useNavigate } from "react-router";
-import { canModerate, getUser } from "../../../server/accounts/auth";
+import { canModerate, getUser } from "../../../server/auth";
 import { getExtension, hasLiked, listComments, listReleases, visible } from "../../../server/extensions/catalog";
 import { categoryName } from "../../categories";
 import { dashhub } from "../../../server/releases/dashhub";

@@ -1,5 +1,5 @@
 import { and, eq, notInArray, sql } from "drizzle-orm";
-import { pruneSessions } from "./accounts/auth";
+import { pruneSessions } from "./auth";
 import builtin from "./extensions/builtin.json";
 import { db, extensions, migrateDb } from "./db";
 import { pruneFeedback } from "./feedback/feedback-store";

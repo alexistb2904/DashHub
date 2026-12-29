@@ -1,5 +1,5 @@
 import { redirect } from "react-router";
-import { PROVIDERS, type Provider, Suspended, cookie, fetchProfile, readCookie, safeNext, signIn } from "../../../server/accounts/auth";
+import { PROVIDERS, type Provider, Suspended, cookie, fetchProfile, readCookie, safeNext, signIn } from "../../../server/auth";
 import type { Route } from "./+types/auth-callback";
 
 export async function loader({ params, request }: Route.LoaderArgs) {

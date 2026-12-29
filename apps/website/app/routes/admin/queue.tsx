@@ -1,6 +1,6 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import { Link } from "react-router";
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { db, extensions, shares, users } from "../../../server/db";
 import { Ago, ExtCell, Head, StatusBadge, Tabs, UserCell, n } from "../../components/admin/ui";
 import type { Route } from "./+types/queue";

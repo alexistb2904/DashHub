@@ -1,5 +1,5 @@
 import { redirect } from "react-router";
-import { PROVIDERS, type Provider, cookie, enabled, newState, authorizeUrl, safeNext } from "../../../server/accounts/auth";
+import { PROVIDERS, type Provider, cookie, enabled, newState, authorizeUrl, safeNext } from "../../../server/auth";
 import type { Route } from "./+types/auth";
 
 export async function loader({ params, request }: Route.LoaderArgs) {

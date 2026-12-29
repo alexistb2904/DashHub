@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { limitedKey } from "../../../server/cache";
 import { data, useFetcher, useNavigation } from "react-router";
 import { log } from "../../../server/admin/audit";
-import { canModerate, requireUser } from "../../../server/accounts/auth";
+import { canModerate, requireUser } from "../../../server/auth";
 import { CATEGORIES } from "../../categories";
 import { db, extensions, releases } from "../../../server/db";
 import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";

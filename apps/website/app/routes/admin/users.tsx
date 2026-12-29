@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import { Form, Link } from "react-router";
-import { requireAdmin } from "../../../server/accounts/auth";
+import { requireAdmin } from "../../../server/auth";
 import { db, users } from "../../../server/db";
 import { Ago, Head, Pager, RoleBadge, Tabs, UserCell, n, query } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";

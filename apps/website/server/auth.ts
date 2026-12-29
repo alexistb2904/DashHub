@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { redirect } from "react-router";
-import { type User, db, sessions, users } from "../db";
-import { env } from "../env";
-import { localPath } from "../../app/i18n.ts";
+import { type User, db, sessions, users } from "./db";
+import { env } from "./env";
+import { localPath } from "../app/i18n.ts";
 
 export type Provider = "github" | "discord";
 export const PROVIDERS: Provider[] = ["github", "discord"];
@@ -178,4 +178,13 @@ export async function requireAdmin(request: Request) {
 	const user = await requireUser(request);
 	if (user.role !== "admin") throw new Response("Not found", { status: 404 });
 	return user;
+}
+
+/** Only the accounts listed in ADMINS change webhooks or post changelogs, not admins promoted on the site. */
+export const isOwner = (u: Pick<User, "provider" | "providerId">) => env.admins.includes(`${u.provider}:${u.providerId}`);
+
+export async function requireOwner(request: Request) {
+	const me = await requireAdmin(request);
+	if (!isOwner(me)) throw new Response("Not found", { status: 404 });
+	return me;
 }

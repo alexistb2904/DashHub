@@ -2,7 +2,7 @@ import { count, eq } from "drizzle-orm";
 import { useEffect, useRef } from "react";
 import { Form, Link, data, redirect, useFetcher } from "react-router";
 import { activity, log } from "../../../server/admin/audit";
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { listReleases } from "../../../server/extensions/catalog";
 import { comments, db, extensions, likes, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/pictures/imgur";

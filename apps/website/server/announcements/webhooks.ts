@@ -2,8 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { CATEGORIES } from "../../app/categories";
 import english from "../../app/locales/en/store.json";
 import { listReleases } from "../extensions/catalog";
-import { requireAdmin } from "../accounts/auth";
-import { db, extensions, packs, settings, shares, users, type User } from "../db";
+import { db, extensions, packs, settings, shares, users } from "../db";
 import {
 	COMPONENTS_V2,
 	NOTIFY_ROLE,
@@ -26,15 +25,6 @@ export { HOOKS, type Hook };
 
 const WEBHOOK = /^https:\/\/(?:(?:ptb|canary)\.)?(?:discord|discordapp)\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+$/;
 export const validWebhook = (url: string) => WEBHOOK.test(url);
-
-/** Only the accounts listed in ADMINS change webhooks or post changelogs, not admins promoted on the site. */
-export const isOwner = (u: Pick<User, "provider" | "providerId">) => env.admins.includes(`${u.provider}:${u.providerId}`);
-
-export async function requireOwner(request: Request) {
-	const me = await requireAdmin(request);
-	if (!isOwner(me)) throw new Response("Not found", { status: 404 });
-	return me;
-}
 
 export async function getHooks() {
 	const rows = await db

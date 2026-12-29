@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
-import { canModerate, getUser } from "../../../server/accounts/auth";
+import { canModerate, getUser } from "../../../server/auth";
 import { db, extensions, packs, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { renderMarkdown } from "../../../server/markdown";

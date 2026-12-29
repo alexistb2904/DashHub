@@ -1,7 +1,7 @@
 import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Form, Link, data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { db, packs, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { syncPack } from "../../../server/profiles/packs";

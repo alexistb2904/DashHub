@@ -1,13 +1,13 @@
-import { GROUPS } from "../../app/content/faq";
-import { COMPARE, GUIDES } from "../../app/content/guides";
-import { SERVER_PAGES } from "../../app/components/docs/ServerDocs";
-import { stringsIn, t } from "../../app/i18n";
-import { type Entry, correct, fold, match, wordsOf } from "../../app/search";
-import { plain } from "../../app/seo";
-import { cached } from "../cache";
-import { categoryName, listCards } from "../extensions/catalog";
-import { listPacks } from "../profiles/packs";
-import { listShares } from "../shares/share-store";
+import { GROUPS } from "../app/content/faq";
+import { COMPARE, GUIDES } from "../app/content/guides";
+import { SERVER_PAGES } from "../app/components/docs/ServerDocs";
+import { stringsIn, t } from "../app/i18n";
+import { type Entry, correct, fold, match, wordsOf } from "../app/search";
+import { plain } from "../app/seo";
+import { cached } from "./cache";
+import { categoryName, listCards } from "./extensions/catalog";
+import { listPacks } from "./profiles/packs";
+import { listShares } from "./shares/share-store";
 
 type Hit = { to: string; title: string; text: string; image?: string | null };
 export type Results = { id: "guides" | "questions" | "extensions" | "profiles" | "themes" | "widgets"; total: number; hits: Hit[] }[];

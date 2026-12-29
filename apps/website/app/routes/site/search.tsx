@@ -1,6 +1,6 @@
 import { limited } from "../../../server/cache";
 import { env } from "../../../server/env";
-import { searchSite, startingPoints } from "../../../server/seo/search";
+import { searchSite, startingPoints } from "../../../server/search";
 import { AskUs } from "../../components/site/AskUs";
 import { GROUPS, HitIcon, SiteSearch } from "../../components/site/SiteSearch";
 import { t } from "../../i18n";

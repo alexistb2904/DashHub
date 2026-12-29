@@ -1,7 +1,6 @@
 import { NavLink, Outlet } from "react-router";
-import { requireModerator } from "../../../server/accounts/auth";
+import { isOwner, requireModerator } from "../../../server/auth";
 import { attentionStats } from "../../../server/admin/stats";
-import { isOwner } from "../../../server/announcements/webhooks";
 import { Icon, type IconName } from "../../components/ui/Icon";
 import adminCss from "../../styles/admin.css?url";
 import type { Route } from "./+types/layout";

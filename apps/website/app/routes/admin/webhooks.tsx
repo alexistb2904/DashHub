@@ -1,8 +1,9 @@
 import { desc, eq } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
+import { requireOwner } from "../../../server/auth";
 import { db, extensions, packs, shares } from "../../../server/db";
 import { HOOKS, type Hook } from "../../webhooks";
-import { announceExtension, announcePack, announceReview, announceShareReview, dashhubReleases, getHooks, requireOwner, sendChangelog, setHook, validWebhook } from "../../../server/announcements/webhooks";
+import { announceExtension, announcePack, announceReview, announceShareReview, dashhubReleases, getHooks, sendChangelog, setHook, validWebhook } from "../../../server/announcements/webhooks";
 import { Head } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/webhooks";

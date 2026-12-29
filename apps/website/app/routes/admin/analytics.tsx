@@ -1,4 +1,4 @@
-import { requireModerator } from "../../../server/accounts/auth";
+import { requireModerator } from "../../../server/auth";
 import { env } from "../../../server/env";
 import { insights, traffic } from "../../../server/admin/rybbit";
 import { RANGES, pickRange } from "../../range";
