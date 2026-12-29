@@ -11,4 +11,4 @@ try {
 }
 execSync("pnpm site", { cwd: new URL("../../ui/", import.meta.url), stdio: "inherit" });
 rmSync(out, { recursive: true, force: true });
-for (const item of ["assets", "hub.html", "editor.html"]) cpSync(new URL(item, site), new URL(item, out), { recursive: true });
+for (const item of ["assets", "hub.html", "editor.html", "widget.html"]) cpSync(new URL(item, site), new URL(item, out), { recursive: true });
