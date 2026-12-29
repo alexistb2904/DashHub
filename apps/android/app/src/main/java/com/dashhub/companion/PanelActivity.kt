@@ -808,8 +808,11 @@ class PanelActivity : ComponentActivity() {
                 status = CompanionClient.ping(URI(tunnel), BluetoothTunnel.cookie, 8_000)
             }
             val reachable = status in 200..299 || (!usbSession && status == 403)
-            if (!reachable && tunnel == null && session != null && (opening || misses >= 1))
-                BluetoothTunnel.connect(this, session) { handler.post { if (!isDestroyed) probeNow() } }
+            if (!reachable && tunnel == null && session != null && (opening || misses >= 1)) {
+                // The tunnel keeps this callback long after the screen is closed.
+                val screen = WeakReference(this)
+                BluetoothTunnel.connect(this, session) { screen.get()?.let { it.handler.post { if (!it.isDestroyed) it.probeNow() } } }
+            }
             // The app may have found the PC first, and only one search a minute runs for both.
             val moved = if (reachable || usbSession) null else movedAddress(saved)
             // The search takes seconds: on its own thread, it cannot hide a PC that comes back at the same address.
