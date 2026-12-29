@@ -781,7 +781,7 @@ def server_banner(app):
     lines = ["", "DashHub server is running.", f"  Version:          {app['updates'].snapshot()['current']}", f"  Screens and Cast: http://{address}:{port}/", f"  Editor:           https://{address}:{tls}/edit",
              f"  Root certificate (DashHub server CA) fingerprint, SHA-256: {hub.authority.ca_fingerprint()}"]
     if shared_address():
-        lines.append(f"  Warning: devices reach this container through {shared_address()}, so it cannot tell them apart. See docs/SERVER.md.")
+        lines.append(f"  Warning: devices reach this container through {shared_address()}, so it cannot tell them apart. See docs/server/networking-cast.md.")
     path = app["server_folder"] / "setup-code.txt"
     try:
         saved = path.read_text("ascii")

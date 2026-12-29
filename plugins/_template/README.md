@@ -33,5 +33,5 @@ DashHub skips folders whose name starts with `_`, so this template never shows u
 4. Delete what you don't need. Most plugins only need `plugin.py` and the locales: the core widgets (button,
    value, gauge, slider) can show any state your plugin publishes.
 
-The full guide is [docs/PLUGINS.md](../../docs/PLUGINS.md), and the reference is
-[docs/PLUGIN_API.md](../../docs/PLUGIN_API.md).
+The full guide is [How extensions work](../../docs/extensions/overview.md), and the reference is
+[The Plugin class](../../docs/reference/plugin-class.md).

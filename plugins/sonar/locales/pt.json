@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Volume e mudo para cada canal do seu headset Arctis, bateria e ChatMix. Passa pelo Arctis Sound Manager quando ele está instalado, senão vai direto ao headset.",
   "sonar.no_steelseries_headset_found": "Nenhum headset SteelSeries encontrado. Conecte-o ou abra o Arctis Sound Manager.",
-  "sonar.no_access_to_the_headset_install": "Sem acesso ao headset para bateria e ChatMix: instale a regra udev do DashHub (veja docs/LINUX.md).",
+  "sonar.no_access_to_the_headset_install": "Sem acesso ao headset para bateria e ChatMix: instale a regra udev do DashHub (veja docs/getting-started/linux.md).",
   "sonar.this_channel_isnt_available": "Este canal não existe neste PC. Os canais Jogo, Chat, Mídia e Aux vêm do Arctis Sound Manager.",
   "sonar.change_a_headset_setting": "Mudar uma configuração do headset",
   "sonar.setting": "Configuração",

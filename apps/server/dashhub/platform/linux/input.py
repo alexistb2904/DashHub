@@ -52,7 +52,7 @@ def _device(kind):
     try:
         fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
     except PermissionError:
-        raise RuntimeError("/dev/uinput: permission denied (see docs/LINUX.md)")
+        raise RuntimeError("/dev/uinput: permission denied (see docs/getting-started/linux.md)")
     if kind == "keyboard":
         _ioctl(fd, UI_SET_EVBIT, EV_KEY)
         for code in range(1, 256):

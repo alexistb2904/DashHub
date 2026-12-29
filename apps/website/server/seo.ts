@@ -222,7 +222,7 @@ export async function extensionMarkdown(slug: string) {
 		"",
 		"## Make your own",
 		"",
-		`To write an extension, copy the template at https://github.com/alexistb2904/DashHub/tree/main/plugins/_template and follow https://github.com/alexistb2904/DashHub/blob/main/docs/PLUGINS.md. To publish it, put it in a public GitHub or GitLab repository with a dashhub.json, push a version tag such as v1.0.0, and submit it once at ${env.publicUrl}/submit. Every step: ${env.publicUrl}/docs/guide.md`,
+		`To write an extension, copy the template at https://github.com/alexistb2904/DashHub/tree/main/plugins/_template and follow https://github.com/alexistb2904/DashHub/blob/main/docs/extensions/overview.md. To publish it, put it in a public GitHub or GitLab repository with a dashhub.json, push a version tag such as v1.0.0, and submit it once at ${env.publicUrl}/submit. Every step: ${env.publicUrl}/docs/guide.md`,
 		"",
 	];
 	if (rels.length) {

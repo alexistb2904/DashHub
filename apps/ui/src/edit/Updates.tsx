@@ -7,7 +7,7 @@ import { Markdown } from "../widgets/Markdown";
 import { Switch } from "./ui";
 
 const ENDPOINT = "/api/admin/updates";
-const SERVER_GUIDE = "https://github.com/alexistb2904/DashHub/blob/main/docs/SERVER.md#update";
+const SERVER_GUIDE = "https://github.com/alexistb2904/DashHub/blob/main/docs/server/update.md";
 
 type Status = "unsupported" | "idle" | "checking" | "up_to_date" | "available" | "downloading" | "ready" | "installing" | "error";
 type View = {

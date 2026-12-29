@@ -1,6 +1,6 @@
 # DashHub Server: the same engine as the desktop app, without a screen, for a home lab running day and night.
 # Build: docker build -t dashhub-server .
-# Run:   docker compose -f deploy/docker/compose.yaml up -d   (see docs/SERVER.md)
+# Run:   docker compose -f deploy/docker/compose.yaml up -d   (see docs/server/quick-start.md)
 
 FROM node:22-slim AS ui
 WORKDIR /src/apps/ui

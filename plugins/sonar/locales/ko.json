@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Arctis 헤드셋의 채널별 볼륨과 음소거, 배터리, ChatMix. Arctis Sound Manager가 설치돼 있으면 이를 통해, 아니면 헤드셋에 직접 연결해요.",
   "sonar.no_steelseries_headset_found": "SteelSeries 헤드셋을 찾지 못했어요. 헤드셋을 연결하거나 Arctis Sound Manager를 시작하세요.",
-  "sonar.no_access_to_the_headset_install": "배터리와 ChatMix를 위해 헤드셋에 접근할 수 없어요. DashHub의 udev 규칙을 설치하세요(docs/LINUX.md 참고).",
+  "sonar.no_access_to_the_headset_install": "배터리와 ChatMix를 위해 헤드셋에 접근할 수 없어요. DashHub의 udev 규칙을 설치하세요(docs/getting-started/linux.md 참고).",
   "sonar.this_channel_isnt_available": "이 PC에는 이 채널이 없어요. 게임, 채팅, 미디어, Aux 채널은 Arctis Sound Manager에서 제공해요.",
   "sonar.change_a_headset_setting": "헤드셋 설정 변경",
   "sonar.setting": "설정",

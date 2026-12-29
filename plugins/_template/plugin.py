@@ -7,7 +7,7 @@ Copy this folder, rename it and start editing:
 Then replace every "template" with your plugin id: the `id` below, the type in `widgets`,
 the action paths, the keys in locales/*.json and the names in widget.js and widget.css.
 Folders whose name starts with "_" are never loaded, so this template stays out of the app
-until you copy it. The full guide is docs/PLUGINS.md.
+until you copy it. The full guide is docs/extensions/overview.md.
 """
 
 from aiohttp import web

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds DashHub from the current repository (web, bundled server, app), then installs it with
 # install-linux.sh, passing its options along (--udev). To install the last build without rebuilding,
-# run install-linux.sh alone. Needs the tools listed in docs/BUILD.md.
+# run install-linux.sh alone. Needs the tools listed in docs/development/building-desktop.md.
 set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)

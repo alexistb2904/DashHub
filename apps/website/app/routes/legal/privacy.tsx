@@ -111,7 +111,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 					<li>{t("legal.to_look_for_a_new_version")}</li>
 					<li>{t("legal.when_you_send_a_suggestion_or")}</li>
 				</ul>
-				<p>{rich("legal.we_dont_store_those_lists_dashhub", [<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/docs/PRIVACY.md" />])}</p>
+				<p>{rich("legal.we_dont_store_those_lists_dashhub", [<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/docs/using/privacy.md" />])}</p>
 
 				<h2>{t("legal.who_else_receives_data")}</h2>
 				<ul>

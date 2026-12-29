@@ -6,7 +6,7 @@
 #
 # The package identity comes from deploy\msix\identity.json (copy identity.example.json and paste the Partner Center values).
 # Without that file the package gets a test identity: it installs locally but the Store refuses it.
-# Output: deploy\msix\out\. The unsigned .msix is the one to upload, the Store signs it. See docs\MSIX.md.
+# Output: deploy\msix\out\. The unsigned .msix is the one to upload, the Store signs it. See docs\development\msix.md.
 # Needs Python, Node with pnpm, Rust, and the Windows SDK (makeappx.exe, signtool.exe).
 
 param([switch]$SkipBuild, [switch]$TestSign, [string]$Version)

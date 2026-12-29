@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Громкость и выключение звука для каждого канала гарнитуры Arctis, заряд и ChatMix. Работает через Arctis Sound Manager, если он установлен, иначе напрямую с гарнитурой.",
   "sonar.no_steelseries_headset_found": "Гарнитура SteelSeries не найдена. Подключите её или запустите Arctis Sound Manager.",
-  "sonar.no_access_to_the_headset_install": "Нет доступа к гарнитуре для заряда и ChatMix: установите правило udev от DashHub (см. docs/LINUX.md).",
+  "sonar.no_access_to_the_headset_install": "Нет доступа к гарнитуре для заряда и ChatMix: установите правило udev от DashHub (см. docs/getting-started/linux.md).",
   "sonar.this_channel_isnt_available": "Этого канала нет на этом ПК. Каналы Game, Chat, Media и Aux берутся из Arctis Sound Manager.",
   "sonar.change_a_headset_setting": "Изменить параметр гарнитуры",
   "sonar.setting": "Параметр",
