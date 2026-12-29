@@ -10,14 +10,6 @@ DashHub Server is the same DashHub, running on a machine that stays on: a Raspbe
 
 It is a mode of the existing server, not a second app. The editor, the profiles, the automations, screen pairing and Cast are the ones you already know. On a PC nothing changes: "This computer" stays the default.
 
-- [Start in 10 minutes (Pi, NAS)](quick-start.md)
-- [VPS and Coolify](vps-coolify.md)
-- [How it works](overview.md#hosting-and-showing)
-- [Move my pages to the server](move-pages.md)
-- [Reference](settings.md)
-
-Releases and tests are described in [Release DashHub Server](../development/releasing-server.md). A French quick start is in [Démarrage rapide du serveur](quick-start-fr.md).
-
 ## Hosting and showing
 
 These are two separate choices.
@@ -36,3 +28,8 @@ What needs Windows, macOS or a signed-in desktop stays on the PC that can do it:
 On the server, a network extension that has no reason to run all the time sleeps until a tile, an automation or a sequence uses it, then starts by itself. Settings, Extensions marks it "asleep" or "starts when used". One an admin turned off stays off ("blocked") and a page using it does not start it. An extension a linked PC shares runs on that PC: install it on the server only for its widgets to show there. It stays off on the server, and its data keeps coming from the PC.
 
 When a linked PC is offline, the editor says so, the action fails at once with "Office PC is offline, so the action did not run. It will not be run later.", and the action history keeps that line. Nothing is queued: a shutdown asked at noon never happens at 6 pm because the PC came back.
+
+## Next
+
+- [Start in 10 minutes](quick-start.md), on a Raspberry Pi, a NAS or a Linux machine at home. In French: [Démarrage rapide du serveur](quick-start-fr.md).
+- [VPS and Coolify](vps-coolify.md), on a remote server.

@@ -29,20 +29,32 @@ docker compose up -d --build
 
 ## Without Docker
 
-```sh
-cd /opt/dashhub
-sudo git fetch --tags
-sudo git checkout 'server-v<version>'
-sudo .venv/bin/pip install -r apps/server/requirements.txt
-(cd apps/ui && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build)
-sudo systemctl restart dashhub-server
-```
+1. Get the new version:
 
-**Coming from DashHub Server 0.1.16 or older:** the folders of the repository moved, and the service still starts in the old one. Once, before the last line, run:
+   ```sh
+   cd /opt/dashhub
+   sudo git fetch --tags
+   sudo git checkout 'server-v<version>'
+   ```
 
-```sh
-sudo python3 tools/migrate.py --apply
-sudo systemctl daemon-reload
-```
+2. Only if you come from DashHub Server 0.1.16 or older, once. The folders of the repository moved, and the service still starts in the old one:
 
-Without `--apply`, the script only shows what it would do. [Move to the new folders](migrate-folders.md) explains it.
+   ```sh
+   sudo python3 tools/migrate.py --apply
+   sudo systemctl daemon-reload
+   ```
+
+   Without `--apply`, the script only shows what it would do. [Move to the new folders](migrate-folders.md) explains it.
+
+3. Install and build:
+
+   ```sh
+   sudo .venv/bin/pip install -r apps/server/requirements.txt
+   (cd apps/ui && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build)
+   ```
+
+4. Restart:
+
+   ```sh
+   sudo systemctl restart dashhub-server
+   ```

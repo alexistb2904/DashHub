@@ -6,20 +6,23 @@ order: 20
 
 # Start DashHub Server in 10 minutes
 
-You need a Linux machine with Docker on your home network. The published image runs on amd64 and arm64, so a Raspberry Pi 4 or 5 works.
+You need a Linux machine with [Docker](https://docs.docker.com/engine/install/) on your home network. The published image runs on amd64 and arm64, so a Raspberry Pi 4 or 5 works.
 
-1. Get the Compose file of the published image and start it:
+1. Get the Compose file of the published image:
 
    ```sh
    mkdir dashhub && cd dashhub
    curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
+   ```
+
+   If you don't live in the `Europe/Paris` time zone, change `TZ: Europe/Paris` in `compose.yaml`. Schedules and automations follow it.
+
+   Then start the server and read its log:
+
+   ```sh
    docker compose up -d
    docker compose logs dashhub
    ```
-
-   Change `TZ: Europe/Paris` in `compose.yaml` first if you live elsewhere. Schedules and automations follow it.
-
-   If `curl` gets a 404 or `docker compose` can't pull the image, no server release is out yet. Use [Build it yourself](#build-it-yourself) below instead, then come back to step 2.
 
 2. The log shows the two addresses and a setup code:
 

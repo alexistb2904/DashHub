@@ -12,25 +12,24 @@ Ce guide couvre l'installation à la maison. La référence complète, en anglai
 
 ## 1. Lancer le serveur
 
-Il te faut une machine Linux avec Docker sur ton réseau local. L'image tourne sur amd64 et arm64, donc un Raspberry Pi 4 ou 5 convient.
+Il te faut une machine Linux avec [Docker](https://docs.docker.com/engine/install/) sur ton réseau local. L'image tourne sur amd64 et arm64, donc un Raspberry Pi 4 ou 5 convient.
 
-```sh
-mkdir dashhub && cd dashhub
-curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
-docker compose up -d
-docker compose logs dashhub
-```
+1. Récupère le fichier Compose :
 
-Avant de lancer, change `TZ: Europe/Paris` dans `compose.yaml` si tu vis ailleurs. Les horaires et les automatisations suivent ce fuseau.
+   ```sh
+   mkdir dashhub && cd dashhub
+   curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/deploy/docker/compose.yaml
+   ```
 
-Si `curl` renvoie une erreur 404 ou si Docker ne trouve pas l'image, aucune version du serveur n'est encore publiée. Construis l'image toi-même :
+2. Si tu vis ailleurs, change `TZ: Europe/Paris` dans `compose.yaml`. Les horaires et les automatisations suivent ce fuseau.
+3. Lance le serveur et lis son journal :
 
-```sh
-git clone https://github.com/alexistb2904/DashHub
-cd DashHub
-docker compose up -d --build
-docker compose logs dashhub
-```
+   ```sh
+   docker compose up -d
+   docker compose logs dashhub
+   ```
+
+Pour construire l'image toi-même, suis [Build it yourself](quick-start.md#build-it-yourself), en anglais.
 
 ## 2. Ouvrir l'éditeur
 

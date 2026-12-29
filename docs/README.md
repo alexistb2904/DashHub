@@ -150,8 +150,7 @@ DashHub on a machine that stays on.
 | [Start DashHub Server in 10 minutes](server/quick-start.md) | Run DashHub Server on a Raspberry Pi, a NAS or a Linux machine with Docker. |
 | [Démarrage rapide du serveur](server/quick-start-fr.md) | Lancer DashHub Server avec Docker, ouvrir l'éditeur et lier un PC. |
 | [VPS and Coolify](server/vps-coolify.md) | Run DashHub Server on a remote server, with or without Coolify. |
-| [Link a PC](server/link-a-pc.md) | Link a PC to the server, and edit the server's pages from that PC. |
-| [Screens of a linked PC and the relay](server/screens-and-relay.md) | Choose which pages the screens of a linked PC show, and how they reach the server. |
+| [Link a PC](server/link-a-pc.md) | Link a PC to the server, choose what its screens show, and edit the server's pages from it. |
 | [Which computer a page acts on](server/which-computer.md) | How DashHub picks the computer a button controls when a server and several PCs are linked. |
 | [Move your pages to the server](server/move-pages.md) | Send your pages, extension settings and automations from a PC to the server. |
 | [Rights between the server and each PC](server/rights.md) | What the server lets each PC do, and what each PC lets the server do. |
