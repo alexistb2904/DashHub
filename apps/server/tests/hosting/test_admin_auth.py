@@ -68,7 +68,7 @@ def test_admin_auth(folder):
 
 def test_pages_before_access():
     from dashhub.routes.base import refused_page
-    from dashhub.routes.hosting import browser_language
+    from dashhub.routes.login import browser_language
 
     page = refused_page("192.168.1.9", True, "https://192.168.1.2:8771/edit").text
     assert "https://192.168.1.2:8771/edit" in page and "192.168.1.9" in page

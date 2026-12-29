@@ -345,7 +345,7 @@ def server_hosts(settings, tls_port):
 def _server_gate(req, settings, hosts):
     """A server's editor answers only to a signed-in browser over HTTPS. Returns the request as the rest of DashHub sees it."""
     from ..hosting.admin_auth import COOKIE
-    from .hosting import admin_network, secure_url
+    from .login import admin_network, secure_url
 
     auth = req.app["admin_auth"]
     token = req.cookies.get(COOKIE)
@@ -529,12 +529,12 @@ def guard(settings):
                 _refused(req.app, req.remote)
             if req.method == "GET" and req.path in ("/", "/old-tablet"):
                 if server and not req.app["admin_auth"].configured:
-                    from .hosting import _page, welcome_page
+                    from .login import _page, welcome_page
 
                     return _page(welcome_page(req))
                 if not server:
                     raise refused_page(req.remote, moved=bool(claimed))
-                from .hosting import secure_url
+                from .login import secure_url
 
                 raise refused_page(address, True, secure_url(req, "/edit"), bool(claimed))
             raise web.HTTPForbidden()
