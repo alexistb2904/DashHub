@@ -99,27 +99,22 @@ function iconFor(p: PluginInfo) {
 	return APPS[p.id] ?? p.icon;
 }
 
-function useDetection() {
-	const [results, setResults] = useState<Detection | null>(null);
+/** What this PC has, null until it answers and `none` when it cannot. A server has no programs of its own to open. */
+function useFound<T>(path: string, none: T) {
+	const [found, setFound] = useState<T | null>(null);
 	useEffect(() => {
-		if (hosting.value === "server") {
-			setResults({});
-			return;
-		}
 		let live = true;
-		api<Detection>("GET", "/api/admin/setup/apps").then(
-			(found) => {
-				if (live) setResults(found);
-			},
-			() => {
-				if (live) setResults({});
-			}
-		);
+		if (hosting.value === "server") setFound(none);
+		else
+			api<T>("GET", path).then(
+				(got) => live && setFound(got),
+				() => live && setFound(none)
+			);
 		return () => {
 			live = false;
 		};
 	}, []);
-	return results;
+	return found;
 }
 
 type Picks = { packs: string[]; pages: string[] };
@@ -196,24 +191,6 @@ function effectiveStart(w: Pick<Wants, "picks" | "start">) {
 }
 
 type Program = { name: string; path: string; process: string; icon: string; known: boolean; plugin?: string };
-
-function usePrograms() {
-	const [programs, setPrograms] = useState<Program[] | null>(null);
-	useEffect(() => {
-		let live = true;
-		// A server has no programs of its own to open.
-		if (hosting.value === "server") setPrograms([]);
-		else
-			api<Program[]>("GET", "/api/admin/setup/programs").then(
-				(list) => live && setPrograms(list),
-				() => live && setPrograms([])
-			);
-		return () => {
-			live = false;
-		};
-	}, []);
-	return programs;
-}
 
 const FIRST_PROGRAMS = 24;
 // Of the programs people know, how many start picked. One with an extension always does.
@@ -423,6 +400,20 @@ function PickTile({ icon, name, text, on, shown, onClick, onShow }: { icon: stri
 
 type Shown = { id: string; name: string; text: string; meta?: ComponentChildren; pages: Template[] };
 
+function PageTabs({ pages, at, onPick }: { pages: { id: string; name: string; icon: string }[]; at: number; onPick: (at: number) => void }) {
+	if (pages.length < 2) return null;
+	return (
+		<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
+			{pages.map((p, i) => (
+				<button type="button" key={p.id} class={i === at ? "on" : ""} aria-pressed={i === at} onClick={() => onPick(i)}>
+					<Icon name={p.icon} size={16} />
+					{p.name}
+				</button>
+			))}
+		</div>
+	);
+}
+
 /** The list on one side, and on the other the real pages of what it points at. */
 function Showcase({ shown, children }: { shown?: Shown; children: ComponentChildren }) {
 	const [at, setAt] = useState(0);
@@ -434,16 +425,7 @@ function Showcase({ shown, children }: { shown?: Shown; children: ComponentChild
 				{shown && page ? (
 					<>
 						<PageStage item={page} pages={shown.pages} caption={false} />
-						{shown.pages.length > 1 && (
-							<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
-								{shown.pages.map((p, i) => (
-									<button type="button" key={p.id} class={p === page ? "on" : ""} aria-pressed={p === page} onClick={() => setAt(i)}>
-										<Icon name={p.icon} size={16} />
-										{p.name}
-									</button>
-								))}
-							</div>
-						)}
+						<PageTabs pages={shown.pages} at={shown.pages.indexOf(page)} onPick={setAt} />
 						<div class="su-shown">
 							<b>{shown.name}</b>
 							<p>{shown.text}</p>
@@ -718,16 +700,7 @@ function StyleStep({ w, level, setLevel }: { w: Wants; level: Level | null; setL
 			<div class="su-look">
 				<div class="su-look-stage">
 					{pages.length > 0 ? <PageStage item={pages[at] ?? pages[0]} pages={pages} caption={false} /> : error ? <CatalogueState error={error} retry={retry} /> : <div class="su-stage-ghost" role="status" aria-label={t("editor.loading")} />}
-					{pages.length > 1 && (
-						<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
-							{pages.map((p, i) => (
-								<button type="button" key={p.id} class={i === at ? "on" : ""} aria-pressed={i === at} onClick={() => setAt(i)}>
-									<Icon name={p.icon} size={16} />
-									{p.name}
-								</button>
-							))}
-						</div>
-					)}
+					<PageTabs pages={pages} at={at} onPick={setAt} />
 				</div>
 				<div class="su-look-controls">
 					<div class="su-styles" role="group" aria-label={t("setup.step_style")}>
@@ -1009,16 +982,7 @@ function LookStep({ onReady, nav }: { onReady: Ready; nav: boolean }) {
 							<LookThumb look={look} big />
 						</div>
 					)}
-					{pages.length > 1 && (
-						<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
-							{pages.map((p, i) => (
-								<button type="button" key={p.id} class={i === at ? "on" : ""} aria-pressed={i === at} onClick={() => setAt(i)}>
-									<Icon name={p.icon} size={16} />
-									{p.name}
-								</button>
-							))}
-						</div>
-					)}
+					<PageTabs pages={pages} at={at} onPick={setAt} />
 					<AiLook />
 				</div>
 				<div class="su-look-controls">
@@ -1122,8 +1086,8 @@ export function Setup() {
 	const settled = useRef(false);
 	const preset = useRef(false);
 	// Asked as soon as the setup opens: the search takes a few seconds, and the apps come a few steps later.
-	const results = useDetection();
-	const programs = usePrograms();
+	const results = useFound<Detection>("/api/admin/setup/apps", {});
+	const programs = useFound<Program[]>("/api/admin/setup/programs", []);
 	const [apps, setApps] = useState<string[]>([]);
 	const offered = useRef({ current: false }).current;
 	const owned = useRef<Owned>({ current: false, ask: false, needs: [] }).current;
