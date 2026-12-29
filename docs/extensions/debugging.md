@@ -14,6 +14,19 @@ order: 100
 - `http://127.0.0.1:<port>/api/manifest` shows what the editor sees: your actions, controls, widgets and presets, already translated.
 - Open the Hub page in a desktop browser (`http://127.0.0.1:<port>/`) to use the developer tools on your widget. In the console, `DashHub.state.value` is the whole live state.
 
+## Platform-specific plugins
+
+If importing `plugin.py` raises an error, DashHub skips the plugin, writes `Extension <folder> failed to load:` with the traceback to the log, and goes on with the others. Import platform-only modules at the top of the file, and the plugin stays away on other systems:
+
+```python
+import sys
+
+if sys.platform != "win32":
+    raise ImportError("Windows only")
+```
+
+For a plugin that works everywhere with a different backend per system, pick the backend in `start()`. `plugins/media/` (GSMTC on Windows, MPRIS on Linux) is an example.
+
 ## Good practices
 
 - Keep `poll()` fast. Move blocking work to `asyncio.to_thread`, and long-lived connections to a task started in `start()` and cancelled in `stop()`.

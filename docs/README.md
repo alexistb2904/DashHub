@@ -169,8 +169,7 @@ A tutorial, from the template to the marketplace.
 
 | Page | What it covers |
 | --- | --- |
-| [How extensions work](extensions/overview.md) | What an extension can do, where DashHub looks for them, and how one can depend on the system. |
-| [Your first extension](extensions/first-extension.md) | Start from the template and write a small extension in Python. |
+| [Write your first extension](extensions/first-extension.md) | What an extension is made of, a small one in Python to write step by step, and the template. |
 | [State, settings and files](extensions/state-and-settings.md) | The life of an extension, the values it shares with screens, its settings and its files. |
 | [Actions, buttons and sliders](extensions/actions-and-sliders.md) | Give an extension actions, buttons that light up, ready-made buttons and sliders. |
 | [Your own widget](extensions/widgets.md) | Draw a widget in JavaScript, style it and serve images. |
@@ -196,8 +195,6 @@ The extension API and the format of `deck.json`, to look things up.
 | [Widget declarations and API](reference/widget-api.md) | Declare a widget in Python and draw it with window.DashHub in JavaScript. |
 | [Shared widget code](reference/shared-code.md) | The media player and the streaming widgets that several extensions share. |
 | [Icons](reference/icons.md) | The names of the icons an extension can use, and how to add one. |
-| [HTTP endpoints](reference/http-endpoints.md) | The HTTP addresses of DashHub that an extension or a script can call. |
-| [API changes](reference/api-changes.md) | Where DashHub lists the versions that broke the extension API. |
 | [The format of deck.json](reference/deck-format.md) | How deck.json records buttons, gestures, conditions, variables, loops, sequences and profiles. |
 | [Automations](reference/automations.md) | How deck.json records automations, their triggers, loops and values. |
 | [API requests](reference/api-requests.md) | How deck.json records API requests and what they save. |

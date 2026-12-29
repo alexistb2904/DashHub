@@ -51,4 +51,23 @@ async def tokens(self, req):
     ...
 ```
 
-`req["role"]` tells what the screen may do: `admin` (the PC itself), `control` or `view`. A route that shows private details, such as a diff or a log, can refuse view-only screens with `if req["role"] == "view": raise web.HTTPForbidden()`. For the state itself, override `redact(key, value)` (see [The Plugin class](../reference/plugin-class.md)): DashHub calls it before sending a change to a view-only screen. `req["see"]` is the role the screen is treated as (a device that isn't paired is always `view`, whatever the LAN setting allows), and `req["commands"]` is `False` when the owner turned off **Show agent commands** for it or the device isn't paired. A route that returns what the plugin runs can check it, and `hide_commands(key, value)` does the same for state. Both are optional, so a plugin that doesn't use them keeps working.
+The request also says what the screen may do. All three are optional, so a plugin that doesn't use them keeps working.
+
+| Key | Value | Use it for |
+| --- | --- | --- |
+| `req["role"]` | `admin` (the PC itself), `control` or `view` | A route that shows private details, such as a diff or a log, can refuse view-only screens with `if req["role"] == "view": raise web.HTTPForbidden()` |
+| `req["see"]` | The role the screen is treated as. A device that isn't paired is always `view`, whatever the LAN setting allows | The same check, when a device you never paired must not see the details either |
+| `req["commands"]` | `False` when the owner turned off **Show agent commands** for the screen, or when the device isn't paired | A route that returns what the plugin runs |
+
+For the state itself, override `redact(key, value)`: DashHub calls it before sending a change to a view-only screen. `hide_commands(key, value)` does the same for what the plugin runs. See [The Plugin class](../reference/plugin-class.md).
+
+## Addresses DashHub serves for an extension
+
+| Path                  | Serves                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `/p/<id>/<name>`      | The plugin's routes, any method.                                                           |
+| `/ext/<id>/<file>`    | Files at the root of the plugin folder: `.js`, `.css`, `.svg`, `.png`, `.webp`.            |
+| `/ext/_shared/<file>` | Files of `plugins/_shared`, served whatever extensions are on.                             |
+| `/api/manifest`       | What the editor and the screens know about every plugin, translated. Useful for debugging. |
+
+Every request goes through the access rules: the PC itself, the Cast device and the devices the user allowed. View-only devices can only `GET`. Plugin routes don't check anything else, so a route meant for the PC alone has to check `request.remote` itself.

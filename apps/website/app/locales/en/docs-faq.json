@@ -133,7 +133,7 @@
 	"docs-faq.it_can_read_the_dashhub_values": "It can read the DashHub values you share with it and run actions when you tap it. The [Custom HTML guide](/docs/custom-html) has examples to copy.",
 	"docs-faq.can_i_write_my_own_extension": "Can I write my own extension?",
 	"docs-faq.yes_a_simple_one_is_a": "Yes. A simple one is a Python file of about thirty lines.",
-	"docs-faq.start_with_writing_a_plugin_then": "Start with [Writing a plugin](https://github.com/alexistb2904/DashHub/blob/main/docs/extensions/overview.md), then follow the [publishing guide](/publishing) to list it in the store.",
+	"docs-faq.start_with_writing_a_plugin_then": "Start with [Writing a plugin](https://github.com/alexistb2904/DashHub/blob/main/docs/extensions/first-extension.md), then follow the [publishing guide](/publishing) to list it in the store.",
 	"docs-faq.plugin_developer_api_python": "plugin developer api python",
 	"docs-faq.is_whats_in_the_store_safe": "Is what's in the store safe to install?",
 	"docs-faq.not_automatically_install_only_what_you": "Not automatically. Install only what you trust, because extensions run with the same rights as DashHub.",

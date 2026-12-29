@@ -6,7 +6,7 @@ order: 10
 
 # The Plugin class
 
-Everything a plugin can use, on the Python side (`dashhub.api`) and in `widget.js` (`window.DashHub`). For a walkthrough, read [How extensions work](../extensions/overview.md) first.
+Everything a plugin can use, on the Python side (`dashhub.api`) and in `widget.js` (`window.DashHub`). For a walkthrough, read [Write your first extension](../extensions/first-extension.md) first.
 
 ## `Plugin`
 

@@ -213,7 +213,7 @@ Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/th
 ## More than 50 extensions, all free
 <img width="100%" alt="The icons of 27 apps and games that work with DashHub, such as Spotify, Discord, Steam, Home Assistant, Claude Code, Minecraft and YouTube" src="https://github.com/user-attachments/assets/1996135a-3498-4889-8942-f1cebbd574cd" />
 
-Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [How extensions work](docs/extensions/overview.md).
+Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Write your first extension](docs/extensions/first-extension.md).
 
 ## Private by default
 
@@ -263,7 +263,7 @@ See each one side by side: [DashHub vs Stream Deck](https://dashhub.alexistb.com
 | [The editor](docs/using/editor.md) | Pages, profiles, automations, [AI agents](docs/using/ai-agents.md) and [webhooks](docs/using/webhooks.md) |
 | [Privacy and security](docs/using/privacy.md) | Who can connect, view or control access, and what data leaves the PC |
 | [DashHub Server](docs/server/overview.md) | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it |
-| [Write an extension](docs/extensions/overview.md) | Your own extension, with the [reference](docs/reference/plugin-class.md) |
+| [Write an extension](docs/extensions/first-extension.md) | Your own extension, with the [reference](docs/reference/plugin-class.md) |
 | [Build from source](docs/development/running-from-source.md) | Running the server alone, building the desktop app, and the [architecture](docs/development/architecture.md) |
 
 [The documentation index](docs/README.md) lists every page.

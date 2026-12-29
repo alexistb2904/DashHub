@@ -41,7 +41,7 @@ DashHub is several programs in one repository. The server is the center: it read
 | Another program | The server | [Webhooks](../using/webhooks.md) |
 | The app | The website | HTTPS under `/api/v1/`, for updates and the marketplace |
 
-An extension runs inside the server: `plugin.py` in Python, and `widget.js` in the page. See [How extensions work](../extensions/overview.md).
+An extension runs inside the server: `plugin.py` in Python, and `widget.js` in the page. See [Write your first extension](../extensions/first-extension.md).
 
 ## The server
 

@@ -53,7 +53,7 @@ Listings (title, summary and description) must be in English, and a listing in a
 
 ## Write an extension
 
-The full guide is https://github.com/alexistb2904/DashHub/blob/main/docs/extensions/overview.md and the API reference is https://github.com/alexistb2904/DashHub/blob/main/docs/reference/plugin-class.md.
+The full guide is https://github.com/alexistb2904/DashHub/blob/main/docs/extensions/first-extension.md and the API reference is https://github.com/alexistb2904/DashHub/blob/main/docs/reference/plugin-class.md.
 
 1. Copy the template at https://github.com/alexistb2904/DashHub/tree/main/plugins/_template. It's a working plugin that uses every feature: settings, polling, actions, a slider, an HTTP route, a custom widget and two languages.
 2. Pick an id: lowercase letters, digits and `_`, starting with a letter. Replace `template` with it everywhere: the `id` in plugin.py, the widget type, the action paths, the keys in locales/*.json, and the class names in widget.js and widget.css. The folder name and the id are the same word.

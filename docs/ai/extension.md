@@ -7,7 +7,7 @@ order: 10
 # DashHub extension: AI agent reference
 
 Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`.
-Depth: [The Plugin class](../reference/plugin-class.md) (reference), [How extensions work](../extensions/overview.md) (tour).
+Depth: [The Plugin class](../reference/plugin-class.md) (reference), [Write your first extension](../extensions/first-extension.md) (tour).
 Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
@@ -218,7 +218,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = str(Path(tempfile.mkdtemp()).resolve())
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("counter_plugin", HERE / "plugin.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
