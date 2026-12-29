@@ -76,6 +76,16 @@ def write_json(path, value):
     tmp.replace(path)
 
 
+def write_private(path, data):
+    """Writes bytes in a file only its owner may read."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as out:
+        out.write(data)
+    tmp.replace(path)
+
+
 def _env_port(name, fallback):
     try:
         port = int(os.environ.get(name, "") or _arg("--" + name.lower().removeprefix("dashhub_").replace("_", "-")) or fallback)

@@ -2,7 +2,6 @@
 import asyncio
 import copy
 import json
-import os
 import re
 import uuid
 from urllib.parse import urlsplit
@@ -14,7 +13,7 @@ from ..core import i18n
 from .chatgpt import API, ChatGPT, SignInError
 from .deck_tools import GUIDE, SAVED, TOOLS, DeckTools, folded, page_of, theme_of
 from .dictation import Dictation
-from ..core.paths import read_json
+from ..core.paths import read_json, write_private
 
 PROVIDERS = {
     "chatgpt": {"url": API},
@@ -209,11 +208,7 @@ class Assistant(DeckTools):
         return self._chatgpt
 
     def save(self):
-        self.file.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.file.with_suffix(".tmp")
-        with os.fdopen(os.open(tmp, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600), "w", encoding="utf-8") as out:
-            json.dump(self.cfg, out, ensure_ascii=False)
-        tmp.replace(self.file)
+        write_private(self.file, json.dumps(self.cfg, ensure_ascii=False).encode())
 
     def notify(self, title, body="", sticky=False, page=None):
         self.host.notify("DashHub", title, body, sticky, page=page)

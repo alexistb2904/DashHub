@@ -13,6 +13,8 @@ import socket
 import ssl
 from pathlib import Path
 
+from ..core import paths
+
 CA_DAYS = 3650 * 2
 LEAF_DAYS = 825
 CLIENT_DAYS = 3650
@@ -33,15 +35,6 @@ def fingerprint(der):
 
 def pem_fingerprint(pem):
     return fingerprint(ssl.PEM_cert_to_DER_cert(pem if isinstance(pem, str) else pem.decode()))
-
-
-def _write_private(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "wb") as out:
-        out.write(data)
-    tmp.replace(path)
 
 
 def _now():
@@ -112,7 +105,7 @@ class Authority:
                                                  encipher_only=False, decipher_only=False), critical=True)
                     .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
                     .sign(key, hashes.SHA256()))
-            _write_private(self.ca_key, pem)
+            paths.write_private(self.ca_key, pem)
             self.ca_cert.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
             for stale in (self.cert, self.key):
                 stale.unlink(missing_ok=True)
@@ -153,7 +146,7 @@ class Authority:
                 .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
                 .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False)
                 .sign(ca_key, hashes.SHA256()))
-        _write_private(self.key, pem)
+        paths.write_private(self.key, pem)
         self.cert.write_bytes(cert.public_bytes(serialization.Encoding.PEM) + self.ca_cert.read_bytes())
 
     def ca_pem(self):
@@ -227,4 +220,4 @@ def peer_fingerprint(transport):
 
 
 def write_private(path, data):
-    _write_private(Path(path), data if isinstance(data, bytes) else data.encode())
+    paths.write_private(Path(path), data if isinstance(data, bytes) else data.encode())
