@@ -199,7 +199,7 @@ async def assistant(host):
 
 async def main():
     assert {p.name for p in EXAMPLES.iterdir()} == FILES, "a new kind of example needs its own check here"
-    host = Host({"port": 4321})
+    host = Host({"port": 4321, "opted": ["media", "push", "mcp"]})
     async with aiohttp.ClientSession() as host.http:
         for cls in BUILTIN:
             host._add(cls, None)
