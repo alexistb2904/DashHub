@@ -106,9 +106,6 @@ jobs:
               # The Intel Mac runs it in WebKit, in test-macos.yml.
               if: matrix.os != 'macos-15-intel'
               run: python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py apps/ui/tests/browser/test_widget_setup.py
-            - name: Layouts, players, tutorials and desktop widgets, the same on every system (Linux)
-              if: runner.os == 'Linux'
-              run: python tools/checks/test_all.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_desktop.py
 
             - uses: dtolnay/rust-toolchain@stable
               if: runner.os != 'macOS'
@@ -150,13 +147,44 @@ jobs:
                   grep usr/lib/udev/rules.d/70-dashhub.rules "$RUNNER_TEMP/deb.txt"
                   grep 'server/dashhub-server$' "$RUNNER_TEMP/deb.txt"
 
+    interface:
+        name: layouts, players, tutorials and desktop widgets
+        # The same on every system: Linux only, beside the other jobs.
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.11"
+                  cache: pip
+                  cache-dependency-path: apps/server/requirements.txt
+            - name: Python dependencies
+              run: |
+                  python -m pip install -r apps/server/requirements.txt playwright
+                  python -m playwright install --with-deps chromium
+            - uses: pnpm/action-setup@v5
+              with:
+                  version: 10
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+                  cache: pnpm
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
+            - name: Interface
+              working-directory: apps/ui
+              run: |
+                  pnpm install --frozen-lockfile
+                  pnpm build
+            - run: python tools/checks/test_all.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_desktop.py
+
     regression_gate:
         name: all platforms passed
-        needs: test
+        needs: [test, interface]
         if: always()
         runs-on: ubuntu-latest
         steps:
             - name: Require every regression job to pass
               env:
-                  MATRIX_RESULT: ${{ needs.test.result }}
-              run: test "$MATRIX_RESULT" = success
+                  RESULTS: ${{ needs.test.result }} ${{ needs.interface.result }}
+              run: test "$RESULTS" = "success success"
