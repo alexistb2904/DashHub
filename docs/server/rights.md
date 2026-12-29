@@ -55,6 +55,6 @@ In DashHub on the PC, Settings, Linked server shows three presets with a summary
 | Restart | off | off | on |
 | Approved commands | off | off | on |
 
-Sleep, shutdown, restart and approved commands can each be changed on their own. "Allow everything" asks for confirmation and lists what it allows.
+Each right can also be changed on its own, under "Set each right". "Allow everything" asks for confirmation and lists what it allows.
 
 Shutdown and restart are never forced. The PC waits for the delay set on it (60 seconds by default, up to 10 minutes), shows a notification, and can cancel from Settings, Linked server. An automation can also cancel with "Cancel shutdown".
