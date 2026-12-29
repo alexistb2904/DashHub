@@ -10,8 +10,8 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(SERVER))
 
-from dashhub.platform import focus  # noqa: E402
 from dashhub.builtin import system  # noqa: E402
+from dashhub.platform import focus  # noqa: E402
 
 TICK = 0.01
 

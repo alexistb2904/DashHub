@@ -1,3 +1,4 @@
+"""The first deck, made from the extensions that are ready on this PC. The pages people add later are in catalogue.py."""
 from . import deck
 from ..core import i18n
 from ..platform.focus import app_name

@@ -1,10 +1,9 @@
 import asyncio
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
-
-import sys
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

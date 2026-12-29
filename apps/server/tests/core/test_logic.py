@@ -26,3 +26,9 @@ def test_each_link_has_its_own_join_and_before_or():
 def test_empty_groups_are_left_out():
     assert test_all(STATE, [A, {"join": "or", "conds": []}])
     assert not test_all(STATE, [{"conds": []}])
+
+
+test_groups_use_their_own_join()
+test_each_link_has_its_own_join_and_before_or()
+test_empty_groups_are_left_out()
+print("logic: ok")

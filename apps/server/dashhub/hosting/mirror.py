@@ -222,7 +222,7 @@ class Mirror:
             return {"client": [], "errors": [i18n.t("core.server_no_answer")]}
         if answer.get("refused"):
             return {"client": [], "errors": [i18n.t("core.server_refused_control")]}
-        return {"client": [c for c in answer.get("client") or [] if isinstance(c, dict) and c.get("type") in ("toast", "open")],
+        return {"client": permissions.client_effects(answer.get("client")),
                 "errors": [str(e)[:300] for e in answer.get("errors") or []]}
 
     async def control(self, widget, value):

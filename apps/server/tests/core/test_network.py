@@ -1,11 +1,10 @@
 import asyncio
 import ipaddress
+import sys
+from pathlib import Path
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-
-import sys
-from pathlib import Path
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

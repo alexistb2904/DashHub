@@ -14,9 +14,9 @@ sys.path.insert(0, str(SERVER))
 
 from aiohttp import web  # noqa: E402
 
-from dashhub.hosting import link_client, permissions  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.hosting import link_client, permissions  # noqa: E402
 from dashhub.hosting.link_client import LinkClient  # noqa: E402
 
 LOCAL = {"127.0.0.1", "::1"}
@@ -187,7 +187,7 @@ async def test_routes():
 
 async def test_server_machines():
     from aiohttp.test_utils import make_mocked_request
-    from dashhub.web import manifest
+    from dashhub.routes.screen import manifest
 
     host = client().host
     host.manifest = lambda admin: {"plugins": []}

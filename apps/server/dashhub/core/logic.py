@@ -1,3 +1,4 @@
+"""The conditions and the {templates} of buttons and automations."""
 import contextvars
 import operator
 import re

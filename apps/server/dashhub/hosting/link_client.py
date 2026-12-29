@@ -342,7 +342,7 @@ class LinkClient:
                 if right is None or do.startswith("pc-"):
                     continue
                 plugin = self.host.plugins.get(do.partition(".")[0])
-                loc = plugin.folder / "locales" if plugin and plugin.folder else None
+                loc = i18n.folder_of(plugin)
                 shown = Host._meta(meta, loc)
                 group = i18n.t(plugin.name, loc) if plugin else ""
                 out.append({"id": do, "label": shown["label"], "right": right, "group": group, "icon": meta.get("icon") or (plugin.icon if plugin else None),
@@ -368,7 +368,7 @@ class LinkClient:
                 if name.startswith("pc-") or permissions.right_for(name) is None:
                     continue
                 plugin = self.host.plugins.get(name.partition(".")[0])
-                shown = Host._meta(meta, plugin.folder / "locales" if plugin and plugin.folder else None)
+                shown = Host._meta(meta, i18n.folder_of(plugin))
                 out.append({"id": name, "label": shown["label"], "icon": meta.get("icon") or (plugin.icon if plugin else None),
                             "value": meta.get("value"), "muted": meta.get("muted"), "tap": meta.get("tap"), "pool": meta.get("pool"),
                             "fields": shown["fields"]})
@@ -604,7 +604,7 @@ class LinkClient:
             return {"errors": [i18n.t("core.action_unavailable_action", action=do)], "client": []}
         out = await self.host.run([{**params, "do": do}])
         self._remember(do, "failed" if out["errors"] else "ok")
-        return {"errors": out["errors"], "client": [c for c in out["client"] if isinstance(c, dict) and c.get("type") in ("toast", "open")]}
+        return {"errors": out["errors"], "client": permissions.client_effects(out["client"])}
 
     async def _local(self, do, **params):
         """An action the PC runs for itself (power, approved command), never one the server can name."""
@@ -738,7 +738,7 @@ class LinkClient:
             for p in self.host.plugins.values():
                 if not self._shares(p):
                     continue
-                loc = p.folder / "locales" if p.folder else None
+                loc = i18n.folder_of(p)
                 widgets = (i18n.translate_widget(w, loc) for w in p.widgets)
                 presets = (i18n.translate_widget(x, loc) for x in Host._presets(p))
                 out.append({"id": p.id, "version": market.installed_tag(p.folder) if p.folder else None, "name": i18n.t(p.name, loc),
@@ -798,7 +798,7 @@ class LinkClient:
                        for p in self.host.manifest(False)["plugins"]]
         # Like a screen, the server gets the API requests without their URL, headers and body, and no automation.
         return {"deck": {**{k: v for k, v in cfg.items() if k not in ("automations", "desktop")},
-                         "apis": [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg.get("apis") or [] if isinstance(a, dict)],
+                         "apis": deck.public_apis(cfg),
                          "pages": [{**deck.only_layouts(page, lambda key: key.startswith("server/")), "widgets": [activity_share(w) for w in page.get("widgets") or []]}
                                    for page in cfg.get("pages") or []]},
                 "plugins": plugins, "bound": sorted(self.host.bound())}
@@ -846,9 +846,8 @@ class LinkClient:
         if op == "fetch":
             return await self.ext_get(str(data.get("url") or ""), pages=True)
         if op == "gallery":
-            widget = deck.find(host.deck, str(data.get("wid") or ""))
-            roots = photos.folders({"pages": [{"widgets": [widget]}]}) if widget else None
-            return {"photos": list(await asyncio.to_thread(photos.scan, roots.pop()))} if roots else {"missing": True}
+            names = await photos.in_folders.shown(deck.find(host.deck, str(data.get("wid") or "")))
+            return {"missing": True} if names is None else {"photos": names}
         if not rights.get("control"):
             return {"refused": True}
         widget = deck.find(host.deck, str(data.get("wid") or ""))

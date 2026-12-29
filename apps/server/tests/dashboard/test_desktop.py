@@ -13,13 +13,14 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(SERVER))
 
-from dashhub.dashboard import deck, profiles, starters, tiles
-from dashhub.platform import desktop
+from dashhub.dashboard import deck, profiles, starters, tiles  # noqa: E402
 from dashhub.displays import devices, screens  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.hosting.link_client import LinkClient  # noqa: E402
+from dashhub.platform import desktop  # noqa: E402
 from dashhub.routes import base, onboarding  # noqa: E402
-from dashhub.web import _screen_deck, make_app  # noqa: E402
+from dashhub.routes.events import _screen_deck  # noqa: E402
+from dashhub.web import make_app  # noqa: E402
 
 LEFT, RIGHT = {"id": "path-1", "name": "LG", "w": 1920, "h": 1032}, {"id": "path-2", "name": "Dell", "w": 2560, "h": 1392}
 KEYS = {"id": "sd", "name": "Keys", "target": "streamdeck", "cols": 5, "rows": 3, "widgets": [{"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2}]}

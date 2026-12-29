@@ -9,12 +9,11 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
-from dashhub import web as hub  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.routes import screen  # noqa: E402
 
 ran = []
 host = Host({"disabled": [], "opted": []})
@@ -42,7 +41,7 @@ async def values():
 async def over_http():
     app = web.Application()
     app["host"] = host
-    app.add_routes(hub.routes)
+    app.add_routes(screen.routes)
     ran.clear()
     async with TestClient(TestServer(app)) as client:
         assert (await client.post("/api/press/page?only=1", json={"value": 42})).status == 200
@@ -51,6 +50,20 @@ async def over_http():
     assert [got["step"] for got in ran] == [42, "{value}", "{value}"], ran
 
 
+async def one_action():
+    real, ran = Host({"disabled": [], "opted": []}), []
+    for name in ("a", "b"):
+        real.actions[f"test.{name}"] = ({"label": name, "fields": []}, lambda name=name: ran.append(name))
+    page = {"type": "html", "actions": [{"do": "test.a"}, {"do": "test.b"}]}
+    await real.press(page, only=2)
+    await real.press(page, only=9)
+    await real.press({**page, "type": "button"}, only=1)
+    assert ran == ["b"], "a Custom HTML page runs one action of its list by number, and only such a page"
+    await real.press(page)
+    assert ran == ["b", "a", "b"]
+
+
+asyncio.run(one_action())
 asyncio.run(values())
 asyncio.run(over_http())
 print("html press: ok")

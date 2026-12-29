@@ -39,8 +39,6 @@ async def _first(*attempts):
     raise RuntimeError(str(error) if error else "unavailable")
 
 
-# Screens
-
 def _windows_wake():
     import ctypes
 

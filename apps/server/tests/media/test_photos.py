@@ -10,10 +10,10 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.dashboard import deck
-from dashhub.media import photos  # noqa: E402
-from dashhub.hosting.mirror import Mirror  # noqa: E402
 from dashhub.core.paths import DATA, write_json  # noqa: E402
+from dashhub.dashboard import deck  # noqa: E402
+from dashhub.hosting.mirror import Mirror  # noqa: E402
+from dashhub.media import photos  # noqa: E402
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 40
 WEBP = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"y" * 40
@@ -152,6 +152,9 @@ def test_folder():
     cfg = {"pages": [{"widgets": [{"type": "gallery", "source": "folder", "folder": str(root)}, {"type": "gallery", "folder": "/elsewhere"}]}]}
     roots = photos.folders(cfg)
     assert roots == {str(root)}
+    empty = {"type": "gallery", "source": "folder", "folder": tempfile.mkdtemp()}
+    shown = [asyncio.run(photos.in_folders.shown(w)) for w in (*cfg["pages"][0]["widgets"], empty, None)]
+    assert shown == [names, None, [], None], "an empty folder is not a gallery without a folder"
     assert photos.folder_file(small, roots) == root / "a.png"
     assert photos.folder_file(fake, roots) is None, "a file whose bytes are not what its name says is never sent"
     shrunk = photos.folder_file(big, roots)
@@ -168,7 +171,7 @@ def test_folder():
     bomb = Path(tempfile.mkdtemp()).resolve() / "bomb.png"
     Image.new("L", (8000, 7000)).save(bomb)
     assert photos.shrink(bomb) is None and photos.shrink(root / "trip" / "disguised.jpg") is None
-    photos._scans.clear()
+    photos.in_folders._scans.clear()
     disguised = next(n for n, p in photos.scan(str(root)).items() if p.endswith("disguised.jpg"))
     assert photos.folder_file(disguised, roots) is None, "only JPEG, PNG, GIF and WebP are decoded"
     outside = Path(tempfile.mkdtemp()).resolve()
@@ -183,7 +186,7 @@ def test_folder():
     except OSError:
         print("skipped: no junction or symlink here")
     else:
-        photos._scans.clear()
+        photos.in_folders._scans.clear()
         escaped = [n for n, p in photos.scan(str(root)).items() if p.endswith("private.png")]
         assert all(photos.folder_file(n, roots) is None for n in escaped), "a link must not lead out of the folder"
         os.rmdir(root / "link") if os.name == "nt" else os.unlink(root / "link")
@@ -201,21 +204,21 @@ def test_folder():
 def test_folder_photo_type():
     from types import SimpleNamespace
 
-    from dashhub.routes import editor
+    from dashhub.routes import images
 
     root = Path(tempfile.mkdtemp()).resolve()
     (root / "IMG_1.JPG").write_bytes(b"\xff\xd8\xff\xe0" + b"j" * 40)
     cfg = {"pages": [{"widgets": [{"type": "gallery", "source": "folder", "folder": str(root)}]}]}
     name = next(iter(photos.scan(str(root))))
     req = SimpleNamespace(match_info={"name": name}, query={}, app={"host": SimpleNamespace(deck=cfg, mirror=None)})
-    assert asyncio.run(editor.photo(req)).headers["Content-Type"] == "image/jpeg", "a file named .JPG or .jpeg is sent as its checked type"
+    assert asyncio.run(images.photo(req)).headers["Content-Type"] == "image/jpeg", "a file named .JPG or .jpeg is sent as its checked type"
 
 
 def test_sized_copy():
     from io import BytesIO
     from types import SimpleNamespace
 
-    from dashhub.routes import editor
+    from dashhub.routes import images
     from PIL import Image, ImageCms
 
     profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
@@ -231,7 +234,7 @@ def test_sized_copy():
 
     def sent(name, **query):
         req = SimpleNamespace(match_info={"name": name}, query=query, app={"host": SimpleNamespace(deck={}, mirror=None)})
-        reply = asyncio.run(editor.photo(req))
+        reply = asyncio.run(images.photo(req))
         assert reply.headers["Content-Type"] == photos.TYPES[photos.kind(reply._path.read_bytes())], "the type is the one of the bytes sent"
         return reply._path
 

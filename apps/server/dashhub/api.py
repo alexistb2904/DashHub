@@ -13,7 +13,7 @@ _ids = itertools.count(1)
 
 async def read_capped(r, limit):
     """The whole body of an aiohttp response or request, or a little past limit when it is longer.
-    content.read(n) stops at the first chunk that arrives, so it cut pictures and pages short."""
+    content.read(n) stops at the first chunk that arrives."""
     data = bytearray()
     async for chunk in r.content.iter_chunked(65536):
         data += chunk
@@ -135,7 +135,6 @@ class Plugin:
         self.config = {}
         self.error = None
 
-
     async def start(self):
         pass
 
@@ -236,7 +235,7 @@ class Plugin:
         return other.storage
 
     def t(self, text, **values):
-        return i18n.t(text, self.folder / "locales" if self.folder else None, **values)
+        return i18n.t(text, i18n.folder_of(self), **values)
 
     def publish(self, state, part=None):
         self.host.set_state(f"{self.id}_{part}" if part else self.id, state)

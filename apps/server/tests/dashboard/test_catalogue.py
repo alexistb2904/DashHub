@@ -17,9 +17,9 @@ sys.path.insert(0, str(SERVER))
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import make_mocked_request  # noqa: E402
 
-from dashhub.dashboard import catalogue, deck, starters, tiles
-from dashhub.ai import deck_tools
+from dashhub.ai import deck_tools  # noqa: E402
 from dashhub.core import i18n  # noqa: E402
+from dashhub.dashboard import catalogue, deck, starters, tiles  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.routes import onboarding  # noqa: E402
 

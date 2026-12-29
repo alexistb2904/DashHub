@@ -12,7 +12,6 @@ if sys.platform != "darwin":
     print("loopback: skipped on this platform")
     raise SystemExit(0)
 
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 

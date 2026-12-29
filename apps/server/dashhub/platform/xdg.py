@@ -1,3 +1,4 @@
+"""Starting programs with a clean environment, on every system, and reading the desktop files and icons of Linux."""
 import asyncio
 import glob
 import locale

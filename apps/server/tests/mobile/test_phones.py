@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -10,15 +11,13 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 
 from aiohttp import web  # noqa: E402
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
 from dashhub.api import field  # noqa: E402
-from dashhub.toolkit.manager import Manager  # noqa: E402
 from dashhub.mobile import phones  # noqa: E402
 from dashhub.mobile.phones import MAX_WAITING, STALE, Phones, clean_caps  # noqa: E402
+from dashhub.toolkit.manager import Manager  # noqa: E402
 
 UID = "a1b2c3d4e5f60718"
 HOST = "AA:BB:CC:DD:EE:01"

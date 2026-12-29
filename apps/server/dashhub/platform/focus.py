@@ -37,6 +37,8 @@ function send(w) {
 send(workspace.activeWindow || workspace.activeClient);
 """
 
+# After a failed read, nothing is asked again before `unknown_until`. `kwin` is the window the KWin script reported last,
+# `kwin_bus` the D-Bus connection it reports to: a new connection loads the script again.
 _state = {"unknown_until": 0, "kwin": None, "kwin_bus": None}
 
 

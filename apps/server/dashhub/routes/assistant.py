@@ -8,6 +8,7 @@ from ..core import i18n
 from ..ai.assistant import ProviderError
 from ..ai.chatgpt import CALLBACK, SignInError
 from ..ai.dictation import MAX_SECONDS, MODELS, RATE
+from .base import json_object
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
@@ -18,16 +19,6 @@ def _status(req):
     return web.json_response(req.app["assistant"].status(), headers=NO_STORE)
 
 
-async def _body(req):
-    try:
-        body = await req.json()
-    except ValueError:
-        raise web.HTTPBadRequest() from None
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest()
-    return body
-
-
 @routes.get("/api/admin/assistant")
 async def status(req):
     return _status(req)
@@ -36,7 +27,7 @@ async def status(req):
 @routes.put("/api/admin/assistant")
 async def configure(req):
     try:
-        req.app["assistant"].configure(await _body(req))
+        req.app["assistant"].configure(await json_object(req))
     except ValueError as e:
         raise web.HTTPBadRequest(text=str(e)) from None
     return _status(req)
@@ -61,7 +52,7 @@ async def usage(req):
 async def sign_in(req):
     if req.app["settings"].get("_server"):
         raise web.HTTPForbidden()
-    return web.json_response({"url": req.app["assistant"].chatgpt.begin(req.app["settings"]["port"], (await _body(req)).get("other") is True)}, headers=NO_STORE)
+    return web.json_response({"url": req.app["assistant"].chatgpt.begin(req.app["settings"]["port"], (await json_object(req)).get("other") is True)}, headers=NO_STORE)
 
 
 @routes.delete("/api/admin/assistant/chatgpt")
@@ -86,7 +77,7 @@ async def signed_in(req):
 
 @routes.post("/api/admin/assistant/chat")
 async def chat(req):
-    body = await _body(req)
+    body = await json_object(req)
     text = str(body.get("text") or "").strip()
     if not text or len(text) > MAX_QUESTION:
         raise web.HTTPBadRequest()
@@ -108,7 +99,7 @@ async def stop(req):
 
 @routes.post("/api/admin/assistant/answer")
 async def answer(req):
-    body = await _body(req)
+    body = await json_object(req)
     try:
         req.app["assistant"].answer(body.get("id"), body.get("yes") is True)
     except LookupError:
@@ -118,7 +109,7 @@ async def answer(req):
 
 @routes.post("/api/admin/assistant/dictation")
 async def install(req):
-    body = await _body(req)
+    body = await json_object(req)
     if body.get("model") not in MODELS or body.get("confirmed") is not True:
         raise web.HTTPBadRequest()
     req.app["assistant"].dictation.begin(body["model"])

@@ -12,17 +12,16 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
-from dashhub.platform.linux import dbus
-from dashhub.dashboard import deck
-from dashhub.platform import overlay
-from dashhub.hosting import permissions  # noqa: E402
 from dashhub import web as hub  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
+from dashhub.dashboard import deck  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
+from dashhub.hosting import permissions  # noqa: E402
+from dashhub.platform import overlay  # noqa: E402
+from dashhub.platform.linux import dbus  # noqa: E402
 
 PLAIN = '<toast><visual><binding template="ToastGeneric"><text>Hi &amp; bye</text><text>b</text></binding></visual></toast>'
 assert overlay.toast_xml("Hi & bye", "b") == PLAIN, "a notification without buttons stays the same"

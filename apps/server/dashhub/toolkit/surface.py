@@ -68,8 +68,6 @@ class Surface:
         self._watch()
         self._tell()
 
-    # From the outside
-
     def mark(self, match, level):
         """DashHub itself sent this: the same value coming back is not a hand."""
         self.sent.setdefault(match, deque(maxlen=64)).append((level, time.monotonic()))
@@ -142,8 +140,6 @@ class Surface:
     def _failed(self, row, error):
         self.live.setdefault(row["id"], {"value": None, "on": False, "count": 0})["error"] = error
 
-    # What the screens and the automations read
-
     def _later(self):
         if self.telling is None:
             self.telling = asyncio.get_running_loop().call_later(0.03, self._tell)
@@ -160,8 +156,6 @@ class Surface:
                               "text": live.get("text")}
         self.plugin.publish(out, "inputs")
         self.host.wake_automations()
-
-    # Back to the outside
 
     def _meta(self, row):
         if row.get("does") == "slider":
@@ -225,8 +219,6 @@ class Surface:
                 self.mark(row["match"], level)
         if again:
             self.check(again)
-
-    # The list in the settings
 
     def items(self):
         out = []

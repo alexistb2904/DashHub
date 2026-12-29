@@ -11,10 +11,8 @@ import threading
 import time
 from pathlib import Path
 
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
-
 sys.path.insert(0, str(SERVER.parents[1] / "plugins"))
 
 from dashhub.platform import power  # noqa: E402

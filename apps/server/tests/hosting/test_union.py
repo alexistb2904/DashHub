@@ -11,9 +11,10 @@ from aiohttp import web
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.hosting import permissions, relay  # noqa: E402
 from dashhub.api import Plugin  # noqa: E402
-from dashhub.hosting.link_server import LinkHub, RemotePC, _Forward, clean_extensions  # noqa: E402
+from dashhub.hosting import permissions, relay  # noqa: E402
+from dashhub.hosting.link_server import LinkHub, RemotePC, _Forward  # noqa: E402
+from dashhub.hosting.offer_checks import clean_extensions  # noqa: E402
 
 A, B = "0a1b2c3d", "11112222"
 RIGHTS = {**permissions.PRESETS["recommended"], "extensions": True}

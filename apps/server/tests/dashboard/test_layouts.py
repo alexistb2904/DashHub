@@ -11,11 +11,10 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
 
-from dashhub.dashboard import deck
+from dashhub.dashboard import deck  # noqa: E402
 from dashhub.displays import devices  # noqa: E402
 from dashhub.hosting.link_server import LinkHub  # noqa: E402
 

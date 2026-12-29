@@ -18,7 +18,7 @@ from aiohttp import web
 
 from ..dashboard import deck
 from ..displays import devices, display_failover
-from ..core import i18n
+from ..core import desktop_app, i18n
 from ..extensions.host import Host
 from ..mobile.android import SCREEN_PREFIX
 from ..displays.old_tablets import MARK
@@ -267,6 +267,14 @@ class WebhookLimits:
 
 
 LIMITS = WebhookLimits()
+
+
+def _refuse_locked(remote):
+    if LIMITS.blocked(remote):
+        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
+                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+
+
 READ_PATH = re.compile(r"/api/push(/[A-Za-z0-9_-]{1,64})?")
 
 
@@ -288,9 +296,7 @@ def webhook(req, remote):
     given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip() or req.query.get("token", "")
     if not given:
         return None
-    if LIMITS.blocked(remote):
-        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
-                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+    _refuse_locked(remote)
     given = given.encode()
     write = hmac.compare_digest(given, plugin.webhook_key().encode())
     read_key = getattr(plugin, "read_key", lambda: "")().encode()
@@ -317,9 +323,7 @@ def agent_pc(req, remote):
     given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip()
     if not plugin or not hasattr(plugin, "remote_key") or not given or len(given) > 200:
         return None
-    if LIMITS.blocked(remote):
-        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
-                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+    _refuse_locked(remote)
     pc = plugin.remote_key(given)
     if not pc:
         LIMITS.failed(remote)
@@ -345,7 +349,7 @@ def server_hosts(settings, tls_port):
 def _server_gate(req, settings, hosts):
     """A server's editor answers only to a signed-in browser over HTTPS. Returns the request as the rest of DashHub sees it."""
     from ..hosting.admin_auth import COOKIE
-    from .hosting import admin_network, secure_url
+    from .login import admin_network, secure_url
 
     auth = req.app["admin_auth"]
     token = req.cookies.get(COOKIE)
@@ -430,6 +434,13 @@ def _remember(req, settings, resp):
 
 
 def guard(settings):
+    """The access check of every request. The order matters, each step only sees what the ones before it let through:
+    1. where it comes from: a cable, Bluetooth, the drawer of old tablets, or the network;
+    2. the addresses of the Android app and of the agents on another PC, which carry their own proof;
+    3. on a server, what anyone may open, then the sign-in of the editor;
+    4. the role of the sender's address, or the key of a webhook. Without either it stops here, except for the built-in sounds;
+    5. the Host and Origin headers, against other sites open in the same browser;
+    6. what only the editor may do, then what a view-only screen may do."""
     # The PC's own name, bare or under a zone no public site can have, so a screen may be given the name instead of the address.
     name = socket.gethostname().lower().split(".")[0]
     names = (name, *(f"{name}.{zone}" for zone in ("local", "lan", "home", "home.arpa"))) if name else ()
@@ -522,12 +533,12 @@ def guard(settings):
                 _refused(req.app, req.remote)
             if req.method == "GET" and req.path in ("/", "/old-tablet"):
                 if server and not req.app["admin_auth"].configured:
-                    from .hosting import _page, welcome_page
+                    from .login import _page, welcome_page
 
                     return _page(welcome_page(req))
                 if not server:
                     raise refused_page(req.remote, moved=bool(claimed))
-                from .hosting import secure_url
+                from .login import secure_url
 
                 raise refused_page(address, True, secure_url(req, "/edit"), bool(claimed))
             raise web.HTTPForbidden()
@@ -566,6 +577,16 @@ def guard(settings):
             raise web.HTTPInternalServerError() from None
 
     return middleware
+
+
+async def json_object(req):
+    try:
+        body = await req.json()
+    except ValueError:
+        raise web.HTTPBadRequest() from None
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest()
+    return body
 
 
 def _host(req) -> Host:
@@ -614,7 +635,7 @@ TRAY_ALL = {"recast": "core.tray_recast_all", "uncast": "core.tray_uncast_all"}
 
 
 def _managed_event(event, **details):
-    print("DASHHUB " + json.dumps({"event": event, **details}), file=sys.__stdout__, flush=True)
+    desktop_app.tell({"event": event, **details})
 
 
 def _announce(app, event):

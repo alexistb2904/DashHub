@@ -11,8 +11,8 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(SERVER))
 
-from dashhub.media import videos  # noqa: E402
 from dashhub.core.paths import DATA, read_json, write_json  # noqa: E402
+from dashhub.media import videos  # noqa: E402
 
 
 def report(codec="h264", width=1920, height=1080, rate="5000000", audio="aac", fmt="mov,mp4,m4a,3gp,3g2,mj2", pix="yuv420p"):
@@ -66,6 +66,16 @@ def test_folder():
     for forged in (first.upper(), "../" + first, first[:24] + ".mp4", first[:-4] + ".exe"):
         assert videos.folder_file(forged, roots) is None, forged
     assert videos.folder_file(first, {"/elsewhere"}) is None
+    outside = Path(tempfile.mkdtemp()).resolve() / "private.mp4"
+    outside.write_bytes(b"video")
+    try:
+        os.symlink(outside, root / "link.mp4")
+    except OSError:
+        print("skipped: no symlink here")
+        return
+    videos.in_folders._scans.clear()
+    [escaped] = [n for n, p in videos.scan(str(root)).items() if p.endswith("link.mp4")]
+    assert videos.folder_file(escaped, roots) is None, "a link must not lead out of the folder"
 
 
 def test_prune():

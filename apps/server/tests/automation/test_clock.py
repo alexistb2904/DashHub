@@ -1,10 +1,9 @@
 import datetime
 import os
-
-os.environ.pop("TZ", None)
-
 import sys
 from pathlib import Path
+
+os.environ.pop("TZ", None)
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

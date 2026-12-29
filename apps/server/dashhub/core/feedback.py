@@ -1,18 +1,16 @@
 """Private feedback receipts belong to the desktop installation, not its screens."""
 import asyncio
 import json
-import os
 import re
-import sys
 import time
 import webbrowser
 
 import aiohttp
 
-from . import i18n
+from . import desktop_app, i18n
 from ..platform import overlay
 from ..extensions.market import MARKET
-from .paths import DATA, read_json
+from .paths import DATA, read_json, write_private
 
 FILE = DATA / "feedback-inbox.json"
 KEEP = 60
@@ -40,11 +38,7 @@ def local_tickets():
 
 
 def save(rows):
-    FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = FILE.with_suffix(".tmp")
-    with os.fdopen(os.open(tmp, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600), "w", encoding="utf-8") as writer:
-        json.dump(rows[:KEEP], writer, ensure_ascii=False)
-    tmp.replace(FILE)
+    write_private(FILE, json.dumps(rows[:KEEP], ensure_ascii=False).encode())
 
 
 def remember(ticket, text):
@@ -166,7 +160,7 @@ async def unannounced():
 
 def show_inbox(host):
     if host.managed:
-        print("DASHHUB " + json.dumps({"event": "feedback"}), file=sys.__stdout__, flush=True)
+        desktop_app.tell({"event": "feedback"})
     else:
         webbrowser.open(f"http://127.0.0.1:{host.settings['port']}/edit#feedback")
 

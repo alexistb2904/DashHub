@@ -188,7 +188,7 @@ Tests run with `apps/server/.venv/Scripts/python.exe apps/server/tests/hosting/t
 
 - 1A PC side. Files: `link_client.py`, `permissions.py`, `usage.py`. Goal: right `extensions`, `extensions` message, `wants`, `ext_state`, `ext_get`. Tests: right off sends nothing, never-list, advanced gate, admin-only route refused, state is redacted.
 - 1B Hub. Files: `link_server.py`, new `relay.py`, new `test_union.py`. Goal: `clean_extensions`, `offers()`, `machine_for()`, state namespace, `ext_get` with cache and limits, `wants`, `offers` in the mirror, `_fetch` fall-through, `RemotePC.redact`. Tests: reserved ids, preset with a foreign action dropped, key outside the pid dropped, cleared when offline, two PCs, old PC without `extensions`.
-- 1C Host and routes. Files: `host.py`, `web.py`, `mirror.py`. Goal: manifest merge, `host.bound()`, `widget_may`, `Aimed` overlay, `/ext` and `/p` relays, `Mirror.offers`. Tests in `test_hosting.py` (`test_aim` at :57): manifest union, script from the server's folder, none without a folder, rename of a relayed action.
+- 1C Host and routes. Files: `host.py`, `web.py`, `mirror.py`. Goal: manifest merge, `host.bound()`, `widget_may`, `Aimed` overlay, `/ext` and `/p` relays, `Mirror.offers`. Tests in `test_rights.py` (`test_aim`): manifest union, script from the server's folder, none without a folder, rename of a relayed action.
 - Sequential after the three: wire 1B and 1C together, run all server tests.
 
 **Phase 2, front of step 1.** Two parts, in parallel with phase 1.
@@ -201,7 +201,7 @@ Tests run with `apps/server/.venv/Scripts/python.exe apps/server/tests/hosting/t
 
 - 3A API. Files: `api.py`, every `plugins/*/plugin.py`, `plugins/_template/*`, `docs/PLUGIN_API.md`, `docs/PLUGINS.md`, plus `wanted()` returning True in `plugins/push/plugin.py`. Check, in `test_union.py`: every bundled plugin has the value of the table, `SESSION_ONLY` is inside the local set.
 - 3B Lifecycle. Files: `host.py`, `usage.py`, `web.py`. Tests in `test_usage.py`: dormant at start, started on first use, stopped after the hold, woken by an action and by a route, first use opts in, a blocked one stays off.
-- 3C Server tab (designer). Files: `link_server.py` (`_plugins` only), `Extensions.tsx`, `store.ts` types. Check: `test_server_extensions` (test_hosting.py:1106) extended with the new keys.
+- 3C Server tab (designer). Files: `link_server.py` (`_plugins` only), `Extensions.tsx`, `store.ts` types. Check: `test_server_extensions` (test_relayed_extensions.py) extended with the new keys.
 - Sequential last: locales, then the security review.
 
 ## 6. Open questions

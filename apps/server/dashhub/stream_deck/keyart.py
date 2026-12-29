@@ -829,7 +829,7 @@ def _note(host, w, wide, high):
 def _card(host, w, wide, high):
     kind = w.get("type")
     meta, owner = host.widget_meta(kind) or {}, host.plugins.get(str(kind).split(".")[0])
-    name = i18n.t(meta["label"], owner.folder / "locales" if owner and owner.folder else None) if meta.get("label") else CARD_NAMES.get(kind) or _leaf(kind)
+    name = i18n.t(meta["label"], i18n.folder_of(owner)) if meta.get("label") else CARD_NAMES.get(kind) or _leaf(kind)
     if kind == "web":
         name = urlsplit(logic.render(w.get("url") or "", host.state).strip()).hostname or name
     label = w.get("label") or name
@@ -1125,6 +1125,8 @@ def failed(w):
 
 
 def view(host, w):
+    """How to draw a widget: `kind`, its `faces` (one per key, described with "Stream Deck keys" in the documentation of
+    extensions), the `body` some have across their keys, and the colours, `theme` and `photo` behind them."""
     size, blocked = _size(w), getattr(host, "blocked", None)
     dress = {"bg": w.get("bg"), **_dress(host, w)}
     away = blocked(w) if blocked else None
@@ -1187,7 +1189,7 @@ def _photo(name, wide, high, dim):
 def _wall(wall, wide, high, k):
     # One picture behind the whole Stream Deck. A part of it falls between the keys, as if it went on under the case.
     name, dim, col, row, cols, rows = wall
-    # Kept at the size of the keys, and enlarged only while one is drawn: at the size of the drawing it took nine times the memory.
+    # Kept at the size of the keys, and enlarged only while one is drawn, to save memory.
     one = k // SS
     step = round(one * 1.3)
     photo = _photo(name, (cols - 1) * step + one, (rows - 1) * step + one, dim)

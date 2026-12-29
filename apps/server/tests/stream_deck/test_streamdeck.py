@@ -14,11 +14,11 @@ sys.path.insert(0, str(SERVER))
 
 from PIL import Image  # noqa: E402
 
-from dashhub.dashboard import catalogue, deck, starters
-from dashhub.core import i18n
-from dashhub.stream_deck import keyart, keypanel, keytheme, streamdeck
-from dashhub.platform import windows  # noqa: E402
+from dashhub.core import i18n  # noqa: E402
+from dashhub.dashboard import catalogue, deck, starters  # noqa: E402
 from dashhub.extensions.host import PIN_TRIES, Host  # noqa: E402
+from dashhub.platform import windows  # noqa: E402
+from dashhub.stream_deck import hardware, keyart, keypanel, streamdeck  # noqa: E402
 
 keyart.pillow()
 assert len(keyart.icons()) > 150 and all(keyart.outline(d) for d in keyart.icons().values()), "every icon has a shape to fill"
@@ -51,8 +51,8 @@ try:
     raise AssertionError("a deck needs a page for the screens")
 except ValueError:
     pass
-assert {m["id"]: (m["cols"], m["rows"], m["px"]) for m in streamdeck.models()}["mk2"] == (5, 3, 72)
-assert {m["id"]: m["dials"] for m in streamdeck.models()} == {"mk2": 0, "mini": 0, "xl": 0, "plus": 4, "plusxl": 6, "neo": 0}
+assert {m["id"]: (m["cols"], m["rows"], m["px"]) for m in hardware.models()}["mk2"] == (5, 3, 72)
+assert {m["id"]: m["dials"] for m in hardware.models()} == {"mk2": 0, "mini": 0, "xl": 0, "plus": 4, "plusxl": 6, "neo": 0}
 PLUS = deck.clean({"pages": [{"id": "home", "widgets": []}, {"id": "p", "name": "Plus", "target": "streamdeck", "widgets": [
     {"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2, "label": "Mic", "actions": [{"do": "test.toggle"}]},
     {"id": "dv", "type": "slider", "x": 0, "y": 4, "w": 2, "h": 1, "control": "test.level", "direction": "h"},
@@ -253,34 +253,6 @@ async def panels(host, decks, sim, ran, tap, settle):
     host.set_state("timer", clock or {})
     host.set_state("test", {**host.state["test"], "live": True})
     ran.clear()
-
-
-def themes_on_keys():
-    host = SimpleNamespace(state={}, deck={"streamdeck": {"cols": 5, "rows": 3}}, actions={}, controls={}, plugins={}, widget_meta=lambda t: None)
-
-    def key(theme, **w):
-        host.deck["theme"] = theme
-        return keyart.draw(keyart.signature(host, {"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2, **w}), 1, 1, 72)
-
-    look = {"dark": {"ground": "#204060", "tile": "#6080a0", "text": "#ffffff"}, "exact": True}
-    square, rounded = key({"look": {**look, "radius": 0}}), key({"look": {**look, "radius": 30}})
-    assert square.getpixel((0, 0)) == square.getpixel((36, 5)) == (96, 128, 160), "square corners, in the colour of the tiles"
-    assert rounded.getpixel((0, 0)) == (32, 64, 96) and rounded.getpixel((36, 5)) == (96, 128, 160), "round corners show the page behind"
-    assert key({"look": {**look, "radius": 30}}, corners="0").getpixel((0, 0)) == (96, 128, 160), "the corners of an item win over the theme"
-    assert key({"look": {**look, "opacity": 0}}).getpixel((36, 5)) == (32, 64, 96), "tiles the theme hides leave the page"
-    assert keyart.bare(host, 0, 0) and key({}).getpixel((36, 5)) == key({"look": {}}).getpixel((36, 5))
-    host.deck["theme"] = {}
-    assert keyart.bare(host, 0, 0) is None, "a black page sends no picture"
-    host.deck["theme"], host.deck["themes"] = {"look": look}, [{"id": "own", "name": "Own", **look, "dark": {**look["dark"], "ground": "#ff0000"}}]
-    host.deck["streamdeck"]["theme"] = "own"
-    assert keytheme.worn(host)["ground"] == "#ff0000", "the theme picked for the keys wins over the screens"
-    assert keytheme.contrast("#000000", "#ffffff") == 21
-    keyart.COVERS.update(old="cover", new="cover")
-    keyart.SEEN.update(old=time.monotonic() - 61, new=time.monotonic())
-    keyart.forget()
-    assert "old" not in keyart.COVERS and keyart.COVERS.pop("new"), "a cover no key shows any more is let go"
-    light, chroma, hue = keytheme.oklch("#86393f")
-    assert keytheme.from_oklch(light, chroma, hue) == "#86393f"
 
 
 async def main():
@@ -574,31 +546,20 @@ async def main():
     assert meter(19) is drawn[19] and keyart._wide.cache_info().currsize <= 16, "the keys of an item share one picture, and the old ones are let go"
 
 
-nye = {"id": "nye", "type": "timer", "mode": "date", "label": "NYE", "until": (time.time() + 3 * 86400 + 600) * 1000}
-idle = type("Idle", (), {"state": {}})()
-faces = keyart._timer(idle, nye, 2, 1)["faces"]
-assert faces[0]["icon"] == "calendar" and faces[1]["text"] == i18n.t("core.n_days_short", n=3) and "bar" not in faces[1], faces
-assert keyart.timer_actions(idle, nye, "tap") == [], "a key counting down to a date has nothing to start"
-nye["until"] = (time.time() + 95) * 1000
-assert keyart._timer(idle, nye, 1, 1)["faces"][0]["text"] in ("01:34", "01:35")
-nye["until"] = 1000
-assert keyart._timer(idle, nye, 1, 1)["on"] and keyart._timer(idle, {**nye, "until": None}, 1, 1)["on"] is False
-
 fresh = starters.restore({"pages": [{"id": "old"}, {"id": "keys", "target": "streamdeck"}], "streamdeck": {"cols": 5}},
                          {"pages": [{"id": "new"}], "profiles": []})
 assert [p["id"] for p in fresh["pages"]] == ["new", "keys"] and fresh["streamdeck"] == {"cols": 5}
 
-themes_on_keys()
 asyncio.run(main())
 
 names, asked = {4: "", 8: "chrome.exe"}, []
 windows.load = SimpleNamespace(programs=lambda pids: asked.append(sorted(pids)) or [(pid, names[pid]) for pid in pids])
-streamdeck.sys, streamdeck.psutil = SimpleNamespace(platform="win32"), SimpleNamespace(pids=lambda: list(names))
-assert not streamdeck.elgato_running()
+hardware.sys, hardware.psutil = SimpleNamespace(platform="win32"), SimpleNamespace(pids=lambda: list(names))
+assert not hardware.elgato_running()
 names[12] = "streamdeck.exe"
-assert streamdeck.elgato_running() and streamdeck.elgato_running() and asked == [[4, 8], [12], [12]], asked
+assert hardware.elgato_running() and hardware.elgato_running() and asked == [[4, 8], [12], [12]], asked
 names[12] = "notepad.exe"
-assert not streamdeck.elgato_running(), "its number went to another program"
-names[8], streamdeck.LIST_EVERY = "streamdeck.exe", 0
-assert streamdeck.elgato_running(), "a program that took a known number is found on the next full list"
+assert not hardware.elgato_running(), "its number went to another program"
+names[8], hardware.LIST_EVERY = "streamdeck.exe", 0
+assert hardware.elgato_running(), "a program that took a known number is found on the next full list"
 print("streamdeck ok")

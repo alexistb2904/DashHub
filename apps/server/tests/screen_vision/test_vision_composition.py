@@ -2,14 +2,13 @@ import asyncio
 import base64
 import datetime
 import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
 
 from PIL import Image, ImageDraw
-
-import sys
 
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))

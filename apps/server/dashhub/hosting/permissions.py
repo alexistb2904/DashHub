@@ -81,6 +81,11 @@ def allowed(rights, do, params=None):
     return right is not None and clean(rights).get(right, False)
 
 
+def client_effects(items):
+    """What a remote screen may be told to do after an action: show a message or open a page."""
+    return [c for c in items or [] if isinstance(c, dict) and c.get("type") in ("toast", "open")]
+
+
 def shared_state(state):
     out = {}
     for key, fields in SHARED_STATE.items():

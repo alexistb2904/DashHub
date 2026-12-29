@@ -18,8 +18,6 @@ class HotspotError(Exception):
     """The reason, one of the `direct.why_*` texts of the editor."""
 
 
-# Windows
-
 class WindowsHotspot:
     """The mobile hotspot of Windows, with the name and password it already has."""
 
@@ -55,8 +53,6 @@ class WindowsHotspot:
         if int(result.status):
             raise HotspotError(self.FAILED.get(int(result.status), "failed"))
 
-
-# Linux
 
 def wifi_cards(text):
     """The Wi-Fi cards of `nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device`: [(device, state, connection)]."""
@@ -114,8 +110,6 @@ class LinuxHotspot:
             print(f"Hotspot: {error}", flush=True)
             raise HotspotError("failed") from None
 
-
-# macOS
 
 class MacHotspot:
     """macOS only lets its owner turn Internet Sharing on: DashHub sees the network it makes and says how."""

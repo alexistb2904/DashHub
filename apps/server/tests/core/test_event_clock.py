@@ -1,18 +1,17 @@
 import asyncio
+import sys
 from contextlib import suppress
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-import sys
-from pathlib import Path
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub import web as hub
+from dashhub.routes import events as stream
 
 
 async def _check_clock_under_continuous_updates():
@@ -25,7 +24,7 @@ async def _check_clock_under_continuous_updates():
     async def events(request):
         request["role"] = request["see"] = "admin"
         request["commands"] = True
-        return await hub.events(request)
+        return await stream.events(request)
 
     app.router.add_get("/api/events", events)
 
@@ -35,7 +34,7 @@ async def _check_clock_under_continuous_updates():
                 queue.put_nowait(("state", {"test": 1}))
             await asyncio.sleep(0.01)
 
-    with patch.object(hub, "CLOCK_SYNC_INTERVAL", 0.05):
+    with patch.object(stream, "CLOCK_SYNC_INTERVAL", 0.05):
         async with TestClient(TestServer(app)) as client:
             response = await client.get("/api/events")
             traffic = asyncio.create_task(publish())
@@ -70,7 +69,7 @@ async def _check_burst_is_one_message():
     async def events(request):
         request["role"] = request["see"] = "admin"
         request["commands"] = True
-        return await hub.events(request)
+        return await stream.events(request)
 
     app.router.add_get("/api/events", events)
     async with TestClient(TestServer(app)) as client:
@@ -96,15 +95,15 @@ def test_burst_is_one_message():
 
 def test_a_long_list_sends_only_what_moved():
     known, one, two = {}, {"id": "a", "log": ["x"]}, {"id": "b"}
-    assert hub._only_changed({"agents": {"n": 1, "sessions": [one, two]}, "b": 1}, known) == {
+    assert stream._only_changed({"agents": {"n": 1, "sessions": [one, two]}, "b": 1}, known) == {
         "agents": {"n": 1, "sessions": [one, two]}, "b": 1, "~": [["agents", "sessions"]]}
     # Completed in place: the same object, and still news.
     one["log"].append("y")
-    assert hub._only_changed({"agents": {"n": 2, "sessions": [two, one]}}, known)["agents"] == {"n": 2, "sessions": [1, one]}
-    assert hub._only_changed({"agents": {"n": 2, "sessions": [two]}}, known)["agents"]["sessions"] == [0]
-    assert hub._only_changed({"b": 2}, known) == {"b": 2}
-    assert hub._only_changed({"agents": None}, known) == {"agents": None}
-    assert hub._only_changed({"agents": {"sessions": [two]}}, known)["agents"]["sessions"] == [two]
+    assert stream._only_changed({"agents": {"n": 2, "sessions": [two, one]}}, known)["agents"] == {"n": 2, "sessions": [1, one]}
+    assert stream._only_changed({"agents": {"n": 2, "sessions": [two]}}, known)["agents"]["sessions"] == [0]
+    assert stream._only_changed({"b": 2}, known) == {"b": 2}
+    assert stream._only_changed({"agents": None}, known) == {"agents": None}
+    assert stream._only_changed({"agents": {"sessions": [two]}}, known)["agents"]["sessions"] == [two]
 
 
 if __name__ == "__main__":

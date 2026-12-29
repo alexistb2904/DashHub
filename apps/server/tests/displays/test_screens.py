@@ -11,10 +11,10 @@ sys.path.insert(0, str(SERVER))
 
 from aiohttp import web  # noqa: E402
 
-from dashhub.displays import devices, screens  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
+from dashhub.displays import devices, screens  # noqa: E402
 from dashhub.extensions.host import Host as RealHost  # noqa: E402
-from dashhub.web import screen_report  # noqa: E402
+from dashhub.routes.screen import screen_report  # noqa: E402
 
 flow = Flow.__new__(Flow)
 assert flow.next_page() == {"client": [{"do": "flow.page", "page": "next"}]}

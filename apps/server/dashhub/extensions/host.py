@@ -1,3 +1,4 @@
+"""The running centre of DashHub: the extensions, the state they publish, the actions people start, and what the screens receive."""
 import asyncio
 from collections import OrderedDict
 import importlib.util
@@ -29,6 +30,7 @@ from ..hosting.relay import asset_folder
 from .usage import HOLD, Usage
 from ..core.paths import DATA, PLUGINS, USER_PLUGINS, bundled, raw_settings, read_json, save_disabled, write_json
 
+# How deep the actions that run other actions are, and how many may still run: they stop a sequence that calls itself.
 _depth = ContextVar("depth", default=0)
 _budget = ContextVar("budget", default=None)
 MAX_ACTIONS = 500
@@ -543,7 +545,7 @@ class Host:
             on = self.enabled(p) or bool(mirror and mirror.shows(p))
             offer = None if self.enabled(p) else offers.pop(p.id, None)
             shown = on or bool(offer)
-            loc = p.folder / "locales" if p.folder else None
+            loc = i18n.folder_of(p)
             installed = p.folder is not None and p.folder.parent == USER_PLUGINS
             files = shown and p.folder and _first(served, p.folder)
             entry = {
@@ -593,7 +595,6 @@ class Host:
                 "time_format": raw_settings()["time_format"],
                 "strings": i18n.catalog(i18n.SHARED), "shared": shared}
 
-
     def visible(self, data, role, commands=True):
         """State as a screen may see it: view-only screens get what each plugin's redact() leaves,
         and a screen without commands also gets what hide_commands() leaves."""
@@ -634,7 +635,7 @@ class Host:
         for plugin in self.plugins.values():
             if not self.enabled(plugin) or type(plugin).speakers is Plugin.speakers:
                 continue
-            group = i18n.t(plugin.name, plugin.folder / "locales" if plugin.folder else None)
+            group = i18n.t(plugin.name, i18n.folder_of(plugin))
             try:
                 out += [{"icon": "speaker", **s, "value": f"{plugin.id}:{s['value']}", "group": group} for s in plugin.speakers()]
             except Exception as e:
@@ -790,7 +791,7 @@ class Host:
             if p.id not in self.running:
                 continue
             try:
-                out += [{"id": f"{p.id}.{do}", "name": i18n.t(p.name, p.folder / "locales" if p.folder else None), "trigger": {"kind": "keys", "keys": keys},
+                out += [{"id": f"{p.id}.{do}", "name": i18n.t(p.name, i18n.folder_of(p)), "trigger": {"kind": "keys", "keys": keys},
                          "actions": [{"do": f"{p.id}.{do}"}]} for keys, do in p.shortcuts()]
             except Exception as e:
                 print(f"{p.id}.shortcuts() failed: {e!r}", flush=True)
@@ -815,7 +816,6 @@ class Host:
         self.kick()
         photos.prune(force=True)
         videos.prune(force=True)
-
 
     async def run(self, actions, quiet=False):
         out = {"client": [], "errors": []}
@@ -877,7 +877,7 @@ class Host:
                         expected = isinstance(e, (RuntimeError, ValueError))
                         print(f"Action {a['do']} failed: " + (f"{type(e).__name__}: {e}" if expected else traceback.format_exc()), flush=True)
                     plugin = self.plugins.get(a["do"].split(".")[0])
-                    loc = plugin.folder / "locales" if plugin and plugin.folder else None
+                    loc = i18n.folder_of(plugin)
                     out["errors"].append(i18n.t("core.action_failed", label=i18n.t(meta['label'], loc), error=plain(e, a['do'])))
         finally:
             _depth.reset(token)

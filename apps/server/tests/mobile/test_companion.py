@@ -2,22 +2,21 @@ import asyncio
 import io
 from contextlib import redirect_stdout
 import socket
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
 from aiohttp import ClientSession, web
 
-import sys
-
 SERVER = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SERVER))
 
-from dashhub.mobile.android import AndroidBridge
 from dashhub.automation.automations import Automations
+from dashhub.mobile.android import AndroidBridge
 from dashhub.mobile.companion import Companions, clean_state, clean_settings
-from dashhub.routes.base import guard
 from dashhub.mobile.phones import Phones
+from dashhub.routes.base import guard
 from dashhub.routes.companion import routes
 
 

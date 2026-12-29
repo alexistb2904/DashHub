@@ -32,8 +32,8 @@ async def widget(req):
     """What a video widget needs: whether it can play here, and the videos of its folder."""
     out = {"ffmpeg": videos.available(), "remote": _remote(req), "videos": []}
     w = None if out["remote"] else deck.find(_host(req).deck, req.match_info["wid"])
-    if out["ffmpeg"] and w and (roots := videos.folders({"pages": [{"widgets": [w]}]})):
-        out["videos"] = list(await asyncio.to_thread(videos.scan, roots.pop()))
+    if out["ffmpeg"] and w:
+        out["videos"] = await videos.in_folders.shown(w) or []
     return web.json_response(out, headers=NO_CACHE)
 
 
