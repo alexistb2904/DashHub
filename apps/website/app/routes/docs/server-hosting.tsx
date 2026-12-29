@@ -40,7 +40,7 @@ sudo git clone https://github.com/alexistb2904/DashHub /opt/dashhub
 cd /opt/dashhub
 sudo python3 -m venv .venv
 sudo .venv/bin/pip install -r apps/server/requirements.txt
-cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
+(cd apps/ui && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build)
 sudo cp deploy/linux/dashhub-server.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now dashhub-server
