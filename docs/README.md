@@ -18,7 +18,7 @@ Install DashHub and open it for the first time.
 
 | Page | What it covers |
 | --- | --- |
-| [Install DashHub](getting-started/install.md) | Install DashHub on Windows, Linux or macOS with one command or with an installer. |
+| [Install DashHub](getting-started/install.md) | Install or update DashHub on Windows, Linux or macOS. |
 | [First launch](getting-started/first-launch.md) | What the assistant asks the first time, and where to change the look, the pages and the tray options later. |
 | [Platforms and minimum versions](getting-started/platforms.md) | What works on Windows, Linux and macOS, and the oldest browsers and Android versions a screen can use. |
 | [DashHub on Linux](getting-started/linux.md) | Install DashHub on Linux, update it, and set up the AppImage and the keyboard and mouse triggers. |
@@ -33,7 +33,7 @@ What you put DashHub on: Cast displays, Android, browsers, Stream Deck and the d
 | Page | What it covers |
 | --- | --- |
 | [Which screens work](screens/overview.md) | The kinds of screens DashHub can use, and what they show while the PC is off. |
-| [Nest Hub and Google Cast displays](screens/cast.md) | Which Google Cast devices work, with or without touch, and what DashHub does when a cast stops. |
+| [Nest Hub and Google Cast displays](screens/cast.md) | Cast DashHub to a Nest Hub or a Chromecast, which devices work, and what happens when a cast stops. |
 | [Browsers, tablets and Echo Show](screens/browser.md) | Open DashHub in a browser on a tablet, a phone, a Raspberry Pi or an Echo Show, and add it to the home screen. |
 | [The navigation bar](screens/navigation-bar.md) | Choose when the bar that switches pages shows, on which side, and how you change pages. |
 | [Android Companion](screens/android.md) | Connect an Android phone or tablet to DashHub over Wi-Fi or Bluetooth with the Companion app. |
@@ -44,7 +44,7 @@ What you put DashHub on: Cast displays, Android, browsers, Stream Deck and the d
 | [Android 2.3 to 4.4](screens/old-android.md) | Show your dashboard on a very old Android tablet with DashHub Viewer. |
 | [Direct connection](screens/direct-connection.md) | Link a phone and a PC with a hotspot or Bluetooth when the Wi-Fi keeps devices apart. |
 | [Backup address for a screen](screens/backup-address.md) | Let a screen switch to a second DashHub when its own computer goes offline. |
-| [Connection problems](screens/connection-problems.md) | What to check when a screen does not show up or cannot reach the PC. |
+| [Connection problems](screens/connection-problems.md) | What to check when a screen is not allowed, does not open the page, ignores taps or drops a cast. |
 | [Elgato Stream Deck](screens/stream-deck.md) | Put DashHub buttons and widgets on a Stream Deck, share it with the Elgato app, and see the supported models. |
 | [What Stream Deck keys show](screens/stream-deck-keys.md) | What each widget draws on Stream Deck keys, with gestures, PIN codes, themes and extension widgets. |
 | [Stream Deck dials and touch strip](screens/stream-deck-dials.md) | Set what the dials and the touch strip of a Stream Deck + do on each page. |
@@ -56,11 +56,9 @@ The editor, profiles, automations, AI agents and privacy.
 
 | Page | What it covers |
 | --- | --- |
-| [The editor](using/editor.md) | Place widgets on the grid, let a page scroll, and play the built-in tutorials. |
-| [Ready-made pages](using/page-catalogue.md) | Add ready-made pages and profiles from the catalogue. |
+| [The editor](using/editor.md) | Build a page, add ready-made pages and profiles, let a page scroll, and play the built-in tutorials. |
 | [Profiles](using/profiles.md) | Group pages in profiles that open by themselves with an app, at set times or on an event. |
 | [Automations and sequences](using/automations.md) | Give a button several actions, or let DashHub run actions on its own. |
-| [Turn extensions on and off](using/extensions.md) | Every app and device is an extension you turn on or off in the editor. |
 | [The AI assistant](using/ai-assistant.md) | Ask the AI of the editor to build or change your pages, choose the model, and control what it does. |
 | [Import and export](using/import-export.md) | Save a profile to a file, share it, import one, or let your own AI build one. |
 | [AI coding agents](using/ai-agents.md) | Follow Claude Code, Codex and other coding agents, and answer their requests from a screen. |
@@ -78,7 +76,7 @@ One page per app, device or family.
 
 | Page | What it covers |
 | --- | --- |
-| [Apps and devices](integrations/overview.md) | Everything the pages can show, and how to connect an extension. |
+| [Apps and devices](integrations/overview.md) | Connect an extension, what the pages can show, and the guide of each app and device. |
 | [OBS Studio and Streamlabs Desktop](integrations/obs-streamlabs.md) | Connect OBS Studio or Streamlabs Desktop to switch scenes, stream, record and mix from a screen. |
 | [Twitch](integrations/twitch.md) | Create your own Twitch app and show your channel, its chat and its alerts. |
 | [Kick](integrations/kick.md) | Create your own Kick app to show your channel, and add the chat and the events. |
@@ -201,11 +199,8 @@ The extension API and the format of `deck.json`, to look things up.
 | [Icons](reference/icons.md) | The names of the icons an extension can use, and how to add one. |
 | [HTTP endpoints](reference/http-endpoints.md) | The HTTP addresses of DashHub that an extension or a script can call. |
 | [API changes](reference/api-changes.md) | Where DashHub lists the versions that broke the extension API. |
-| [Buttons, gestures and states](reference/deck-format.md) | How deck.json records what a button does and how it looks. |
-| [Conditions, loops and variables](reference/conditions-and-flow.md) | How deck.json records conditions, branches, loops, waits and variables. |
+| [The format of deck.json](reference/deck-format.md) | How deck.json records buttons, gestures, conditions, variables, loops, sequences and profiles. |
 | [Automations](reference/automations.md) | How deck.json records automations, their triggers, loops and values. |
-| [PC readings](reference/pc-readings.md) | The hardware values automations can read, with their units. |
-| [Sequences and profiles](reference/sequences-profiles.md) | How deck.json records sequences and profiles, and when a profile opens. |
 | [API requests](reference/api-requests.md) | How deck.json records API requests and what they save. |
 | [Import and export format](reference/import-export-format.md) | The JSON file of an exported profile, and what an import does with it. |
 

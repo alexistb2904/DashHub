@@ -6,6 +6,8 @@ order: 140
 
 # Automations
 
+This page is the JSON and the exact rules. To make one in the editor, see [Automations and sequences](../using/automations.md).
+
 Chains that run without a button, in `deck.json`:
 
 ```json
@@ -61,6 +63,8 @@ Inside an automation, conditions and texts can read these. The sequences it call
 | `run.last_time`, `run.last_seconds` | When the run before started, and how many seconds ago. |
 | `run.name` | The name of the automation. |
 | `loop.times`, `loop.seconds` | Rounds done and seconds spent in the loop. |
+
+The PC's own values are in [Processor, memory, disk and battery readings](../integrations/computer.md#processor-memory-disk-and-battery-readings).
 
 An automation that is still running is never started a second time. Triggers are checked once a second, so a `change` that flips back within that second is missed. `keys` and `click` are not polled: they run as soon as the press arrives.
 

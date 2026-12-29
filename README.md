@@ -189,7 +189,7 @@ Pick what starts it, such as a shortcut, a time, an app that comes to the front 
 
 <img src="docs/media/readme/editor.webp" alt="The DashHub editor on a PC, with the library on the left, the page in the middle and the settings of the player on the right. The phone in front shows the same page" width="100%">
 
-Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/using/editor.md) and [Button logic](docs/reference/deck-format.md), or [try the editor in your browser](https://dashhub.alexistb.com/demo/editor.html).
+Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/using/editor.md) and [Button logic](docs/using/automations.md), or [try the editor in your browser](https://dashhub.alexistb.com/demo/editor.html).
 
 ### Pick a theme, or make one
 
