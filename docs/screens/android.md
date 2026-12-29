@@ -47,7 +47,9 @@ If the two were paired in their Bluetooth settings before and the connection fai
 
 The app asks on its first launch. You can skip the question and change the answer later in the app's settings.
 
-- **Now and then:** the screen turns off after Android's usual delay, and the dashboard doesn't open by itself.
-- **Dedicated screen:** the dashboard opens at launch, stays on while charging and dims to black when idle. See [Dedicated Android tablet](android-dedicated-tablet.md) for the Home app, the wake with the PC and the battery.
+- **Now and then:** the screen turns off after Android's usual delay, like any other app.
+- **Dedicated screen:** the dashboard stays on while charging and dims to black when idle. See [Dedicated Android tablet](android-dedicated-tablet.md) for the Home app, the wake with the PC and the battery.
+
+In both modes, the app opens the dashboard at launch. To change that, turn off **Open the dashboard at launch** in the app's settings.
 
 Updating the app keeps your settings and your pairing until you choose a different mode.
