@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
-import { DocPage, DocTable } from "../../components/DocPage";
-import { Icon } from "../../components/Icon";
-import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
+import { DocPage, DocTable } from "../../components/docs/DocPage";
+import { Icon } from "../../components/ui/Icon";
+import { ServerCrumb, ServerLinks } from "../../components/docs/ServerDocs";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/server-link-pc";
 import { rich, t } from "../../i18n";

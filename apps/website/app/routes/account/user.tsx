@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
-import { listCards } from "../../../server/catalog";
+import { listCards } from "../../../server/extensions/catalog";
 import { db, users } from "../../../server/db";
 import { env } from "../../../server/env";
-import { ExtensionCard } from "../../components/ExtensionCard";
-import { Icon } from "../../components/Icon";
+import { ExtensionCard } from "../../components/store/ExtensionCard";
+import { Icon } from "../../components/ui/Icon";
 import { date, seo } from "../../seo";
 import type { Route } from "./+types/user";
 import { t } from "../../i18n";

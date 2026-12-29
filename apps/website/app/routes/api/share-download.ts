@@ -1,5 +1,5 @@
 import { json, overLimit } from "../../../server/api";
-import { shareResponse } from "../../../server/share-store";
+import { shareResponse } from "../../../server/shares/share-store";
 import type { Route } from "./+types/share-download";
 
 export async function loader({ params, request }: Route.LoaderArgs) {

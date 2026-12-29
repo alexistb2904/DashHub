@@ -1,24 +1,27 @@
 import { eq } from "drizzle-orm";
 import { limitedKey } from "../../../server/cache";
 import { data, useFetcher, useNavigation } from "react-router";
-import { log } from "../../../server/audit";
+import { log } from "../../../server/admin/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { CATEGORIES } from "../../categories";
 import { db, extensions, releases } from "../../../server/db";
-import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/imgur";
-import { say, thread } from "../../../server/review";
+import { readListing } from "../../../server/listing";
+import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";
+import { say, thread } from "../../../server/extensions/review";
 import { imageAllowed, rawImage, youtubeId } from "../../../server/markdown";
-import { dependencyOptions, readDependencies } from "../../../server/dependencies";
-import { SLUG, describe, hasFile, listTags, parseRepo, readManifest } from "../../../server/repos";
-import { syncExtension } from "../../../server/sync";
-import { announceReview, later } from "../../../server/webhooks";
-import { Icon } from "../../components/Icon";
-import { DependencyField } from "../../components/DependencyField";
-import { ImageField } from "../../components/ImageField";
+import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";
+import { SLUG, describe, hasFile, listTags, parseRepo, readManifest } from "../../../server/repositories/repos";
+import { syncExtension } from "../../../server/extensions/sync";
+import { announceReview, later } from "../../../server/announcements/webhooks";
+import { Icon } from "../../components/ui/Icon";
+import { DependencyField } from "../../components/forms/DependencyField";
+import { DeleteListing } from "../../components/forms/DeleteListing";
+import { FieldError, fieldProps } from "../../components/forms/Field";
+import { ImageField } from "../../components/forms/ImageField";
 import type { Dependency } from "../../dependencies";
-import { useRequired } from "../../components/required";
-import { useDraft } from "../../components/draft";
-import { Thread } from "../../components/Thread";
+import { useRequired } from "../../components/forms/required";
+import { useDraft } from "../../components/forms/draft";
+import { Thread } from "../../components/store/Thread";
 import { STATUS } from "../../status";
 import type { Route } from "./+types/edit";
 import { rich, t } from "../../i18n";
@@ -89,23 +92,14 @@ async function save({ params, request }: Route.ActionArgs) {
 	}
 	if (ext?.locked && !mod) return data({ errors: { form: t("store.the_moderators_locked_this_listing_write") } as Errors }, { status: 403 });
 
-	const errors: Errors = {};
+	const listing = readListing(s, 8, t("store.up_to_8_pictures"));
+	const { title, summary, tags } = listing;
+	let { images } = listing;
+	const errors: Errors = listing.errors;
 
 	const slug = ext?.slug ?? s("slug").toLowerCase();
-	const title = s("title");
-	const summary = s("summary").replace(/\s+/g, " ");
 	const description = s("description");
 	const category = CATEGORIES.some((c) => c.id === s("category")) ? s("category") : "other";
-	const tags = [
-		...new Set(
-			s("tags")
-				.toLowerCase()
-				.split(",")
-				.map((t) => t.trim())
-				.filter(Boolean)
-		),
-	];
-	let images = [...new Set(s("images").split(/\s+/).filter(Boolean).map(rawImage))];
 	let logo = s("logo") ? rawImage(s("logo")) : null;
 	const yt = s("youtube");
 	const video = yt ? youtubeId(yt) : null;
@@ -115,15 +109,10 @@ async function save({ params, request }: Route.ActionArgs) {
 		if (!SLUG.test(slug)) errors.slug = t("store.use_2_to_40_lowercase_letters");
 		else if (await db.query.extensions.findFirst({ where: eq(extensions.slug, slug), columns: { id: true } })) errors.slug = t("store.that_name_is_already_taken");
 	}
-	if (title.length < 2 || title.length > 60) errors.title = t("store.a_title_is_2_to_60");
-	if (summary.length < 10 || summary.length > 200) errors.summary = t("store.write_one_sentence_of_10_to");
 	if (description.length > 20_000) errors.description = t("store.the_description_is_limited_to_20");
 	if (!repo) errors.repo = t("store.paste_the_link_of_a_public");
 	if (yt && !video) errors.youtube = t("store.that_doesnt_look_like_a_youtube");
-	if (images.length > 8) errors.images = t("store.up_to_8_pictures");
-	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = t("store.each_picture_must_be_an_https");
 	if (logo && !imageAllowed(logo) && !localSvg(logo)) errors.logo = t("store.the_logo_must_be_an_https");
-	if (tags.length > 8 || tags.some((t) => t.length > 24)) errors.tags = t("store.up_to_8_tags_of_24");
 	const dependencies = await readDependencies(s("dependencies"), slug);
 	if (typeof dependencies === "string") errors.dependencies = dependencies;
 
@@ -215,13 +204,6 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 	const { draft, ref, discard } = useDraft(`draft:extension:${ext?.slug ?? "new"}`);
 	const locked = !!ext?.locked && !d.mod;
 	const back = !!ext && d.owner && (ext.status === "rejected" || ext.status === "changes");
-	const field = (name: keyof Errors) => ({ name, "aria-invalid": !!e[name], "aria-describedby": e[name] ? `${name}-error` : `${name}-hint` });
-	const Err = ({ name }: { name: keyof Errors }) =>
-		e[name] ? (
-			<span id={`${name}-error`} className="error-text" role="alert">
-				{e[name]}
-			</span>
-		) : null;
 
 	return (
 		<main id="main" className="page">
@@ -257,7 +239,7 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									<span>{t("store.name_in_dashhub")}</span>
 									<input
 										type="text"
-										{...field("slug")}
+										{...fieldProps(e, "slug")}
 										required
 										defaultValue={draft?.slug}
 										pattern="[a-z][a-z0-9_]{1,39}"
@@ -266,34 +248,34 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 										spellCheck={false}
 									/>
 									<small id="slug-hint">{t("store.the_plugin_id_the_folder_name")}</small>
-									<Err name="slug" />
+									<FieldError errors={e} name="slug" />
 								</label>
 							)}
 							<label className="field">
 								<span>{t("store.title")}</span>
 								<input
 									type="text"
-									{...field("title")}
+									{...fieldProps(e, "title")}
 									required
 									maxLength={60}
 									defaultValue={draft?.title ?? ext?.title}
 									placeholder={t("store.stream_deck_for_philips_hue")}
 								/>
 								<small id="title-hint">{t("store.what_people_see_in_the_catalog")}</small>
-								<Err name="title" />
+								<FieldError errors={e} name="title" />
 							</label>
 							<label className="field">
 								<span>{t("store.one_line_summary")}</span>
 								<input
 									type="text"
-									{...field("summary")}
+									{...fieldProps(e, "summary")}
 									required
 									maxLength={200}
 									defaultValue={draft?.summary ?? ext?.summary}
 									placeholder={t("store.lights_rooms_and_scenes_on_your")}
 								/>
 								<small id="summary-hint">{t("store.say_what_it_does_in_one")}</small>
-								<Err name="summary" />
+								<FieldError errors={e} name="summary" />
 							</label>
 							<div className="row2">
 								<label className="field">
@@ -308,9 +290,9 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 								</label>
 								<label className="field">
 									<span>{t("store.tags")}</span>
-									<input type="text" {...field("tags")} defaultValue={draft?.tags ?? ext?.tags.join(", ")} placeholder={t("store.obs_scenes_streaming")} />
+									<input type="text" {...fieldProps(e, "tags")} defaultValue={draft?.tags ?? ext?.tags.join(", ")} placeholder={t("store.obs_scenes_streaming")} />
 									<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>
-									<Err name="tags" />
+									<FieldError errors={e} name="tags" />
 								</label>
 							</div>
 						</fieldset>
@@ -327,7 +309,7 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									invalid={!!e.logo}
 								/>
 								<small id="logo-hint">{t("store.optional_a_square_svg_or_a")}</small>
-								<Err name="logo" />
+								<FieldError errors={e} name="logo" />
 							</div>
 						</fieldset>
 
@@ -337,14 +319,14 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 								<span>{t("store.repository")}</span>
 								<input
 									type="url"
-									{...field("repo")}
+									{...fieldProps(e, "repo")}
 									required
 									defaultValue={draft?.repo ?? ext?.repoUrl}
 									placeholder={"https://github.com/you/dashhub-my-extension"}
 									spellCheck={false}
 								/>
 								<small id="repo-hint">{t("store.a_public_github_or_gitlab_repository_2")}</small>
-								<Err name="repo" />
+								<FieldError errors={e} name="repo" />
 							</label>
 						</fieldset>
 
@@ -358,7 +340,7 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									invalid={!!e.dependencies}
 								/>
 								<small id="dependencies-hint">{t("store.optional_other_extensions_it_builds_on")}</small>
-								<Err name="dependencies" />
+								<FieldError errors={e} name="dependencies" />
 							</div>
 						</fieldset>
 
@@ -367,14 +349,14 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 							<label className="field">
 								<span>{t("store.full_description")}</span>
 								<textarea
-									{...field("description")}
+									{...fieldProps(e, "description")}
 									rows={14}
 									maxLength={20000}
 									defaultValue={draft?.description ?? ext?.description}
 									placeholder={t("store.what_it_does_a_key_that")}
 								/>
 								<small id="description-hint">{t("store.markdown_headings_lists_links_code_tables")}</small>
-								<Err name="description" />
+								<FieldError errors={e} name="description" />
 							</label>
 						</fieldset>
 
@@ -390,18 +372,18 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									invalid={!!e.images}
 								/>
 								<small id="images-hint">{t("store.up_to_8_the_first_one")}</small>
-								<Err name="images" />
+								<FieldError errors={e} name="images" />
 							</div>
 							<label className="field">
 								<span>{t("store.youtube_video")}</span>
 								<input
 									type="url"
-									{...field("youtube")}
+									{...fieldProps(e, "youtube")}
 									defaultValue={draft?.youtube ?? (ext?.youtubeId ? `https://www.youtube.com/watch?v=${ext.youtubeId}` : "")}
 									placeholder={"https://www.youtube.com/watch?v=…"}
 								/>
 								<small id="youtube-hint">{t("store.optional_it_plays_muted_when_someone")}</small>
-								<Err name="youtube" />
+								<FieldError errors={e} name="youtube" />
 							</label>
 						</fieldset>
 
@@ -460,27 +442,7 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 				</aside>
 			</div>
 
-			{ext && d.owner && (
-				<section className="danger-zone" style={{ marginTop: 48, maxWidth: 720 }} aria-labelledby="delete-title">
-					<h2 id="delete-title">{t("store.delete_this_extension")}</h2>
-					<p>{t("store.this_removes_the_listing_its_versions")}</p>
-					<Form method="post">
-						<label className="sr" htmlFor="confirm">
-							{t("store.type_the_extension_name_to_confirm")}
-						</label>
-						<input id="confirm" type="text" name="confirm" placeholder={t("store.type_to_confirm_2", ext.slug)} autoComplete="off" aria-invalid={!!a?.remove} />
-						<button className="btn danger" name="intent" value="delete">
-							<Icon name="trash" size={18} />
-							{t("store.delete")}
-						</button>
-					</Form>
-					{a?.remove && (
-						<p className="error-text" role="alert">
-							{a.remove}
-						</p>
-					)}
-				</section>
-			)}
+			{ext && d.owner && <DeleteListing title={t("store.delete_this_extension")} text={t("store.this_removes_the_listing_its_versions")} label={t("store.type_the_extension_name_to_confirm")} slug={ext.slug} error={a?.remove} />}
 		</main>
 	);
 }

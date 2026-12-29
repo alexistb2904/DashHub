@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, ilike, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { Form, Link } from "react-router";
 import { requireModerator } from "../../../server/auth";
-import { db, extensions, users } from "../../../server/db";
-import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, query } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { containing, db, extensions, users } from "../../../server/db";
+import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, pick, query } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Status } from "../../status";
 import type { Route } from "./+types/extensions";
 
@@ -22,7 +22,6 @@ const SORTS = { updated: "Last change", new: "Newest", downloads: "Downloads", l
 type View = keyof typeof VIEWS;
 type Flag = keyof typeof FLAGS;
 type Sort = keyof typeof SORTS;
-const pick = <T extends string>(keys: readonly T[], v: string | null, fallback: T) => keys.find((k) => k === v) ?? fallback;
 
 const likeCount = sql<number>`(select count(*)::int from likes l where l.extension_id = "extensions"."id")`;
 
@@ -43,7 +42,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 	if (flag === "notice") filters.push(isNotNull(extensions.notice));
 	if (flag === "errors") filters.push(isNotNull(extensions.syncError), eq(extensions.builtin, false));
 	if (q) {
-		const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+		const like = containing(q);
 		filters.push(or(ilike(extensions.title, like), ilike(extensions.slug, like), ilike(users.username, like), ilike(extensions.repoUrl, like)));
 	}
 	const where = and(...filters);

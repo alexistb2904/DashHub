@@ -1,4 +1,4 @@
-import { dashhub } from "../../../server/dashhub";
+import { dashhub } from "../../../server/releases/dashhub";
 
 export async function loader() {
 	const { downloads } = await dashhub();

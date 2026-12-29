@@ -1,0 +1,128 @@
+.review-box {
+	display: grid;
+	gap: 16px;
+	max-width: 760px;
+	margin-top: 28px;
+	padding: 20px;
+	border-radius: 14px;
+	background: var(--tile);
+}
+
+.review-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.review-head h2 {
+	font-size: 20px;
+}
+
+.thread {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.thread .event {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 0 4px;
+	color: var(--text-2);
+	font-size: 14px;
+}
+
+.thread .event .icon {
+	margin-top: 2px;
+	color: var(--accent-hi);
+}
+
+.thread .event strong {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.thread .event .said {
+	margin-top: 6px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: var(--raise);
+	color: var(--text);
+}
+
+.thread .bubble {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	gap: 10px;
+	align-items: start;
+}
+
+.thread .bubble > div {
+	padding: 10px 14px 12px;
+	border-radius: 12px;
+	background: var(--raise);
+}
+
+.thread .bubble.staff > div {
+	background: color-mix(in oklab, var(--accent) 22%, var(--raise));
+}
+
+.thread .bubble.internal > div {
+	background: transparent;
+	outline: 1px dashed color-mix(in oklab, var(--warn) 55%, transparent);
+	outline-offset: -1px;
+}
+
+.thread .meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	margin-bottom: 4px;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.thread .meta strong {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.thread .said {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.thread .avatar {
+	width: 28px;
+	height: 28px;
+}
+
+.reply {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 10px;
+	align-items: end;
+}
+
+.reply textarea {
+	min-height: 48px;
+}
+
+.reply .error-text {
+	grid-column: 1 / -1;
+}
+
+.verified {
+	display: inline-flex;
+	margin-left: 6px;
+	vertical-align: -2px;
+	color: var(--accent);
+}
+

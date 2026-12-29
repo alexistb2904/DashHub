@@ -1,5 +1,5 @@
 import { json } from "../../../server/api";
-import { dashhub } from "../../../server/dashhub";
+import { dashhub } from "../../../server/releases/dashhub";
 
 /** The updater manifest of the latest release. Without it, the apps read it on GitHub. */
 export async function loader() {

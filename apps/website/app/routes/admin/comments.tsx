@@ -1,11 +1,11 @@
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { Form, Link, useFetcher } from "react-router";
-import { log } from "../../../server/audit";
+import { log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { comments, db, extensions, shareComments, shares, users } from "../../../server/db";
-import { KINDS } from "../../../server/shares";
-import { Ago, Head, Pager, UserCell, query } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { comments, containing, db, extensions, shareComments, shares, users } from "../../../server/db";
+import { KINDS } from "../../../server/shares/shares";
+import { Ago, Head, Pager, UserCell, query } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/comments";
 
 const SIZE = 50;
@@ -18,7 +18,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const share = sp.get("share")?.trim() || "";
 	const userId = Number(sp.get("user")) || 0;
 	const page = Math.max(1, Number(sp.get("page")) || 1);
-	const words = q ? `%${q.replace(/[%_\\]/g, "\\$&")}%` : "";
+	const words = q ? containing(q) : "";
 	const extWhere = share ? sql`false` : and(words ? ilike(comments.body, words) : undefined, slug ? eq(extensions.slug, slug) : undefined, userId ? eq(comments.userId, userId) : undefined);
 	const shareWhere = slug ? sql`false` : and(words ? ilike(shareComments.body, words) : undefined, share ? eq(shares.slug, share) : undefined, userId ? eq(shareComments.userId, userId) : undefined);
 	const upTo = page * SIZE;

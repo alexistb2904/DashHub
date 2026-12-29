@@ -1,22 +1,21 @@
 import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Form, Link, data, useFetcher } from "react-router";
-import { log } from "../../../server/audit";
+import { log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { db, packs, users } from "../../../server/db";
-import { purgeUploads } from "../../../server/imgur";
-import { syncPack } from "../../../server/packs";
-import { Ago, Head, UserCell, n } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { containing, db, packs, users } from "../../../server/db";
+import { purgeUploads } from "../../../server/pictures/imgur";
+import { syncPack } from "../../../server/profiles/packs";
+import { Feedback, type Result } from "../../components/admin/Feedback";
+import { ListingControls } from "../../components/admin/ListingControls";
+import { Ago, Head, UserCell, n } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import { LEVELS, type Level } from "../../status";
-import { t } from "../../i18n";
 import type { Route } from "./+types/profiles";
-
-type Result = { ok?: string; error?: string; field?: string };
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const me = await requireModerator(request);
 	const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 80) ?? "";
-	const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+	const like = containing(q);
 	const rows = await db
 		.select({
 			id: packs.id,
@@ -96,79 +95,19 @@ export async function action({ request }: Route.ActionArgs) {
 
 export const meta = () => [{ title: "Profiles · Admin" }, { name: "robots", content: "noindex" }];
 
-function Feedback({ f }: { f: ReturnType<typeof useFetcher<Result>> }) {
-	if (f.state !== "idle" || !f.data) return null;
-	return f.data.error ? (
-		<span className="error-text" role="alert">
-			{f.data.error}
-		</span>
-	) : (
-		<span className="hint" role="status">
-			{f.data.ok}
-		</span>
-	);
-}
-
 type Row = Route.ComponentProps["loaderData"]["rows"][number];
 
 function Controls({ p, admin }: { p: Row; admin: boolean }) {
-	const block = useFetcher<Result>();
-	const notice = useFetcher<Result>();
 	const other = useFetcher<Result>();
 	return (
 		<div className="pack-controls">
 			{p.syncError && <p className="error-text">Last read: {p.syncError}</p>}
-			<block.Form method="post" className="control">
-				<input type="hidden" name="slug" value={p.slug} />
-				<h3>
-					<Icon name="forbid" size={16} />
-					Turn off
-				</h3>
-				{p.blocked ? (
-					p.blockReason && <p className="pre">{p.blockReason}</p>
-				) : (
-					<textarea name="reason" maxLength={500} aria-label="Reason shown on the page" placeholder="Optional. Shown on the profile page." />
-				)}
-				<div className="row">
-					<button className={`btn${p.blocked ? "" : " danger"}`} name="intent" value={p.blocked ? "unblock" : "block"} disabled={block.state !== "idle"}>
-						{p.blocked ? "Turn back on" : "Turn off"}
-					</button>
-					<Feedback f={block} />
-				</div>
-			</block.Form>
-			<notice.Form method="post" className="control" key={p.notice ?? "none"}>
-				<input type="hidden" name="slug" value={p.slug} />
-				<h3>
-					<Icon name="megaphone" size={16} />
-					Notice
-				</h3>
-				<textarea
-					name="notice"
-					maxLength={1000}
-					defaultValue={p.notice ?? ""}
-					aria-label="Notice text"
-					placeholder="For example: the OBS page needs the scene names from the description."
-					aria-invalid={notice.data?.field === "notice"}
-				/>
-				<div className="row">
-					<select name="level" defaultValue={p.noticeLevel} aria-label="Kind of notice" style={{ width: "auto", minHeight: 40 }}>
-						{(Object.keys(LEVELS) as Level[]).map((l) => (
-							<option key={l} value={l}>
-								{t(LEVELS[l])}
-							</option>
-						))}
-					</select>
-					<button className="btn primary" name="intent" value="notice" disabled={notice.state !== "idle"}>
-						{p.notice ? "Update" : "Show notice"}
-					</button>
-					{p.notice && (
-						<button className="btn quiet" name="intent" value="clear-notice" disabled={notice.state !== "idle"}>
-							Remove
-						</button>
-					)}
-					<Feedback f={notice} />
-				</div>
-			</notice.Form>
+			<ListingControls
+				listing={p}
+				reasonLabel="Reason shown on the page"
+				reasonHint="Optional. Shown on the profile page."
+				noticeHint="For example: the OBS page needs the scene names from the description."
+			/>
 			<other.Form
 				method="post"
 				className="row"

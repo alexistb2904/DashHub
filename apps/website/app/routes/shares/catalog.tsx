@@ -1,13 +1,14 @@
 import { env } from "../../../server/env";
-import { listShares } from "../../../server/share-store";
-import { type Kind, SORTS, type Sort, ratingText, readSort } from "../../../server/shares";
-import { CatalogHero, EmptyShelf } from "../../components/Catalog";
-import { Icon } from "../../components/Icon";
-import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
-import { count, crumbs, itemList, seo } from "../../seo";
+import { listShares } from "../../../server/shares/share-store";
+import { type Kind, SORTS, ratingText, readSort } from "../../../server/shares/shares";
+import { CatalogHero, CatalogToolbar, EmptyShelf } from "../../components/store/Catalog";
+import { Downloads } from "../../components/store/Downloads";
+import { Icon } from "../../components/ui/Icon";
+import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
+import { crumbs, itemList, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 import { bare, rich, t } from "../../i18n";
-import { Form, Link } from "../../link";
+import { Link } from "../../link";
 
 const COPY: Record<Kind, { title: string; heading: string; lede: string; description: string }> = {
 	theme: {
@@ -75,36 +76,18 @@ export default function Shares({ loaderData: d }: Route.ComponentProps) {
 
 			<section className="shelf" aria-labelledby={d.rows.length > 0 || d.q ? "all-title" : undefined}>
 				{(d.rows.length > 0 || d.q) && (
-					<div className="toolbar">
-						<div>
-							<h2 id="all-title">
-								{d.q
-									? t(d.kind === "theme" ? "store.themes_matching" : "store.widgets_matching", d.q)
-									: t(d.kind === "theme" ? "store.every_theme" : "store.every_widget")}
-							</h2>
-							<p className="count">{t(d.rows.length === 1 ? "store.one_listing" : "store.n_listings", d.rows.length)}</p>
-						</div>
-						<div className="chips">
-							<Form method="get" role="search" className="pack-search">
-								{d.sort !== "popular" && <input type="hidden" name="sort" value={d.sort} />}
-								<label className="sr" htmlFor="sq">
-									{t(`common.search_${d.kind}s`)}
-								</label>
-								<input id="sq" type="search" name="q" defaultValue={d.q} placeholder={t(`common.search_${d.kind}s`)} />
-							</Form>
-							<nav className="segmented" aria-label={t("store.sort_by")}>
-								{(Object.entries(SORTS) as [Sort, string][]).map(([s, label]) => (
-									<Link
-										key={s}
-										to={`?${new URLSearchParams({ ...(d.q ? { q: d.q } : {}), ...(s === "popular" ? {} : { sort: s }) })}`}
-										aria-current={d.sort === s}
-										preventScrollReset>
-										{t(label)}
-									</Link>
-								))}
-							</nav>
-						</div>
-					</div>
+					<CatalogToolbar
+						title={
+							d.q
+								? t(d.kind === "theme" ? "store.themes_matching" : "store.widgets_matching", d.q)
+								: t(d.kind === "theme" ? "store.every_theme" : "store.every_widget")
+						}
+						count={d.rows.length}
+						search={t(`common.search_${d.kind}s`)}
+						q={d.q}
+						sort={d.sort}
+						sorts={SORTS}
+					/>
 				)}
 				{d.rows.length ? (
 					<div className="grid shares">
@@ -123,11 +106,7 @@ export default function Shares({ loaderData: d }: Route.ComponentProps) {
 										</h3>
 										<p>{s.summary}</p>
 										<div className="meta">
-											<span title={t(s.downloads === 1 ? "store.one_download" : "store.n_downloads", s.downloads)}>
-												<Icon name="download" size={15} />
-												<span aria-hidden="true">{count(s.downloads)}</span>
-												<span className="sr">{t(s.downloads === 1 ? "store.one_download" : "store.n_downloads", s.downloads)}</span>
-											</span>
+											<Downloads n={s.downloads} />
 											{s.ratings > 0 && s.rating != null && (
 												<span title={ratingText(s.rating, s.ratings)}>
 													<Icon name="starFill" size={15} />

@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
-import { DocCodeBlock } from "../../components/DocCodeBlock";
-import { Anchor } from "../../components/Anchor";
-import { DocPage, DocTable } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
+import { Anchor } from "../../components/ui/Anchor";
+import { DocPage, DocTable } from "../../components/docs/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/mcp";
 import { rich, t } from "../../i18n";

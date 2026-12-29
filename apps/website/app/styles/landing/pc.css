@@ -1,0 +1,873 @@
+/* The PC. Everything on it is sized in em, from the width of the monitor. */
+.pc {
+	position: absolute;
+	top: 1.137%;
+	left: 4.715%;
+	width: 88.499%;
+	height: 51.404%;
+	container-type: inline-size;
+}
+
+.pc-screen {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 7px;
+	background: color-mix(in oklab, var(--accent) 20%, #0a0a0b);
+	color: var(--text);
+	font-size: clamp(10.5px, 2.15cqi, 21px);
+	line-height: 1.35;
+}
+
+.pc-screen svg.icon {
+	width: 1.35em;
+	height: 1.35em;
+	flex: none;
+}
+
+.paper {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.pc-stage {
+	position: absolute;
+	inset: 5% 4% 13% 28%;
+	display: grid;
+	place-items: center;
+}
+
+.js .pc-stage > * {
+	animation: win 420ms var(--arrive) backwards;
+}
+
+@keyframes win {
+	from {
+		transform: translateY(1.2em) scale(0.96);
+	}
+}
+
+.win {
+	width: 100%;
+	overflow: hidden;
+	border-radius: 0.8em;
+	background: #161416;
+	box-shadow:
+		0 0 0 1px #3a3537,
+		0 1.4em 2.4em -0.8em rgb(0 0 0 / 0.8);
+}
+
+.win-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.45em 0.9em;
+	background: #211e20;
+	color: var(--text-2);
+	font-size: 0.92em;
+}
+
+.win-bar span {
+	flex: 1;
+}
+
+.win-bar i {
+	width: 0.6em;
+	height: 0.6em;
+	border-radius: 50%;
+	background: #4a4446;
+}
+
+.win-in {
+	padding: 1.1em;
+}
+
+.pc-key,
+.obs-keys button {
+	border: 0;
+	background: #2d292b;
+	color: var(--on-accent);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 160ms var(--arrive);
+}
+
+.pc-key {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	min-height: 2.7em;
+	padding: 0 1.1em;
+	border-radius: 0.7em;
+}
+
+/* A finger needs more room than the drawn key takes on a small monitor. */
+.pc-key::after {
+	content: "";
+	position: absolute;
+	inset: min(0px, (2.7em - 44px) / 2) 0;
+}
+
+.pc-key:hover,
+.obs-keys button:hover {
+	background: #3c3739;
+}
+
+.pc-key[aria-pressed="true"],
+.obs-keys button[aria-pressed="true"],
+.player .main {
+	background: var(--accent);
+}
+
+.player .win-in {
+	display: grid;
+	grid-template-columns: 42% 1fr;
+	align-items: center;
+	gap: 1.3em;
+}
+
+.player img {
+	width: 100%;
+	border-radius: 0.6em;
+	transition: filter 400ms var(--move);
+}
+
+.player.paused img {
+	filter: grayscale(1) brightness(0.55);
+}
+
+.player-side {
+	display: grid;
+	justify-items: start;
+}
+
+.player strong {
+	color: var(--on-accent);
+	font-size: 1.7em;
+	font-weight: 500;
+	line-height: 1.15;
+}
+
+.player-side > span {
+	color: var(--text-2);
+}
+
+.seek {
+	width: 100%;
+	height: 0.4em;
+	overflow: hidden;
+	border-radius: 1em;
+	background: #3a3537;
+}
+
+.seek b {
+	display: block;
+	height: 100%;
+	background: var(--accent-hi);
+	transform-origin: 0 0;
+	transition: transform 300ms linear;
+}
+
+.player-keys {
+	display: flex;
+	gap: 0.4em;
+}
+
+.player-keys .pc-key:not(.main) {
+	padding: 0 0.8em;
+}
+
+.player small {
+	margin-top: 0.7em;
+	color: var(--text-2);
+	font-size: 0.9em;
+}
+
+.player .seek {
+	margin-top: 1.1em;
+}
+
+.seek-time {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	margin: 0.3em 0 0.7em;
+	color: var(--text-2);
+	font-size: 0.85em;
+	font-variant-numeric: tabular-nums;
+}
+
+.voice ul {
+	display: grid;
+	gap: 0.25em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.voice li {
+	display: flex;
+	align-items: center;
+	gap: 0.7em;
+	padding: 0.35em 0.6em;
+	border-radius: 0.6em;
+	transition:
+		background-color 200ms var(--arrive),
+		opacity 200ms var(--arrive);
+}
+
+.voice li img {
+	width: 2.1em;
+	height: 2.1em;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.voice li .icon {
+	margin-left: auto;
+}
+
+.voice li.talking {
+	background: color-mix(in oklab, var(--accent) 70%, #161416);
+	color: var(--on-accent);
+}
+
+.voice li.off {
+	color: var(--accent-hi);
+}
+
+.voice.deaf li:not(:first-child) {
+	opacity: 0.45;
+}
+
+.voice-keys {
+	display: flex;
+	gap: 0.6em;
+	margin-top: 0.8em;
+}
+
+.term .win-in {
+	min-height: 15em;
+	font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+	font-size: 0.95em;
+}
+
+.term p {
+	margin: 0 0 0.35em;
+	color: var(--text-2);
+}
+
+.term b {
+	color: var(--on-accent);
+	font-weight: 500;
+}
+
+.term .ask {
+	margin: 0.8em 0;
+	padding: 0.7em 0.9em;
+	border-radius: 0.6em;
+	background: #262224;
+	color: var(--text);
+}
+
+.term .wait {
+	color: var(--accent-hi);
+}
+
+.term .yes,
+.term .no {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	color: var(--on-accent);
+}
+
+.obs .win-in {
+	padding: 0.7em;
+}
+
+.program {
+	position: relative;
+	display: grid;
+	place-items: center;
+	aspect-ratio: 16 / 8;
+	overflow: hidden;
+	border-radius: 0.5em;
+	background: color-mix(in oklab, var(--accent) 75%, #0a0a0b);
+	color: var(--on-accent);
+}
+
+.program .shot {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+	transition: opacity 300ms var(--move);
+}
+
+.program .shot.on {
+	opacity: 1;
+}
+
+.program p {
+	margin: 0;
+}
+
+.program .wait-card {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	padding-bottom: 1.2em;
+	text-align: center;
+}
+
+.program .wait-card strong {
+	font-size: 2.1em;
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.program .wait-card time {
+	font-size: 3.4em;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+}
+
+.program .cam {
+	position: absolute;
+	right: 0.7em;
+	bottom: 0.7em;
+	width: 28%;
+	overflow: hidden;
+	border: 0.15em solid var(--on-accent);
+	border-radius: 0.5em;
+}
+
+.program .cam img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.program .cam span {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	padding: 0 0.6em 0 0.5em;
+	border-radius: 0 0.4em 0 0;
+	background: var(--on-accent);
+	color: #17131a;
+	font-weight: 600;
+}
+
+.program .alert {
+	position: absolute;
+	top: 0.7em;
+	left: 0.7em;
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	padding: 0.35em 0.8em 0.35em 0.6em;
+	border-radius: 0.5em;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-weight: 500;
+	animation: win 420ms var(--arrive);
+}
+
+.program .chat {
+	position: absolute;
+	top: 3em;
+	right: 0.7em;
+	display: grid;
+	gap: 0.3em;
+	width: 38%;
+	font-size: 0.95em;
+	line-height: 1.3;
+}
+
+.program .chat span {
+	padding: 0.2em 0.6em;
+	border-radius: 0.5em;
+	background: rgb(10 9 10 / 0.78);
+}
+
+.program .chat b {
+	color: #ff9db0;
+	font-weight: 500;
+}
+
+/* The same song strip sits in every scene, as the overlay of one channel does. */
+.program .song {
+	position: absolute;
+	bottom: 0.7em;
+	left: 0.7em;
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	max-width: 62%;
+	padding: 0.25em 0.8em 0.25em 0.25em;
+	border-radius: 0.5em;
+	background: rgb(10 9 10 / 0.78);
+	font-size: 0.92em;
+	line-height: 1.25;
+}
+
+.program .song img {
+	flex: none;
+	width: 2em;
+	height: 2em;
+	border-radius: 0.35em;
+}
+
+.program .song b {
+	font-weight: 500;
+}
+
+@container (max-width: 420px) {
+	.program .chat {
+		width: 42%;
+	}
+
+	.program .chat span:first-child {
+		display: none;
+	}
+
+	.program .song {
+		max-width: 52%;
+	}
+
+	.program .song b {
+		display: block;
+	}
+
+	.program .wait-card {
+		padding: 1em 0 2em;
+	}
+
+	.program .wait-card strong {
+		font-size: 1.7em;
+	}
+
+	.program .wait-card time {
+		font-size: 2.6em;
+	}
+}
+
+.on-air,
+.no-mic {
+	position: absolute;
+	top: 0.7em;
+	right: 0.7em;
+	display: flex;
+	align-items: center;
+	gap: 0.3em;
+	padding: 0.15em 0.7em;
+	border-radius: 0.5em;
+	background: #a3202c;
+	color: #fff;
+	font-weight: 500;
+}
+
+.on-air.off {
+	background: #2d292b;
+}
+
+.on-air time {
+	font-variant-numeric: tabular-nums;
+}
+
+.no-mic {
+	top: 3em;
+	background: #161416;
+}
+
+.obs-keys {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.4em;
+	margin-top: 0.5em;
+}
+
+.obs-keys button {
+	min-height: 2.8em;
+	padding: 0.2em;
+	border-radius: 0.5em;
+	font-size: 0.88em;
+	line-height: 1.15;
+}
+
+.room .win-in {
+	display: grid;
+	gap: 0.9em;
+}
+
+.room p {
+	margin: 0;
+}
+
+.room b {
+	display: block;
+	color: var(--accent-hi);
+	font-weight: 500;
+}
+
+.house .win-in {
+	display: grid;
+	gap: 0.5em;
+}
+
+.house .win-in > div {
+	display: flex;
+	align-items: center;
+	gap: 0.7em;
+	padding: 0.6em 0.8em;
+	border-radius: 0.6em;
+	background: #262224;
+	color: var(--text-2);
+	transition: background-color 200ms var(--arrive);
+}
+
+.house .win-in > .on {
+	background: color-mix(in oklab, var(--accent) 70%, #161416);
+	color: var(--on-accent);
+}
+
+.house span {
+	flex: 1;
+}
+
+.house b {
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+
+.dock {
+	position: absolute;
+	inset: auto 0 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 9.5%;
+	background: rgb(10 9 10 / 0.86);
+}
+
+.dock span {
+	display: flex;
+	gap: 0.5em;
+}
+
+.dock i {
+	display: grid;
+	place-items: center;
+	width: 2em;
+	height: 1.9em;
+	border-radius: 0.5em;
+	color: var(--text-2);
+}
+
+.dock i.on {
+	background: #373234;
+	color: var(--on-accent);
+}
+
+.dock small {
+	position: absolute;
+	right: 1em;
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	font-size: 0.95em;
+}
+
+.flyout {
+	position: absolute;
+	bottom: 12%;
+	left: 64%;
+	display: flex;
+	align-items: center;
+	gap: 0.8em;
+	width: 17em;
+	margin-left: -8.5em;
+	padding: 0.7em 1em;
+	border-radius: 0.8em;
+	background: #262224;
+	color: var(--on-accent);
+	font-variant-numeric: tabular-nums;
+	box-shadow: 0 1em 2em -0.6em rgb(0 0 0 / 0.8);
+	opacity: 0;
+	transform: translateY(1.5em);
+	transition:
+		opacity 200ms var(--arrive),
+		transform 260ms var(--arrive);
+}
+
+.flyout.on {
+	opacity: 1;
+	transform: none;
+}
+
+.flyout .seek b {
+	transition: none;
+}
+
+.pc-away {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 0.4em;
+	width: 100%;
+	padding: 0 4% 0 28%;
+	border: 0;
+	background: #030303;
+	color: var(--text-2);
+	font: inherit;
+	cursor: pointer;
+}
+
+[data-power="lock"] .pc-away {
+	background: color-mix(in oklab, var(--accent) 60%, #0a0a0b);
+	color: var(--on-accent);
+}
+
+.pc-away time {
+	font-size: 4.4em;
+	font-weight: 500;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+}
+
+.pc-away:focus-visible {
+	outline-offset: -4px;
+}
+
+/* The apps the deck opens. */
+.game .win-in {
+	padding: 0;
+}
+
+.game img {
+	width: 100%;
+}
+
+:is(.steam, .code, .video, .drawing) ul {
+	display: grid;
+	align-content: start;
+	gap: 0.2em;
+	margin: 0;
+	padding: 0;
+	color: var(--text-2);
+	font-size: 0.88em;
+	list-style: none;
+}
+
+:is(.steam, .code, .drawing) li {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.3em 0.6em;
+	border-radius: 0.5em;
+	white-space: nowrap;
+}
+
+:is(.steam, .code, .drawing) li.on {
+	background: #373234;
+	color: var(--on-accent);
+}
+
+:is(.steam, .code, .video, .drawing) b {
+	font-weight: 500;
+}
+
+.steam .win-in {
+	display: grid;
+	grid-template-columns: 11em 1fr;
+	gap: 1em;
+	padding: 0.8em;
+}
+
+.steam li img {
+	width: 1.7em;
+	border-radius: 0.3em;
+}
+
+.steam .win-in > div {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 0.7em;
+}
+
+.steam .win-in > div img {
+	grid-column: 1 / -1;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-radius: 0.5em;
+	object-fit: cover;
+}
+
+.steam strong {
+	color: var(--on-accent);
+	font-size: 1.3em;
+	font-weight: 500;
+}
+
+.steam .pc-key {
+	background: var(--accent);
+}
+
+.code .win-in {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 1em;
+	padding: 0.8em;
+	font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+.code ol {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	color: var(--text);
+	counter-reset: line;
+	font-size: 0.8em;
+	line-height: 1.75;
+}
+
+.code ol li {
+	display: block;
+	padding: 0;
+	white-space: pre;
+	counter-increment: line;
+}
+
+.code ol li::before {
+	display: inline-block;
+	width: 1.5em;
+	margin-right: 1em;
+	color: #7d7578;
+	content: counter(line);
+	text-align: right;
+}
+
+.code ol b {
+	color: #ff9db0;
+}
+
+.video .win-in {
+	display: grid;
+	grid-template-columns: 1fr 11em;
+	gap: 1em;
+	padding: 0.8em;
+}
+
+.video-screen {
+	position: relative;
+	display: grid;
+	place-items: center;
+	margin-bottom: 0.6em;
+	overflow: hidden;
+	border-radius: 0.5em;
+}
+
+.video-screen img {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.pc-screen .video-screen .icon {
+	position: absolute;
+	width: 3.4em;
+	height: 3.4em;
+	padding: 0.8em;
+	border-radius: 50%;
+	background: rgb(10 9 10 / 0.7);
+	color: #fff;
+}
+
+.video-screen .seek {
+	position: absolute;
+	inset: auto 0 0;
+	border-radius: 0;
+}
+
+.video strong {
+	display: block;
+	color: var(--on-accent);
+	font-size: 1.15em;
+	font-weight: 500;
+}
+
+.video .win-in > div > span {
+	color: var(--text-2);
+	font-size: 0.9em;
+}
+
+.video ul {
+	gap: 0.7em;
+}
+
+.video li {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	line-height: 1.25;
+}
+
+.video li img {
+	flex: none;
+	width: 4.6em;
+	aspect-ratio: 16 / 10;
+	border-radius: 0.4em;
+	object-fit: cover;
+}
+
+.video li b {
+	display: block;
+	color: var(--on-accent);
+}
+
+.drawing .win-in {
+	display: grid;
+	grid-template-columns: 1fr 9em;
+	gap: 0.8em;
+	padding: 0.8em;
+}
+
+.canvas {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1.4em;
+	height: 16.5em;
+	border-radius: 0.5em;
+	background: #2a2628;
+}
+
+.figma .canvas img {
+	width: auto;
+	height: 86%;
+	border-radius: 0.6em;
+}
+
+.figma .canvas img:first-child {
+	outline: 0.15em solid #0d99ff;
+	outline-offset: 0.2em;
+}
+
+.photoshop .canvas img {
+	width: 90%;
+}

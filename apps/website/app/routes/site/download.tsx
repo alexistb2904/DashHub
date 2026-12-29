@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { type Asset, dashhub } from "../../../server/dashhub";
-import { androidDownload } from "../../../server/android-download";
+import { type Asset, dashhub } from "../../../server/releases/dashhub";
+import { androidDownload } from "../../../server/releases/android-download";
 import { env } from "../../../server/env";
-import { Icon, type IconName } from "../../components/Icon";
-import { SendLink } from "../../components/SendLink";
+import { Icon, type IconName } from "../../components/ui/Icon";
+import { SendLink } from "../../components/site/SendLink";
 import { NEST_GUIDE, PHONE_GUIDE } from "../../content/discover";
 import { crumbs, DISCORD, seo, webPage } from "../../seo";
 import type { Route } from "./+types/download";

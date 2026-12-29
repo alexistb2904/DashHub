@@ -179,3 +179,12 @@ export async function requireAdmin(request: Request) {
 	if (user.role !== "admin") throw new Response("Not found", { status: 404 });
 	return user;
 }
+
+/** Only the accounts listed in ADMINS change webhooks or post changelogs, not admins promoted on the site. */
+export const isOwner = (u: Pick<User, "provider" | "providerId">) => env.admins.includes(`${u.provider}:${u.providerId}`);
+
+export async function requireOwner(request: Request) {
+	const me = await requireAdmin(request);
+	if (!isOwner(me)) throw new Response("Not found", { status: 404 });
+	return me;
+}

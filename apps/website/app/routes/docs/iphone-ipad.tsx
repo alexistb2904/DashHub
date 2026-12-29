@@ -1,6 +1,6 @@
 import { env } from "../../../server/env";
-import { AppleModels } from "../../components/AppleModels";
-import { DocPage } from "../../components/DocPage";
+import { AppleModels } from "../../components/docs/AppleModels";
+import { DocPage } from "../../components/docs/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/iphone-ipad";
 import { demoUrl, rich, t } from "../../i18n";

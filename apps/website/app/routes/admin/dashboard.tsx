@@ -1,13 +1,13 @@
 import { Link, useFetcher } from "react-router";
-import { activity } from "../../../server/audit";
+import { activity } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { dashhub, refreshDashhub } from "../../../server/dashhub";
-import { traffic } from "../../../server/rybbit";
-import { marketStats } from "../../../server/stats";
+import { dashhub, refreshDashhub } from "../../../server/releases/dashhub";
+import { traffic } from "../../../server/admin/rybbit";
+import { marketStats } from "../../../server/admin/stats";
 import { RANGES, pickRange } from "../../range";
-import { ActivityLog } from "../../components/Activity";
-import { Bars, ExtCell, Figure, Head, Tabs, ago, n, query } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { ActivityLog } from "../../components/admin/Activity";
+import { Bars, ExtCell, Figure, Head, Tabs, ago, n, query } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/dashboard";
 
 export async function loader({ request }: Route.LoaderArgs) {

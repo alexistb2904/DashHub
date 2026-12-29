@@ -2,7 +2,7 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 import { Link } from "react-router";
 import { requireModerator } from "../../../server/auth";
 import { db, extensions, shares, users } from "../../../server/db";
-import { Ago, ExtCell, Head, StatusBadge, Tabs, UserCell, n } from "../../components/admin";
+import { Ago, ExtCell, Head, StatusBadge, Tabs, UserCell, n } from "../../components/admin/ui";
 import type { Route } from "./+types/queue";
 
 const VIEWS = { pending: "Waiting for review", changes: "Waiting on the author", rejected: "Refused" } as const;

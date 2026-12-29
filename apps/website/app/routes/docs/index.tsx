@@ -1,8 +1,8 @@
 import { env } from "../../../server/env";
-import { Anchor } from "../../components/Anchor";
-import { AskUs } from "../../components/AskUs";
-import { Icon } from "../../components/Icon";
-import { SiteSearch } from "../../components/SiteSearch";
+import { Anchor } from "../../components/ui/Anchor";
+import { AskUs } from "../../components/site/AskUs";
+import { Icon } from "../../components/ui/Icon";
+import { SiteSearch } from "../../components/site/SiteSearch";
 import { COMPARE, type Card, GUIDES, type Group } from "../../content/guides";
 import { article, crumbs, itemList, seo } from "../../seo";
 import type { Route } from "./+types/index";

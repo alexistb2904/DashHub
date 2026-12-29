@@ -8,7 +8,7 @@ import type { EntryContext, HandleErrorFunction } from "react-router";
 import { isRouteErrorResponse, ServerRouter } from "react-router";
 import { env } from "../server/env";
 import { init } from "../server/init";
-import { markdownFor } from "../server/seo";
+import { markdownFor } from "../server/seo/seo";
 import { NonceContext } from "./nonce";
 
 export const streamTimeout = 5_000;

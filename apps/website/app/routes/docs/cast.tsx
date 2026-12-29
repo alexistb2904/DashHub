@@ -1,5 +1,5 @@
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocPage } from "../../components/docs/DocPage";
 import { NEST_GUIDE } from "../../content/discover";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/cast";

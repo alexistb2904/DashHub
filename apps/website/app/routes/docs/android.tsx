@@ -1,6 +1,6 @@
 import { env } from "../../../server/env";
-import { DocCodeBlock } from "../../components/DocCodeBlock";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
+import { DocPage } from "../../components/docs/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/android";
 import { lang, rich, t } from "../../i18n";

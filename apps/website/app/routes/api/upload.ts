@@ -1,8 +1,8 @@
 import { and, count, eq, gt } from "drizzle-orm";
 import { getUser } from "../../../server/auth";
 import { db, uploads } from "../../../server/db";
-import { MAX_UPLOAD, Refused, compress, storePicture, storeSvg } from "../../../server/imgur";
-import { MAX_SVG } from "../../../server/svg";
+import { MAX_UPLOAD, Refused, compress, storePicture, storeSvg } from "../../../server/pictures/imgur";
+import { MAX_SVG } from "../../../server/pictures/svg";
 import type { Route } from "./+types/upload";
 
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });

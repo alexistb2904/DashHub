@@ -8,7 +8,7 @@
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "db:generate": "drizzle-kit generate",
-    "test": "node --test --experimental-strip-types server/*.test.ts",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
     "demo": "node scripts/demo.mjs"
   },
   "dependencies": {

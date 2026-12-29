@@ -1,4 +1,4 @@
-import { packMarkdown } from "../../../server/seo";
+import { packMarkdown } from "../../../server/seo/seo";
 import type { Route } from "./+types/readme";
 
 export async function loader({ params }: Route.LoaderArgs) {

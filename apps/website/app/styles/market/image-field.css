@@ -1,0 +1,157 @@
+.form fieldset.plain {
+	gap: 32px;
+}
+
+.imagefield {
+	display: grid;
+	gap: 10px;
+}
+
+.imagefield .tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.imagefield.square .tiles {
+	grid-template-columns: repeat(auto-fill, 132px);
+}
+
+.imagefield .tile {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--field);
+}
+
+.imagefield.square .tile {
+	aspect-ratio: 1;
+}
+
+.imagefield .tile img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.imagefield .tile .badge {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	padding: 2px 8px;
+	border-radius: 10px;
+	background: rgb(0 0 0 / 0.65);
+	color: var(--on-accent);
+	font-size: 12px;
+}
+
+.imagefield .tools {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	display: flex;
+	gap: 4px;
+}
+
+.icon-btn {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: rgb(0 0 0 / 0.65);
+	color: var(--on-accent);
+	cursor: pointer;
+	transition: background-color 160ms var(--arrive);
+}
+
+.icon-btn:hover {
+	background: var(--accent);
+}
+
+.icon-btn:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+.imagefield .tile.loading {
+	display: grid;
+	place-items: center;
+	color: var(--text-2);
+	font-size: 14px;
+	background: linear-gradient(100deg, var(--field) 30%, var(--raise) 50%, var(--field) 70%) 0 0 / 300% 100%;
+	animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+	to {
+		background-position: -150% 0;
+	}
+}
+
+.imagefield .tile.drop {
+	border: 1px dashed var(--line);
+	background: transparent;
+	transition:
+		border-color 160ms var(--arrive),
+		background-color 160ms var(--arrive);
+}
+
+.imagefield .tile.drop.over,
+.imagefield .tile.drop:hover {
+	border-color: var(--accent-hi);
+	background: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+
+.imagefield .tile.drop button {
+	display: grid;
+	place-items: center;
+	align-content: center;
+	gap: 4px;
+	width: 100%;
+	height: 100%;
+	padding: 10px;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	text-align: center;
+	cursor: pointer;
+}
+
+.imagefield .tile.drop small {
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.35;
+}
+
+.imagefield .tile.drop button:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: -2px;
+	border-radius: 12px;
+}
+
+.imagefield .linkrow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.imagefield .linkrow input {
+	flex: 1 1 220px;
+	min-width: 0;
+}
+
+.imagefield .linkrow .btn {
+	min-height: 44px;
+}
+

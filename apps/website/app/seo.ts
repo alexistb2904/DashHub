@@ -2,7 +2,7 @@ import type { MetaDescriptor } from "react-router";
 
 export const SITE = "DashHub";
 export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
-import { SUBREDDIT } from "../server/reddit";
+import { SUBREDDIT } from "../server/announcements/reddit";
 import { LANGS, type Lang, lang, locale, localPath, t } from "./i18n";
 
 export const REDDIT = SUBREDDIT;

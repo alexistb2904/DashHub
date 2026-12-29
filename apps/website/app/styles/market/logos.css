@@ -1,0 +1,159 @@
+/* Small helpers first (.sr, .pre, statuses, notices, .crumbs), then the picture of an app or an extension. */
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.status.changes {
+	background: color-mix(in oklab, var(--warn) 34%, var(--tile));
+	color: var(--text);
+}
+
+.status.hidden,
+.status.rejected {
+	background: var(--raise);
+	color: var(--text-2);
+}
+
+.pre {
+	white-space: pre-line;
+}
+
+.banner.notice-warning {
+	background: color-mix(in oklab, var(--warn) 18%, var(--tile));
+}
+
+.banner.notice-warning .icon {
+	color: var(--warn);
+}
+
+.banner.notice-danger {
+	background: color-mix(in oklab, var(--danger) 45%, var(--tile));
+	color: var(--on-danger);
+}
+
+.banner.notice-danger .icon {
+	color: var(--on-danger);
+}
+
+.ext-key.logo,
+.ext-key > img {
+	object-fit: cover;
+	background: var(--raise);
+}
+
+.ext-key > img {
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+}
+
+.mini-logo > img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+	border-radius: 6px;
+	object-fit: cover;
+}
+
+.monogram img {
+	width: 96px;
+	height: 96px;
+	border-radius: 18px;
+	object-fit: cover;
+}
+
+.card :is(h2, h3):has(> .mini-logo) {
+	display: flex;
+	align-items: flex-start;
+	gap: 11px;
+}
+
+/* Centred on the first line of the title, and in even sizes so that the drawing falls on whole pixels. */
+.card .mini-logo {
+	flex: none;
+	width: 28px;
+	margin-block: calc((1.3em - 28px) / 2);
+}
+
+.mini-logo .home-icon:not(.wide) svg {
+	width: 16px;
+}
+
+.mini-logo .home-icon.wide svg {
+	width: 22px;
+}
+
+.crumbs {
+	margin: 0 0 8px;
+	font-size: 14px;
+	color: var(--text-2);
+}
+
+.crumbs a {
+	color: inherit;
+}
+
+/* The ring keeps the black icons apart from the ground. */
+.home-icon {
+	display: grid;
+	place-items: center;
+	width: clamp(52px, 5vw, 68px);
+	aspect-ratio: 1;
+	border-radius: 28%;
+	background: var(--brand, #2a2e34);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.home-icon img {
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	object-fit: cover;
+}
+
+.home-icon svg {
+	width: 54%;
+	height: auto;
+	aspect-ratio: 1;
+	fill: #fff;
+}
+
+.home-icon.dark svg {
+	fill: #101214;
+}
+
+.home-icon.wide svg {
+	width: 78%;
+}
+
+.mark {
+	overflow: visible;
+	background: none !important;
+	box-shadow: none;
+}
+
+.mark > .home-icon,
+.monogram .mark > .home-icon {
+	width: 100%;
+	height: auto;
+}
+
+.monogram .mark {
+	width: 96px;
+	height: 96px;
+}
+
+.hit-icon {
+	flex: none;
+	width: 28px;
+	margin: 0 -4px;
+}
+
+.docs-glyph .home-icon {
+	width: 100%;
+}

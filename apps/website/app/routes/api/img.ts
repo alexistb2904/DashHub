@@ -1,4 +1,4 @@
-import { readLocal } from "../../../server/imgur";
+import { readLocal } from "../../../server/pictures/imgur";
 import type { Route } from "./+types/img";
 
 export async function loader({ params }: Route.LoaderArgs) {

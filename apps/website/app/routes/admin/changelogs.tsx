@@ -1,9 +1,10 @@
 import { Link, data, useFetcher } from "react-router";
+import { requireOwner } from "../../../server/auth";
 import { changelogs, db } from "../../../server/db";
-import { MAX_TEXT } from "../../../server/discord-message";
-import { dashhubReleases, getHooks, requireOwner, sendChangelog } from "../../../server/webhooks";
-import { Ago, Head } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { MAX_TEXT } from "../../../server/announcements/discord-message";
+import { dashhubReleases, getHooks, sendChangelog } from "../../../server/announcements/webhooks";
+import { Ago, Head } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/changelogs";
 
 type Result = { ok?: string; error?: string };

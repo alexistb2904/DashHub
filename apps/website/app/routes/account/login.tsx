@@ -1,6 +1,6 @@
 import { enabled, getUser, readCookie, safeNext } from "../../../server/auth";
 import { env } from "../../../server/env";
-import { Icon, type IconName } from "../../components/Icon";
+import { Icon, type IconName } from "../../components/ui/Icon";
 import type { Route } from "./+types/login";
 import { rich, t } from "../../i18n";
 import { Link, redirect } from "../../link";

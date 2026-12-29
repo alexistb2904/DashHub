@@ -1,19 +1,21 @@
 import { and, count, eq, gt } from "drizzle-orm";
 import { useMemo, useState } from "react";
 import { data, useNavigation } from "react-router";
-import { log } from "../../../server/audit";
+import { log } from "../../../server/admin/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, shares } from "../../../server/db";
-import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/imgur";
-import { imageAllowed, rawImage } from "../../../server/markdown";
-import { forgetShares, freeShareSlug } from "../../../server/share-store";
-import { announceShareReview, later } from "../../../server/webhooks";
-import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, kindOfCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares";
-import { Icon } from "../../components/Icon";
-import { ImageField } from "../../components/ImageField";
-import { useRequired } from "../../components/required";
-import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
+import { freeSlug, readListing } from "../../../server/listing";
+import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
+import { forgetShares } from "../../../server/shares/share-store";
+import { announceShareReview, later } from "../../../server/announcements/webhooks";
+import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, kindOfCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares/shares";
+import { Icon } from "../../components/ui/Icon";
+import { DeleteListing } from "../../components/forms/DeleteListing";
+import { FieldError, fieldProps } from "../../components/forms/Field";
+import { ImageField } from "../../components/forms/ImageField";
+import { useRequired } from "../../components/forms/required";
+import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
 import type { Route } from "./+types/edit";
 import { bare, rich, t } from "../../i18n";
 import { Form, Link, redirect } from "../../link";
@@ -64,31 +66,17 @@ export async function action({ params, request }: Route.ActionArgs) {
 	}
 
 	const kind = share?.kind ?? kindOfCode(s("code")) ?? kindOf(f.get("kind"));
-	const errors: Errors = {};
-	const title = s("title");
-	const summary = s("summary").replace(/\s+/g, " ");
-	const tags = [
-		...new Set(
-			s("tags")
-				.toLowerCase()
-				.split(",")
-				.map((t) => t.trim())
-				.filter(Boolean)
-		),
-	];
-	let images = [...new Set(s("images").split(/\s+/).filter(Boolean).map(rawImage))];
+	const listing = readListing(s, 6, t("store.up_to_6_pictures"));
+	const { title, summary, tags } = listing;
+	let { images } = listing;
+	const errors: Errors = listing.errors;
 	const read = readShare(kind, s("code"));
 	const description = readDescription(f.get("description"));
 	const changes = readChanges(share ? f.get("changes") : null);
 
 	if (typeof read === "string") errors.code = read;
-	if (title.length < 2 || title.length > 60) errors.title = t("store.a_title_is_2_to_60");
-	if (summary.length < 10 || summary.length > 200) errors.summary = t("store.write_one_sentence_of_10_to");
 	if ("error" in description) errors.description = description.error;
 	if ("error" in changes) errors.changes = changes.error;
-	if (tags.length > 8 || tags.some((t) => t.length > 24)) errors.tags = t("store.up_to_8_tags_of_24");
-	if (images.length > 6) errors.images = t("store.up_to_6_pictures");
-	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = t("store.each_picture_must_be_an_https");
 
 	// Most shares go public with no review, so one account adds a few a day.
 	if (!share && !canModerate(user) && !Object.keys(errors).length) {
@@ -119,9 +107,10 @@ export async function action({ params, request }: Route.ActionArgs) {
 		});
 		await log(user.id, "edit", { type: "share", id: share.id, label: share.slug });
 	} else {
+		const slug = await freeSlug(title, kind, async (name) => !!(await db.query.shares.findFirst({ where: eq(shares.slug, name), columns: { id: true } })));
 		[saved] = await db
 			.insert(shares)
-			.values({ ...values, ...firstCode(sent, canModerate(user)), kind, slug: await freeShareSlug(title, kind), authorId: user.id })
+			.values({ ...values, ...firstCode(sent, canModerate(user)), kind, slug, authorId: user.id })
 			.returning();
 		await log(user.id, "submit", { type: "share", id: saved.id, label: saved.slug });
 	}
@@ -174,13 +163,6 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 	const [title, setTitle] = useState(share?.title ?? "");
 	const [summary, setSummary] = useState(share?.summary ?? "");
 	const [tags, setTags] = useState(share?.tags.join(", ") ?? "");
-	const field = (name: keyof Errors) => ({ name, "aria-invalid": !!e[name], "aria-describedby": e[name] ? `${name}-error` : `${name}-hint` });
-	const Err = ({ name }: { name: keyof Errors }) =>
-		e[name] ? (
-			<span id={`${name}-error`} className="error-text" role="alert">
-				{e[name]}
-			</span>
-		) : null;
 	const paste = (text: string) => {
 		setCode(text);
 		if (!share) setKind((now) => kindOfCode(text) ?? now);
@@ -228,7 +210,7 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 						<label className="field share-code-field">
 							<span>{t("store.code")}</span>
 							<textarea
-								{...field("code")}
+								{...fieldProps(e, "code")}
 								required
 								spellCheck={false}
 								value={code}
@@ -240,7 +222,7 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 								}
 							/>
 							<small id="code-hint">{kind === "theme" ? t("store.in_dashhub_open_settings_appearance_right") : t("store.in_the_dashhub_editor_right_click")}</small>
-							<Err name="code" />
+							<FieldError errors={e} name="code" />
 						</label>
 						<label className="btn" style={{ justifySelf: "start" }}>
 							<Icon name="upload" size={18} />
@@ -255,15 +237,15 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 						<p className="hint">{t("store.write_the_listing_in_english")}</p>
 						<label className="field">
 							<span>{t("store.title")}</span>
-							<input type="text" {...field("title")} required maxLength={60} value={title} onChange={(ev) => setTitle(ev.target.value)} />
+							<input type="text" {...fieldProps(e, "title")} required maxLength={60} value={title} onChange={(ev) => setTitle(ev.target.value)} />
 							<small id="title-hint">{t("store.what_people_see_in_the_list")}</small>
-							<Err name="title" />
+							<FieldError errors={e} name="title" />
 						</label>
 						<label className="field">
 							<span>{t("store.one_line_summary")}</span>
 							<input
 								type="text"
-								{...field("summary")}
+								{...fieldProps(e, "summary")}
 								required
 								maxLength={200}
 								value={summary}
@@ -271,45 +253,45 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 								placeholder={kind === "theme" ? t("store.warm_dark_tones_with_rounded_corners") : t("store.a_mic_mute_key_that_turns")}
 							/>
 							<small id="summary-hint">{t("store.say_what_its_for_in_one")}</small>
-							<Err name="summary" />
+							<FieldError errors={e} name="summary" />
 						</label>
 						<label className="field">
 							<span>{t("store.tags")}</span>
 							<input
 								type="text"
-								{...field("tags")}
+								{...fieldProps(e, "tags")}
 								value={tags}
 								onChange={(ev) => setTags(ev.target.value)}
 								placeholder={kind === "theme" ? t("store.dark_minimal") : t("store.obs_streaming")}
 							/>
 							<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>
-							<Err name="tags" />
+							<FieldError errors={e} name="tags" />
 						</label>
 						<label className="field">
 							<span>{t("store.description")}</span>
 							<textarea
-								{...field("description")}
+								{...fieldProps(e, "description")}
 								rows={8}
 								maxLength={MAX_DESCRIPTION}
 								defaultValue={share?.description}
 								placeholder={t("store.setup_1_add_the_action_2")}
 							/>
 							<small id="description-hint">{t("store.optional_markdown_works_steps_lists_links")}</small>
-							<Err name="description" />
+							<FieldError errors={e} name="description" />
 						</label>
 						{share && (
 							<label className="field">
 								<span>{t("store.what_changed")}</span>
-								<textarea {...field("changes")} rows={3} maxLength={MAX_CHANGES} placeholder={t("store.fixed_the_button_colour_on_light")} />
+								<textarea {...fieldProps(e, "changes")} rows={3} maxLength={MAX_CHANGES} placeholder={t("store.fixed_the_button_colour_on_light")} />
 								<small id="changes-hint">{t("store.optional_a_short_plain_note_people")}</small>
-								<Err name="changes" />
+								<FieldError errors={e} name="changes" />
 							</label>
 						)}
 						<div className="field">
 							<span>{t("store.pictures")}</span>
 							<ImageField name="images" initial={share?.images ?? []} max={6} describedBy={e.images ? "images-error" : "images-hint"} invalid={!!e.images} />
 							<small id="images-hint">{t(kind === "theme" ? "store.optional_theme_pictures" : "store.optional_widget_pictures")}</small>
-							<Err name="images" />
+							<FieldError errors={e} name="images" />
 						</div>
 					</fieldset>
 
@@ -344,27 +326,7 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 				</aside>
 			</div>
 
-			{share && (
-				<section className="danger-zone" style={{ marginTop: 48, maxWidth: 720 }} aria-labelledby="delete-title">
-					<h2 id="delete-title">{t("store.delete_this_listing")}</h2>
-					<p>{t("store.this_removes_the_listing_and_its")}</p>
-					<Form method="post">
-						<label className="sr" htmlFor="confirm">
-							{t("store.type_the_listing_name_to_confirm")}
-						</label>
-						<input id="confirm" type="text" name="confirm" placeholder={t("store.type_to_confirm_2", share.slug)} autoComplete="off" aria-invalid={!!a?.remove} />
-						<button className="btn danger" name="intent" value="delete">
-							<Icon name="trash" size={18} />
-							{t("store.delete")}
-						</button>
-					</Form>
-					{a?.remove && (
-						<p className="error-text" role="alert">
-							{a.remove}
-						</p>
-					)}
-				</section>
-			)}
+			{share && <DeleteListing title={t("store.delete_this_listing")} text={t("store.this_removes_the_listing_and_its")} label={t("store.type_the_listing_name_to_confirm")} slug={share.slug} error={a?.remove} />}
 		</main>
 	);
 }

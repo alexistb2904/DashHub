@@ -1,20 +1,21 @@
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { useEffect } from "react";
 import { data, useFetcher, useLocation, useNavigate } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
-import { getExtension, hasLiked, listComments, listReleases, visible } from "../../../server/catalog";
+import { commentProblem, deletable, logDeleted } from "../../../server/comments";
+import { getExtension, hasLiked, listComments, listReleases, publishedTitles, visible } from "../../../server/extensions/catalog";
 import { categoryName } from "../../categories";
-import { dashhub } from "../../../server/dashhub";
-import { log } from "../../../server/audit";
-import { comments, db, extensions, likes, users } from "../../../server/db";
+import { dashhub } from "../../../server/releases/dashhub";
+import { comments, db, extensions, likes } from "../../../server/db";
 import { env } from "../../../server/env";
 import { plainText, renderMarkdown } from "../../../server/markdown";
-import { syncExtension } from "../../../server/sync";
-import { ExtensionIcon } from "../../components/AppIcon";
-import { Comments } from "../../components/Comments";
-import { Gallery } from "../../components/Gallery";
-import { Icon } from "../../components/Icon";
-import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/Install";
+import { syncExtension } from "../../../server/extensions/sync";
+import { ExtensionIcon } from "../../components/ui/AppIcon";
+import { Comments } from "../../components/store/Comments";
+import { Gallery } from "../../components/store/Gallery";
+import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
+import { Icon } from "../../components/ui/Icon";
+import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/store/Install";
 import { count, crumbs, date, seo } from "../../seo";
 import { track } from "../../track";
 import type { Route } from "./+types/extension";
@@ -31,12 +32,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		listComments(ext.id),
 		user ? hasLiked(user.id, ext.id) : false,
 		dashhub(),
-		needed.length
-			? db
-					.select({ slug: extensions.slug, title: extensions.title })
-					.from(extensions)
-					.where(and(inArray(extensions.slug, needed), eq(extensions.status, "published")))
-			: [],
+		publishedTitles(needed),
 	]);
 	const owner = !!user && user.id === ext.authorId;
 	return {
@@ -75,27 +71,18 @@ export async function action({ params, request }: Route.ActionArgs) {
 
 	if (intent === "comment") {
 		const body = String(form.get("body") ?? "").trim();
-		if (body.length < 2 || body.length > 2000) return data({ error: t("store.a_comment_is_2_to_2") }, { status: 400 });
-		const [{ recent }] = await db
-			.select({ recent: sql<number>`count(*)::int` })
-			.from(comments)
-			.where(and(eq(comments.userId, user.id), gt(comments.createdAt, new Date(Date.now() - 10 * 60_000))));
-		if (recent >= 5) return data({ error: t("store.thats_a_lot_of_comments_in") }, { status: 429 });
+		const problem = await commentProblem(comments, user.id, body);
+		if (problem) return data({ error: problem.error }, { status: problem.status });
 		await db.insert(comments).values({ extensionId: ext.id, userId: user.id, body });
 		return { ok: true, posted: true };
 	}
 
 	if (intent === "delete-comment") {
-		const id = Number(form.get("id"));
-		const where = canModerate(user) ? eq(comments.id, id) : and(eq(comments.id, id), eq(comments.userId, user.id));
 		const [gone] = await db
 			.delete(comments)
-			.where(and(where, eq(comments.extensionId, ext.id)))
+			.where(and(deletable(comments, Number(form.get("id")), user), eq(comments.extensionId, ext.id)))
 			.returning();
-		if (gone && gone.userId !== user.id) {
-			const by = await db.query.users.findFirst({ where: eq(users.id, gone.userId), columns: { username: true } });
-			await log(user.id, "delete-comment", { type: "user", id: gone.userId, label: by?.username ?? "someone" }, `On ${ext.slug}: ${gone.body.slice(0, 300)}`);
-		}
+		if (gone && gone.userId !== user.id) await logDeleted(user, ext.slug, gone);
 		return { ok: true };
 	}
 
@@ -223,24 +210,9 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 				</div>
 			)}
 
-			{ext.notice && (
-				<div className={`banner notice-${ext.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
-					<Icon name={ext.noticeLevel === "info" ? "info" : "megaphone"} />
-					<div>
-						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{ext.notice}</span>
-					</div>
-				</div>
-			)}
+			{ext.notice && <ModeratorNotice level={ext.noticeLevel} text={ext.notice} />}
 
-			{ext.blocked && (
-				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
-					<Icon name="forbid" />
-					<div>
-						{rich("store.downloads_are_paused_while_the_moderators", [<strong key={0} />])}
-						{ext.blockReason && <span className="pre"> {ext.blockReason}</span>}
-					</div>
-				</div>
-			)}
+			{ext.blocked && <TurnedOff reason={ext.blockReason}>{rich("store.downloads_are_paused_while_the_moderators", [<strong key={0} />])}</TurnedOff>}
 
 			<header className="ext-head">
 				<ExtensionIcon ext={ext} className="ext-key" />
@@ -249,15 +221,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 					<p className="lede">{ext.summary}</p>
 					<div className="by">
 						{d.author ? (
-							<Link to={`/u/${d.author.username}`}>
-								{d.author.avatarUrl && <img className="avatar" src={d.author.avatarUrl} width="24" height="24" alt="" referrerPolicy="no-referrer" />}
-								{d.author.username}
-								{d.author.verified && (
-									<span className="verified">
-										<Icon name="verified" size={16} label={t("store.verified")} />
-									</span>
-								)}
-							</Link>
+							<AuthorLink author={d.author} />
 						) : (
 							<span>{t("store.included_with_dashhub")}</span>
 						)}

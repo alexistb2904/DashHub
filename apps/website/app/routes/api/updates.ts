@@ -1,10 +1,10 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { installInfo, json, overLimit } from "../../../server/api";
-import { VERSION } from "../../../server/compat";
+import { VERSION } from "../../../server/extensions/compat";
 import { db, shares, users } from "../../../server/db";
 import { env } from "../../../server/env";
-import { KINDS, parseShareRevisions } from "../../../server/shares";
-import { freshen } from "../../../server/sync";
+import { KINDS, parseShareRevisions } from "../../../server/shares/shares";
+import { freshen } from "../../../server/extensions/sync";
 import type { Route } from "./+types/updates";
 
 const SLUG = /^[a-z][a-z0-9_]{1,39}$/;

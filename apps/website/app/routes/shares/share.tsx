@@ -1,17 +1,18 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { useRef, useState } from "react";
 import { data, useFetcher } from "react-router";
-import { log } from "../../../server/audit";
 import { canModerate, getUser } from "../../../server/auth";
-import { db, shareComments, shareRatings, users } from "../../../server/db";
+import { commentProblem, deletable, logDeleted } from "../../../server/comments";
+import { db, shareComments, shareRatings } from "../../../server/db";
 import { env } from "../../../server/env";
 import { renderMarkdown } from "../../../server/markdown";
-import { listShareComments, readableShare, shareRating } from "../../../server/share-store";
-import { KINDS, isRisky, ratingText, readStars } from "../../../server/shares";
-import { Comments } from "../../components/Comments";
-import { Gallery } from "../../components/Gallery";
-import { Icon } from "../../components/Icon";
-import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
+import { listShareComments, readableShare, shareRating } from "../../../server/shares/share-store";
+import { KINDS, isRisky, ratingText, readStars } from "../../../server/shares/shares";
+import { Comments } from "../../components/store/Comments";
+import { Gallery } from "../../components/store/Gallery";
+import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
+import { Icon } from "../../components/ui/Icon";
+import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/share";
 import { bare, rich, t } from "../../i18n";
@@ -71,27 +72,18 @@ export async function action({ params, request }: Route.ActionArgs) {
 
 	if (intent === "comment") {
 		const body = String(form.get("body") ?? "").trim();
-		if (body.length < 2 || body.length > 2000) return data({ error: t("store.a_comment_is_2_to_2") }, { status: 400 });
-		const [{ recent }] = await db
-			.select({ recent: sql<number>`count(*)::int` })
-			.from(shareComments)
-			.where(and(eq(shareComments.userId, user.id), gt(shareComments.createdAt, new Date(Date.now() - 10 * 60_000))));
-		if (recent >= 5) return data({ error: t("store.thats_a_lot_of_comments_in") }, { status: 429 });
+		const problem = await commentProblem(shareComments, user.id, body);
+		if (problem) return data({ error: problem.error }, { status: problem.status });
 		await db.insert(shareComments).values({ shareId: share.id, userId: user.id, body });
 		return { ok: true, posted: true };
 	}
 
 	if (intent === "delete-comment") {
-		const id = Number(form.get("id"));
-		const where = canModerate(user) ? eq(shareComments.id, id) : and(eq(shareComments.id, id), eq(shareComments.userId, user.id));
 		const [gone] = await db
 			.delete(shareComments)
-			.where(and(where, eq(shareComments.shareId, share.id)))
+			.where(and(deletable(shareComments, Number(form.get("id")), user), eq(shareComments.shareId, share.id)))
 			.returning();
-		if (gone && gone.userId !== user.id) {
-			const by = await db.query.users.findFirst({ where: eq(users.id, gone.userId), columns: { username: true } });
-			await log(user.id, "delete-comment", { type: "user", id: gone.userId, label: by?.username ?? "someone" }, `On ${share.slug}: ${gone.body.slice(0, 300)}`);
-		}
+		if (gone && gone.userId !== user.id) await logDeleted(user, share.slug, gone);
 		return { ok: true };
 	}
 	return data({ error: t("store.unknown_action") }, { status: 400 });
@@ -206,23 +198,8 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				<Link to={k.path}>{theme ? t("common.themes") : t("common.widgets")}</Link>
 			</nav>
 
-			{share.notice && (
-				<div className={`banner notice-${share.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
-					<Icon name={share.noticeLevel === "info" ? "info" : "megaphone"} />
-					<div>
-						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{share.notice}</span>
-					</div>
-				</div>
-			)}
-			{share.blocked && (
-				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
-					<Icon name="forbid" />
-					<div>
-						{rich("store.the_moderators_turned_this_listing_off", [<strong key={0} />])}
-						{share.blockReason && <span className="pre"> {share.blockReason}</span>}
-					</div>
-				</div>
-			)}
+			{share.notice && <ModeratorNotice level={share.noticeLevel} text={share.notice} />}
+			{share.blocked && <TurnedOff reason={share.blockReason}>{rich("store.the_moderators_turned_this_listing_off", [<strong key={0} />])}</TurnedOff>}
 
 			{d.review && (
 				<div className={`banner notice-${d.review.status === "waiting" ? "info" : "danger"}`} style={{ marginBottom: 16 }} role="note">
@@ -240,15 +217,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					<h1>{share.title}</h1>
 					<p className="lede">{share.summary}</p>
 					<div className="by">
-						<Link to={`/u/${d.author.username}`}>
-							{d.author.avatarUrl && <img className="avatar" src={d.author.avatarUrl} width="24" height="24" alt="" referrerPolicy="no-referrer" />}
-							{d.author.username}
-							{d.author.verified && (
-								<span className="verified">
-									<Icon name="verified" size={16} label={t("store.verified")} />
-								</span>
-							)}
-						</Link>
+						<AuthorLink author={d.author} />
 						<span>
 							<Icon name="download" size={16} />
 							{t(share.downloads === 1 ? "store.one_download" : "store.n_downloads", count(share.downloads))}

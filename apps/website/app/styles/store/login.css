@@ -1,0 +1,153 @@
+.login-page {
+	display: grid;
+	place-items: center;
+	min-height: calc(100vh - 68px);
+	padding: 48px var(--pad);
+	font-size: 16px;
+	background: radial-gradient(50% 50% at 50% 40%, color-mix(in oklab, var(--accent) 35%, transparent), transparent 70%);
+}
+
+.login-card {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 48px;
+	width: min(100%, 880px);
+	padding: 48px;
+	border-radius: 32px;
+	background: color-mix(in oklab, var(--tile) 85%, transparent);
+	box-shadow:
+		var(--lift),
+		0 40px 120px -40px var(--glow);
+	backdrop-filter: blur(20px);
+	animation: pop 700ms var(--arrive) both;
+}
+
+.login-deck {
+	display: grid;
+	grid-template-columns: repeat(3, 72px);
+	gap: 10px;
+	padding: 14px;
+	border-radius: 26px;
+	background: var(--panel);
+	box-shadow: inset 0 0 0 1px var(--line);
+	rotate: -6deg;
+	animation: float 6s ease-in-out infinite;
+}
+
+.login-deck span {
+	display: grid;
+	place-items: center;
+	height: 72px;
+	border-radius: 16px;
+	background: var(--raise);
+	color: var(--text-2);
+	animation: key 4.5s var(--move) calc(var(--i) * 0.5s) infinite;
+}
+
+@keyframes key {
+	0%,
+	22%,
+	100% {
+		background: var(--raise);
+		color: var(--text-2);
+		transform: none;
+	}
+
+	6% {
+		transform: scale(0.9);
+	}
+
+	10%,
+	16% {
+		background: var(--accent);
+		color: var(--on-accent);
+		transform: none;
+		box-shadow: 0 0 24px var(--glow);
+	}
+}
+
+.login-body {
+	display: grid;
+	gap: 16px;
+}
+
+.login-body h1 {
+	font-size: clamp(2.2rem, 4vw, 3.2rem);
+	letter-spacing: -0.035em;
+	line-height: 1;
+}
+
+.login-body .lede {
+	color: var(--text-2);
+	font-size: 17px;
+}
+
+.login {
+	display: grid;
+	gap: 10px;
+	margin: 8px 0;
+}
+
+.button.provider {
+	justify-content: center;
+	border-radius: 16px;
+	transition:
+		transform 200ms var(--arrive),
+		box-shadow 200ms var(--arrive),
+		background-color 200ms var(--arrive);
+}
+
+.button.provider:hover {
+	transform: translateY(-2px);
+}
+
+.button.provider:hover svg {
+	transform: none;
+}
+
+.button.github {
+	background: #f1e7e4;
+	color: #141012;
+}
+
+.button.github:hover {
+	background: #fff;
+	box-shadow: 0 12px 30px -12px rgb(255 255 255 / 0.35);
+}
+
+.button.discord {
+	background: #5865f2;
+	color: #fff;
+}
+
+.button.discord:hover {
+	background: #6b77f5;
+	box-shadow: 0 12px 30px -12px #5865f2;
+}
+
+.button.sponsor svg {
+	color: #bf3989;
+}
+
+.login-body .hint {
+	font-size: 14px;
+}
+
+@media (max-width: 760px) {
+	.login-card {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 28px;
+		gap: 28px;
+	}
+
+	.login-deck {
+		justify-self: center;
+		grid-template-columns: repeat(3, 56px);
+	}
+
+	.login-deck span {
+		height: 56px;
+	}
+}
+

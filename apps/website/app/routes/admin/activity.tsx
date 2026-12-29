@@ -1,7 +1,7 @@
-import { activity } from "../../../server/audit";
+import { activity } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { ActivityLog } from "../../components/Activity";
-import { Head, Pager, Tabs, query } from "../../components/admin";
+import { ActivityLog } from "../../components/admin/Activity";
+import { Head, Pager, Tabs, query } from "../../components/admin/ui";
 import type { Route } from "./+types/activity";
 
 const VIEWS = { all: "Everything", extension: "Extensions", user: "Users" } as const;
