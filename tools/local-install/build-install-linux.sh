@@ -6,7 +6,7 @@ set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 python=${PYTHON:-python3}
-[ -x "$repo/server/.venv/bin/python" ] && python="$repo/server/.venv/bin/python"
+[ -x "$repo/apps/server/.venv/bin/python" ] && python="$repo/apps/server/.venv/bin/python"
 
 echo "Building the web pages and the server"
 (cd "$repo" && "$python" tools/bundle/build.py)
