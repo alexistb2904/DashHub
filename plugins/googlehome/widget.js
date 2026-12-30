@@ -327,7 +327,8 @@ function send(w, k, intent, value) {
   }
   if (intent === "run") return say("activate");
   if (intent === "play_pause") return say("pause");
-  if (intent === "level" || intent === "color" || intent === "mode") return say(intent, value);
+  if (intent === "level") return act(w, "device", { device: th.name, command: "level", value: String(value), kind: th.gkind });
+  if (intent === "color" || intent === "mode") return say(intent, value);
   if (intent === "temp_step") return say("temp", (th.climate?.target ?? 20) + value);
   if (SAYS.includes(intent)) return say(intent);
 }

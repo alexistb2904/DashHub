@@ -601,7 +601,7 @@ class GoogleHome(Plugin):
         field("command", "googlehome.what_to_do", kind="select", default="toggle", choices=[[c, COMMAND_LABELS[c]] for c in COMMANDS]),
         field("value", "googlehome.value", help="googlehome.value_help"),
     ])
-    async def device(self, device="", command="toggle", value=""):
+    async def device(self, device="", command="toggle", value="", kind=""):
         name = str(device or "").strip()
         if not name:
             raise ValueError(self.t("googlehome.write_a_device_name"))
@@ -617,10 +617,13 @@ class GoogleHome(Plugin):
             if not re.fullmatch(r"\d+(\.\d+)?", value):
                 raise ValueError(self.t("googlehome.write_a_level"))
             value = str(max(0, min(100, round(float(value)))))
+            if value == "0" and (kind or self.home["things"].get(f"d:{slug(name)}", {}).get("kind")) in ("light", "fan"):
+                command = "off"
         elif command == "temp" and not re.fullmatch(r"-?\d+([.,]\d+)?", value):
             raise ValueError(self.t("googlehome.write_a_temperature"))
         said = await self.assist(self._phrase(command, name, self._color_name(value) if command == "color" else value))
         self._remember(slug(name), name, command, value, said)
+    device._dh["legacy"] = ["kind"]
 
     @action("room", "googlehome.control_a_room", icon="sofa", fields=[
         field("room", "googlehome.room_name", help="googlehome.room_name_help"),
@@ -638,6 +641,8 @@ class GoogleHome(Plugin):
             command = "off" if self.remembered.get(key, {}).get("on") else "on"
         if command == "level" and not re.fullmatch(r"\d+(\.\d+)?", str(value).strip()):
             raise ValueError(self.t("googlehome.write_a_level"))
+        if command == "level" and round(float(value)) == 0:
+            command = "off"
         if command not in ("on", "off", "level", "color"):
             raise ValueError(self.t("googlehome.pick_a_command"))
         shown_value = self._color_name(value) if command == "color" else str(value).strip()
@@ -1076,7 +1081,8 @@ class GoogleHome(Plugin):
 
     @staticmethod
     def _say(spec, command, value=None):
-        return [{"do": "googlehome.device", "device": spec["name"], "command": command, **({} if value is None else {"value": str(value)})}]
+        return [{"do": "googlehome.device", "device": spec["name"], "command": command,
+                 **({} if value is None else {"value": str(value)}), **({"kind": spec.get("kind") or "light"} if command == "level" else {})}]
 
     @staticmethod
     def _media(uid, command):
@@ -1090,7 +1096,7 @@ class GoogleHome(Plugin):
                 "fill": "on" if lit(d) and kind != "scene" else None, "do": self._say(spec, flip)}
         if kind in ("light", "fan", "blind") and spec.get("dim") is not False:
             face["slide"] = {"at": keyart.part(keyart.number(d.get("level", 100)) / 100) if lit(d) else 0,
-                             "do": {"do": "googlehome.device", "device": spec["name"], "command": "level"}, "key": "value", "most": 100}
+                             "do": {"do": "googlehome.device", "device": spec["name"], "command": "level", "kind": kind}, "key": "value", "most": 100}
         return face
 
     def _cast_faces(self, uid, c):

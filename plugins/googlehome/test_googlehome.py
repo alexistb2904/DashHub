@@ -231,6 +231,17 @@ async def main():
     await asyncio.sleep(0.1)
     assert (await plugin.storage.get("devices"))["living_room_lamp"]["level"] == 41
 
+    n = len(fake.said)
+    await plugin.device("Living room lamp", "level", "40", kind="light")
+    await plugin.device("Living room lamp", "level", "0", kind="light")
+    await plugin.device("Bedroom shutter", "level", "0", kind="blind")
+    await plugin.room("Kitchen", "level", "0")
+    assert [s[0] for s in fake.said[n:]] == ["set Living room lamp to 40 percent", "turn off Living room lamp",
+                                            "set Bedroom shutter to 0 percent", "turn off the lights in Kitchen"], fake.said[n:]
+    lamp = host.state["googlehome_devices"]["living_room_lamp"]
+    assert lamp["on"] is False and lamp["level"] == 40 and host.state["googlehome_devices"]["room_kitchen"]["on"] is False
+    assert "kind" in plugin.device._dh["legacy"]
+
     await plugin.ask("what's the temperature inside")
     await plugin.ask("and upstairs")
     assert fake.said[-2][2] is False and fake.said[-1][2] is True
@@ -419,7 +430,7 @@ def check_deck():
     deck = plugin.stream_deck({"type": "googlehome.speakers"}, 1, 1)
     assert deck["more"] and deck["faces"][0]["slide"]["do"] == {"do": "googlehome.set_volume", "device": "u"}
     key = plugin._thing_key({"name": "Lamp", "kind": "light"})
-    assert key["slide"]["do"] == {"do": "googlehome.device", "device": "Lamp", "command": "level"} and key["slide"]["key"] == "value"
+    assert key["slide"]["do"] == {"do": "googlehome.device", "device": "Lamp", "command": "level", "kind": "light"} and key["slide"]["key"] == "value"
 
 check_deck()
 asyncio.run(main())
