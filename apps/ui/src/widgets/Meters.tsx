@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { DEVICE_ART } from "./deviceArt";
-import { meterPlan } from "./meterPlan";
+import { batteryPlan, meterPlan } from "./meterPlan";
 
 export type Meter = {
 	key: string;
@@ -36,7 +36,7 @@ export function Meters({ items, large, lowestFirst }: Props) {
 		watch.observe(el);
 		return () => watch.disconnect();
 	}, []);
-	const plan = size && meterPlan(size.width, size.height, items.length, size.ts);
+	const plan = size && (items.some((m) => m.battery) ? batteryPlan : meterPlan)(size.width, size.height, items.length, size.ts);
 	const hidden = plan ? items.length - plan.shown : 0;
 	const shown = plan ? (hidden && lowestFirst ? [...items].sort(urgent) : items).slice(0, plan.shown) : [];
 	const [before, after] = t("hub.n", { n: "|" }).split("|");
