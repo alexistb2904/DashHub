@@ -184,9 +184,9 @@ async def events(req):
             see, commands = lens(settings, req.remote)
             if event is None or see == "none" or not _session_alive(req):
                 break
+            if event in ("deck", "manifest") and req["role"] != "admin":
+                queue.keep({"", ALL, *_named_sources(host)})
             if event == "deck":
-                if req["role"] != "admin":
-                    queue.keep({"", ALL, *_named_sources(host)})
                 was = source
                 if (data := deck_now()) is None:
                     continue
@@ -270,6 +270,8 @@ def _cast_of(req):
 
 
 def _named_sources(host):
+    if "visualizer" not in host.running:
+        return
     mirror = getattr(host, "mirror", None)
     for pages in (host.deck, mirror and mirror.server_deck):
         for widget in tiles.every(pages):

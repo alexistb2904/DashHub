@@ -111,7 +111,7 @@ async def check_service():
     page.ip = other.ip = "127.0.0.1"
     app = web.Application()
     deck = {"pages": [{"widgets": [{"type": "visualizer.sound", "sources": [{"value": "output:default"}, {"value": "input:default", "on": False}, {"value": "Spotify"}]}]}]}
-    app["host"] = SimpleNamespace(audio=features, clients={page, other}, deck=deck)
+    app["host"] = SimpleNamespace(audio=features, clients={page, other}, deck=deck, running={"visualizer"})
     app.router.add_post("/api/audio", audio_events)
     async with TestClient(TestServer(app)) as client:
         assert (await client.post("/api/audio", json={"tab": "page", "on": True})).status == 200
@@ -143,6 +143,9 @@ async def check_service():
         assert (await heard("audio"))[0] == "Song|Artist", "the lyrics still get their measures beside a visualizer"
         assert set(page.hearing) == {"", "output:default"}, "a screen can't listen to a microphone that is turned off"
         assert list(_named_sources(app["host"])) == ["output:default", "app:Spotify"]
+        app["host"].running = set()
+        assert not list(_named_sources(app["host"])), "a visualizer that is off names nothing to hear"
+        app["host"].running = {"visualizer"}
         assert sizes[2:] == [FRAMES, HOP] and starts - stops == 1, "one capture serves both"
         page.keep({""})
         assert set(page.hearing) == {""}, "a source taken off the pages is no longer sent"
