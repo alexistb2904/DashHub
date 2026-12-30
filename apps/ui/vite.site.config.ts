@@ -1,4 +1,5 @@
 import preact from "@preact/preset-vite";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import app from "./vite.config";
@@ -27,6 +28,22 @@ export default defineConfig({
 			load(id) {
 				if (!/\/plugins\/[^/]+\/widget\.js\?url$/.test(id)) return null;
 				return `export default import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: "chunk", id: id.slice(0, -4) })}`;
+			},
+		},
+		// The pictures of the sample data are written inside its files. The site serves them as files, so a visitor only loads those on screen.
+		{
+			name: "sample-pictures",
+			apply: "build",
+			enforce: "pre",
+			async load(id) {
+				if (!/\/demo\/shots\/[^/]+\.json$/.test(id)) return null;
+				return (await readFile(id, "utf8")).replace(/data:image\/(webp|png|jpeg);base64,([\w+/=]+)/g, (_, type, data) => {
+					const file = this.emitFile({ type: "asset", name: `sample.${type}`, source: Buffer.from(data, "base64") });
+					return `sample-picture:${file}:`;
+				});
+			},
+			renderChunk(code) {
+				return code.includes("sample-picture:") ? { code: code.replace(/sample-picture:([\w$-]+):/g, (_, file) => `/${this.getFileName(file)}`), map: null } : null;
 			},
 		},
 	],
