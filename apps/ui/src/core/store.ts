@@ -333,6 +333,7 @@ export const profileBy = computed(() => {
 export const enabledPlugins = computed(() => new Set(plugins.value.filter((p) => p.enabled).map((p) => p.id)));
 /** With the pages of the desktop, which `pages` only holds in the editor. */
 export const everyPage = () => [...(deck.value?.pages ?? []), ...(deck.value?.desktop?.pages ?? [])];
+const heldPages = computed(() => deck.value?.pages.filter((p) => !p.target && pinnedPages.value.includes(p.id)) ?? []);
 export const shownPages = computed(() => {
 	const d = deck.value;
 	if (!d) return [];
@@ -341,12 +342,15 @@ export const shownPages = computed(() => {
 	const enabled = enabledPlugins.value;
 	const screens = d.pages.filter((p) => !p.target);
 	const pages = screens.filter((p) => !p.requires || enabled.has(p.requires));
-	const only = screens.filter((p) => pinnedPages.value.includes(p.id));
-	if (only.length) return only;
+	if (heldPages.value.length) return heldPages.value;
 	return pagesOf(pages.length ? pages : screens, d.profiles ?? [], effectiveProfile.value);
 });
 export function openProfile() {
 	pageIndex.value = landingPage(shownPages.value, deck.value?.profiles ?? [], effectiveProfile.value);
+}
+/** Another profile came on by itself or from a button: a screen held to some pages stays where it is. */
+export function profileSwitched() {
+	if (!heldPages.value.length) openProfile();
 }
 export const editing = signal(false);
 export const viewport = signal([innerWidth, innerHeight]);
@@ -667,7 +671,7 @@ function obey(items: Action[] | undefined) {
 			const next = switchProfile(profileChoice.value, a.profile, a.on === true, effectiveProfile.value);
 			if (next === profileChoice.value) continue;
 			profileChoice.value = next;
-			openProfile();
+			profileSwitched();
 		}
 	}
 }

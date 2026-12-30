@@ -399,13 +399,15 @@ def check_cast_receiver(browser, base):
 def check_pinned_profile(browser, base):
     context = browser.new_context(viewport={"width": 1024, "height": 600})
     page = context.new_page()
+    page.add_init_script("""const Real = EventSource; window.EventSource = class extends Real {
+      constructor(...a) { super(...a); window.hubEvents = this; } };""")
     page.goto(base)
     page.wait_for_function("window.DashHub?.deck.value")
     before = page.evaluate("window.DashHub.deck.value")
     before.pop("rev", None)
     leave = {"id": "leave1", "type": "button", "label": "Leave", "x": 0, "y": 0, "w": 4, "h": 4, "actions": [{"do": "flow.profile_on", "profile": "free"}]}
     pages = [{"id": i, "name": i, "icon": "home", "cols": 4, "rows": 2, "widgets": [leave] if i == "kiosk1" else []} for i in ("kiosk1", "kiosk2", "free1")]
-    profiles = [{"id": "kiosk", "name": "Kiosk", "icon": "lock", "pages": ["kiosk1", "kiosk2"], "apps": []}, {"id": "free", "name": "Free", "icon": "home", "pages": ["free1"], "apps": []}]
+    profiles = [{"id": "kiosk", "name": "Kiosk", "icon": "lock", "pages": ["kiosk1", "kiosk2"], "apps": ["zz-kiosk.exe"], "side": "right"}, {"id": "free", "name": "Free", "icon": "home", "pages": ["free1"], "apps": []}]
     assert page.request.put(f"{base}/api/admin/deck", data={**before, "pages": pages, "profiles": profiles, "defaultProfile": "free"}).ok
     shown = "window.DashHub.deck.value?.profiles.length === 2 && [...document.querySelectorAll('.rail > .rail-btn:not(.rail-profile)')].map((b) => b.ariaLabel).join()"
     switch = page.locator(".rail-profile")
@@ -428,6 +430,20 @@ def check_pinned_profile(browser, base):
         page.wait_for_function(f"{shown} === 'kiosk1,kiosk2'")
         page.evaluate("() => { const { deck } = window.DashHub; deck.value = { ...deck.value, screen: { cast: true, show: 'pages:kiosk2,free1' } }; }")
         page.wait_for_function(f"{shown} === 'kiosk2,free1'", timeout=5000)
+        page.get_by_role("button", name="free1", exact=True).click()
+        on_screen = "document.querySelector('.rail > .rail-btn.on').ariaLabel"
+        page.wait_for_function(f"{on_screen} === 'free1'")
+        page.wait_for_function("""() => { const system = { ...window.DashHub.state.value.system, focus: "zz-kiosk.exe" };
+          window.hubEvents.dispatchEvent(new MessageEvent("state", { data: JSON.stringify({ system }) }));
+          return document.querySelector("[data-side]")?.dataset.side === "right"; }""", timeout=15000)
+        page.wait_for_timeout(300)
+        assert page.evaluate(on_screen) == "free1", "an app that switches the profile moves a screen held to some pages"
+        page.get_by_role("button", name="kiosk2", exact=True).click()
+        page.wait_for_function(f"{on_screen} === 'kiosk2'")
+        page.evaluate("window.hubEvents.dispatchEvent(new MessageEvent('client', { data: JSON.stringify([{ do: 'flow.profile', profile: 'free', on: true }]) }))")
+        page.wait_for_function("document.querySelector('[data-side]')?.dataset.side !== 'right'")
+        page.wait_for_timeout(300)
+        assert page.evaluate(on_screen) == "kiosk2", "a button that switches the profile moves a screen held to some pages"
         page.evaluate("() => { const { deck } = window.DashHub; deck.value = { ...deck.value, screen: { cast: true } }; }")
         page.wait_for_function(f"{shown} === 'free1'", timeout=5000)
         assert switch.count() == 1, "a Cast screen set back to automatic gets the button without starting again"

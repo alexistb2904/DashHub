@@ -29,6 +29,7 @@ import {
 	pinnedPages,
 	pinnedProfile,
 	profileChoice,
+	profileSwitched,
 	readings,
 	say,
 	sheet,
@@ -345,7 +346,7 @@ function useFollow() {
 			if (next !== choice) {
 				const switched = activeProfile(d.profiles, next, d.defaultProfile) !== effectiveProfile.value;
 				profileChoice.value = next;
-				if (switched) openProfile();
+				if (switched) profileSwitched();
 			}
 		}, every);
 		return () => {
