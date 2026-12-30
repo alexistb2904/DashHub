@@ -243,6 +243,8 @@ async def test_plugin():
     assert int(asked["to"]) - int(asked["from"]) == 3600_000
     await get("panel", "dashboard=home&panel=1&range=now-15m")
     assert int(fake.asked[-1]["to"]) - int(fake.asked[-1]["from"]) == 900_000 and fake.asked[-1]["queries"][0]["expr"] == 'up{job=~"(node|web)"}'
+    drawn = {show: (await get("panel", f"dashboard=home&panel=1&show={show}"))["kind"] for show in ("", *grafana.SHOWN, "nothing")}
+    assert drawn == {"": "lines", **{k: k for k in grafana.SHOWN}, "nothing": "lines"}, drawn
     assert (await get("panel", "dashboard=home&panel=2"))["text"] == "Hi All" and fake.boards == 1
     assert "no longer" in (await get("panel", "dashboard=home&panel=77"))["error"] and "no longer" in (await get("panel", "dashboard=gone&panel=1"))["error"]
     assert "no longer" in (await get("dashboard", "dashboard=..%2F..%2Fadmin"))["error"]
@@ -251,7 +253,8 @@ async def test_plugin():
     host.deck = {"pages": [{"id": "p", "widgets": [{"id": "w", "type": "grafana.panel", "dashboard": "home", "panel": "1", "vars": [{"value": "job=node", "label": "node"}]}]}]}
     assert (await get("panel", "dashboard=home&panel=1&vars=job%3Dnode", "view"))["series"]
     for args in (("dashboards", "", "view"), ("panels", "dashboard=home", "view"), ("variables", "dashboard=home", "view"), ("dashboard", "dashboard=home&vars=job%3Dnode", "view"),
-                 ("panel", "dashboard=home&panel=2&vars=job%3Dnode", "view"), ("panel", "dashboard=home&panel=1&vars=job%3Dother", "view")):
+                 ("panel", "dashboard=home&panel=2&vars=job%3Dnode", "view"), ("panel", "dashboard=home&panel=1&vars=job%3Dother", "view"),
+                 ("panel", "dashboard=home&panel=1&vars=job%3Dnode&show=table", "view")):
         await refused(*args)
 
     hostile = entry('x"} or secret{a="')["values"][0]

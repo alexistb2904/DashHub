@@ -480,7 +480,7 @@ def lines(panel, frames):
         stack = custom.get("stacking") or {}
         entry = look(conf, name=f["shown"], color=tint(conf, seen[-1] if seen else None, lo, hi, i, "palette-classic"), t=axis, v=values, draw=custom.get("drawStyle"),
                      fill=custom.get("fillOpacity") or None, span=bool(custom.get("spanNulls")) or None, min=conf.get("min"), max=conf.get("max"),
-                     step=str(custom.get("lineInterpolation") or "").startswith("step") or None)
+                     step=str(custom.get("lineInterpolation") or "").startswith("step") or None, smooth=custom.get("lineInterpolation") == "smooth" or None)
         marks = conf.get("thresholds") or {}
         if (custom.get("thresholdsStyle") or {}).get("mode") not in (None, "off") and marks.get("mode") != "percentage":
             entry["marks"] = [[s["value"], paint(s.get("color"))] for s in marks.get("steps") or [] if is_number(s.get("value"))]

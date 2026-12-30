@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, registerOpener, Key, Empty, Icon, Markdown, openSheet, t, locale, now, editing } = window.DashHub;
+const { html, hooks, state, registerWidget, registerOpener, Key, Empty, Icon, Markdown, openSheet, t, locale, now, editing, colorOf, curve } = window.DashHub;
 const { useEffect, useMemo, useRef, useState } = hooks;
 
 const RANGES = ["now-15m", "now-1h", "now-3h", "now-6h", "now-24h", "now-7d", "now-30d", "now/d"];
@@ -252,6 +252,33 @@ function address(route, w, more = {}) {
   return `/p/grafana/${route}?${q}`;
 }
 
+const NO_FILL = { fill: 0 };
+
+function dressed(d, w) {
+  if (!d) return d;
+  const named = (name) => colorOf({ colors: w.colors }, String(name ?? ""), 0);
+  const paint = (x, i) => ({ ...x, color: colorOf(w, x.name, i) ?? x.color });
+  const line = (s, i) => ({
+    ...paint(s, i),
+    ...(w.shape && { draw: w.shape === "bars" || w.shape === "points" ? w.shape : "line", step: w.shape === "steps", smooth: w.shape === "smooth" }),
+    ...(w.fill && (w.fill === "0" ? NO_FILL : { fill: Number(w.fill) })),
+  });
+  return {
+    ...d,
+    ...(w.legend && { legend: w.legend === "show" }),
+    ...(d.items && { items: d.items.map(paint) }),
+    ...(d.kind === "lines" && { series: d.series.map(line) }),
+    ...(d.kind === "bars" && {
+      series: d.series.map((s, i) => {
+        const own = paint(s, i);
+        const alone = d.series.length === 1 && d.labels.map((label, k) => named(label) ?? (own.color === s.color ? s.colors?.[k] : undefined));
+        return { ...own, colors: alone || (own.color === s.color ? s.colors : undefined) };
+      }),
+    }),
+    ...(d.lanes && { lanes: d.lanes.map((lane) => ({ ...lane, parts: lane.parts.map((p) => ({ ...p, color: named(p.text ?? p.value) ?? p.color })) })) }),
+  };
+}
+
 const everyOf = (w) => Math.max(10, Number(w.every) || 30);
 
 // ---- Drawings ----
@@ -289,6 +316,7 @@ function scaleOf(series) {
 }
 
 function trace(s, times, x, y) {
+  if (s.smooth) return soft(s, times, x, y);
   const points = [];
   let line = "";
   let area = "";
@@ -330,14 +358,36 @@ function trace(s, times, x, y) {
   return { line, area };
 }
 
-function columns(s, times, x, y) {
-  const wide = Math.max(1, (times.length > 1 ? (x(times[times.length - 1]) - x(times[0])) / (times.length - 1) : 20) * 0.7);
+function soft(s, times, x, y) {
+  const floor = y(Math.max(0, y.from));
+  const runs = [[]];
+  times.forEach((at, i) => {
+    if (s.v[i] != null) runs[runs.length - 1].push([x(at), y(s.v[i]), y(s.base ? (s.base[i] ?? 0) : Math.max(0, y.from))]);
+    else if (!s.span && runs[runs.length - 1].length) runs.push([]);
+  });
+  const drawn = runs.filter((run) => run.length);
+  const start = (run) => `M${run[0][0].toFixed(1)} ${run[0][1].toFixed(1)}`;
+  const go = (run) => (run.length > 1 ? curve(run, "smooth") : "h0");
+  const back = (run) => run.map(([px, , low]) => [px, low]).reverse();
+  return {
+    line: drawn.map((run) => start(run) + go(run)).join(""),
+    area: drawn
+      .map((run) => {
+        const under = back(run);
+        return `${start(run)}${go(run)}L${under[0][0].toFixed(1)} ${under[0][1].toFixed(1)}${s.base ? go(under) : `H${run[0][0].toFixed(1)}V${floor.toFixed(1)}`}Z`;
+      })
+      .join(""),
+  };
+}
+
+function columns(s, times, x, y, nth = 0, count = 1) {
+  const wide = Math.max(1, ((times.length > 1 ? (x(times[times.length - 1]) - x(times[0])) / (times.length - 1) : 20) * 0.7) / count);
   return times
     .map((at, i) => {
       if (s.v[i] == null) return "";
       const top = y(s.v[i]);
       const foot = y(s.base ? s.base[i] : Math.max(0, y.from));
-      return `M${(x(at) - wide / 2).toFixed(1)} ${foot.toFixed(1)}V${top.toFixed(1)}h${wide.toFixed(1)}V${foot.toFixed(1)}Z`;
+      return `M${(x(at) + (nth - count / 2) * wide).toFixed(1)} ${foot.toFixed(1)}V${top.toFixed(1)}h${wide.toFixed(1)}V${foot.toFixed(1)}Z`;
     })
     .join("");
 }
@@ -348,6 +398,7 @@ function Lines({ d, big }) {
   const [at, setAt] = useState(null);
   const units = [...new Set(d.series.map((s) => s.unit ?? ""))];
   const drawn = useMemo(() => {
+    const beside = d.series.filter((s) => s.draw === "bars" && !s.base);
     const x = (ms) => ((ms - d.from) / (d.to - d.from)) * WIDTH;
     const scales = units.map((u) => {
       const { from, to } = scaleOf(d.series.filter((s) => (s.unit ?? "") === u));
@@ -359,7 +410,7 @@ function Lines({ d, big }) {
       scales,
       paths: d.series.map((s) => {
         const y = scales[units.indexOf(s.unit ?? "")];
-        return s.draw === "bars" ? { area: columns(s, d.times[s.t], x, y) } : trace(s, d.times[s.t], x, y);
+        return s.draw === "bars" ? { area: columns(s, d.times[s.t], x, y, Math.max(0, beside.indexOf(s)), s.base ? 1 : beside.length) } : trace(s, d.times[s.t], x, y);
       }),
     };
   }, [d]);
@@ -631,12 +682,16 @@ function off() {
 
 function PanelView({ w, panel, title, range, big }) {
   const box = useRef(null);
-  const { data, error, stale } = useFeed(address("panel", w, { panel, range: range ?? w.range ?? "" }), everyOf(w), box);
+  const { data, error, stale } = useFeed(
+    address("panel", w, { panel, range: range ?? w.range ?? "", ...(w.type === "grafana.panel" && w.show && { show: w.show }) }),
+    everyOf(w),
+    box
+  );
   const name = title || data?.title;
   // The hub renders again at every new reading of the PC: a drawing is only made again when its own data changes.
-  const body = useMemo(() => data && html`<${Body} d=${data} big=${big} />`, [data, big]);
+  const body = useMemo(() => data && html`<${Body} d=${dressed(data, w)} big=${big} />`, [data, big, w]);
   return html`
-    <div ref=${box} class=${`grafana-panel${big ? " is-big" : ""}${stale && data ? " is-stale" : ""}`}>
+    <div ref=${box} class=${`grafana-panel${w.stroke ? ` is-${w.stroke}` : ""}${big ? " is-big" : ""}${stale && data ? " is-stale" : ""}`}>
       ${(name || (error && data)) && !big && html`<div class="grafana-head"><span>${name}</span>${error && data && html`<${Icon} name="alert" size=${14} />`}</div>`}
       ${big && error && data && html`<p class="grafana-note">${error}</p>`}
       ${
@@ -729,7 +784,8 @@ function Value({ w }) {
   const ready = w.dashboard && w.panel;
   const { data, error, stale } = useFeed(ready && !blocked ? address("value", w, { panel: w.panel, range: w.range ?? "", reading: w.reading ?? "" }) : "", everyOf(w), box);
   const item = data?.item;
-  const trend = useMemo(() => item?.trend && html`<${Trend} values=${item.trend} />`, [item]);
+  const color = w.color || item?.color;
+  const trend = useMemo(() => item?.trend && !w.design && html`<${Trend} values=${item.trend} />`, [item, w.design]);
   const name = w.label || w.reading || data?.title;
   return html`<div ref=${box} class="grafana-hold">
     ${
@@ -737,12 +793,14 @@ function Value({ w }) {
       (!ready
         ? html`<${Empty} icon="pulse" title=${t("grafana.pick_a_panel")} hint=${t("grafana.pick_hint")} />`
         : html`<${Key} class="grafana" label=${[name || t("grafana.a_value"), item && textOf(item)].filter(Boolean).join(": ")} onPress=${() => openSheet(Sheet, { w, first: { id: w.panel, title: data?.title } })}>
-        <div class=${`grafana-one${stale && data ? " is-stale" : ""}`} style=${{ "--c": item?.color ?? "var(--text)" }}>
+        <div class=${`grafana-one${stale && data ? " is-stale" : ""}`} style=${{ "--c": color ?? "var(--text)" }}>
           ${trend}
           ${name && html`<span class="grafana-name">${name}${error && data && html` <${Icon} name="alert" size=${13} />`}</span>`}
           ${
             item
-              ? html`<b data-fit>${textOf(item)}</b>`
+              ? w.design === "gauge"
+                ? html`<${Gauges} d=${{ items: [{ ...item, color }] }} />`
+                : html`<b data-fit>${textOf(item)}</b>${w.design === "bar" && html`<i class="grafana-level"><i style=${{ width: `${(item.ratio ?? 0) * 100}%` }}></i></i>`}`
               : data
                 ? html`<p class="grafana-note">${t("grafana.no_data")}</p>`
                 : error

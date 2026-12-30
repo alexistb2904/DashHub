@@ -32,6 +32,7 @@ SLOTS = 8
 STATES = ("firing", "error", "pending", "nodata", "ok", "paused")
 SCALES = {"bytes": (1024, "B"), "decbytes": (1000, "B"), "bits": (1024, "b"), "decbits": (1000, "b"), "Bps": (1000, "B/s"), "binBps": (1024, "B/s"), "bps": (1000, "b/s"),
           "binbps": (1024, "b/s"), "hertz": (1000, "Hz"), "watt": (1000, "W"), "kwatt": (1000, "kW"), "watth": (1000, "Wh"), "kwatth": (1000, "kWh")}
+SHOWN = {"lines": "timeseries", "stat": "stat", "gauge": "gauge", "bargauge": "bargauge", "pie": "piechart", "table": "table", "states": "state-timeline"}
 SIGNS = {"celsius": "°C", "fahrenheit": "°F", "humidity": "%", "volt": "V", "amp": "A", "ms": "ms", "reqps": "req/s", "ops": "ops/s", "rotrpm": "rpm", "pressurehpa": "hPa", "ppm": "ppm", "dB": "dB"}
 
 PANEL = field("panel", "grafana.panel", kind="remote", url="/p/grafana/panels?dashboard={dashboard}")
@@ -40,6 +41,15 @@ VARS = field("vars", "grafana.variables", kind="remote", multi=True, url="/p/gra
 RANGE = field("range", "grafana.range", kind="select", default="", choices=[["", "grafana.range_dashboard"]] + [
     [r, "grafana.range_" + r.replace("now-", "").replace("now/d", "today")] for r in RANGES])
 EVERY = field("every", "grafana.every", kind="select", default="30", choices=[["10", "10 s"], ["30", "30 s"], ["60", "1 min"], ["300", "5 min"]])
+READINGS = "/p/grafana/readings?dashboard={dashboard}&panel={panel}"
+SHOW = field("show", "grafana.show", kind="select", default="", help="grafana.show_help", choices=[["", "grafana.as_in_grafana"]] + [[k, f"grafana.show_{k}"] for k in SHOWN])
+PALETTE = field("palette", "grafana.palette", kind="palette", default="")
+COLORS = field("colors", "grafana.colors", kind="namecolors", url=READINGS, help="grafana.colors_help")
+LINES = [
+    field("shape", "grafana.shape", kind="select", default="", choices=[["", "grafana.as_in_grafana"]] + [[k, f"grafana.shape_{k}"] for k in ("straight", "smooth", "steps", "bars", "points")]),
+    field("stroke", "grafana.stroke", kind="select", default="", choices=[["thin", "grafana.stroke_thin"], ["", "grafana.stroke_normal"], ["thick", "grafana.stroke_thick"]]),
+    field("fill", "grafana.fill", kind="select", default="", choices=[["", "grafana.as_in_grafana"], ["0", "grafana.fill_none"], ["15", "grafana.fill_light"], ["45", "grafana.fill_strong"]]),
+    field("legend", "grafana.legend", kind="select", default="", choices=[["", "grafana.as_in_grafana"], ["show", "grafana.legend_show"], ["hide", "grafana.legend_hide"]])]
 
 
 def slot_fields(n):
@@ -196,14 +206,15 @@ class Grafana(Plugin):
         *(f for n in range(1, SLOTS + 1) for f in slot_fields(n)),
     ]
     widgets = [
-        dict(type="grafana.dashboard", may=[], label="grafana.a_dashboard", icon="grafana", w=10, h=8, fields=[DASHBOARD, VARS, RANGE, EVERY]),
+        dict(type="grafana.dashboard", may=[], label="grafana.a_dashboard", icon="grafana", w=10, h=8, fields=[DASHBOARD, VARS, RANGE, EVERY, PALETTE, *LINES]),
         dict(type="grafana.panel", may=[], label="grafana.a_panel", icon="chart", w=6, h=4, fields=[
-            DASHBOARD, PANEL,
-            field("label", "grafana.title", help="grafana.title_help"), VARS, RANGE, EVERY]),
+            DASHBOARD, PANEL, SHOW,
+            field("label", "grafana.title", help="grafana.title_help"), VARS, RANGE, EVERY, PALETTE, COLORS, *LINES]),
         dict(type="grafana.alerts", may=[], label="grafana.alerts", icon="alert", w=4, h=4, fields=[]),
         dict(type="grafana.value", may=[], label="grafana.a_value", icon="pulse", w=3, h=2, fields=[
-            DASHBOARD, PANEL, field("reading", "grafana.value", kind="remote", url="/p/grafana/readings?dashboard={dashboard}&panel={panel}", help="grafana.value_help"),
-            field("label", "grafana.title", help="grafana.title_help"), VARS, RANGE, EVERY]),
+            DASHBOARD, PANEL, field("reading", "grafana.value", kind="remote", url=READINGS, help="grafana.value_help"),
+            field("design", "grafana.design", kind="variant", default="", choices=[["", "grafana.design_curve"], ["number", "grafana.design_number"], ["gauge", "grafana.show_gauge"], ["bar", "grafana.design_bar"]]),
+            field("label", "grafana.title", help="grafana.title_help"), VARS, RANGE, EVERY, field("color", "grafana.color", kind="inkcolor", help="grafana.color_help")]),
         dict(type="grafana.rules", may=[], label="grafana.rules", icon="check", w=4, h=4, fields=[
             field("rules", "grafana.rules", kind="remote", multi=True, url="/p/grafana/rulelist", help="grafana.rules_help")]),
     ]
@@ -560,6 +571,7 @@ class Grafana(Plugin):
         panel = next((p for p in panels if str(p.get("id")) == number), None)
         if panel is None:
             raise GrafanaError("missing")
+        panel = {**panel}
         start, stop = self._span(board, since, now)
         scope = await self._scope(board, picked, start, stop)
         only = {name: unquote(value) for name, _, value in (p.partition("=") for p in parts)}
@@ -573,9 +585,10 @@ class Grafana(Plugin):
             o = panel.get("options") or panel
             text = re.sub(r"<(script|style)\b.*?</\1\s*>|<[^>]+>", "", str(o.get("content") or "")[:20000], flags=re.S | re.I)
             return {**out, "text": query.fill(text, scope, "title")[:20000]}
-        if out["kind"] in ("alerts", "none"):
+        if out["kind"] == "alerts" or (out["kind"] == "none" and not kind):
             return out
-        panel = {**panel, **({"type": kind} if kind else {})}
+        if kind:
+            panel = {**panel, "type": kind, "options": {"pieType": "donut", **(panel.get("options") or {})}}
         reused = next((t["panelId"] for t in panel.get("targets") or [] if t.get("panelId") is not None and "-- Dashboard --" in str(t.get("datasource") or panel.get("datasource"))), None)
         if reused is not None:
             other = next((p for p in panels if p.get("id") == reused), {})
@@ -624,7 +637,8 @@ class Grafana(Plugin):
             return
         for w in self.deck_widgets("dashboard", "panel", "value") if uid else ():
             whole = w["type"] == "grafana.dashboard"
-            if w.get("dashboard") == uid and (whole or str(w.get("panel")) == panel) and chosen(w.get("vars")) == chosen(req.query.getall("vars", [])):
+            if w.get("dashboard") == uid and (whole or str(w.get("panel")) == panel) and chosen(w.get("vars")) == chosen(req.query.getall("vars", [])) \
+                    and ("" if whole else str(w.get("show") or "")) == req.query.get("show", ""):
                 return
         raise web.HTTPForbidden()
 
@@ -687,7 +701,7 @@ class Grafana(Plugin):
         return await self._once("view", (uid, number, since, kind, *sorted(picked)), lambda: self._view(uid, number, since, chosen(picked), kind))
 
     async def _panel_route(self, req):
-        return await self._answer(self._ask_panel(req))
+        return await self._answer(self._ask_panel(req, SHOWN.get(req.query.get("show", ""))))
 
     async def _value_route(self, req):
         async def make():

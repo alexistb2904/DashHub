@@ -19,6 +19,17 @@ Shows your Grafana dashboards on your screens: a whole dashboard, a single panel
     - **Grafana alert rules** shows the state of each alert rule, even when all is well. Pick the ones to follow, or leave the list empty to see them all.
 5. If the dashboard has lists at the top in Grafana, such as a server, **Variables** sets them for this widget. You can place the same panel twice, once for each server.
 
+## Change the look
+
+The panels keep the colors and the shape they have in Grafana. To change them on your screens, click the widget in the editor. Your dashboard in Grafana stays as it is.
+
+- **Show as** draws the data of a panel another way: a chart over time, numbers, a gauge, bars, a pie chart, a table or a timeline of states.
+- **Palette** changes all the colors, and **Colors by name** gives one server or one disk its own color.
+- **Line**, **Thickness**, **Fill under the line** and **Legend** change the charts.
+- **Look**, on a Grafana value, shows the number with its curve, on its own, in a gauge or with a bar. **Color** replaces the color Grafana gives it.
+
+## On your screens
+
 To show several dashboards in turn, put them in a stack and set it to rotate. The value, alerts and alert rules widgets also work on a Stream Deck, where a new value can take 30 seconds to show.
 
 In full screen, the buttons at the top change the time range. On a chart, slide your finger to read the values.
