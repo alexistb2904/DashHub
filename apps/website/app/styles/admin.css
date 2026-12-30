@@ -429,6 +429,12 @@
 	color: var(--text);
 }
 
+.who-cell .clip {
+	margin-top: 2px;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
 .clip {
 	display: -webkit-box;
 	overflow: hidden;
@@ -935,6 +941,83 @@
 @media (max-width: 1100px) {
 	.a-grid.side {
 		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.listing {
+	display: grid;
+	gap: 20px;
+}
+
+.pack-controls .listing {
+	max-width: 640px;
+}
+
+.listing .prose > :first-child {
+	margin-top: 0;
+}
+
+.listing .summary {
+	font-size: 17px;
+}
+
+.listing h3 {
+	margin-bottom: 8px;
+	color: var(--text-2);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.listing .deps {
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	font-size: 14px;
+}
+
+.listing .deps strong {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.review-page > .a-grid,
+.review-page > .a-grid > * {
+	margin-top: 0;
+}
+
+/* The three decisions share a line of their own. */
+.review-page .decide .spacer {
+	flex-basis: 100%;
+}
+
+.review-page .decide .btn {
+	padding-inline: 12px;
+}
+
+/* The decision stays in view while the listing scrolls. */
+@media (min-width: 1101px) {
+	.review-page.side {
+		grid-template-columns: minmax(0, 1fr) 400px;
+	}
+
+	.review-page > :last-child {
+		position: sticky;
+		top: calc(var(--bar) + 16px);
+		max-height: calc(100vh - var(--bar) - 32px);
+		overflow-y: auto;
+	}
+}
+
+/* In one column, the decision comes right after the listing. */
+@media (max-width: 1100px) {
+	.review-page > .a-grid {
+		display: contents;
+	}
+
+	.review-page .the-listing {
+		order: -2;
+	}
+
+	.review-page .the-review {
+		order: -1;
 	}
 }
 

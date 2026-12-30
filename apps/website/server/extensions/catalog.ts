@@ -1,3 +1,4 @@
+import type { Dependency } from "../../app/dependencies";
 import { cached } from "../cache";
 import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { comments, containing, db, extensions, likes, releases, users } from "../db";
@@ -115,3 +116,9 @@ export async function hasLiked(userId: number, extensionId: number) {
 
 export const visible = (ext: { status: string; authorId: number | null }, user: { id: number; role: string } | null) =>
 	ext.status === "published" || (!!user && (user.id === ext.authorId || user.role !== "user"));
+
+/** The dependencies of a listing, with the title of each extension, or null when it isn't on the marketplace. */
+export async function needsOf(dependencies: Dependency[]) {
+	const found = await publishedTitles(dependencies.flatMap((x) => (x.kind === "extension" ? [x.slug] : [])));
+	return dependencies.map((x) => (x.kind === "extension" ? { ...x, title: found.find((f) => f.slug === x.slug)?.title ?? null } : x));
+}

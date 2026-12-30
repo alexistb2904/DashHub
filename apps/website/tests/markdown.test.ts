@@ -19,7 +19,12 @@ test("unsafe links and foreign images are neutralised", () => {
 test("pictures the site keeps show, and only from their own folders", () => {
 	const file = "http://localhost:5173/img/123e4567-e89b-12d3-a456-426614174000.webp";
 	assert.ok(renderMarkdown(`![a](${file})`).includes(`src="${file}"`));
-	for (const src of ["http://localhost:5173/api/v1/extensions", "http://localhost:5173.evil.example/svg/a.svg", "http://i.imgur.com/a.png"])
+	for (const src of [
+		"http://localhost:5173/api/v1/extensions",
+		"http://localhost:5173/svg/../logout",
+		"http://localhost:5173.evil.example/svg/a.svg",
+		"http://i.imgur.com/a.png",
+	])
 		assert.ok(!renderMarkdown(`![a](${src})`).includes("<img"), src);
 });
 

@@ -4,7 +4,12 @@ export const TYPES = "image/png,image/jpeg,image/webp,image/gif,image/avif,image
 
 export const pictureFiles = (files: Iterable<File>) => [...files].filter((f) => f.type.startsWith("image/"));
 
+const MAX_BYTES = 10 * 1024 * 1024;
+
+/** Sends one picture. The server checks what the file holds, this only answers sooner for a wrong one. */
 export async function uploadPicture(file: File): Promise<{ url?: string; error?: string }> {
+	if (file.type && !TYPES.split(",").includes(file.type)) return { error: `${file.name}: ${t("store.use_a_png_jpeg_webp_gif")}` };
+	if (file.size > MAX_BYTES) return { error: `${file.name}: ${t("store.a_picture_is_10_mb_at_most")}` };
 	const body = new FormData();
 	body.set("image", file);
 	try {

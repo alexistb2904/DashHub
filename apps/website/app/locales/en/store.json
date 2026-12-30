@@ -528,5 +528,7 @@
 	"store.format_numbers": "Numbered list",
 	"store.format_table": "Table",
 	"store.format_image": "Add pictures",
-	"store.left_empty_the_pictures_of_the": "Left empty, the pictures of the description are used."
+	"store.left_empty_the_pictures_of_the": "Left empty, the pictures of the description are used.",
+	"store.a_description_holds_up_to": "A description holds up to {0} pictures.",
+	"store.a_picture_is_10_mb_at_most": "A picture is 10 MB at most."
 }

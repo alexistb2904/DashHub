@@ -21,6 +21,10 @@ const API = "https://api.imgur.com/3/image";
 const DIR = resolve(env.uploadDir);
 const LOCAL = /^[0-9a-f-]{36}\.webp$/;
 
+// A file is read by what it holds, not by its name or type, so every other decoder is off: SVG, PDF, TIFF and the rest never run.
+sharp.block({ operation: ["VipsForeignLoad"] });
+sharp.unblock({ operation: ["VipsForeignLoadPng", "VipsForeignLoadJpeg", "VipsForeignLoadWebp", "VipsForeignLoadNsgif", "VipsForeignLoadHeif"] });
+
 /** Shown to the person as written. Any other error may carry a path or a query, so it only goes to the log. */
 export class Refused extends Error {}
 
@@ -47,7 +51,9 @@ async function shrink(input: Buffer) {
 		if (/pixel limit/i.test(e.message)) throw new Error(t("store.this_picture_is_too_large_keep"));
 		return null;
 	});
-	if (!meta?.format || !FORMATS.includes(meta.format)) throw new Error(t("store.use_a_png_jpeg_webp_gif"));
+	// sharp calls AVIF "heif", as it does HEIC, which browsers can't show.
+	const format = meta?.format === "heif" && meta.compression === "av1" ? "avif" : meta?.format;
+	if (!meta || !format || !FORMATS.includes(format)) throw new Error(t("store.use_a_png_jpeg_webp_gif"));
 	// A tiny file can hold 100,000 one pixel frames, which pass the pixel limit and take minutes to encode.
 	if ((meta.pages ?? 1) > MAX_FRAMES) throw new Error(t("store.this_animation_has_too_many_frames", MAX_FRAMES));
 	const out = await image

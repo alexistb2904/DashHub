@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { data, useFetcher, useLocation, useNavigate } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
 import { commentProblem, deletable, logDeleted } from "../../../server/comments";
-import { getExtension, hasLiked, listComments, listReleases, publishedTitles, visible } from "../../../server/extensions/catalog";
+import { getExtension, hasLiked, listComments, listReleases, needsOf, visible } from "../../../server/extensions/catalog";
 import { categoryName } from "../../categories";
 import { dashhub } from "../../../server/releases/dashhub";
 import { comments, db, extensions, likes } from "../../../server/db";
@@ -14,6 +14,7 @@ import { syncExtension } from "../../../server/extensions/sync";
 import { ExtensionIcon } from "../../components/ui/AppIcon";
 import { Comments } from "../../components/store/Comments";
 import { Gallery } from "../../components/store/Gallery";
+import { Needs } from "../../components/store/Needs";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/store/Install";
@@ -28,19 +29,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const [row, user] = await Promise.all([getExtension(params.slug), getUser(request)]);
 	if (!row || !visible(row.ext, user)) throw new Response("Not found", { status: 404 });
 	const { ext } = row;
-	const needed = ext.dependencies.flatMap((x) => (x.kind === "extension" ? [x.slug] : []));
-	const [rels, talk, liked, info, found] = await Promise.all([
+	const [rels, talk, liked, info, needs] = await Promise.all([
 		listReleases(ext.id),
 		listComments(ext.id),
 		user ? hasLiked(user.id, ext.id) : false,
 		dashhub(),
-		publishedTitles(needed),
+		needsOf(ext.dependencies),
 	]);
 	const owner = !!user && user.id === ext.authorId;
 	return {
 		ext: { ...ext, syncError: owner || canModerate(user) ? ext.syncError : null, reviewNote: owner || canModerate(user) ? ext.reviewNote : null },
 		html: renderMarkdown(ext.description),
-		needs: ext.dependencies.map((x) => (x.kind === "extension" ? { ...x, title: found.find((f) => f.slug === x.slug)?.title ?? null } : x)),
+		needs,
 		likes: row.likes,
 		author: row.author,
 		releases: rels.map((r) => ({ ...r, html: renderMarkdown(r.notes) })),
@@ -342,34 +342,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 						<section className="panel" aria-labelledby="needs-title">
 							<h2 id="needs-title">{t("store.it_needs")}</h2>
 							<p className="hint">{t("store.install_these_too_or_it_wont")}</p>
-							<ul className="deps">
-								{d.needs.map((x) =>
-									x.kind === "extension" ? (
-										<li key={x.slug}>
-											<Icon name="puzzle" size={18} />
-											{x.title ? (
-												<Link className="what" to={`/extensions/${x.slug}`}>
-													<strong>{x.title}</strong>
-													<small>{t("store.extension_on_the_marketplace")}</small>
-												</Link>
-											) : (
-												<span className="what">
-													<strong>{x.slug}</strong>
-													<small>{t("store.no_longer_on_the_marketplace")}</small>
-												</span>
-											)}
-										</li>
-									) : (
-										<li key={x.url}>
-											<Icon name="external" size={18} />
-											<a className="what" href={x.url} target="_blank" rel="noopener noreferrer nofollow">
-												<strong>{x.name}</strong>
-												<small>{t("store.app", new URL(x.url).hostname)}</small>
-											</a>
-										</li>
-									)
-								)}
-							</ul>
+							<Needs needs={d.needs} />
 						</section>
 					)}
 					<section className="panel" aria-labelledby="details-title">

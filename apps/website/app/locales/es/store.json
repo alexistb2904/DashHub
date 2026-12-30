@@ -528,5 +528,7 @@
 	"store.format_numbers": "Lista numerada",
 	"store.format_table": "Tabla",
 	"store.format_image": "Añadir imágenes",
-	"store.left_empty_the_pictures_of_the": "Si lo dejas vacío, se usan las imágenes de la descripción."
+	"store.left_empty_the_pictures_of_the": "Si lo dejas vacío, se usan las imágenes de la descripción.",
+	"store.a_description_holds_up_to": "Una descripción admite hasta {0} imágenes.",
+	"store.a_picture_is_10_mb_at_most": "Una imagen puede pesar 10 MB como máximo."
 }

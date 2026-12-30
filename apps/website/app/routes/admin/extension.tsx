@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { Form, Link, data, redirect, useFetcher } from "react-router";
 import { activity, log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
-import { listReleases } from "../../../server/extensions/catalog";
+import { listReleases, needsOf } from "../../../server/extensions/catalog";
+import { renderMarkdown } from "../../../server/markdown";
 import { comments, db, extensions, likes, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { say, thread } from "../../../server/extensions/review";
@@ -11,6 +12,7 @@ import { downloadsSeries } from "../../../server/admin/stats";
 import { syncExtension } from "../../../server/extensions/sync";
 import { ActivityLog } from "../../components/admin/Activity";
 import { Feedback, type Result } from "../../components/admin/Feedback";
+import { Listing } from "../../components/admin/Listing";
 import { Ago, Bars, Figure, Flags, Head, StatusBadge, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import { Thread } from "../../components/store/Thread";
@@ -29,7 +31,7 @@ async function find(slug: string) {
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const me = await requireModerator(request);
 	const ext = await find(params.slug);
-	const [author, rels, talk, series, [{ likeCount }], [{ commentCount }], log] = await Promise.all([
+	const [author, rels, talk, series, [{ likeCount }], [{ commentCount }], log, needs] = await Promise.all([
 		ext.authorId ? db.query.users.findFirst({ where: eq(users.id, ext.authorId), columns: { id: true, username: true, avatarUrl: true, banned: true, verified: true } }) : null,
 		listReleases(ext.id),
 		thread(ext.id, true),
@@ -37,8 +39,21 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		db.select({ likeCount: count() }).from(likes).where(eq(likes.extensionId, ext.id)),
 		db.select({ commentCount: count() }).from(comments).where(eq(comments.extensionId, ext.id)),
 		activity({ type: "extension", targetId: ext.id, limit: 20 }),
+		needsOf(ext.dependencies),
 	]);
-	return { ext, author, releases: rels, thread: talk, series, likes: likeCount, comments: commentCount, log: log.rows, admin: me.role === "admin" };
+	return {
+		ext,
+		html: renderMarkdown(ext.description),
+		needs,
+		author,
+		releases: rels,
+		thread: talk,
+		series,
+		likes: likeCount,
+		comments: commentCount,
+		log: log.rows,
+		admin: me.role === "admin",
+	};
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
@@ -172,19 +187,28 @@ export default function AdminExtension({ loaderData: d }: Route.ComponentProps) 
 				</a>
 			</Head>
 
-			<div className="a-grid side">
+			<div className="a-grid side review-page">
 				<div className="a-grid">
-					{!ext.builtin && <Review d={d} />}
+					<section className="box the-listing" aria-labelledby="listing-title">
+						<div className="box-head">
+							<h2 id="listing-title">Listing</h2>
+						</div>
+						<Listing title={ext.title} summary={ext.summary} images={ext.images} youtubeId={ext.youtubeId} html={d.html} tags={ext.tags} needs={d.needs} />
+					</section>
 
-					<dl className="figures">
-						<Figure label="Downloads, 30 days" value={total30} />
-						<Figure label="Downloads in total" value={ext.downloads} />
-						<Figure label="Likes" value={d.likes} />
-						<Figure label="Comments" value={d.comments} />
-						<Figure label="Versions" value={d.releases.length} />
-					</dl>
+					{!ext.builtin && <Versions d={d} />}
 
-					{!ext.builtin && (
+					{ext.publishedAt && (
+						<dl className="figures">
+							<Figure label="Downloads, 30 days" value={total30} />
+							<Figure label="Downloads in total" value={ext.downloads} />
+							<Figure label="Likes" value={d.likes} />
+							<Figure label="Comments" value={d.comments} />
+							<Figure label="Versions" value={d.releases.length} />
+						</dl>
+					)}
+
+					{!ext.builtin && ext.publishedAt && (
 						<section className="box" aria-labelledby="dl-title">
 							<div className="box-head">
 								<h2 id="dl-title">Downloads per day, 30 days</h2>
@@ -192,8 +216,6 @@ export default function AdminExtension({ loaderData: d }: Route.ComponentProps) 
 							<Bars data={d.series} unit={["download", "downloads"]} label="Downloads per day, last 30 days" />
 						</section>
 					)}
-
-					{!ext.builtin && <Versions d={d} />}
 
 					<section className="box flush" aria-labelledby="log-title">
 						<div className="box-head">
@@ -205,7 +227,7 @@ export default function AdminExtension({ loaderData: d }: Route.ComponentProps) 
 				</div>
 
 				<div className="a-grid">
-					{!ext.builtin && <Controls d={d} />}
+					{!ext.builtin && <Review d={d} />}
 					<section className="box" aria-labelledby="facts-title">
 						<div className="box-head">
 							<h2 id="facts-title">Details</h2>
@@ -264,6 +286,7 @@ export default function AdminExtension({ loaderData: d }: Route.ComponentProps) 
 							</div>
 						</dl>
 					</section>
+					{!ext.builtin && <Controls d={d} />}
 					{d.admin && !ext.builtin && <Delete slug={ext.slug} />}
 				</div>
 			</div>
@@ -282,7 +305,7 @@ function Review({ d }: { d: D }) {
 		if (f.state === "idle" && f.data?.ok) form.current?.reset();
 	}, [f.state, f.data]);
 	return (
-		<section className="box" aria-labelledby="review-title">
+		<section className="box the-review" aria-labelledby="review-title">
 			<div className="box-head">
 				<h2 id="review-title">Review</h2>
 				<span className="hint">The author sees messages and decisions. Internal notes stay with the moderators.</span>
@@ -349,7 +372,7 @@ function Review({ d }: { d: D }) {
 					)}
 				</div>
 				<Feedback f={f} />
-				{open && !d.releases.length && <p className="hint">It can't be published until the repository has a tag with a valid dashhub.json. See Versions below.</p>}
+				{open && !d.releases.length && <p className="hint">It can't be published until the repository has a tag with a valid dashhub.json. See Versions.</p>}
 			</f.Form>
 		</section>
 	);

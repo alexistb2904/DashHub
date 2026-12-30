@@ -528,5 +528,7 @@
 	"store.format_numbers": "Liste numérotée",
 	"store.format_table": "Tableau",
 	"store.format_image": "Ajouter des images",
-	"store.left_empty_the_pictures_of_the": "Si tu n'en mets pas, celles de la description sont utilisées."
+	"store.left_empty_the_pictures_of_the": "Si tu n'en mets pas, celles de la description sont utilisées.",
+	"store.a_description_holds_up_to": "Une description contient {0} images au maximum.",
+	"store.a_picture_is_10_mb_at_most": "Une image fait 10 Mo au maximum."
 }

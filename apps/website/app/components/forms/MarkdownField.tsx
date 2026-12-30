@@ -7,7 +7,11 @@ import { TYPES, pictureFiles, uploadPicture } from "./upload";
 
 type Props = { label: string; hint: string; error?: string; rows: number; maxLength: number; initial?: string; placeholder: string };
 
-const FORMATS: Format[] = ["heading", "bold", "italic", "link", "list", "numbers", "table"];
+const MAX_AT_ONCE = 10;
+const GROUPS: Format[][] = [
+	["heading", "bold", "italic", "link"],
+	["list", "numbers", "table"],
+];
 
 /** The description of a listing: Markdown with buttons that write it, and under it what the listing will show. */
 export function MarkdownField({ label, hint, error, rows, maxLength, initial = "", placeholder }: Props) {
@@ -52,8 +56,8 @@ export function MarkdownField({ label, hint, error, rows, maxLength, initial = "
 	};
 
 	const send = async (files: File[]) => {
-		setErrors([]);
-		const jobs = files.map((file) => {
+		setErrors(files.length > MAX_AT_ONCE ? [t("store.only_n_pictures_fit", MAX_AT_ONCE)] : []);
+		const jobs = files.slice(0, MAX_AT_ONCE).map((file) => {
 			const mark = `![${t("store.uploading_2")} ${++sent.current}]()`;
 			put(addBlock(mark, area.current!.value, area.current!.selectionEnd));
 			return { file, mark };
@@ -71,55 +75,69 @@ export function MarkdownField({ label, hint, error, rows, maxLength, initial = "
 	return (
 		<div className="field">
 			<label htmlFor="description">{label}</label>
-			<div className="md-tools" role="group" aria-label={t("store.formatting")}>
-				{FORMATS.map((kind) => (
-					<button
-						key={kind}
-						type="button"
-						title={t(`store.format_${kind}`)}
-						aria-label={t(`store.format_${kind}`)}
-						onClick={() => put(format(kind, area.current!.value, area.current!.selectionStart, area.current!.selectionEnd))}>
-						<Icon name={kind} size={18} />
-					</button>
-				))}
-				<button type="button" title={t("store.format_image")} aria-label={t("store.format_image")} onClick={() => input.current?.click()}>
-					<Icon name="image" size={18} />
-				</button>
-				<input
-					ref={input}
-					type="file"
-					accept={TYPES}
-					multiple
-					hidden
-					onChange={(e) => {
-						void send([...(e.target.files ?? [])]);
-						e.target.value = "";
+			<div className="md-box">
+				<div className="md-tools" role="group" aria-label={t("store.formatting")}>
+					{GROUPS.map((group) => (
+						<div key={group[0]}>
+							{group.map((kind) => (
+								<button
+									key={kind}
+									type="button"
+									title={t(`store.format_${kind}`)}
+									aria-label={t(`store.format_${kind}`)}
+									onClick={() => put(format(kind, area.current!.value, area.current!.selectionStart, area.current!.selectionEnd))}>
+									<Icon name={kind} size={18} />
+								</button>
+							))}
+						</div>
+					))}
+					<div>
+						<button type="button" title={t("store.format_image")} aria-label={t("store.format_image")} onClick={() => input.current?.click()}>
+							<Icon name="image" size={18} />
+						</button>
+					</div>
+					<input
+						ref={input}
+						type="file"
+						accept={TYPES}
+						multiple
+						hidden
+						onChange={(e) => {
+							void send([...(e.target.files ?? [])]);
+							e.target.value = "";
+						}}
+					/>
+				</div>
+				<textarea
+					ref={area}
+					id="description"
+					{...fieldProps(problems, "description")}
+					rows={rows}
+					maxLength={maxLength}
+					defaultValue={initial}
+					placeholder={placeholder}
+					onChange={(e) => setText(e.target.value)}
+					onPaste={(e) => {
+						const files = pictureFiles(e.clipboardData.files);
+						// Office apps add a picture of the text they copy.
+						if (!files.length || e.clipboardData.getData("text/plain")) return;
+						e.preventDefault();
+						void send(files);
+					}}
+					onDragOver={(e) => e.dataTransfer.types.includes("Files") && e.preventDefault()}
+					onDrop={(e) => {
+						if (!e.dataTransfer.files.length) return;
+						e.preventDefault();
+						void send([...e.dataTransfer.files]);
 					}}
 				/>
+				{html && (
+					<div className="md-preview" role="region" aria-label={t("store.preview")} tabIndex={0}>
+						<strong>{t("store.preview")}</strong>
+						<div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+					</div>
+				)}
 			</div>
-			<textarea
-				ref={area}
-				id="description"
-				{...fieldProps(problems, "description")}
-				rows={rows}
-				maxLength={maxLength}
-				defaultValue={initial}
-				placeholder={placeholder}
-				onChange={(e) => setText(e.target.value)}
-				onPaste={(e) => {
-					const files = pictureFiles(e.clipboardData.files);
-					// Office apps add a picture of the text they copy.
-					if (!files.length || e.clipboardData.getData("text/plain")) return;
-					e.preventDefault();
-					void send(files);
-				}}
-				onDragOver={(e) => e.dataTransfer.types.includes("Files") && e.preventDefault()}
-				onDrop={(e) => {
-					if (!e.dataTransfer.files.length) return;
-					e.preventDefault();
-					void send(pictureFiles(e.dataTransfer.files));
-				}}
-			/>
 			<small id="description-hint">{hint}</small>
 			<FieldError errors={problems} name="description" />
 			{errors.map((e) => (
@@ -127,12 +145,6 @@ export function MarkdownField({ label, hint, error, rows, maxLength, initial = "
 					{e}
 				</span>
 			))}
-			{html && (
-				<div className="md-preview" role="region" aria-label={t("store.preview")} tabIndex={0}>
-					<strong>{t("store.preview")}</strong>
-					<div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-				</div>
-			)}
 		</div>
 	);
 }

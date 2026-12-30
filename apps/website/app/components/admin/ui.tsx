@@ -216,7 +216,7 @@ export function Flags({ ext }: { ext: { locked: boolean; blocked: boolean; notic
 	);
 }
 
-export function ExtCell({ ext, to }: { ext: { slug: string; title: string; logo: string | null; builtin?: boolean }; to?: string }) {
+export function ExtCell({ ext, to }: { ext: { slug: string; title: string; summary?: string; logo: string | null; builtin?: boolean }; to?: string }) {
 	return (
 		<div className="who-cell">
 			{ext.logo ? (
@@ -231,6 +231,7 @@ export function ExtCell({ ext, to }: { ext: { slug: string; title: string; logo:
 					{ext.title}
 				</Link>
 				<span className="sub">{ext.slug}</span>
+				{ext.summary && <span className="clip">{ext.summary}</span>}
 			</div>
 		</div>
 	);

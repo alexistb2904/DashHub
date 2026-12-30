@@ -4,10 +4,12 @@ import { Form, Link, data, useFetcher } from "react-router";
 import { log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/auth";
 import { containing, db, shares, users } from "../../../server/db";
+import { renderMarkdown } from "../../../server/markdown";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { forgetShares } from "../../../server/shares/share-store";
 import { type Draft, KINDS, acceptCode } from "../../../server/shares/shares";
 import { Feedback, type Result } from "../../components/admin/Feedback";
+import { Listing } from "../../components/admin/Listing";
 import { ListingControls } from "../../components/admin/ListingControls";
 import { Ago, Head, UserCell, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
@@ -25,7 +27,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 			kind: shares.kind,
 			slug: shares.slug,
 			title: shares.title,
-			image: sql<string | null>`${shares.images}[1]`,
+			summary: shares.summary,
+			description: shares.description,
+			images: shares.images,
+			tags: shares.tags,
 			preview: shares.preview,
 			downloads: shares.downloads,
 			html: sql<boolean>`coalesce((${shares.flags}->>'html')::boolean, false)`,
@@ -49,7 +54,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 		.where(q ? or(ilike(shares.title, like), ilike(shares.slug, like), ilike(users.username, like)) : undefined)
 		.orderBy(desc(shares.createdAt))
 		.limit(200);
-	return { rows, q, admin: me.role === "admin" };
+	const listed = rows.map(({ summary, description, images, tags, ...row }) => ({
+		...row,
+		image: images[0] ?? null,
+		listing: row.waiting && { summary, images, tags, html: renderMarkdown(description ?? "") },
+	}));
+	return { rows: listed, q, admin: me.role === "admin" };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -182,6 +192,7 @@ function Controls({ s, admin }: { s: Row; admin: boolean }) {
 	const other = useFetcher<Result>();
 	return (
 		<div className="pack-controls">
+			{s.listing && <Listing title={s.title} {...s.listing} />}
 			{s.waiting && <CodeReview key={String(s.updatedAt)} s={s} waiting={s.waiting} />}
 			<ListingControls
 				listing={s}

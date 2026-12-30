@@ -59,6 +59,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 				id: extensions.id,
 				slug: extensions.slug,
 				title: extensions.title,
+				summary: extensions.summary,
 				logo: extensions.logo,
 				builtin: extensions.builtin,
 				status: extensions.status,

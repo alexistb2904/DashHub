@@ -40,13 +40,18 @@ test("each shared field of a listing has its limits", () => {
 	assert.deepEqual(wrong({ images: "https://elsewhere.example/a.png" }), ["images"]);
 });
 
+const wrongPictures = (n: number) => Object.keys(read({ description: Array.from({ length: n }, (_, i) => `![a](${picture(i)})`).join(" ") }).errors);
+
 test("the pictures of the description stand in when there is no picture and no video", () => {
-	const local = "http://localhost:5173/svg/a.svg";
+	const local = "http://localhost:5173/svg/123e4567-e89b-12d3-a456-426614174000.svg";
 	const description = `![a](${picture(1)}) ![badge](https://raw.githubusercontent.com/a/b/main/badge.svg) \`![code](${picture(9)})\`\n\n- ![b](${local})\n- ![c](${picture(3)})\n\n![x](https://elsewhere.example/a.png)`;
 	assert.deepEqual(read({ description }, 8).images, [picture(1), local, picture(3)]);
 	assert.deepEqual(read({ description }).images, [picture(1), local]);
 	assert.deepEqual(read({ description, images: picture(5) }).images, [picture(5)]);
 	assert.deepEqual(read({ description, youtube: "https://youtu.be/dQw4w9WgXcQ" }).images, []);
+
+	assert.deepEqual(wrongPictures(30), []);
+	assert.deepEqual(wrongPictures(31), ["description"]);
 
 	assert.deepEqual(pickedImages({ description, images: [picture(1), local, picture(3)] }, 8), []);
 	assert.deepEqual(pickedImages({ description, images: [picture(1)] }, 8), [picture(1)]);

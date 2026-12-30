@@ -27,8 +27,8 @@ export function imageAllowed(src: string) {
 	}
 }
 
-/** A picture the site keeps itself. */
-export const localPicture = (src: string) => src.startsWith(`${env.publicUrl}/`) && /^\/(svg\/|img\/[0-9a-f-]{36}\.webp$)/.test(src.slice(env.publicUrl.length));
+/** A picture the site keeps itself. The whole path is checked: "/svg/../logout" would open another page as the visitor. */
+export const localPicture = (src: string) => src.startsWith(`${env.publicUrl}/`) && /^\/(svg\/[0-9a-f-]{36}\.svg|img\/[0-9a-f-]{36}\.webp)$/.test(src.slice(env.publicUrl.length));
 
 const shows = (src: string) => imageAllowed(src) || localPicture(src);
 

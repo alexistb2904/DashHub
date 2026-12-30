@@ -3,45 +3,90 @@
 	font-weight: 500;
 }
 
+/* The buttons, the text and its preview are one field, so the frame carries the states of the text. */
+.md-box {
+	border: 1px solid transparent;
+	border-radius: 12px;
+	background: var(--field);
+	overflow: hidden;
+	transition: border-color 180ms var(--arrive);
+}
+
+.md-box:hover {
+	border-color: var(--line);
+}
+
+.md-box:has(textarea[aria-invalid="true"]) {
+	border-color: var(--accent-hi);
+}
+
+.md-box:has(textarea:focus-visible) {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 1px;
+}
+
+.md-box textarea,
+.md-box textarea:is(:hover, :focus-visible) {
+	display: block;
+	border: 0;
+	border-radius: 0;
+	outline: 0;
+	background: none;
+}
+
 .md-tools {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
+	gap: 4px 0;
+	padding: 5px;
+	border-bottom: 1px solid var(--line);
+}
+
+.md-tools > div {
+	display: flex;
+	gap: 2px;
+}
+
+.md-tools > div + div {
+	margin-left: 5px;
+	padding-left: 5px;
+	border-left: 1px solid var(--line);
 }
 
 .md-tools button {
 	display: inline-grid;
 	place-items: center;
-	width: 40px;
-	height: 40px;
+	width: 36px;
+	height: 36px;
 	padding: 0;
 	border: 0;
 	border-radius: 8px;
-	background: var(--raise);
-	color: var(--text);
+	background: none;
+	color: var(--text-2);
 	cursor: pointer;
-	transition: background-color 160ms var(--arrive);
+	transition:
+		background-color 160ms var(--arrive),
+		color 160ms var(--arrive);
 }
 
 .md-tools button:hover {
-	background: var(--accent);
-	color: var(--on-accent);
+	background: var(--raise);
+	color: var(--text);
 }
 
 .md-tools button:focus-visible,
 .md-preview:focus-visible {
 	outline: 2px solid var(--accent-hi);
-	outline-offset: 2px;
+	outline-offset: -2px;
 }
 
 .md-preview {
 	display: grid;
 	gap: 10px;
 	max-height: 520px;
-	margin-top: 8px;
-	padding: 14px 16px;
-	border: 1px solid var(--line);
-	border-radius: 12px;
+	padding: 12px 14px 16px;
+	border-top: 1px solid var(--line);
+	background: var(--panel);
 	overflow-y: auto;
 }
 
@@ -53,10 +98,6 @@
 
 .md-preview .prose {
 	min-width: 0;
-}
-
-.md-preview .prose img {
-	max-width: 100%;
 }
 
 .md-preview .prose > :first-child {
