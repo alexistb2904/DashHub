@@ -193,8 +193,9 @@ function Header() {
 							{user.avatarUrl ? <img src={user.avatarUrl} width="32" height="32" alt="" referrerPolicy="no-referrer" /> : <Icon name="user" />}
 						</NavLink>
 					) : (
-						<NavLink className="sign-in" to="/login">
-							{t("common.sign_in")}
+						<NavLink className="sign-in" to="/login" aria-label={t("common.sign_in")}>
+							<Icon name="user" />
+							<span>{t("common.sign_in")}</span>
 						</NavLink>
 					)}
 					<NavLink className="get" to="/download" aria-label={t("common.download_dashhub")}>

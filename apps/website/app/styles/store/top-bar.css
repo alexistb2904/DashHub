@@ -258,6 +258,10 @@ html {
 	color: var(--text);
 }
 
+.top-account .sign-in .icon {
+	display: none;
+}
+
 .top-account a[aria-current="page"]:not(.get) {
 	color: var(--on-accent);
 	background: var(--raise);
@@ -474,5 +478,20 @@ html {
 
 	.send-link {
 		display: inline-flex;
+	}
+}
+
+/* "Se connecter" no longer fits beside the logo. */
+@media (max-width: 400px) {
+	.top-account .sign-in {
+		padding: 0;
+	}
+
+	.top-account .sign-in .icon {
+		display: block;
+	}
+
+	.top-account .sign-in span {
+		display: none;
 	}
 }
