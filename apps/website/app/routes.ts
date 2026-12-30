@@ -100,6 +100,7 @@ export default [
 		route("webhooks", "routes/admin/webhooks.tsx"),
 	]),
 	route("api/uploads", "routes/api/upload.ts"),
+	route("api/preview", "routes/api/preview.ts"),
 	route("api/v1/extensions", "routes/api/list.ts"),
 	route("api/v1/latest.json", "routes/api/latest.ts"),
 	route("api/v1/updates", "routes/api/updates.ts"),

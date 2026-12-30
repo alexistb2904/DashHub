@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { Icon } from "../ui/Icon";
 import { t } from "../../i18n";
+import { TYPES, pictureFiles, uploadPicture } from "./upload";
 
 type Props = {
 	name: string;
@@ -9,12 +10,9 @@ type Props = {
 	square?: boolean;
 	describedBy?: string;
 	invalid?: boolean;
-	required?: string;
 };
 
-const TYPES = "image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml,.svg";
-
-export function ImageField({ name, initial, max, square, describedBy, invalid, required }: Props) {
+export function ImageField({ name, initial, max, square, describedBy, invalid }: Props) {
 	const [urls, setUrls] = useState(initial);
 	const [busy, setBusy] = useState(0);
 	const [errors, setErrors] = useState<string[]>([]);
@@ -32,22 +30,12 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 		setErrors(files.length > list.length ? [full()] : []);
 		setBusy((b) => b + list.length);
 		for (const file of list) {
-			const body = new FormData();
-			body.set("image", file);
-			try {
-				const res = await fetch("/api/uploads", { method: "POST", body });
-				const out = (await res.json().catch(() => ({ error: t("store.the_site_answered_try_again_in", res.status) }))) as { url?: string; error?: string };
-				if (out.url) setUrls((u) => [...u, out.url!].slice(0, max));
-				else setErrors((e) => [...e, `${file.name}: ${out.error ?? t("store.the_upload_failed")}`]);
-			} catch {
-				setErrors((e) => [...e, t("store.the_connection_dropped", file.name)]);
-			} finally {
-				setBusy((b) => b - 1);
-			}
+			const out = await uploadPicture(file);
+			if (out.url) setUrls((u) => [...u, out.url!].slice(0, max));
+			else setErrors((e) => [...e, out.error!]);
+			setBusy((b) => b - 1);
 		}
 	};
-
-	const images = (files: Iterable<File>) => [...files].filter((f) => f.type.startsWith("image/"));
 
 	const pasteButton = async () => {
 		try {
@@ -85,12 +73,12 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 			className={`imagefield${square ? " square" : ""}`}
 			aria-invalid={invalid || undefined}
 			onPaste={(e) => {
-				const files = images(e.clipboardData.files);
+				const files = pictureFiles(e.clipboardData.files);
 				if (!files.length || room < 1) return;
 				e.preventDefault();
 				void send(files);
 			}}>
-			<input type="hidden" name={name} value={urls.join("\n")} data-required={required ? "" : undefined} data-label={required} />
+			<input type="hidden" name={name} value={urls.join("\n")} />
 			<ul className="tiles" aria-describedby={describedBy}>
 				{urls.map((url, i) => (
 					<li key={url} className="tile">

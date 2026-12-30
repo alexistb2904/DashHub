@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { and, eq, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
 import { db, extensions, uploads } from "../db/index.ts";
 import { env } from "../env.ts";
-import { imageAllowed } from "../markdown.ts";
+import { imageAllowed, localPicture } from "../markdown.ts";
 import { bounded } from "../repositories/repos.ts";
 import { MAX_SVG, cleanSvg } from "./svg.ts";
 import { t } from "../../app/i18n.ts";
@@ -123,8 +123,6 @@ export async function upload(file: File, userId: number) {
 	return link;
 }
 
-export const localSvg = (src: string) => src.startsWith(`${env.publicUrl}/svg/`) || localFile(src) !== null;
-
 /** Imgur won't take SVG files, so the site keeps them itself, cleaned of anything but the drawing. */
 export async function storeSvg(source: string, userId: number) {
 	const body = cleanSvg(source);
@@ -139,7 +137,7 @@ export async function storeSvg(source: string, userId: number) {
 export async function importSvgs(urls: string[], userId: number) {
 	const out: string[] = [];
 	for (const url of urls) {
-		if (localSvg(url) || !/\.svg$/i.test(new URL(url).pathname)) {
+		if (localPicture(url) || !/\.svg$/i.test(new URL(url).pathname)) {
 			out.push(url);
 			continue;
 		}

@@ -1,0 +1,64 @@
+.field > label {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.md-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.md-tools button {
+	display: inline-grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: var(--raise);
+	color: var(--text);
+	cursor: pointer;
+	transition: background-color 160ms var(--arrive);
+}
+
+.md-tools button:hover {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.md-tools button:focus-visible,
+.md-preview:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+.md-preview {
+	display: grid;
+	gap: 10px;
+	max-height: 520px;
+	margin-top: 8px;
+	padding: 14px 16px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	overflow-y: auto;
+}
+
+.md-preview > strong {
+	color: var(--text-2);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.md-preview .prose {
+	min-width: 0;
+}
+
+.md-preview .prose img {
+	max-width: 100%;
+}
+
+.md-preview .prose > :first-child {
+	margin-top: 0;
+}

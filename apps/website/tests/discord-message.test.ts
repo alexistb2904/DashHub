@@ -57,6 +57,7 @@ const ext = {
 	summary: "Scenes and sources at a tap.",
 	logo: "https://i.imgur.com/logo.png",
 	images: ["https://i.imgur.com/a.png", "https://dashhub.example/svg/x.svg", "https://i.imgur.com/b.png"],
+	youtubeId: null,
 	category: "Streaming",
 	tags: ["obs", "stream"],
 	repoUrl: "https://github.com/me/obs_plus",
@@ -76,6 +77,7 @@ test("review notifications distinguish submissions, edits and new tags and link 
 		assert.match(JSON.stringify(message), new RegExp(title));
 		assert.equal(message.links[0].url, `${SITE}/admin/extensions/obs_plus`);
 		assert.ok(fits(withButtons(message)));
+		assert.ok(JSON.stringify(message).includes("https://i.imgur.com/a.png"));
 		if (event === "versions") assert.match(JSON.stringify(message), /v1.2.0/);
 	}
 });
@@ -85,14 +87,19 @@ test("a widget with HTML code waits in the review channel with its addresses and
 		slug: "launches",
 		title: "Launches",
 		summary: "The next rocket.",
+		images: ["https://i.imgur.com/w.png"],
 		author: { username: "nova" },
 		update: false,
 		addresses: ["https://example.com/a"],
 	});
+	assert.ok(JSON.stringify(message).includes("https://i.imgur.com/w.png"));
 	assert.match(JSON.stringify(message), /HTML widget waiting for review.*example\.com/);
 	assert.equal(message.links[0].url, `${SITE}/admin/shares?q=launches`);
 	assert.ok(fits(withButtons(message)));
-	assert.match(JSON.stringify(shareReviewMessage(SITE, { slug: "a", title: "A", summary: "B", author: null, update: true, addresses: [] })), /changed, waiting for review/);
+	assert.match(
+		JSON.stringify(shareReviewMessage(SITE, { slug: "a", title: "A", summary: "B", images: [], author: null, update: true, addresses: [] })),
+		/changed, waiting for review/
+	);
 });
 
 test("a new extension is one container with a thumbnail, facts, a gallery and two buttons", () => {
@@ -116,6 +123,10 @@ test("a new extension is one container with a thumbnail, facts, a gallery and tw
 	);
 	assert.match(JSON.stringify(box), /OBS \\\\\*Plus\\\\\*/);
 	assert.ok(fits([box]));
+});
+
+test("an extension with only a video shows its picture", () => {
+	assert.ok(JSON.stringify(extensionMessage(SITE, { ...ext, images: [], youtubeId: "dQw4w9WgXcQ" })).includes("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"));
 });
 
 test("an SVG logo is left out and the header stays plain text", () => {

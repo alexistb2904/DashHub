@@ -1,5 +1,6 @@
 import { Marked } from "marked";
 import sanitize from "sanitize-html";
+import { env } from "./env.ts";
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -25,6 +26,11 @@ export function imageAllowed(src: string) {
 		return false;
 	}
 }
+
+/** A picture the site keeps itself. */
+export const localPicture = (src: string) => src.startsWith(`${env.publicUrl}/`) && /^\/(svg\/|img\/[0-9a-f-]{36}\.webp$)/.test(src.slice(env.publicUrl.length));
+
+const shows = (src: string) => imageAllowed(src) || localPicture(src);
 
 export const rawImage = (src: string) => src.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+)\/blob\//, "$1/raw/").replace(/\/-\/blob\//, "/-/raw/");
 
@@ -76,17 +82,27 @@ export function renderMarkdown(source: string) {
 			td: ["align"],
 		},
 		allowedSchemes: ["https", "http", "mailto"],
-		allowedSchemesByTag: { img: ["https"] },
+		// Only pictures that pass shows() stay, and http is the site itself on a developer's machine.
+		allowedSchemesByTag: { img: ["https", "http"] },
 		exclusiveFilter: (frame) => frame.tag === "input" && frame.attribs.type !== "checkbox",
 		transformTags: {
 			a: (tag, attribs) => ({ tagName: tag, attribs: { ...attribs, rel: "nofollow ugc noopener noreferrer", target: "_blank" } }),
 			img: (tag, attribs): sanitize.Tag => {
 				const src = rawImage(attribs.src ?? "");
-				if (!imageAllowed(src)) return { tagName: "a", attribs: { href: src, rel: "nofollow ugc noopener noreferrer", target: "_blank" }, text: attribs.alt || src };
+				if (!shows(src)) return { tagName: "a", attribs: { href: src, rel: "nofollow ugc noopener noreferrer", target: "_blank" }, text: attribs.alt || src };
 				return { tagName: tag, attribs: { ...attribs, src, loading: "lazy", referrerpolicy: "no-referrer", decoding: "async" } };
 			},
 		},
 	});
+}
+
+/** The addresses of the pictures a description shows, in order. */
+export function picturesIn(source: string) {
+	const found = new Set<string>();
+	marked.walkTokens(marked.lexer(source), (token) => {
+		if (token.type === "image" && shows(rawImage(token.href))) found.add(rawImage(token.href));
+	});
+	return [...found];
 }
 
 export const plainText = (md: string) =>

@@ -101,7 +101,7 @@ The site reads everything from a public GitHub or GitLab repository. The full gu
 1. Make the repository root the plugin folder: plugin.py, dashhub.json and locales/en.json at the top, plus widget.js, widget.css and README.md if you have them.
 2. Add dashhub.json next to plugin.py: `{"id": "my_extension", "dashhub": "0.2.9"}`. `id` is the plugin id and the name on the marketplace. `dashhub` is the oldest DashHub version this release runs on.
 3. Push a Git tag for each version, such as `v1.0.0` (`git tag v1.0.0`, then `git push origin v1.0.0`). A tag counts when its commit has a valid dashhub.json. A GitHub or GitLab release on the tag adds release notes.
-4. Sign in at ORIGIN/login with GitHub or Discord, then fill in ORIGIN/submit: the name, a title, one sentence that says what it does, a Markdown description, a logo, pictures and, if you want, a YouTube video. List the extensions or apps it needs under Dependencies.
+4. Sign in at ORIGIN/login with GitHub or Discord, then fill in ORIGIN/submit: the name, a title, one sentence that says what it does, a Markdown description, a logo, pictures and, if you want, a YouTube video. With no picture and no video, the pictures of the description are used. List the extensions or apps it needs under Dependencies.
 5. A moderator reviews the first submission. They check that it does what it says, sends no data the description doesn't mention, and doesn't download code at run time. After that, new tags show up on their own within about 30 minutes, with no new review. A version keeps the commit its tag pointed at when the site first saw it, so moving a tag changes nothing: push a new tag instead. Changing the repository sends the extension back to review.
 
 ## Share a profile

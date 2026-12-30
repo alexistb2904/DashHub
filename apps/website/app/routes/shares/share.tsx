@@ -14,6 +14,7 @@ import { Gallery } from "../../components/store/Gallery";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
+import { shareImages } from "../../cover";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/share";
 import { bare, rich, t } from "../../i18n";
@@ -158,7 +159,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 		description: d.share.summary,
 		origin: d.origin,
 		path,
-		image: d.share.images[0],
+		image: shareImages(d.share.images)[0],
 		noindex: d.share.blocked || !d.share.approved,
 		jsonLd: [
 			{

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Icon } from "../ui/Icon";
-import { srcSet, ytEmbed, ytThumb } from "./ExtensionCard";
+import { ytThumb } from "../../cover";
+import { srcSet, ytEmbed } from "./ExtensionCard";
 import { t } from "../../i18n";
 
 type Item = { kind: "video"; id: string } | { kind: "image"; src: string };

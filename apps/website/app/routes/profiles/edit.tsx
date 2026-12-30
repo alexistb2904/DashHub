@@ -5,7 +5,8 @@ import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
 import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";
-import { freeSlug, readListing } from "../../../server/listing";
+import { freeSlug, pickedImages, readListing } from "../../../server/listing";
+import { picturesIn } from "../../../server/markdown";
 import { boundedForm } from "../../../server/feedback/feedback-content";
 import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { readPack } from "../../../server/profiles/packs";
@@ -14,6 +15,7 @@ import { Icon } from "../../components/ui/Icon";
 import { DeleteListing } from "../../components/forms/DeleteListing";
 import { FieldError, fieldProps } from "../../components/forms/Field";
 import { ImageField } from "../../components/forms/ImageField";
+import { MarkdownField } from "../../components/forms/MarkdownField";
 import { useRequired } from "../../components/forms/required";
 import type { Route } from "./+types/edit";
 import { announcePack, later } from "../../../server/announcements/webhooks";
@@ -30,7 +32,7 @@ async function load(params: { slug?: string }, request: Request) {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const { pack } = await load(params, request);
-	return { pack: pack && { ...pack, files: pack.files.length }, options: await dependencyOptions() };
+	return { pack: pack && { ...pack, files: pack.files.length, images: pickedImages(pack, 8) }, options: await dependencyOptions() };
 }
 
 type Errors = Partial<Record<"title" | "summary" | "description" | "repo" | "images" | "tags" | "dependencies", string>>;
@@ -105,7 +107,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 		await log(user.id, "submit", { type: "pack", id: saved.id, label: saved.slug });
 		later(announcePack(saved.id));
 	}
-	await keepUploads({ packId: saved.id }, images, user.id);
+	await keepUploads({ packId: saved.id }, [...images, ...picturesIn(description)], user.id);
 	return redirect(`/profiles/${saved.slug}`);
 }
 
@@ -190,15 +192,10 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 						<legend>{t("store.pictures")}</legend>
 						<div className="field">
 							<span>{t("store.pictures")}</span>
-							<ImageField
-								name="images"
-								initial={pack?.images ?? []}
-								max={8}
-								required={t("store.a_picture")}
-								describedBy={e.images ? "images-error" : "images-hint"}
-								invalid={!!e.images}
-							/>
-							<small id="images-hint">{t("store.at_least_one_a_screenshot_of")}</small>
+							<ImageField name="images" initial={pack?.images ?? []} max={8} describedBy={e.images ? "images-error" : "images-hint"} invalid={!!e.images} />
+							<small id="images-hint">
+								{t("store.at_least_one_a_screenshot_of")} {t("store.left_empty_the_pictures_of_the")}
+							</small>
 							<FieldError errors={e} name="images" />
 						</div>
 					</fieldset>
@@ -219,18 +216,15 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 
 					<fieldset>
 						<legend>{t("store.description")}</legend>
-						<label className="field">
-							<span>{t("store.full_description")}</span>
-							<textarea
-								{...fieldProps(e, "description")}
-								rows={10}
-								maxLength={20000}
-								defaultValue={pack?.description}
-								placeholder={t("store.whats_in_it_a_page_for")}
-							/>
-							<small id="description-hint">{t("store.markdown_pictures_must_come_from_github")}</small>
-							<FieldError errors={e} name="description" />
-						</label>
+						<MarkdownField
+							label={t("store.full_description")}
+							hint={t("store.markdown_pictures_must_come_from_github")}
+							error={e.description}
+							rows={10}
+							maxLength={20000}
+							initial={pack?.description}
+							placeholder={t("store.whats_in_it_a_page_for")}
+						/>
 					</fieldset>
 
 					<div className="submit">

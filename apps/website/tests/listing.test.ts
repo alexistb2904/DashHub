@@ -4,12 +4,12 @@ import { useLocaleFrom } from "../app/i18n.ts";
 import english from "../app/locales/en/store.json" with { type: "json" };
 
 process.env.DATABASE_URL ??= "postgres://localhost/unused";
-const { freeSlug, readListing } = await import("../server/listing.ts");
+const { freeSlug, pickedImages, readListing } = await import("../server/listing.ts");
 
 useLocaleFrom(() => ({ lang: "en", strings: english }));
 
 const picture = (n: number) => `https://i.imgur.com/${n}.png`;
-const ok = { title: "ab", summary: "1234567890", tags: "", images: "" };
+const ok = { title: "ab", summary: "1234567890", tags: "", images: "", description: "", youtube: "" };
 const read = (fields: Partial<typeof ok>, max = 2) => readListing((name) => ({ ...ok, ...fields })[name as keyof typeof ok], max, "too many");
 
 test("the shared fields of a listing are cleaned", () => {
@@ -38,6 +38,19 @@ test("each shared field of a listing has its limits", () => {
 	assert.deepEqual(wrong({ images: `${picture(1)} ${picture(2)}` }), []);
 	assert.equal(read({ images: `${picture(1)} ${picture(2)} ${picture(3)}` }).errors.images, "too many");
 	assert.deepEqual(wrong({ images: "https://elsewhere.example/a.png" }), ["images"]);
+});
+
+test("the pictures of the description stand in when there is no picture and no video", () => {
+	const local = "http://localhost:5173/svg/a.svg";
+	const description = `![a](${picture(1)}) ![badge](https://raw.githubusercontent.com/a/b/main/badge.svg) \`![code](${picture(9)})\`\n\n- ![b](${local})\n- ![c](${picture(3)})\n\n![x](https://elsewhere.example/a.png)`;
+	assert.deepEqual(read({ description }, 8).images, [picture(1), local, picture(3)]);
+	assert.deepEqual(read({ description }).images, [picture(1), local]);
+	assert.deepEqual(read({ description, images: picture(5) }).images, [picture(5)]);
+	assert.deepEqual(read({ description, youtube: "https://youtu.be/dQw4w9WgXcQ" }).images, []);
+
+	assert.deepEqual(pickedImages({ description, images: [picture(1), local, picture(3)] }, 8), []);
+	assert.deepEqual(pickedImages({ description, images: [picture(1)] }, 8), [picture(1)]);
+	assert.deepEqual(pickedImages({ description, images: [picture(1), local, picture(3)], youtubeId: "dQw4w9WgXcQ" }, 8).length, 3);
 });
 
 test("the address of a listing comes from its title, numbered when it is taken", async () => {

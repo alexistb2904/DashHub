@@ -9,7 +9,7 @@ import { dashhub } from "../../../server/releases/dashhub";
 import { comments, db, extensions, likes } from "../../../server/db";
 import { env } from "../../../server/env";
 import { boundedForm } from "../../../server/feedback/feedback-content";
-import { plainText, renderMarkdown } from "../../../server/markdown";
+import { renderMarkdown } from "../../../server/markdown";
 import { syncExtension } from "../../../server/extensions/sync";
 import { ExtensionIcon } from "../../components/ui/AppIcon";
 import { Comments } from "../../components/store/Comments";
@@ -17,6 +17,7 @@ import { Gallery } from "../../components/store/Gallery";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/store/Install";
+import { shareImages } from "../../cover";
 import { count, crumbs, date, seo } from "../../seo";
 import { track } from "../../track";
 import type { Route } from "./+types/extension";
@@ -101,7 +102,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 	const { ext } = d;
 	const latest = d.releases[0];
 	const path = `/extensions/${ext.slug}`;
-	const image = ext.images[0] ?? (ext.youtubeId ? `https://i.ytimg.com/vi/${ext.youtubeId}/hqdefault.jpg` : undefined);
+	const image = shareImages(ext.images, ext.youtubeId)[0];
 	return [
 		...seo({
 			title: t("store.title_extension", ext.title),

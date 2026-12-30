@@ -1,5 +1,7 @@
 // Discord messages in the Components V2 layout. Pure functions, so they can be tested without a database.
 
+import { SVG, shareImages } from "../../app/cover.ts";
+
 export const COMPONENTS_V2 = 1 << 15;
 export const MAX_TEXT = 4000;
 const MAX_COMPONENTS = 40;
@@ -13,7 +15,7 @@ export type Message = { components: Component[]; links: Link[] };
 const text = (content: string): Component => ({ type: 10, content });
 const separator = (divider = true, spacing: 1 | 2 = 1): Component => ({ type: 14, divider, spacing });
 // Discord won't show SVG files, and only fetches https pictures.
-const shown = (url: string | null | undefined): url is string => !!url && url.startsWith("https://") && !/\.svg($|\?)/i.test(url);
+const shown = (url: string | null | undefined): url is string => !!url && url.startsWith("https://") && !SVG.test(url);
 const md = (s: string) => s.replace(/([\\*_~`|>[\]#-])/g, "\\$1");
 
 function header(kicker: string, title: string, url: string, summary: string, thumb?: string | null): Component {
@@ -21,8 +23,8 @@ function header(kicker: string, title: string, url: string, summary: string, thu
 	return shown(thumb) ? { type: 9, components: [body], accessory: { type: 11, media: { url: thumb }, description: title } } : body;
 }
 
-function gallery(images: string[], alt: string): Component[] {
-	const items = images
+function gallery(images: string[], alt: string, youtubeId?: string | null): Component[] {
+	const items = shareImages(images, youtubeId)
 		.filter(shown)
 		.slice(0, 4)
 		.map((url) => ({ media: { url }, description: alt }));
@@ -111,6 +113,7 @@ export type ExtensionInfo = {
 	summary: string;
 	logo: string | null;
 	images: string[];
+	youtubeId: string | null;
 	category: string;
 	tags: string[];
 	repoUrl: string;
@@ -122,7 +125,7 @@ export type ExtensionInfo = {
 
 export function reviewMessage(
 	site: string,
-	e: Pick<ExtensionInfo, "slug" | "title" | "summary" | "repoUrl" | "author">,
+	e: Pick<ExtensionInfo, "slug" | "title" | "summary" | "images" | "youtubeId" | "repoUrl" | "author">,
 	event: "submitted" | "updated" | "versions",
 	versions: string[] = []
 ): Message {
@@ -138,6 +141,7 @@ export function reviewMessage(
 					["New tags", versions.length ? chips(versions.slice(0, 10).map((v) => v.slice(0, 80))) : null],
 				])
 			),
+			...gallery(e.images, e.title, e.youtubeId),
 		]),
 		links: [
 			{ label: "Open review", url },
@@ -148,7 +152,7 @@ export function reviewMessage(
 
 export function shareReviewMessage(
 	site: string,
-	s: { slug: string; title: string; summary: string; author: { username: string } | null; update: boolean; addresses: string[] }
+	s: { slug: string; title: string; summary: string; images: string[]; author: { username: string } | null; update: boolean; addresses: string[] }
 ): Message {
 	const url = `${site}/admin/shares?q=${s.slug}`;
 	return {
@@ -161,6 +165,7 @@ export function shareReviewMessage(
 					["Connects to", s.addresses.length ? chips(s.addresses.slice(0, 5).map((a) => a.slice(0, 80))) : null],
 				])
 			),
+			...gallery(s.images, s.title),
 		]),
 		links: [{ label: "Open review", url }],
 	};
@@ -181,7 +186,7 @@ export function extensionMessage(site: string, e: ExtensionInfo): Message {
 					["Tags", chips(e.tags)],
 				])
 			),
-			...gallery(e.images, e.title),
+			...gallery(e.images, e.title, e.youtubeId),
 			text(`-# Install it from DashHub: Editor → Extensions → Marketplace`),
 		]),
 		links: [

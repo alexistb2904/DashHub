@@ -5,11 +5,11 @@ import { log } from "../../../server/admin/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { CATEGORIES } from "../../categories";
 import { db, extensions, releases } from "../../../server/db";
-import { readListing } from "../../../server/listing";
+import { pickedImages, readListing } from "../../../server/listing";
 import { boundedForm } from "../../../server/feedback/feedback-content";
-import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/pictures/imgur";
+import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { say, thread } from "../../../server/extensions/review";
-import { imageAllowed, rawImage, youtubeId } from "../../../server/markdown";
+import { imageAllowed, localPicture, picturesIn, rawImage, youtubeId } from "../../../server/markdown";
 import { dependencyOptions, readDependencies } from "../../../server/extensions/dependencies";
 import { SLUG, describe, hasFile, listTags, parseRepo, readManifest } from "../../../server/repositories/repos";
 import { syncExtension } from "../../../server/extensions/sync";
@@ -19,6 +19,7 @@ import { DependencyField } from "../../components/forms/DependencyField";
 import { DeleteListing } from "../../components/forms/DeleteListing";
 import { FieldError, fieldProps } from "../../components/forms/Field";
 import { ImageField } from "../../components/forms/ImageField";
+import { MarkdownField } from "../../components/forms/MarkdownField";
 import type { Dependency } from "../../dependencies";
 import { useRequired } from "../../components/forms/required";
 import { useDraft } from "../../components/forms/draft";
@@ -39,7 +40,7 @@ async function load(params: { slug?: string }, request: Request) {
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const { user, ext } = await load(params, request);
 	return {
-		ext,
+		ext: ext && { ...ext, images: pickedImages(ext, 8) },
 		mod: canModerate(user),
 		owner: !ext || ext.authorId === user.id,
 		options: await dependencyOptions(ext?.slug),
@@ -113,7 +114,7 @@ async function save({ params, request }: Route.ActionArgs) {
 	if (description.length > 20_000) errors.description = t("store.the_description_is_limited_to_20");
 	if (!repo) errors.repo = t("store.paste_the_link_of_a_public");
 	if (yt && !video) errors.youtube = t("store.that_doesnt_look_like_a_youtube");
-	if (logo && !imageAllowed(logo) && !localSvg(logo)) errors.logo = t("store.the_logo_must_be_an_https");
+	if (logo && !imageAllowed(logo) && !localPicture(logo)) errors.logo = t("store.the_logo_must_be_an_https");
 	const dependencies = await readDependencies(s("dependencies"), slug);
 	if (typeof dependencies === "string") errors.dependencies = dependencies;
 
@@ -178,7 +179,7 @@ async function save({ params, request }: Route.ActionArgs) {
 		await say(saved.id, user.id, "submit", s("note"));
 		await log(user.id, "submit", { type: "extension", id: saved.id, label: saved.slug });
 	}
-	await keepUploads({ extensionId: saved.id }, logo ? [...images, logo] : images, user.id);
+	await keepUploads({ extensionId: saved.id }, [...images, ...(logo ? [logo] : []), ...picturesIn(description)], user.id);
 	if (!ext || ext.repoUrl !== saved.repoUrl) await syncExtension(saved, { notifyReview: false });
 	if (saved.status === "pending" && (!ext || ext.authorId === user.id)) later(announceReview(saved.id, !ext || ext.status !== "pending" ? "submitted" : "updated"));
 	if (!ext) return redirect(`/extensions/${saved.slug}?submitted`);
@@ -352,18 +353,15 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 
 						<fieldset>
 							<legend>{t("store.description")}</legend>
-							<label className="field">
-								<span>{t("store.full_description")}</span>
-								<textarea
-									{...fieldProps(e, "description")}
-									rows={14}
-									maxLength={20000}
-									defaultValue={draft?.description ?? ext?.description}
-									placeholder={t("store.what_it_does_a_key_that")}
-								/>
-								<small id="description-hint">{t("store.markdown_headings_lists_links_code_tables")}</small>
-								<FieldError errors={e} name="description" />
-							</label>
+							<MarkdownField
+								label={t("store.full_description")}
+								hint={t("store.markdown_headings_lists_links_code_tables")}
+								error={e.description}
+								rows={14}
+								maxLength={20000}
+								initial={draft?.description ?? ext?.description}
+								placeholder={t("store.what_it_does_a_key_that")}
+							/>
 						</fieldset>
 
 						<fieldset>
@@ -377,7 +375,9 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									describedBy={e.images ? "images-error" : "images-hint"}
 									invalid={!!e.images}
 								/>
-								<small id="images-hint">{t("store.up_to_8_the_first_one")}</small>
+								<small id="images-hint">
+									{t("store.up_to_8_the_first_one")} {t("store.left_empty_the_pictures_of_the")}
+								</small>
 								<FieldError errors={e} name="images" />
 							</div>
 							<label className="field">

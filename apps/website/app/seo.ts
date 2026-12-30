@@ -3,6 +3,7 @@ import type { MetaDescriptor } from "react-router";
 export const SITE = "DashHub";
 export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
 import { SUBREDDIT } from "../server/announcements/reddit";
+import { SVG } from "./cover";
 import { LANGS, type Lang, lang, locale, localPath, t } from "./i18n";
 
 export const REDDIT = SUBREDDIT;
@@ -24,7 +25,7 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 	title = t(title);
 	description = t(description);
 	// Discord, X and Facebook don't show SVG previews.
-	const own = image && !/\.svg(\?|$)/i.test(image) ? image : null;
+	const own = image && !SVG.test(image) ? new URL(image, origin).href : null;
 	const img = own ?? `${origin}/og.png`;
 	const alt = own ? title : t("common.dashhub_on_a_nest_hub_a");
 	const tags: MetaDescriptor[] = [

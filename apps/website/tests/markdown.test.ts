@@ -16,6 +16,13 @@ test("unsafe links and foreign images are neutralised", () => {
 	assert.ok(html.includes('rel="nofollow ugc noopener noreferrer"'));
 });
 
+test("pictures the site keeps show, and only from their own folders", () => {
+	const file = "http://localhost:5173/img/123e4567-e89b-12d3-a456-426614174000.webp";
+	assert.ok(renderMarkdown(`![a](${file})`).includes(`src="${file}"`));
+	for (const src of ["http://localhost:5173/api/v1/extensions", "http://localhost:5173.evil.example/svg/a.svg", "http://i.imgur.com/a.png"])
+		assert.ok(!renderMarkdown(`![a](${src})`).includes("<img"), src);
+});
+
 test("headings start at h2 and blob links become raw", () => {
 	const html = renderMarkdown("# Title\n\n![s](https://github.com/a/b/blob/main/s.png)");
 	assert.ok(html.includes("<h2>Title</h2>"));

@@ -27,7 +27,10 @@ export async function movePictures() {
 		for (const table of [extensions, packs, shares])
 			await tx
 				.update(table)
-				.set({ images: sql`replace(${table.images}::text, ${from}, ${to})::text[]` })
-				.where(sql`strpos(${table.images}::text, ${from}) > 0`);
+				.set({
+					images: sql`replace(${table.images}::text, ${from}, ${to})::text[]`,
+					description: sql`replace(replace(${table.description}, ${`${from}img/`}, ${`${to}img/`}), ${`${from}svg/`}, ${`${to}svg/`})`,
+				})
+				.where(sql`strpos(${table.images}::text, ${from}) > 0 or strpos(${table.description}, ${from}) > 0`);
 	});
 }

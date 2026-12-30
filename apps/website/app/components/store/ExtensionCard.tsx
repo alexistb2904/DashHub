@@ -1,3 +1,4 @@
+import { ytThumb } from "../../cover";
 import { useRef, useState } from "react";
 import type { Card } from "../../../server/extensions/catalog";
 import { count } from "../../seo";
@@ -7,7 +8,6 @@ import { Downloads } from "./Downloads";
 import { t } from "../../i18n";
 import { Link } from "../../link";
 
-export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 /** Our own captures have a light copy for phones. Pictures hosted elsewhere have a single size. */
 export const srcSet = (src: string) => {
 	const name = /^\/shots\/([\w-]+)\.jpg$/.exec(src)?.[1];

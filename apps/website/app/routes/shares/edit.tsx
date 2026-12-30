@@ -5,7 +5,8 @@ import { log } from "../../../server/admin/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, shares } from "../../../server/db";
-import { freeSlug, readListing } from "../../../server/listing";
+import { freeSlug, pickedImages, readListing } from "../../../server/listing";
+import { picturesIn } from "../../../server/markdown";
 import { boundedForm } from "../../../server/feedback/feedback-content";
 import { importSvgs, keepUploads, purgeUploads } from "../../../server/pictures/imgur";
 import { forgetShares } from "../../../server/shares/share-store";
@@ -27,6 +28,7 @@ import { Icon } from "../../components/ui/Icon";
 import { DeleteListing } from "../../components/forms/DeleteListing";
 import { FieldError, fieldProps } from "../../components/forms/Field";
 import { ImageField } from "../../components/forms/ImageField";
+import { MarkdownField } from "../../components/forms/MarkdownField";
 import { useRequired } from "../../components/forms/required";
 import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
 import type { Route } from "./+types/edit";
@@ -54,7 +56,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			summary: share.summary,
 			description: share.description ?? "",
 			tags: share.tags,
-			images: share.images,
+			images: pickedImages(share, 6),
 			code: JSON.stringify(share.draft?.data ?? share.data, null, 2),
 			refused: share.review === "refused" ? (share.reviewNote ?? "") : null,
 		},
@@ -131,7 +133,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 			.returning();
 		await log(user.id, "submit", { type: "share", id: saved.id, label: saved.slug });
 	}
-	await keepUploads({ shareId: saved.id }, images, user.id);
+	await keepUploads({ shareId: saved.id }, [...images, ...picturesIn(description.value ?? "")], user.id);
 	forgetShares();
 	if (saved.review === "waiting" && before?.review !== "waiting" && !limitedKey(`review:${saved.id}`, 3, 60 * 60_000)) later(announceShareReview(saved.id));
 	return redirect(`${KINDS[kind].path}/${saved.slug}`);
@@ -290,18 +292,15 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 							<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>
 							<FieldError errors={e} name="tags" />
 						</label>
-						<label className="field">
-							<span>{t("store.description")}</span>
-							<textarea
-								{...fieldProps(e, "description")}
-								rows={8}
-								maxLength={MAX_DESCRIPTION}
-								defaultValue={share?.description}
-								placeholder={t("store.setup_1_add_the_action_2")}
-							/>
-							<small id="description-hint">{t("store.optional_markdown_works_steps_lists_links")}</small>
-							<FieldError errors={e} name="description" />
-						</label>
+						<MarkdownField
+							label={t("store.description")}
+							hint={t("store.optional_markdown_works_steps_lists_links")}
+							error={e.description}
+							rows={8}
+							maxLength={MAX_DESCRIPTION}
+							initial={share?.description}
+							placeholder={t("store.setup_1_add_the_action_2")}
+						/>
 						{share && (
 							<label className="field">
 								<span>{t("store.what_changed")}</span>
@@ -313,7 +312,9 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 						<div className="field">
 							<span>{t("store.pictures")}</span>
 							<ImageField name="images" initial={share?.images ?? []} max={6} describedBy={e.images ? "images-error" : "images-hint"} invalid={!!e.images} />
-							<small id="images-hint">{t(kind === "theme" ? "store.optional_theme_pictures" : "store.optional_widget_pictures")}</small>
+							<small id="images-hint">
+								{t(kind === "theme" ? "store.optional_theme_pictures" : "store.optional_widget_pictures")} {t("store.left_empty_the_pictures_of_the")}
+							</small>
 							<FieldError errors={e} name="images" />
 						</div>
 					</fieldset>

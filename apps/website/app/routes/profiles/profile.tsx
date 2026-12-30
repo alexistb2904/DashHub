@@ -10,6 +10,7 @@ import { fileList, syncPack } from "../../../server/profiles/packs";
 import { Gallery } from "../../components/store/Gallery";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
+import { shareImages } from "../../cover";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/profile";
 import { rich, t } from "../../i18n";
@@ -62,7 +63,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 			description: d.pack.summary,
 			origin: d.origin,
 			path,
-			image: d.pack.images[0],
+			image: shareImages(d.pack.images)[0],
 			noindex: d.pack.blocked,
 			jsonLd: [
 				{
