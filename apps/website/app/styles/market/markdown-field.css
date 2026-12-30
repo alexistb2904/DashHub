@@ -3,7 +3,7 @@
 	font-weight: 500;
 }
 
-/* The buttons, the text and its preview are one field, so the frame carries the states of the text. */
+/* The tabs, the buttons and the text are one field, so the frame carries the states of the text. */
 .md-box {
 	border: 1px solid transparent;
 	border-radius: 12px;
@@ -25,21 +25,61 @@
 	outline-offset: 1px;
 }
 
+.md-box textarea:not([hidden]) {
+	display: block;
+}
+
 .md-box textarea,
 .md-box textarea:is(:hover, :focus-visible) {
-	display: block;
 	border: 0;
 	border-radius: 0;
 	outline: 0;
 	background: none;
 }
 
-.md-tools {
+.md-bar {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
 	padding: 5px;
 	border-bottom: 1px solid var(--line);
+}
+
+.md-box [hidden] {
+	display: none;
+}
+
+.md-tabs,
+.md-tools {
+	display: flex;
+	gap: 2px;
+}
+
+.md-tabs button {
+	min-height: 36px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--text-2);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background-color 160ms var(--arrive),
+		color 160ms var(--arrive);
+}
+
+.md-tabs button:hover {
+	color: var(--text);
+}
+
+.md-tabs button[aria-pressed="true"] {
+	background: var(--raise);
+	color: var(--text);
 }
 
 .md-tools > div {
@@ -74,30 +114,13 @@
 	color: var(--text);
 }
 
-.md-tools button:focus-visible,
-.md-preview:focus-visible {
+.md-bar button:focus-visible {
 	outline: 2px solid var(--accent-hi);
 	outline-offset: -2px;
 }
 
 .md-preview {
-	display: grid;
-	gap: 10px;
-	max-height: 520px;
-	padding: 12px 14px 16px;
-	border-top: 1px solid var(--line);
-	background: var(--panel);
-	overflow-y: auto;
-}
-
-.md-preview > strong {
-	color: var(--text-2);
-	font-size: 13px;
-	font-weight: 500;
-}
-
-.md-preview .prose {
-	min-width: 0;
+	padding: 14px 16px;
 }
 
 .md-preview .prose > :first-child {

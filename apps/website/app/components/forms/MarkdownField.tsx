@@ -13,10 +13,13 @@ const GROUPS: Format[][] = [
 	["list", "numbers", "table"],
 ];
 
-/** The description of a listing: Markdown with buttons that write it, and under it what the listing will show. */
+/** The description of a listing: Markdown with buttons that write it, and a second tab with what the listing will show. */
 export function MarkdownField({ label, hint, error, rows, maxLength, initial = "", placeholder }: Props) {
 	const [text, setText] = useState(initial);
-	const [html, setHtml] = useState("");
+	// The height of the editor while the preview is open, so the page under it doesn't jump.
+	const [height, setHeight] = useState<number | null>(null);
+	const preview = height !== null;
+	const [html, setHtml] = useState<string | null>("");
 	const [errors, setErrors] = useState<string[]>([]);
 	const area = useRef<HTMLTextAreaElement>(null);
 	const input = useRef<HTMLInputElement>(null);
@@ -24,21 +27,17 @@ export function MarkdownField({ label, hint, error, rows, maxLength, initial = "
 	const problems = { description: error };
 
 	useEffect(() => {
+		if (!preview) return;
 		if (!text.trim()) return setHtml("");
 		const stop = new AbortController();
-		const timer = setTimeout(async () => {
-			const body = new FormData();
-			body.set("text", text);
-			const out = await fetch("/api/preview", { method: "POST", body, signal: stop.signal })
-				.then((res) => (res.ok ? (res.json() as Promise<{ html: string }>) : null))
-				.catch(() => null);
-			if (out && !stop.signal.aborted) setHtml(out.html);
-		}, 400);
-		return () => {
-			clearTimeout(timer);
-			stop.abort();
-		};
-	}, [text]);
+		const body = new FormData();
+		body.set("text", text);
+		fetch("/api/preview", { method: "POST", body, signal: stop.signal })
+			.then(async (res): Promise<{ html: string | null }> => (res.ok ? res.json() : { html: null }))
+			.catch(() => ({ html: null }))
+			.then((out) => stop.signal.aborted || setHtml(out.html));
+		return () => stop.abort();
+	}, [text, preview]);
 
 	/** Changes the text without touching the selection, and tells React and the draft about it. */
 	const replace = (written: string, start: number, end: number) => {
@@ -76,39 +75,50 @@ export function MarkdownField({ label, hint, error, rows, maxLength, initial = "
 		<div className="field">
 			<label htmlFor="description">{label}</label>
 			<div className="md-box">
-				<div className="md-tools" role="group" aria-label={t("store.formatting")}>
-					{GROUPS.map((group) => (
-						<div key={group[0]}>
-							{group.map((kind) => (
-								<button
-									key={kind}
-									type="button"
-									title={t(`store.format_${kind}`)}
-									aria-label={t(`store.format_${kind}`)}
-									onClick={() => put(format(kind, area.current!.value, area.current!.selectionStart, area.current!.selectionEnd))}>
-									<Icon name={kind} size={18} />
-								</button>
-							))}
-						</div>
-					))}
-					<div>
-						<button type="button" title={t("store.format_image")} aria-label={t("store.format_image")} onClick={() => input.current?.click()}>
-							<Icon name="image" size={18} />
+				<div className="md-bar">
+					<div className="md-tabs" role="group" aria-label={label}>
+						<button type="button" aria-pressed={!preview} onClick={() => setHeight(null)}>
+							{t("store.editor")}
+						</button>
+						<button type="button" aria-pressed={preview} onClick={() => setHeight((now) => now ?? area.current!.offsetHeight)}>
+							{t("store.preview")}
 						</button>
 					</div>
-					<input
-						ref={input}
-						type="file"
-						accept={TYPES}
-						multiple
-						hidden
-						onChange={(e) => {
-							void send([...(e.target.files ?? [])]);
-							e.target.value = "";
-						}}
-					/>
+					<div className="md-tools" role="group" aria-label={t("store.formatting")} hidden={preview}>
+						{GROUPS.map((group) => (
+							<div key={group[0]}>
+								{group.map((kind) => (
+									<button
+										key={kind}
+										type="button"
+										title={t(`store.format_${kind}`)}
+										aria-label={t(`store.format_${kind}`)}
+										onClick={() => put(format(kind, area.current!.value, area.current!.selectionStart, area.current!.selectionEnd))}>
+										<Icon name={kind} size={18} />
+									</button>
+								))}
+							</div>
+						))}
+						<div>
+							<button type="button" title={t("store.format_image")} aria-label={t("store.format_image")} onClick={() => input.current?.click()}>
+								<Icon name="image" size={18} />
+							</button>
+						</div>
+						<input
+							ref={input}
+							type="file"
+							accept={TYPES}
+							multiple
+							hidden
+							onChange={(e) => {
+								void send([...(e.target.files ?? [])]);
+								e.target.value = "";
+							}}
+						/>
+					</div>
 				</div>
 				<textarea
+					hidden={preview}
 					ref={area}
 					id="description"
 					{...fieldProps(problems, "description")}
@@ -131,10 +141,13 @@ export function MarkdownField({ label, hint, error, rows, maxLength, initial = "
 						void send([...e.dataTransfer.files]);
 					}}
 				/>
-				{html && (
-					<div className="md-preview" role="region" aria-label={t("store.preview")} tabIndex={0}>
-						<strong>{t("store.preview")}</strong>
-						<div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+				{preview && (
+					<div className="md-preview" style={{ minHeight: height }} aria-live="polite">
+						{html ? (
+							<div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+						) : (
+							<p className="hint">{html === null ? t("store.the_preview_didnt_load") : !text.trim() && t("store.nothing_to_preview_yet")}</p>
+						)}
 					</div>
 				)}
 			</div>
