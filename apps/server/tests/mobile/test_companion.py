@@ -22,7 +22,7 @@ from dashhub.routes.companion import routes
 
 class Host:
     def __init__(self):
-        self.state, self.deck = {}, {}
+        self.state, self.deck, self.tasks = {}, {}, {}
 
     def set_state(self, key, value):
         self.state[key] = value

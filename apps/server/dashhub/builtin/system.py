@@ -381,10 +381,6 @@ class System(Plugin):
     def interval(self):
         return deck.checks(self.host.deck)["system"]
 
-    @property
-    def always(self):
-        return "system" in self.host.usage.automated
-
     def _wants(self, keys, kind=None):
         usage = self.host.usage
         return usage.everything or usage.editing() or bool(usage.words.intersection(keys)) or kind in usage.types

@@ -346,6 +346,12 @@ class Automations:
         for i, trigger in enumerate(starts(auto)):
             self._check_one(auto, trigger, f"{auto['id']}#{i}" if i else auto["id"], now, new_minute, mono)
 
+    def _unanswered(self, key):
+        """Its extension has not read anything yet, or its PC is offline: the next value is a first one, not a change.
+        A key that waits for an event (`flow`, `twitch_feed`) is empty for another reason, and its first value counts."""
+        owner = key.partition("_")[0]
+        return key.startswith("pc-") and self.host.state.get(key) is None or owner in self.host.tasks and self.host.state.get(owner) is None
+
     def _check_one(self, auto, trigger, aid, now, new_minute, mono):
         on, kind = auto.get("enabled", True), trigger.get("kind")
         if kind == "when":
@@ -358,6 +364,9 @@ class Automations:
                 self.launch(auto)
         elif kind == "change":
             # shortcut: polled at the check speed (every 0.25 to 3 s), so a value that flips and flips back in between is missed. Hook set_state if that matters.
+            if self._unanswered(str(trigger.get("path") or "").partition(".")[0]):
+                self.seen.pop(aid, None)
+                return
             value = resolve(self.host.state, trigger.get("path", "")) if trigger.get("path") else None
             key = (trigger.get("path"), value)
             before = self.seen.get(aid)

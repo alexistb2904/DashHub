@@ -452,10 +452,14 @@ class LinkClient:
         self._share_status(off=True)
 
     def viewers_changed(self):
-        viewing = any(getattr(c, "ip", None) != "link" for c in self.host.clients)
+        screen = any(getattr(c, "ip", None) != "link" for c in self.host.clients)
+        # The server's values that this PC's automations read come with no screen open too.
+        kept, mirror = self.host.usage.kept, self.host.mirror
+        read = [p for p in ("server", *sorted(mirror.enabled)) if p in kept and not mirror.owned(p)] if mirror and mirror.on else []
+        viewing = {"on": screen or bool(read), "screen": screen, "reads": [p[3:] for p in read if p.startswith("pc-")]}
         if self.ws is not None and viewing != self.viewing:
             self.viewing = viewing
-            asyncio.get_running_loop().create_task(self._send({"t": "watching", "on": viewing}))
+            asyncio.get_running_loop().create_task(self._send({"t": "watching", **viewing}))
 
     async def _watch_devices(self, ws):
         while not ws.closed:

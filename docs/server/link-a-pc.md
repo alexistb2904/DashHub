@@ -23,7 +23,7 @@ In DashHub on the PC, Settings, Linked server, "Pages on this PC's screens" choo
 
 The PC's own automations keep running on the PC in both cases. On the PC's pages, an action runs on the PC, unless only the server has it.
 
-A PC only works for its server while someone looks. It shares its readings while a screen of the server or of a linked PC is open, and the server sends its own readings to a PC only while a screen of that PC is open.
+A PC only works for its server while something needs it. It shares its readings while a screen of the server or of a linked PC is open, or while an active automation on the server or another linked PC reads one of them. The server sends its own readings to a PC while a screen of that PC is open, or while one of that PC's active automations reads one of them.
 
 ## Edit the server's pages from a PC
 

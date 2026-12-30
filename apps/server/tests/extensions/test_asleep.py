@@ -34,6 +34,9 @@ class Hub:
     def offers(self):
         return {}
 
+    def tell_watched(self):
+        pass
+
 
 class Host(hosts.Host):
     async def _start(self, plugin):

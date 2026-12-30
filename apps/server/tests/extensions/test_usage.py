@@ -211,6 +211,69 @@ watcher.host.seen = lambda: True
 assert not watcher.waits(pc)
 
 
+def kept_by(cfg, *extra):
+    watcher, host = used_by(cfg, *extra)
+    return watcher.kept & set(host.plugins)
+
+
+def when(path, **more):
+    return {"id": "a", "trigger": {"kind": "when", "conds": [{"path": path, "op": "true"}]}, "actions": [], **more}
+
+
+assert kept_by(deck(widget("gauge", path="system.cpu"))) == set(), "with no screen, nobody reads a tile"
+assert kept_by(deck(automations=[when("media.playing")])) == {"media"}
+assert kept_by(deck(automations=[{"id": "a", "trigger": {"kind": "change", "path": "spotify_queue"}, "actions": []}])) == {"spotify"}
+assert kept_by(deck(automations=[when("media.playing", enabled=False)])) == set(), "an automation that is off reads nothing"
+assert kept_by(deck(automations=[when("vars.spotify", name="Pause spotify", actions=[{"do": "sonar.mute"}])])) == set(), "a name, a variable and an action read nothing"
+assert kept_by(deck(automations=[when("vars.x", actions=[{"do": "windows.app", "path": "C:/apps/spotify.exe", "message": "Time for media, not system"}])])) == set(), "nor does a program or a text"
+assert "pc-0a1b2c3d" in used_by(deck(automations=[when("pc-0a1b2c3d_media.playing")]))[0].kept, "a linked PC, whose id has a hyphen"
+assert kept_by(deck(automations=[when("vars.x", actions=[{"do": "flow.notify", "title": "{media.title}"}])])) == {"media"}
+STEPS = [{"id": "s1", "actions": [{"do": "flow.call", "sequence": "s2"}]}, {"id": "s2", "actions": [{"do": "flow.if", "path": "sonar.on", "op": "true"}]}]
+assert kept_by(deck(sequences=STEPS)) == set()
+assert kept_by(deck(sequences=STEPS, automations=[when("vars.x", actions=[{"do": "flow.call", "sequence": "s1"}])])) == {"sonar"}, "a called sequence reads its conditions"
+assert kept_by(deck(automations=[when("pet.happy")]), plugin("pet", reads=("media",))) == {"pet", "media"}
+FEED = {"apis": [{"id": "x", "name": "nas", "url": "http://nas/{system.cpu}"}]}
+assert kept_by({**deck(), **FEED}, plugin("api")) == set()
+assert kept_by({**deck(automations=[when("api.nas.ok")]), **FEED}, plugin("api")) == {"api", "system"}
+bridge = plugin("bridge", wanted=True)
+bridge.watching = lambda: ["bridge", "system", "cpu"]
+assert kept_by(deck(), bridge) == {"bridge", "system"}, "what is sent elsewhere stays read"
+
+
+async def check_no_screen():
+    from dashhub.api import Plugin
+    from dashhub.extensions.host import Host
+
+    class Demo(Plugin):
+        id, interval, on_demand, reads, polls = "demo", 0.01, True, (), 0
+
+        async def poll(self):
+            self.polls += 1
+            return {"on": self.polls}
+
+    host = Host({})
+    told = []
+    host.hub = SimpleNamespace(offers=dict, tell_watched=lambda: told.append(host.usage.kept))
+    demo = host.plugins["demo"] = Demo(host, None)
+    demo.builtin = True
+    try:
+        for automations, read in (([], False), ([when("demo.on")], True), ([], False)):
+            host.deck = {**deck(widget("gauge", path="demo.on"), automations=automations)}
+            host.usage.refresh()
+            assert ("demo" in told[-1]) is read, "the linked PCs hear of it at once"
+            if "demo" not in host.tasks:
+                await host._start(demo)
+            await asyncio.sleep(0.05)
+            demo.polls = 0
+            await asyncio.sleep(0.2)
+            assert bool(demo.polls) is read
+    finally:
+        await host._stop(demo)
+
+
+asyncio.run(check_no_screen())
+
+
 async def check_debounce():
     cfg = deck(widget("media.player"))
     host = host_with(cfg, plugin("system"), plugin("media"), plugin("sonar"))
@@ -291,7 +354,7 @@ async def check_network_on_call():
 
     host = Host({"disabled": [], "opted": ["zzalways", "zzlocal"]})
     offers = {}
-    host.hub = SimpleNamespace(offers=lambda: offers)
+    host.hub = SimpleNamespace(offers=lambda: offers, tell_watched=lambda: None)
     for cls in (Net, Always, Local):
         p = cls(host, PLUGINS / cls.id)
         p.builtin, p.config = False, {}

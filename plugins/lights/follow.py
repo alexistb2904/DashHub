@@ -60,7 +60,7 @@ class Follow:
         self.follower = self.dancer = None
         self.busy = {}
         self.cover, self.palette, self.tries = None, [], 0
-        self.heard, self.fed = -QUIET, {}
+        self.heard = -QUIET
         rules = await self.storage.get("follow", {})
         self.rules = rules if isinstance(rules, dict) else {}
         self._wake()
@@ -184,7 +184,6 @@ class Follow:
         told = False
         while self._ruled() or self.held or self.testing is not None or self.drafts:
             try:
-                await self._feed()
                 await self._look_at_cover()
                 if await self._tick():
                     self.publish(self._state())
@@ -195,19 +194,6 @@ class Follow:
             await asyncio.sleep(TICK)
         self.follower = None
         self._wake()
-
-    async def _feed(self):
-        """With no screen open, DashHub stops reading most values: read the ones the lights follow."""
-        if getattr(self.host, "watched", lambda: True)():
-            return
-        plugins = getattr(self.host, "plugins", {})
-        for pid in {w.partition("_")[0] for w in self.watching()} - {self.id}:
-            p = plugins.get(pid)
-            if p and self.host.enabled(p) and time.monotonic() - self.fed.get(p.id, -999) >= (p.interval or 2):
-                self.fed[p.id] = time.monotonic()
-                state = await p.poll()
-                if state is not None:
-                    self.host.set_state(p.id, state)
 
     def _media(self):
         media = self.host.state.get("media") or {}

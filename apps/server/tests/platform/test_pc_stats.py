@@ -140,7 +140,7 @@ async def extras(deck, editing=False, passes=1):
 page = lambda *widgets: {"pages": [{"widgets": list(widgets)}], "automations": []}
 probe, out = asyncio.run(extras(page({"type": "system.stats", "metrics": ["cpu", "ram"]})))
 assert not {"cores_load", "top_cpu", "top_ram", "cpu_mhz", "disk_read", "pc_battery"} & set(out), "nothing extra is read unless shown"
-assert probe.processes is None and not probe.always
+assert probe.processes is None and "system" not in probe.host.usage.kept
 
 probe, out = asyncio.run(extras(page({"type": "system.top"}, {"type": "system.cores"}), passes=2))
 assert out["top_cpu"] and out["top_ram"] and len(out["top_cpu"]) <= system.TOP
@@ -152,11 +152,11 @@ assert "disk_read" in out and "disk_write" in out and "top_cpu" not in out
 
 probe, out = asyncio.run(extras({"pages": [], "automations": [
     {"id": "a", "enabled": True, "trigger": {"kind": "when", "conds": [{"path": "system.on_battery", "op": "true"}]}}]}))
-assert probe.always, "an automation keeps the readings going without a screen"
+assert "system" in probe.host.usage.kept, "an automation keeps the readings going without a screen"
 assert "top_cpu" not in out
 probe, out = asyncio.run(extras({"pages": [], "automations": [
     {"id": "a", "enabled": False, "trigger": {"kind": "when", "conds": [{"path": "system.cpu", "op": ">", "value": "9"}]}}]}))
-assert not probe.always, "an automation that is off does not"
+assert "system" not in probe.host.usage.kept, "an automation that is off does not"
 
 probe, out = asyncio.run(extras(page(), editing=True, passes=2))
 assert "top_cpu" in out and "cores_load" in out, "the editor sees every variable it can pick"

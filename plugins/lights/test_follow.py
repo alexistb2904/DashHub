@@ -15,6 +15,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
+from dashhub.extensions.usage import Usage  # noqa: E402
 spec = importlib.util.spec_from_file_location("lights_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 lights = sys.modules["lights_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lights)
@@ -78,13 +79,9 @@ class Host:
     def __init__(self, state=None):
         self.state, self.data, self.http = state if state is not None else {}, Path(tempfile.mkdtemp()), None
         self.art = picture((220, 20, 20))
-        self.seen, self.frames, self.listening = True, asyncio.Queue(), 0
+        self.frames, self.listening = asyncio.Queue(), 0
         self.audio = SimpleNamespace(listen=self.listen)
-        self.plugins = {"media": SimpleNamespace(id="media", interval=0.01, prefer="", backend=SimpleNamespace(art=self.cover), poll=self.media)}
-        self.polled = 0
-
-    async def media(self):
-        self.polled += 1
+        self.plugins = {"media": SimpleNamespace(id="media", interval=0.01, prefer="", backend=SimpleNamespace(art=self.cover))}
 
     async def cover(self, _):
         return self.art
@@ -96,9 +93,6 @@ class Host:
             yield self.frames
         finally:
             self.listening -= 1
-
-    def watched(self):
-        return self.seen
 
     def enabled(self, plugin):
         return True
@@ -265,12 +259,10 @@ async def main():
     await plugin.follow("keyboard", "off")
     await until(lambda: not host.listening and not plugin.held)
 
-    # Without a screen, it reads by itself what it follows.
-    host.seen = False
+    # Without a screen, DashHub goes on reading what it follows.
     await plugin.follow("desk", "cover")
-    await until(lambda: host.polled > 1)
+    assert plugin.wanted() and "media" in Usage._kept({}, [], plugin.watching(), [])
     await plugin.follow("desk", "off")
-    host.seen = True
 
     await fails(plugin.follow("desk", "value", path=""), "value")
     host.plugins.pop("media")

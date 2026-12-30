@@ -28,6 +28,8 @@ An automation runs actions without a button. This example turns the lights off a
 
 An automation can also start when a condition is met, when a value changes, on a timer, when a timer ends, when an app comes to the front, when DashHub starts, with a key or a mouse button, or when a part of your screen changes (**Screen reading (Vision)**). The **Templates** tab has ready-made ones.
 
+Automations work with no screen connected. DashHub keeps reading the values they use, even from online services, until you turn the automation off.
+
 ## Keyboard and mouse shortcuts
 
 Choose **A key or a shortcut**, or **A mouse button**. It can be several keys at once, or a key with a mouse button. You can ask for several presses, or for the keys to be held down. The actions run once, or repeat: until you do it again, while you hold it, a number of times, for a while, or until a condition is met.

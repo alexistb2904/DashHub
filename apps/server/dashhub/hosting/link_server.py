@@ -179,6 +179,7 @@ class LinkHub:
         self.forwards = {}
         # Whether each PC has a screen open (old PCs never say: they count as looking), and what each PC was told last.
         self.watching = {}
+        self.looking = {}  # what a PC said of its screens and of the other PCs its automations read
         self.told = {}
         # The last message of each kind sent to each PC, so that only a change is sent again.
         self.overviews = {}
@@ -429,6 +430,7 @@ class LinkHub:
                 self._drop_forward(cid)
                 self._drop_pages(cid)
                 self.watching.pop(cid, None)
+                self.looking.pop(cid, None)
                 self.told.pop(cid, None)
                 self.tell_watched()
                 self.prune_state(cid)
@@ -480,6 +482,8 @@ class LinkHub:
             if on and not self.watching.get(cid, True):
                 self._send_readings(cid)
             self.watching[cid] = on
+            reads = data.get("reads")
+            self.looking[cid] = data.get("screen", on) is True, {r for r in reads if isinstance(r, str)} if isinstance(reads, list) else set()
             self.host.kick()
             self.tell_watched()
             return
@@ -840,11 +844,13 @@ class LinkHub:
                                                   if k.partition("_")[0] not in private and not k.startswith(own)}})
 
     def tell_watched(self):
-        on = any(getattr(c, "ip", None) != "link" for c in self.host.clients) or any(self.watching.get(cid, True) for cid in self.sockets)
+        looking = [self.looking.get(cid, (True, ())) for cid in self.sockets]
+        on = any(getattr(c, "ip", None) != "link" for c in self.host.clients) or any(screen for screen, _ in looking)
         for cid in list(self.sockets):
-            if self.told.get(cid) != on:
-                self.told[cid] = on
-                self.send(cid, {"t": "watched", "on": on})
+            wanted = on or f"pc-{cid}" in self.host.usage.kept or any(cid in reads for _, reads in looking)
+            if self.told.get(cid) != wanted:
+                self.told[cid] = wanted
+                self.send(cid, {"t": "watched", "on": wanted})
 
     def _drop_forward(self, cid):
         forward = self.forwards.pop(cid, None)

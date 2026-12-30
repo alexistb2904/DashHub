@@ -19,7 +19,7 @@ In its settings, **Show this PC in Home Assistant** publishes the sensors you pi
 
 ## Processor, memory, disk and battery readings
 
-The Hardware extension only reads what a widget, an automation or the open editor uses, and an enabled automation that reads `system.*` keeps it reading with no screen connected.
+The Hardware extension only reads what a widget, an automation or the open editor uses, and an enabled automation that reads `system.*` keeps it reading with no screen connected. The values you send to Home Assistant also stay up to date with no screen.
 
 | Path | Value |
 | --- | --- |

@@ -25,7 +25,7 @@ Subclass `Plugin` in `plugin.py`. In `plugins/`, every subclass defined in that 
 | `description` | `""` | One sentence shown under the name in **Extensions**. A translation key. |
 | `icon` | `"puzzle"` | Icon name from the core icon set (see [Icons](icons.md)). |
 | `interval` | `None` | Seconds between two `poll()` calls. `None` turns polling off. |
-| `always` | `False` | `True` polls even when no screen is connected. |
+| `always` | `False` | `True` polls even when no screen is connected. Not needed for automations: an enabled one that reads the plugin's state keeps it polling. |
 | `on_demand` | `False` | `True` polls only while something uses the plugin: a widget, an automation, a sequence, a profile or a template that names its id, state keys or actions. A plugin the user never uses stays idle, and polling starts within a second or two of the first use. Leave it off when the plugin must watch for events by itself, such as notifications or a low battery warning. |
 | `scope` | `"local"` | `"network"` when the plugin only needs the network (an online API, a device on the LAN, feeds, pings), so a DashHub Server can run it once for every screen. On a server it then starts only while the pages use it, or for a while after one of its actions, data routes or settings is used, unless `always` is set. The first use there turns an `opt_in` plugin on, unless an admin turned it off. `"local"` when it needs the machine it runs on (apps, files, audio, hardware), or when its sign-in returns to `127.0.0.1`. |
 | `reads` | `None` | Ids of other plugins this plugin needs polled while it is in use, for example `("sonar",)`. `("*",)` keeps every plugin polling. Only needed with `on_demand` on a plugin that reads another plugin's state. An installed extension that reads only its own state sets `reads = ()` and reads it by name (`state.value.<id>`), otherwise it can keep every plugin polling. |
@@ -54,7 +54,7 @@ All are optional.
 | --- | --- | --- |
 | `async start()` | – | When DashHub starts, or when the plugin is turned on. If it raises, the plugin stays off. |
 | `async stop()` | – | When DashHub stops, or when the plugin is turned off. Exceptions are ignored. |
-| `async poll()` | `dict` or `None` | Every `interval` seconds while a screen is connected (or always, with `always`), after every button press, and after `refresh()`. A returned value replaces the plugin's state. |
+| `async poll()` | `dict` or `None` | Every `interval` seconds while a screen is connected or an enabled automation reads its state (or always, with `always`), after every button press, and after `refresh()`. A returned value replaces the plugin's state. |
 | `wanted()` | `bool` | With `on_demand`, return `True` to keep polling for a reason the deck can't show, such as a setting that drives an ambient effect. The default returns `False`. |
 | `watching()` | list of words | While `wanted()` is true, the state words this extension reads by itself, such as `["system", "gpu_temp"]`, so the values it sends elsewhere stay computed as if a screen showed them. The default returns nothing. |
 | `shortcuts()` | list of `(keys, action id)` | Keyboard shortcuts that run an action of this extension from any app. Read the keys from a `keys` setting that is empty by default. New after 0.4.8. |

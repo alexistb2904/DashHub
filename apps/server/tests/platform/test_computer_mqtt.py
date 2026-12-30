@@ -120,6 +120,9 @@ async def plugin_flow():
                          ha_buttons=["lock"], ha_sequences=["s1"])
     await plugin.configure()
     assert plugin.wanted() and set(plugin.watching()) == {"system", "cpu", "cpu_temp", "windows", "away", "gpu"}
+    plugin.config["ha_sensors"], sensors = ["cpu"], plugin.config["ha_sensors"]
+    assert set(plugin.watching()) == {"windows", "system", "cpu"}, "this extension sends the values, so it keeps running for those of another"
+    plugin.config["ha_sensors"] = sensors
     await until(lambda: broker.last("dashhub/desk_pc/status") == "online")
     assert b"dashhub/desk_pc/status" in broker.connects[0]
     configs = {t: json.loads(p) for t, p, retained in broker.published if t.endswith("/config") and retained}

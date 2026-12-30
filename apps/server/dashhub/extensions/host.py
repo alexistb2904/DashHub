@@ -281,6 +281,7 @@ class Host:
             return
         try:
             asyncio.get_running_loop().create_task(self.sync_running())
+            self.hub.tell_watched()
         except RuntimeError:
             pass
 

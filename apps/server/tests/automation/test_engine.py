@@ -18,7 +18,7 @@ class FakeHost:
     def __init__(self):
         self.state, self.deck, self.ran = {"system": {"cpu": 10}, "media": {"title": "A"}}, {"automations": []}, []
 
-        self.pressed = []
+        self.pressed, self.tasks = [], {}
 
     def shortcuts(self):
         return self.pressed
@@ -67,6 +67,42 @@ async def engine():
 
 
 asyncio.run(engine())
+
+
+async def first_value():
+    fake = FakeHost()
+    fake.tasks = {"discord": None, "twitch": None}
+    autos = Automations(fake)
+    call = {"id": "call", "enabled": True, "trigger": {"kind": "change", "path": "discord.channel"}, "actions": [{"do": "call"}]}
+
+    async def step(state):
+        fake.state["discord"] = state
+        autos._check(call, None, False, 0)
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+
+    for state in (None, {"channel": "General"}, None, {"channel": "Music"}):
+        await step(state)
+    assert fake.ran == [], "the first value of an extension that starts, or of a PC that comes back, is not a change"
+    await step({"channel": None})
+    await step({"channel": "General"})
+    assert fake.ran == ["call", "call"], "an empty value it did publish counts"
+
+    fake.state["twitch"] = {"live": False}
+    for path in ("twitch_feed", "flow.at", "pc-0a1b2c3d_media.title"):
+        fake.ran.clear()
+        event = {"id": path, "enabled": True, "trigger": {"kind": "change", "path": path}, "actions": [{"do": path}]}
+        autos._check(event, None, False, 0)
+        fake.state.update({"twitch_feed": [{"id": "1"}], "flow": {"at": 5}, "pc-0a1b2c3d_media": {"title": "A"}})
+        autos._check(event, None, False, 1)
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert fake.ran == ([] if path.startswith("pc-") else [path]), "the first event counts, the first reading does not"
+        for key in ("twitch_feed", "flow", "pc-0a1b2c3d_media"):
+            del fake.state[key]
+
+
+asyncio.run(first_value())
 
 
 async def timer_trigger():

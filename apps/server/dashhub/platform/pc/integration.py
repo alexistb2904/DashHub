@@ -131,8 +131,8 @@ class PcIntegration(Windowing):
         """Words that keep the values sent to Home Assistant computed while no screen shows them."""
         if not self.wanted():
             return ()
-        return [part for key in self.config.get("ha_sensors") or () if key in bridge.SENSORS
-                for part in bridge.SENSORS[key][0].split(".")]
+        return [self.id, *(part for key in self.config.get("ha_sensors") or () if key in bridge.SENSORS
+                for part in bridge.SENSORS[key][0].split("."))]
 
     def pc_routes(self):
         return [("GET", "apps", self._apps), ("GET", "app_icon", self._app_icon), *self.windowing_routes()]

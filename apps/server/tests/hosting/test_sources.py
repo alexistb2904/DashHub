@@ -423,14 +423,62 @@ def test_all_keeps_all(folder):
             assert permissions.preset_of(link_client.LinkClient(SimpleNamespace(), {}).config["permissions"]) == preset, rights
 
 
+def test_a_pc_stays_listened_to_for_an_automation(folder):
+    hub = make_hub(folder)
+    hub.host.usage = SimpleNamespace(kept=frozenset())
+    hub.sockets, hub.looking = {A: None, B: None}, {}
+
+    def told(a, b, kept=()):
+        hub.looking, hub.host.usage.kept = {A: a, B: b}, frozenset(kept)
+        hub.sent.clear()
+        hub.tell_watched()
+        return {cid: message["on"] for cid, message in hub.sent}
+
+    off = (False, set())
+    assert told(off, off) == {A: False, B: False}, "nobody looks"
+    assert told(off, off, {f"pc-{A}"}) == {A: True}, "only the PC the server's automation reads"
+    assert told((False, {B}), off) == {A: False, B: True}, "only the PC another one's automation reads"
+    assert told((True, set()), off) == {A: True}, "a screen of a linked PC wakes them all"
+
+
+async def test_what_a_watching_pc_says(folder):
+    hub = make_hub(folder)
+    hub.host.usage, hub.host.kick = SimpleNamespace(kept=frozenset()), lambda: None
+    hub.sockets = {A: None, B: None}
+    for message, looking in (({"on": True}, (True, set())), ({"on": False}, (False, set())), ({"on": True, "screen": False, "reads": [B, 4]}, (False, {B})),
+                             ({"on": True, "screen": False, "reads": "x"}, (False, set()))):
+        await hub._received(A, {"t": "watching", **message})
+        assert hub.looking[A] == looking and hub.watching[A] is message["on"], "an older PC only says on"
+
+
+async def test_a_pc_keeps_listening_for_its_automations():
+    client = LinkClient.__new__(LinkClient)
+    mirror = SimpleNamespace(on=True, enabled={"homeassistant", "media", f"pc-{B}"}, owned=lambda p: p == "media")
+    host = SimpleNamespace(clients=set(), usage=SimpleNamespace(kept=frozenset()), mirror=mirror)
+    client.host, client.ws, client.viewing, sent = host, object(), None, []
+
+    async def send(message):
+        sent.append((message["on"], message["screen"], message["reads"]))
+
+    client._send = send
+    for kept in ((), ("media", "vars", "screens"), ("homeassistant",), (f"pc-{B}",), ()):
+        host.usage.kept = frozenset(kept)
+        client.viewers_changed()
+        await asyncio.sleep(0)
+    assert sent == [(False, False, []), (True, False, []), (True, False, [B]), (False, False, [])], "only for a value the server sends"
+
+
 def main():
     test_right()
     with tempfile.TemporaryDirectory(prefix="dashhub-sources-") as tmp:
-        for test in (test_store, test_resolution, test_what_a_pc_sends, test_screen_asks, test_all_keeps_all):
+        for test in (test_store, test_resolution, test_what_a_pc_sends, test_screen_asks, test_all_keeps_all, test_a_pc_stays_listened_to_for_an_automation):
             folder = Path(tmp) / test.__name__
             folder.mkdir()
             test(folder)
     asyncio.run(test_pc_shares())
+    asyncio.run(test_a_pc_keeps_listening_for_its_automations())
+    with tempfile.TemporaryDirectory(prefix="dashhub-watching-") as tmp:
+        asyncio.run(test_what_a_watching_pc_says(Path(tmp)))
     asyncio.run(test_pc_answers())
     asyncio.run(test_guarded_rights())
     print("Page sources: all checks passed.")
