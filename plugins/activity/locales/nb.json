@@ -230,5 +230,8 @@
   "activity.group_projects": "Prosjekter",
   "activity.group_sites": "Nettsteder",
   "activity.group_categories": "Kategorier",
-  "activity.group_agents": "AI-agenter"
+  "activity.group_agents": "AI-agenter",
+  "activity.palette": "Palett",
+  "activity.colors": "Farger etter navn",
+  "activity.colors_help": "Alltid samme farge for en app, en kategori, et prosjekt, et språk eller et spill."
 }

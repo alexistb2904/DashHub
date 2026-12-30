@@ -230,5 +230,8 @@
   "activity.group_projects": "Proyek",
   "activity.group_sites": "Situs web",
   "activity.group_categories": "Kategori",
-  "activity.group_agents": "Agen AI"
+  "activity.group_agents": "Agen AI",
+  "activity.palette": "Palet",
+  "activity.colors": "Warna menurut nama",
+  "activity.colors_help": "Warna selalu sama untuk satu aplikasi, kategori, proyek, bahasa, atau game."
 }

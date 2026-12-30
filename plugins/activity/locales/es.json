@@ -230,5 +230,8 @@
   "activity.group_projects": "Proyectos",
   "activity.group_sites": "Sitios web",
   "activity.group_categories": "Categorías",
-  "activity.group_agents": "Agentes de IA"
+  "activity.group_agents": "Agentes de IA",
+  "activity.palette": "Paleta",
+  "activity.colors": "Colores por nombre",
+  "activity.colors_help": "Siempre el mismo color para cada app, categoría, proyecto, lenguaje o juego."
 }

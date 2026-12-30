@@ -230,5 +230,8 @@
   "activity.group_projects": "プロジェクト",
   "activity.group_sites": "ウェブサイト",
   "activity.group_categories": "カテゴリ",
-  "activity.group_agents": "AI エージェント"
+  "activity.group_agents": "AI エージェント",
+  "activity.palette": "パレット",
+  "activity.colors": "名前ごとの色",
+  "activity.colors_help": "アプリ、カテゴリ、プロジェクト、言語、ゲームごとに、いつも同じ色になります。"
 }

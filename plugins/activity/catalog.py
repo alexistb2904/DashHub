@@ -99,6 +99,8 @@ FILTERS = [
 ]
 PERIOD = field("period", "activity.period", kind="select", default="",
                choices=[("", "activity.report_default"), *[(p, f"activity.period_{p}") for p in ("day", "week", "month", "year")]])
+COLORS = [field("palette", "activity.palette", kind="palette", default=""),
+          field("colors", "activity.colors", kind="namecolors", url="/p/activity/labels?report={report}", help="activity.colors_help")]
 LABEL = field("label", "activity.custom_label", default="", advanced=True)
 WIDGETS = (
     dict(type="activity.summary", label="activity.summary", icon="chart", w=4, h=2, may=[], fields=[
@@ -107,6 +109,7 @@ WIDGETS = (
               choices=[("", "activity.report_default"), *[(p, f"activity.style_{p}") for p in (
                   "stat", "linechart", "barchart", "piechart", "ranking", "heatmap", "goal", "gauge")]],
               help="activity.display_help", advanced=True),
+        *COLORS,
         field("results", "activity.results", kind="number", default=5, advanced=True),
         field("goalMinutes", "activity.goal_minutes", kind="number", default=0, advanced=True, help="activity.goal_help"),
         *FILTERS, LABEL,

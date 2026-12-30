@@ -252,6 +252,7 @@ function displayFor(w, report, data, preview) {
     data: dataForChart,
     w: {
       ...w,
+      colors: Array.isArray(w.colors) ? w.colors.map((c) => ({ ...c, name: labelFor(String(c?.name ?? "")) })) : undefined,
       type: show,
       path: "value",
       label,

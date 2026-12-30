@@ -230,5 +230,8 @@
   "activity.group_projects": "Projekte",
   "activity.group_sites": "Websites",
   "activity.group_categories": "Kategorien",
-  "activity.group_agents": "KI-Agenten"
+  "activity.group_agents": "KI-Agenten",
+  "activity.palette": "Palette",
+  "activity.colors": "Farben nach Name",
+  "activity.colors_help": "Immer dieselbe Farbe für eine App, eine Kategorie, ein Projekt, eine Sprache oder ein Spiel."
 }

@@ -230,5 +230,8 @@
   "activity.group_projects": "Проєкти",
   "activity.group_sites": "Сайти",
   "activity.group_categories": "Категорії",
-  "activity.group_agents": "ШІ-агенти"
+  "activity.group_agents": "ШІ-агенти",
+  "activity.palette": "Палітра",
+  "activity.colors": "Кольори за назвами",
+  "activity.colors_help": "Для застосунку, категорії, проєкту, мови чи гри завжди той самий колір."
 }

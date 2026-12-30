@@ -230,5 +230,8 @@
   "activity.group_projects": "프로젝트",
   "activity.group_sites": "웹사이트",
   "activity.group_categories": "카테고리",
-  "activity.group_agents": "AI 에이전트"
+  "activity.group_agents": "AI 에이전트",
+  "activity.palette": "팔레트",
+  "activity.colors": "이름별 색",
+  "activity.colors_help": "앱, 카테고리, 프로젝트, 언어, 게임마다 항상 같은 색이에요."
 }

@@ -23,6 +23,7 @@ from .store import ActivityStore, Session
 
 PERIODS = {"day", "week", "month", "year"}
 FILTERS = ("category", "app", "project", "language", "game")
+NAMED = {"categories": "category", "applications": "app", "projects": "project", "languages": "language", "games": "game", "gaming_breakdown": "game"}
 ERASABLE = ("app", "project", "category", "agent")
 SITES = ("YouTube", "Netflix", "Twitch", "Prime Video", "Disney+", "Facebook", "Instagram", "TikTok", "Reddit", "WhatsApp", "Gmail", "ChatGPT")
 WATCHED = {"navigation", "entertainment", "communication", "gaming", "study"}
@@ -552,6 +553,10 @@ class Activity(Plugin):
 
         self._check(req, "admin")
         dimension = req.query.get("dimension", "")
+        if report := req.query.get("report"):
+            dimension = NAMED.get(report)
+            if not dimension:
+                return web.json_response([])
         if dimension not in FILTERS:
             raise web.HTTPBadRequest()
         async with self.lock:
@@ -559,7 +564,7 @@ class Activity(Plugin):
             seen = await self.store.labels(dimension)
         if dimension == "category":
             seen = sorted({*seen, *self._ruled()}, key=str.casefold)
-        options = [{"value": "", "label": i18n.t("activity.no_filter", self.folder and self.folder / "locales")}]
+        options = [] if report else [{"value": "", "label": i18n.t("activity.no_filter", self.folder and self.folder / "locales")}]
         options += [{"value": value, "label": self._category_label(value) if dimension == "category" else value} for value in seen]
         return web.json_response(options, headers={"Cache-Control": "no-store"})
 

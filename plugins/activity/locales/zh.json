@@ -230,5 +230,8 @@
   "activity.group_projects": "项目",
   "activity.group_sites": "网站",
   "activity.group_categories": "类别",
-  "activity.group_agents": "AI 智能体"
+  "activity.group_agents": "AI 智能体",
+  "activity.palette": "调色板",
+  "activity.colors": "按名称配色",
+  "activity.colors_help": "同一应用、类别、项目、语言或游戏始终使用同一颜色。"
 }

@@ -230,5 +230,8 @@
   "activity.group_projects": "Projeler",
   "activity.group_sites": "Web siteleri",
   "activity.group_categories": "Kategoriler",
-  "activity.group_agents": "Yapay zekâ ajanları"
+  "activity.group_agents": "Yapay zekâ ajanları",
+  "activity.palette": "Palet",
+  "activity.colors": "Ada göre renkler",
+  "activity.colors_help": "Bir uygulama, kategori, proje, dil veya oyun için hep aynı renk."
 }

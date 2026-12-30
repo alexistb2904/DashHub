@@ -230,5 +230,8 @@
   "activity.group_projects": "Projecten",
   "activity.group_sites": "Websites",
   "activity.group_categories": "Categorieën",
-  "activity.group_agents": "AI-agents"
+  "activity.group_agents": "AI-agents",
+  "activity.palette": "Palet",
+  "activity.colors": "Kleuren op naam",
+  "activity.colors_help": "Altijd dezelfde kleur voor een app, categorie, project, taal of game."
 }

@@ -230,5 +230,8 @@
   "activity.group_projects": "Проекты",
   "activity.group_sites": "Сайты",
   "activity.group_categories": "Категории",
-  "activity.group_agents": "ИИ-агенты"
+  "activity.group_agents": "ИИ-агенты",
+  "activity.palette": "Палитра",
+  "activity.colors": "Цвета по именам",
+  "activity.colors_help": "Для приложения, категории, проекта, языка или игры всегда один и тот же цвет."
 }
