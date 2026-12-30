@@ -34,7 +34,7 @@ When the PC sleeps or can't be reached, the screen shows **Resume** and **Quit**
 - **A page**: one of your pages, with only the widgets that work without the PC, such as a clock or a text. You can make a page just for this, and show the other widgets too: they keep their last values.
 - **Black**: nothing but the two buttons.
 
-Choose it in **Settings → Standby → When DashHub stops responding**. After about 35 seconds without a touch, the screen dims and the picture moves a little from time to time, to protect OLED screens. The first touch only wakes it.
+Choose it in **Settings → Standby → When DashHub stops responding**. After about 35 seconds without a touch, the screen dims and the picture moves a little from time to time, to protect OLED screens. With the pet, the buttons go away and its house fills the screen. The first touch only wakes it.
 
 - **Resume** tries the PC again. Your pages also come back by themselves when it answers. With the pet, they wait until you press **Resume** or leave the screen alone for 35 seconds, so nothing interrupts your game.
 - **Quit** closes DashHub on that screen, or ends the cast. With the pet, it goes to the clock first. A browser may refuse to close a tab it did not open itself. The screen then stays black.

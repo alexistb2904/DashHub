@@ -26,6 +26,9 @@ class FakeHost:
         self.data = Path(os.environ["DASHHUB_DATA"])
         self.state = {}
         self.plugins = {}
+        self.deck = {"idle": {"seconds": 90}}
+        self.settings = {"clients": [], "casts": []}
+        self.usage = SimpleNamespace(types=frozenset())
 
     def set_state(self, key, value):
         self.state[key] = value
@@ -38,6 +41,7 @@ def merging():
     both = mod.merge(mod.merge(base, base, phone), base, hub)
     assert (both["coins"], both["xp"], both["tree"]) == (100, 12, 9), "what two screens earned and spent adds up"
     assert both["food"] == 40 and both["at"] == NOW - 50, "the needs are those of the last one"
+    assert mod.merge({**base, "stopped": NOW}, base, phone)["stopped"] == NOW, "only the PC knows whether it has a home"
     assert both["own"] == ["hat.cap", "roof.blue", "neck.scarf"] and both["on"]["neck"] == "scarf"
     assert (both["gift"], both["streak"]) == ("2026-09-21", 3)
     late = mod.merge(both, base, {**base, "coins": 105})
@@ -48,6 +52,12 @@ def merging():
     both = mod.merge(mod.merge(base, base, first), base, first)
     assert (both["coins"], both["xp"]) == (80, 10), "the gift of the day and an object count once, whoever took them"
     assert mod.merge(mod.merge(base, base, first), base, second)["coins"] == 80
+    first = {**base, "met": ["fox", "cat"], "hello": 9, "did": {"day": "2026-09-21", "eat": 2, "score": 30}}
+    second = {**base, "met": ["owl"], "hello": 8, "did": {"day": "2026-09-21", "eat": 1, "pat": 4, "score": 12}}
+    both = mod.merge(mod.merge(base, base, first), base, second)
+    assert sorted(both["met"]) == ["cat", "fox", "owl"] and both["hello"] == 9
+    assert both["did"] == {"day": "2026-09-21", "eat": 3, "pat": 4, "score": 30}, "both screens count for the goals of the day"
+    assert mod.merge(both, base, {**base, "did": {"day": "2026-09-22", "eat": 1}})["did"] == {"day": "2026-09-22", "eat": 1}
 
 
 def prices():
@@ -64,6 +74,10 @@ def cleaning():
     assert wild["own"] == ["hat.cap"] and wild["on"] == {"hat": "cap"} and wild["gift"] < "2027" and "extra" not in wild
     odd = mod.clean({**good, "own": ["hat.nan", "hat.zzz", "neck.scarf"], "on": {"hat": float("nan"), "neck": "scarf"}}, NOW)
     assert odd["on"] == {"neck": "scarf"} and mod.clean({**odd, "on": {"hat": "zzz"}}, NOW)["on"] == {}, "only what a screen can draw is worn"
+    old = {k: v for k, v in good.items() if k not in ("met", "did", "hello")}
+    assert mod.clean(old, NOW) == good, "a pet from before the visitors is still welcome"
+    odd = mod.clean({**good, "met": ["cat", "wolf", 4], "did": {"day": "2026-09-21", "eat": 1e9, "pat": 5000, "x": 1}}, NOW)
+    assert odd["met"] == ["cat"] and odd["did"] == {"day": "2026-09-21", "pat": 999} and mod.clean({**good, "met": 4, "did": {"day": "../x"}}, NOW) == good
     for bad in (None, [], {**good, "food": "9"}, {**good, "xp": float("nan")}, {**good, "coins": True}, {k: v for k, v in good.items() if k != "at"}):
         try:
             mod.clean(bad, NOW)
@@ -96,15 +110,43 @@ async def plugin():
         except web.HTTPBadRequest:
             continue
         raise AssertionError(f"accepted {body}")
+    await p.stop()
     again = mod.Pet(host, HERE)
     again.config = {}
     await again.start()
     await again._sync(request(change))
-    assert host.state["pet"]["coins"] == 55 and host.state["pet"]["name"] == "Tappy", "it is kept for the next start"
+    assert host.state["pet"]["coins"] == 55 and host.state["pet"]["name"] == "Dashy", "it is kept for the next start"
+    await again.stop()
     assert len(again.stream_deck({}, 1, 1)["faces"]) == 1 and len(again.stream_deck({}, 3, 1)["faces"]) == 3
 
 
+def homes():
+    host = FakeHost()
+    p = mod.Pet(host, HERE)
+    assert not p._has_home()
+    host.deck["idle"]["lost"] = "pet"
+    assert not p._has_home(), "the screen of an absent PC does not count"
+    host.usage.types = frozenset({"pet.home"})
+    assert p._has_home()
+    host.usage.types = frozenset()
+    host.settings["casts"] = [{"ip": "10.0.0.9", "saver": "pet"}]
+    assert p._has_home()
+    host.settings["casts"] = []
+    for idle in ({"mode": "pet"}, {"mode": "clock", "night": {"mode": "pet"}}):
+        host.deck["idle"] = {"seconds": 90, **idle}
+        assert p._has_home()
+        host.deck["idle"]["seconds"] = 0
+        assert not p._has_home(), "a screensaver that never comes"
+
+    p.pet = {**mod.fresh(NOW), "wet": NOW + 4 * 3600}
+    assert p._settle(NOW + 7200) and p.pet["stopped"] == NOW + 7200 and not p._settle(NOW + 9000)
+    host.usage.types = frozenset({"pet.home"})
+    assert p._settle(NOW + 90000) and not p._settle(NOW + 90001)
+    assert (p.pet["stopped"], p.pet["at"], p.pet["tree"]) == (0, NOW + 90000 - 7200, 10), "only the two hours it had a home count, and the tree kept growing"
+
+
 merging()
+homes()
 prices()
 cleaning()
 asyncio.run(plugin())

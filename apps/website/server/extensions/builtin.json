@@ -510,7 +510,7 @@
  {
   "slug": "pet",
   "title": "Pet",
-  "summary": "A small pet that lives on your screens. Feed it, play with it, grow its tree and furnish its house. It also keeps you company while the PC is off.",
+  "summary": "A small pet that lives on your screens. Feed it, play with it, dress it up and turn its house into a castle. It dances to your music and keeps you company while the PC is off.",
   "category": "games",
   "tags": [
    "virtual pet",
@@ -523,7 +523,7 @@
   "images": [
    "/shots/pet.jpg"
   ],
-  "description": "A small red key with a sprout on its head lives in a house with a tree. It is the same pet on all your screens: a phone, a Nest Hub or a widget on your PC.\n\nThe sky follows the time and the weather of your city. The pet takes an umbrella in the rain, hides in its bed during a storm and dances when music plays. The house is decorated for Christmas, Halloween, Easter and its own birthday.\n\nPlay the game, pick the apples and open the gift of the day to earn coins. They buy hats, furniture, a larger house, and objects that show something real, such as a thermometer of your city or the weather of the next days.\n\n## Set it up\n\n1. In **Editor → Extensions**, turn on **Pet** and add its widget to a page.\n2. To see it when nobody touches the screen, or while the PC is off, choose **Pet** in **Settings → Standby**.\n\nThe weather needs the Weather extension. The pet is saved on your PC.\n\n[How to earn coins and gain levels](https://github.com/alexistb2904/DashHub/blob/main/docs/integrations/pet.md)"
+  "description": "A small red key with a sprout on its head lives in a house with a tree. It is the same pet on all your screens: a phone, a Nest Hub or a widget on your PC.\n\nThe sky follows the time and the weather of your city. The pet takes an umbrella in the rain, hides in its bed during a storm and dances to the beat of your music. The house is decorated for Christmas, Halloween, Easter and its own birthday.\n\nPlay the game, pick the apples and open the gift of the day to earn coins. They buy more than a hundred things: colors, hats, wings, furniture, a castle, and objects that show something real, such as a thermometer of your city or the weather of the next days.\n\nThree goals change each day, and 14 visitors come by the garden depending on the hour, the weather and the season. Say hello to add them to the album.\n\n## Set it up\n\n1. In **Editor → Extensions**, turn on **Pet** and add its widget to a page.\n2. To see it when nobody touches the screen, or while the PC is off, choose **Pet** in **Settings → Standby**.\n\nThe weather needs the Weather extension. The pet is saved on your PC.\n\n[How to earn coins and gain levels](https://github.com/alexistb2904/DashHub/blob/main/docs/integrations/pet.md)"
  },
  {
   "slug": "github",

@@ -10,7 +10,8 @@ const listeners = new Set();
 // `sent` is a difference whose answer never came: it leaves again as it was, under the same id, so the PC never adds it twice.
 let { base, mine, dirty, sent } = saved(),
 	timer = 0,
-	sending = false;
+	sending = false,
+	shown;
 
 function saved() {
 	try {
@@ -69,7 +70,9 @@ effect(() => {
 });
 
 /** The pet as it is now, on this screen. The PC may be off. */
-export const pet = () => live((mine ??= fresh(now())), now());
+export const pet = () => live((mine ??= fresh(now())), now(), shown);
+/** The screen of an absent PC shows it even without a widget or a screensaver: its needs go down for as long as that lasts. */
+export const showing = (on) => void (shown = on ? now() : undefined);
 
 export function care(what, arg) {
 	const done = act(pet(), what, arg, now());

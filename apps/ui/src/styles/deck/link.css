@@ -51,6 +51,45 @@
 	transition: opacity 600ms ease;
 }
 
+/* Over the sky of the pet: only what is needed, in the corners. */
+.lost-pet > .lost-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: none;
+	pointer-events: none;
+}
+
+.lost-pet > .lost-bar .link-btn {
+	order: 1;
+	min-height: 48px;
+	padding: 0 22px;
+	border-color: transparent;
+	font-size: calc(17px * var(--ts, 1));
+	pointer-events: auto;
+}
+
+.lost-pet > .lost-bar .link-btn.primary {
+	order: 0;
+}
+
+.lost-pet > .lost-bar .link-btn:not(.primary),
+.lost-pet > .lost-bar .link-msg {
+	background: rgb(18 14 16 / 0.78);
+	color: #fff6ee;
+}
+
+.lost-pet > .lost-bar .link-msg {
+	padding: 7px 14px;
+	border-radius: 999px;
+	font-size: calc(14px * var(--ts, 1));
+}
+
+/* It moves a little each minute: past the edges, so that none shows. */
+.lost-pet.rests > .lost-face {
+	inset: -10px;
+}
+
 @media (max-height: 640px) {
 	.lost-bar {
 		gap: 4px 8px;
