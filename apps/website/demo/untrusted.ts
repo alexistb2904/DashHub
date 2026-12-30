@@ -1,7 +1,7 @@
 // A widget from a share, made as harmless as DashHub makes pasted shared code (apps/server/dashhub/dashboard/widget_code.py check()),
 // then stricter still for a preview: Custom HTML runs shared with no origin allowed, no WebRTC and no actions.
 const DROP = ["id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused"];
-const COLORS = ["bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn"];
+const COLORS = ["bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn", "accent"];
 const COLOR = /^[#\w\s.,%()/+-]{1,80}$/;
 const FETCHES = /(url|image|image-set|src|var)\s*\(/i;
 const GESTURES = ["actions", "holdActions", "doubleActions", "leftActions", "rightActions"];
@@ -21,6 +21,8 @@ function shorten(node: any) {
 	}
 }
 
+const safe = (v: unknown) => typeof v === "string" && COLOR.test(v) && !FETCHES.test(v);
+
 function safeColors(item: Item) {
 	const held: [unknown, string[]][] = [
 		[item, COLORS],
@@ -29,11 +31,10 @@ function safeColors(item: Item) {
 	];
 	for (const [holder, keys] of held) {
 		if (!isItem(holder)) continue;
-		for (const key of keys) {
-			const v = holder[key];
-			if (key in holder && !(typeof v === "string" && COLOR.test(v) && !FETCHES.test(v))) delete holder[key];
-		}
+		for (const key of keys) if (key in holder && !safe(holder[key])) delete holder[key];
 	}
+	if (Array.isArray(item.palette)) item.palette = item.palette.filter(safe);
+	for (const key of ["colors", "steps"]) if (key in item) item[key] = items(item[key]).filter((row) => safe(row.color));
 }
 
 /** The widget to preview, or null when it is not one. A web page widget is not previewed: it would load someone's address on the site. */

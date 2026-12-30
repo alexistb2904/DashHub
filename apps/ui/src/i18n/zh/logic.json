@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "距上次运行的秒数",
   "logic.var_run_name": "自动化名称",
   "logic.var_loop_times": "已完成轮数",
-  "logic.var_loop_seconds": "循环中经过的秒数"
+  "logic.var_loop_seconds": "循环中经过的秒数",
+  "logic.var_min_hour": "最低值（最近 1 小时）",
+  "logic.var_avg_hour": "平均值（最近 1 小时）",
+  "logic.var_max_hour": "最高值（最近 1 小时）",
+  "logic.var_min_day": "最低值（最近 24 小时）",
+  "logic.var_avg_day": "平均值（最近 24 小时）",
+  "logic.var_max_day": "最高值（最近 24 小时）"
 }

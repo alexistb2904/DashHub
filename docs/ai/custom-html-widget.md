@@ -93,6 +93,7 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
     | `keyboard.hotkey` | `keys` (`ctrl+shift+m`) |
     | `flow.page` | `page` (page id) |
     | `flow.set` | `name`, `op` (`set` `toggle` `add`), `value` |
+    | `flow.append` | `name`, `by` (`time` `day` `name`), `label`, `value`, `keep` |
     | `flow.call` | `sequence` (sequence id) |
     | `homeassistant.entity` | `entity`, `mode` (`toggle` `on` `off`) |
     | `api.run` | `source` (API request name) |

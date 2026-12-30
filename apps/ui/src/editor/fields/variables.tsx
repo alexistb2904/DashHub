@@ -2,7 +2,7 @@ import { computed } from "@preact/signals";
 import { createContext } from "preact";
 import { useContext, useRef, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
-import { paths, resolve } from "../../core/logic";
+import { listPaths, paths, resolve } from "../../core/logic";
 import { plugins, state } from "../../core/store";
 import { fuzzy } from "../search";
 import { Select, type Option } from "../ui";
@@ -108,13 +108,13 @@ function variableOption(path: string): Option {
 }
 
 /** Every reading, named and formatted: a long list, so ask for it only while it shows. */
-export const variableOptions = (near: string[] = []): Option[] => {
+export const variableOptions = (near: string[] = []): Option[] => sorted(variablePaths(), near);
+
+const sorted = (paths: string[], near: string[]): Option[] => {
 	const first = [...near, "vars"].map((top) => groupOf(top).name);
 	const rank = (o: Option) => (first.includes(o.group!) ? first.indexOf(o.group!) : first.length);
 	const { compare } = new Intl.Collator(locale());
-	return variablePaths()
-		.map(variableOption)
-		.sort((a, b) => rank(a) - rank(b) || compare(a.group!, b.group!));
+	return paths.map(variableOption).sort((a, b) => rank(a) - rank(b) || compare(a.group!, b.group!));
 };
 
 export function useVariables() {
@@ -135,19 +135,25 @@ export function VariableSelect({
 	onChange,
 	placeholder,
 	extra = [],
+	lists,
 }: {
 	id?: string;
 	value: string;
 	onChange: (path: string) => void;
 	placeholder?: string;
 	extra?: Option[];
+	lists?: boolean;
 }) {
 	const macro = useContext(InMacro);
+	const near = useContext(Near);
 	const variables = useVariables();
 	const own = macro ? runOptions() : [];
 	const given = [...extra, ...own].find((o) => o.value === value);
-	const typed = value && !given && !variablePaths().includes(value) ? [{ value, label: varLabel(value), sub: value, group: t("logic.typed_variable") }] : [];
-	const options = () => [...extra, ...typed, ...own, ...variables()];
+	const typed =
+		value && !given && !(lists ? listPaths(state.value) : variablePaths()).includes(value)
+			? [{ value, label: varLabel(value), sub: value, group: t("logic.typed_variable") }]
+			: [];
+	const options = () => [...extra, ...typed, ...own, ...(lists ? sorted(listPaths(state.value), near) : variables())];
 	return (
 		<Select
 			id={id}

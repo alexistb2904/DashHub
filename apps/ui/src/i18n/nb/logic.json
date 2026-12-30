@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "Sekunder siden forrige kjøring",
   "logic.var_run_name": "Navn på automatiseringen",
   "logic.var_loop_times": "Fullførte runder",
-  "logic.var_loop_seconds": "Sekunder i løkken"
+  "logic.var_loop_seconds": "Sekunder i løkken",
+  "logic.var_min_hour": "Laveste, siste time",
+  "logic.var_avg_hour": "Gjennomsnitt, siste time",
+  "logic.var_max_hour": "Høyeste, siste time",
+  "logic.var_min_day": "Laveste, siste 24 timer",
+  "logic.var_avg_day": "Gjennomsnitt, siste 24 timer",
+  "logic.var_max_day": "Høyeste, siste 24 timer"
 }

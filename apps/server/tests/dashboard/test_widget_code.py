@@ -182,4 +182,9 @@ assert widget_code.export({"type": "html", "html": asks.replace('"requires"', '"
 told = widget_code.export({"type": "html", "html": asks.replace('"requires"', '"summary": "From the code", "tags": ["Bins"], "requires"'), "tags": "OBS, streaming,obs, "}, host)
 assert told["summary"] == "From the code" and told["tags"] == ["obs", "streaming"], "the settings win over the code, field by field"
 assert not {"summary", "tags"} & set(widget_code.export(needy, host))
+code = {"dashhub_widget": 1, "widget": {"type": "ranking", "w": 4, "h": 4, "accent": "url(https://x.invalid/a)", "palette": ["#112233", "url(//x)", 4],
+        "colors": [{"name": "a", "color": "#fff"}, {"name": "b", "color": "image(//x)"}], "steps": "no"}}
+code[widget_code.FORMAT] = widget_code.VERSION
+painted = widget_code.check(code, host)["widget"]
+assert painted["palette"] == ["#112233"] and painted["colors"] == [{"name": "a", "color": "#fff"}] and painted["steps"] == [] and "accent" not in painted, painted
 print("widget code: ok")

@@ -1,77 +1,23 @@
-import { clockTime, locale, t } from "../core/i18n";
+import { useRef } from "preact/hooks";
+import { inkOn } from "../core/appearance";
+import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { resolve } from "../core/logic";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { live as state } from "../core/store";
-import { Bar, ChartHead, Empty, ValueHead } from "./core";
+import { Bar, ChartHead, ValueHead } from "./core";
+import { format, nice, noData, read } from "./numbers";
+import { colorOf, stepColor, stepsOf } from "./paints";
+import { useCursor, useKept, type Past } from "./plot";
+import { curve, keysOf, rowsOf, tableOf, ticksOf, type Row, guess } from "./rows";
 import { useSize } from "./useSize";
 
-export type Row = { label: string; value: number };
-
-const read = (path?: string, data?: WidgetProps["data"]) => (path ? resolve(data ?? state.value, path) : undefined);
-const pick = (item: any, key?: string) => (key ? resolve(item, key) : item);
-const firstNumber = (item: object) => Object.values(item).find((v) => typeof v === "number");
-
-// A list of numbers, a list of objects (label key x, value key y) or an object of label: value all become rows.
-export function rowsOf(data: unknown, x = "", y = ""): Row[] {
-	if (Array.isArray(data)) {
-		return data.map((item, i) => {
-			if (item === null || typeof item !== "object") return { label: String(i + 1), value: Number(item) || 0 };
-			return { label: String(x ? (pick(item, x) ?? "") : i + 1), value: Number(y ? pick(item, y) : firstNumber(item)) || 0 };
-		});
-	}
-	if (data && typeof data === "object") {
-		return Object.entries(data).map(([label, v]) => ({ label, value: Number(v && typeof v === "object" ? pick(v, y) : v) || 0 }));
-	}
-	return [];
-}
-
-export function format(n: number | null | undefined, how = "compact", unit = "") {
-	if (n === null || n === undefined || Number.isNaN(n)) return "…";
-	const loc = locale();
-	let text: string;
-	if (how === "percent") text = (n / 100).toLocaleString(loc, { style: "percent", maximumFractionDigits: 1 });
-	else if (how === "duration") {
-		const s = Math.round(n),
-			h = Math.floor(s / 3600),
-			m = Math.floor((s % 3600) / 60);
-		text = h ? t("hub.n_h_m", { h, m }) : m ? t("hub.n_min_s", { m, s: s % 60 }) : t("hub.n_s", { s });
-	} else if (how === "minutes") {
-		const m = Math.floor(Math.round(n) / 60),
-			h = Math.floor(m / 60);
-		text = h ? (m % 60 ? t("hub.n_h_m", { h, m: m % 60 }) : t("hub.n_h", { h })) : m || n <= 0 ? t("hub.n_min", { m }) : t("hub.under_a_minute");
-	} else if (how === "full") text = n.toLocaleString(loc, { maximumFractionDigits: 2 });
-	else text = n.toLocaleString(loc, { notation: "compact", maximumFractionDigits: Math.abs(n) < 1000 ? 2 : 1 });
-	if (how === "duration" || how === "minutes") text = text.replace(/(\d) /g, "$1\u00a0");
-	return unit ? `${text}\u00a0${unit}` : text;
-}
-
-export function nice(label: string) {
-	if (/^([01]\d|2[0-3]):[0-5]\d$/.test(label)) return clockTime(label);
-	if (!/^\d{4}-\d{2}-\d{2}/.test(label)) return label;
-	const d = new Date(`${label.slice(0, 10)}T12:00:00`);
-	return Number.isNaN(d.getTime()) ? label : d.toLocaleDateString(locale(), { day: "numeric", month: "short" });
-}
-
-const keysOf = (text?: string) =>
-	(text ?? "")
-		.split(",")
-		.map((k) => k.trim())
-		.filter(Boolean);
-
-function noData(w: WidgetProps["w"]) {
-	const failed = w.path?.startsWith("api.") && state.value.api_status?.[w.path.split(".")[1]];
-	if (failed && !failed.ok) return <Empty icon="alert" title={t("hub.api_request_failed")} hint={failed.error} />;
-	return <Empty icon="chart" title={t("hub.no_data_yet")} hint={t("hub.choose_a_list_variable")} />;
-}
-
-function line(values: number[], max: number, h = 40) {
-	return values.map((v, i) => `${values.length > 1 ? (i / (values.length - 1)) * 100 : 50},${h - (Math.max(0, v) / max) * (h - 3)}`);
-}
+const own = (color?: string) => color && { "--c": color };
+const filled = (color?: string) => color && { "--c": color, "--text": inkOn(color), "--text-2": inkOn(color) };
 
 function Spark({ values, label }: { values: number[]; label: string }) {
 	if (values.length < 2) return null;
-	const xy = line(values, Math.max(...values) || 1, 24);
+	const least = Math.min(...values, 0),
+		span = (Math.max(...values) || 1) - least || 1;
+	const xy = values.map((v, i) => `${(i / (values.length - 1)) * 100},${24 - ((v - least) / span) * 21}`);
 	return (
 		<svg class="stat-spark" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label={label}>
 			<polygon class="graph-area" points={`0,24 ${xy.join(" ")} 100,24`} />
@@ -81,15 +27,20 @@ function Spark({ values, label }: { values: number[]; label: string }) {
 }
 
 function Stat({ w, data }: WidgetProps) {
+	const box = useRef<HTMLDivElement>(null);
+	const kept = useKept<Past>(w, "series", w.path && !data ? [w.path] : [], w.period ?? "", box);
+	const past = (kept?.series[w.path] ?? []).filter((v): v is number => v !== null);
 	const raw = read(w.path, data);
 	const value = raw === undefined || raw === null || raw === "" ? null : Number(raw);
-	const before = w.compare ? Number(read(w.compare, data)) : NaN;
+	const before = w.compare ? Number(read(w.compare, data)) : (past[0] ?? NaN);
 	const delta = value !== null && before > 0 ? (value - before) / before : null;
 	const good = delta !== null && (w.invert ? delta < 0 : delta > 0);
 	const text = format(value, w.format, w.unit);
-	const trend = w.trend ? rowsOf(read(w.trend, data), "", w.trendKey).map((r) => r.value) : [];
+	const trend = w.trend ? rowsOf(read(w.trend, data), "", w.trendKey).map((r) => r.value) : past;
+	const color = stepColor(w.steps, value);
+	const full = !!color && w.paint === "background";
 	return (
-		<div class="stat">
+		<div ref={box} class={`stat${color ? (full ? " filled" : " painted") : ""}`} style={full ? filled(color) : own(color)}>
 			<ValueHead icon={w.icon}>{w.label}</ValueHead>
 			<span class="stat-line">
 				<span class="stat-value" data-fit>
@@ -107,67 +58,80 @@ function Stat({ w, data }: WidgetProps) {
 	);
 }
 
-function LineChart({ w, data }: WidgetProps) {
-	const chartData = read(w.path, data);
-	const keys = keysOf(w.valueKey);
-	const series = (keys.length ? keys : [""]).map((k) => rowsOf(chartData, w.labelKey, k));
+function BarChart({ w, data }: WidgetProps) {
+	const [box, { width }] = useSize();
+	const keys = keysOf(w.valueKey),
+		names = keysOf(w.names);
+	const list = read(w.path, data);
+	const most = -Math.min(Number(w.max) || 30, width ? Math.max(1, Math.floor((width + 2) / 5)) : 99);
+	const series = (keys.length ? keys : [""]).map((k) => rowsOf(list, w.labelKey, k).slice(most));
 	const rows = series[0];
+	const { at, watch } = useCursor(rows.length, true);
 	if (!rows.length) return noData(w);
-	const max = Math.max(...series.flat().map((r) => r.value), 0) || 1;
-	const names = keysOf(w.names);
-	const last = rows[rows.length - 1].value;
+	const many = series.length > 1,
+		stacked = many && w.stack;
+	const step = Math.ceil(rows.length / Math.max(1, Math.floor(width / 52)));
+	const sum = (i: number) => series.reduce((n, s) => n + Math.max(0, s[i]?.value ?? 0), 0);
+	const highest = Math.max(...(stacked ? rows.map((_, i) => sum(i)) : series.flat().map((r) => r.value)), 0) || 1;
+	const steps = stepsOf(w.steps);
+	const ticks = w.grid ? ticksOf(0, highest) : [];
+	const max = ticks.length ? ticks[ticks.length - 1] : highest;
+	const total = rows.reduce((n, _, i) => n + (many ? sum(i) : rows[i].value), 0);
+	const nameOf = (k: number) => names[k] ?? keys[k];
+	const paint = (r: Row, i: number, k: number) =>
+		many ? colorOf(w, nameOf(k), k) : (stepColor(steps, r.value) ?? colorOf(w, nice(r.label), i) ?? colorOf({ colors: w.colors }, r.label, i));
+	const said = (r?: Row) => format(r?.value ?? null, w.format, w.unit);
+	const headline = at === null ? (w.hideTotal ? undefined : format(total, w.format, w.unit)) : many ? nice(rows[at].label) : `${nice(rows[at].label)} · ${said(rows[at])}`;
 	return (
 		<div class="chart">
-			<ChartHead icon={w.icon} label={w.label} value={format(last, w.format, w.unit)} />
-			{series.length > 1 && (
+			<ChartHead icon={w.icon} label={w.label} value={headline} />
+			{many && w.legend !== "none" && (
 				<span class="chart-legend">
-					{series.map((_, i) => (
-						<span key={i} class={`chart-key s${i}`}>
-							{names[i] ?? keys[i]}
+					{series.map((s, k) => (
+						<span key={k} class={`chart-key s${k % 9}`} style={own(colorOf(w, nameOf(k), k))}>
+							<span class="chart-key-name">{nameOf(k)}</span>
+							{at !== null && <b>{said(s[at])}</b>}
 						</span>
 					))}
 				</span>
 			)}
-			<span class="chart-plot">
-				<span class="chart-max">{format(max, w.format)}</span>
-				<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={t("hub.name_over_time", { name: w.label || w.path })}>
-					{series.map((s, i) => {
-						const xy = line(
-							s.map((r) => r.value),
-							max
-						);
-						return (
-							<g key={i} class={`s${i}`}>
-								{w.area !== false && i === 0 && <polygon class="graph-area" points={`0,40 ${xy.join(" ")} 100,40`} />}
-								<polyline class="graph-line" points={xy.join(" ")} />
-							</g>
-						);
-					})}
-				</svg>
-			</span>
-			<span class="chart-axis">
-				<span>{nice(rows[0].label)}</span>
-				<span>{nice(rows[rows.length - 1].label)}</span>
-			</span>
-		</div>
-	);
-}
-
-function BarChart({ w, data }: WidgetProps) {
-	const [box, { width }] = useSize();
-	const rows = rowsOf(read(w.path, data), w.labelKey, w.valueKey).slice(-Math.min(Number(w.max) || 30, width ? Math.max(1, Math.floor((width + 2) / 5)) : 99));
-	if (!rows.length) return noData(w);
-	const step = Math.ceil(rows.length / Math.max(1, Math.floor(width / 52)));
-	const max = Math.max(...rows.map((r) => r.value), 0) || 1;
-	const total = rows.reduce((n, r) => n + r.value, 0);
-	return (
-		<div class="chart">
-			<ChartHead icon={w.icon} label={w.label} value={w.hideTotal ? undefined : format(total, w.format, w.unit)} />
-			<span class={`chart-bars${step === 1 ? " dense" : ""}`} ref={box} role="list" aria-label={w.label || w.path}>
+			<span
+				class={`chart-bars${step === 1 ? " dense" : ""}${w.grid ? " ruled" : ""}${many ? (stacked ? " stacked" : " grouped") : ""}`}
+				ref={box}
+				role="list"
+				aria-label={w.label || w.path}
+				style={w.grid && { gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}
+				{...watch}>
+				{ticks.length > 0 && (
+					<span class="chart-rules" aria-hidden="true">
+						{ticks.map((v) => (
+							<i key={v} class="chart-rule" style={{ bottom: `${(v / max) * 100}%` }}>
+								{v > 0 && <span>{format(v, w.format)}</span>}
+							</i>
+						))}
+					</span>
+				)}
 				{rows.map((r, i) => (
-					<span key={i} class="chart-col" role="listitem" aria-label={`${nice(r.label)}: ${format(r.value, w.format, w.unit)}`}>
-						<span class="chart-col-value">{format(r.value, w.format)}</span>
-						<span class="chart-col-bar" style={{ height: `${(Math.max(0, r.value) / max) * 100}%` }} />
+					<span
+						key={i}
+						class={`chart-col${at === i ? " pointed" : ""}`}
+						style={{ "--i": i + 1 }}
+						role="listitem"
+						aria-label={`${nice(r.label)}: ${series.map((s, k) => `${many ? `${nameOf(k)} ` : ""}${said(s[i])}`).join(", ")}`}>
+						<span class="chart-col-value">{format(stacked ? sum(i) : r.value, w.format)}</span>
+						{many ? (
+							<span class="chart-col-group">
+								{series.map((s, k) => (
+									<span
+										key={k}
+										class={`chart-col-bar s${k % 9}`}
+										style={{ height: `${(Math.max(0, s[i]?.value ?? 0) / max) * 100}%`, "--c": colorOf(w, nameOf(k), k) }}
+									/>
+								))}
+							</span>
+						) : (
+							<span class={`chart-col-bar${paint(r, i, 0) ? " own" : ""}`} style={{ height: `${(Math.max(0, r.value) / max) * 100}%`, "--c": paint(r, i, 0) }} />
+						)}
 						<span class="chart-col-label">{(rows.length - 1 - i) % step ? "\u00a0" : nice(r.label)}</span>
 					</span>
 				))}
@@ -190,18 +154,19 @@ function PieChart({ w, data }: WidgetProps) {
 	const donut = w.donut !== false;
 	const colorAt = (label: string, index: number) => {
 		const colorKey = (data?.categoryKeys as Record<string, string> | undefined)?.[label];
-		if (!colorKey) return index;
+		if (!colorKey) return index % 9;
 		let hash = 0;
 		for (const char of colorKey) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
 		return hash % 6;
 	};
+	const paint = (label: string, i: number) => own(colorOf(w, label, colorAt(label, i)));
 	const r = donut ? 40 : 25;
 	let at = 0;
 	return (
 		<div class="pie">
 			{w.label && <ChartHead icon={w.icon} label={w.label} />}
 			<span class="pie-body">
-				<span class="pie-dial">
+				<span class={`pie-dial${w.legend === "value" || w.legend === "both" ? " beside" : ""}`}>
 					<svg viewBox="0 0 100 100" role="img" aria-label={rows.map((x) => `${x.label} ${format((x.value / total) * 100, "percent")}`).join(", ")}>
 						{rows.map((x, i) => {
 							const share = (x.value / total) * 100;
@@ -209,6 +174,7 @@ function PieChart({ w, data }: WidgetProps) {
 								<circle
 									key={i}
 									class={`pie-slice s${colorAt(x.label, i)}`}
+									style={paint(x.label, i)}
 									cx="50"
 									cy="50"
 									r={r}
@@ -222,16 +188,22 @@ function PieChart({ w, data }: WidgetProps) {
 							return slice;
 						})}
 					</svg>
-					{donut && <span class="pie-total">{format(total, w.format)}</span>}
+					{donut && <span class="pie-total">{format(total, w.format, w.unit)}</span>}
 				</span>
-				<span class="pie-legend">
-					{rows.map((x, i) => (
-						<span key={i} class={`chart-key s${colorAt(x.label, i)}`}>
-							<span class="pie-name">{nice(x.label)}</span>
-							<span class="pie-share">{format((x.value / total) * 100, "percent")}</span>
-						</span>
-					))}
-				</span>
+				{w.legend !== "none" && (
+					<span class="pie-legend">
+						{rows.map((x, i) => (
+							<span key={i} class={`chart-key s${colorAt(x.label, i)}`} style={paint(x.label, i)}>
+								<span class="pie-name">{nice(x.label)}</span>
+								<span class="pie-share">
+									{w.legend === "value" || w.legend === "both" ? format(x.value, w.format, w.unit) : ""}
+									{w.legend === "both" ? " · " : ""}
+									{w.legend === "value" ? "" : format((x.value / total) * 100, "percent")}
+								</span>
+							</span>
+						))}
+					</span>
+				)}
 			</span>
 		</div>
 	);
@@ -257,6 +229,7 @@ function Ranks({ w, data, funnel }: WidgetProps & { funnel?: boolean }) {
 						ratio={base ? r.value / base : 0}
 						text={w.share === false ? format(r.value, w.format, w.unit) : `${format(r.value, w.format, w.unit)} · ${share(r.value)}`}
 						short={format(r.value, w.format)}
+						color={stepColor(w.steps, r.value) ?? colorOf(w, r.label, i)}
 					/>
 				))}
 			</div>
@@ -303,8 +276,13 @@ function Goal({ w, data }: WidgetProps) {
 	const value = raw === undefined || raw === null ? null : Number(raw);
 	const goal = Number(w.goal) || 100;
 	const ratio = value === null ? 0 : Math.min(1, Math.max(0, value / goal));
+	const color = stepColor(w.steps, value);
 	return (
-		<div class={`goal${ratio >= 1 ? " done" : ""}`} role="img" aria-label={`${w.label || w.path}: ${format(value, w.format, w.unit)} / ${format(goal, w.format, w.unit)}`}>
+		<div
+			class={`goal${ratio >= 1 ? " done" : ""}${color ? " own" : ""}`}
+			style={color && { "--c": color }}
+			role="img"
+			aria-label={`${w.label || w.path}: ${format(value, w.format, w.unit)} / ${format(goal, w.format, w.unit)}`}>
 			<span class="goal-dial" aria-hidden="true">
 				<svg viewBox="0 0 100 100">
 					<circle cx="50" cy="50" r="42" pathLength="100" />
@@ -325,13 +303,101 @@ function Goal({ w, data }: WidgetProps) {
 	);
 }
 
+const cellText = (v: unknown) =>
+	v === true
+		? "✓"
+		: v === false
+			? "–"
+			: v === null || v === undefined
+				? ""
+				: typeof v === "number"
+					? v.toLocaleString(locale(), { maximumFractionDigits: 2 })
+					: typeof v === "object"
+						? JSON.stringify(v)
+						: nice(String(v));
+
+function Table({ w, data }: WidgetProps) {
+	const { columns, rows } = tableOf(read(w.path, data), w.columns, Math.min(Number(w.max) || 20, 200));
+	if (!rows.length) return noData(w);
+	const isNumber = columns.map((_, k) => rows.some((r) => typeof r[k] === "number") && rows.every((r) => typeof r[k] === "number" || r[k] == null));
+	const highest = columns.map((_, k) => (isNumber[k] ? Math.max(...rows.map((r) => Number(r[k]) || 0)) : 0));
+	const cell = (v: unknown, k: number) => {
+		const color = (typeof v === "number" ? stepColor(w.steps, v) : undefined) ?? colorOf({ colors: w.colors }, String(v ?? ""), 0);
+		const bar = w.cells === "bars" && isNumber[k] && highest[k] > 0;
+		return (
+			<td
+				key={k}
+				class={`${isNumber[k] ? "number" : ""}${bar ? " bar" : color ? (w.cells === "fill" ? " fill" : " ink") : ""}`}
+				style={w.cells === "fill" ? filled(color) : own(color)}>
+				{bar && <i style={{ width: `${(Math.max(0, Number(v) || 0) / highest[k]) * 100}%` }} />}
+				<span>{cellText(v)}</span>
+			</td>
+		);
+	};
+	return (
+		<div class="chart">
+			{w.label && <ChartHead icon={w.icon} label={w.label} />}
+			<div class="data-table">
+				<table>
+					{w.header !== false && (
+						<thead>
+							<tr>
+								{columns.map((c, k) => (
+									<th key={k} scope="col" class={isNumber[k] ? "number" : ""}>
+										{c.title}
+									</th>
+								))}
+							</tr>
+						</thead>
+					)}
+					<tbody>
+						{rows.map((r, i) => (
+							<tr key={i}>{r.map(cell)}</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	);
+}
+
+function StatusGrid({ w, data }: WidgetProps) {
+	const list = read(w.path, data);
+	const found = guess(list);
+	const { rows } = tableOf(list, [{ key: w.labelKey || found.name }, { key: w.valueKey || found.value }], Math.min(Number(w.max) || 24, 100));
+	if (!rows.length) return noData(w);
+	return (
+		<div class="chart">
+			{w.label && <ChartHead icon={w.icon} label={w.label} />}
+			<div class="status-grid" role="list">
+				{rows.map(([name, v], i) => {
+					const text = typeof v === "number" ? format(v, w.format, w.unit) : v === true ? t("hub.state_on") : v === false ? t("hub.state_off") : String(v ?? "–");
+					const label = String(name ?? "") || String(i + 1);
+					const color = (typeof v === "number" ? stepColor(w.steps, v) : undefined) ?? colorOf({ colors: w.colors }, String(v ?? ""), i) ?? colorOf(w, label, i);
+					return (
+						<span
+							key={i}
+							role="listitem"
+							class={`status-cell${color ? (w.paint === "text" ? " painted" : " filled") : ""}`}
+							style={w.paint === "text" ? own(color) : filled(color)}>
+							<span class="status-name">{label}</span>
+							<b>{text}</b>
+						</span>
+					);
+				})}
+			</div>
+		</div>
+	);
+}
+
 registerWidget("stat", Stat);
-registerWidget("linechart", LineChart);
 registerWidget("barchart", BarChart);
 registerWidget("piechart", PieChart);
 registerWidget("ranking", (p) => <Ranks {...p} />);
 registerWidget("funnel", (p) => <Ranks {...p} funnel />);
 registerWidget("heatmap", Heatmap);
 registerWidget("goal", Goal);
+registerWidget("table", Table);
+registerWidget("statusgrid", StatusGrid);
 
-(window as any).DashHub.formatMetric = format;
+Object.assign((window as any).DashHub, { formatMetric: format, colorOf, curve });

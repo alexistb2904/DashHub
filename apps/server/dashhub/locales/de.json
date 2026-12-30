@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Die Kurzbefehle aus der App „Kurzbefehle“ auf diesem Mac. Ein Kurzbefehl kann zum Beispiel dein HomeKit-Zuhause steuern oder einen Fokus einschalten.",
   "core.pick_a_shortcut": "Wähle einen Kurzbefehl.",
   "core.shortcut_failed": "Der Kurzbefehl wurde mit einem Fehler beendet.",
-  "core.shortcuts_not_answering": "Die App „Kurzbefehle“ hat nicht geantwortet."
+  "core.shortcuts_not_answering": "Die App „Kurzbefehle“ hat nicht geantwortet.",
+  "core.history": "Verlauf",
+  "core.history_description": "Speichert bis zu 30 Tage lang auf diesem PC die Werte der Diagramme mit Zeitraum und der Zustandsverläufe.",
+  "core.add_to_a_list": "Zu einer Liste hinzufügen",
+  "core.add_to_a_list_help": "Die Variable wird zu einer Liste, die Diagramme, Ranglisten und Tabellen als vars.name anzeigen können.",
+  "core.one_entry_per": "Ein Eintrag pro",
+  "core.entry_per_run": "Ausführung, mit Uhrzeit",
+  "core.entry_per_day": "Tag, aufsummiert",
+  "core.entry_per_name": "Name, aufsummiert",
+  "core.entry_name": "Name des Eintrags",
+  "core.entry_value_help": "Eine Zahl oder ein Wert in Klammern wie {system.cpu}.",
+  "core.entries_kept": "Behaltene Einträge",
+  "core.missing_entry_name": "Gib dem Eintrag einen Namen.",
+  "core.palette": "Palette",
+  "core.colors_by_name": "Farben nach Name"
 }

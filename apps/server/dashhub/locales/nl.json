@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "De opdrachten uit de app Opdrachten op deze Mac. Een opdracht kan bijvoorbeeld je HomeKit-woning bedienen of een focus inschakelen.",
   "core.pick_a_shortcut": "Kies een opdracht.",
   "core.shortcut_failed": "De opdracht is met een fout gestopt.",
-  "core.shortcuts_not_answering": "De app Opdrachten gaf geen antwoord."
+  "core.shortcuts_not_answering": "De app Opdrachten gaf geen antwoord.",
+  "core.history": "Geschiedenis",
+  "core.history_description": "Bewaart tot 30 dagen lang op deze pc de waarden van grafieken met een periode en van statustijdlijnen.",
+  "core.add_to_a_list": "Aan een lijst toevoegen",
+  "core.add_to_a_list_help": "De variabele wordt een lijst die grafieken, ranglijsten en tabellen kunnen tonen, als vars.name.",
+  "core.one_entry_per": "Eén item per",
+  "core.entry_per_run": "Uitvoering, met tijdstip",
+  "core.entry_per_day": "Dag, opgeteld",
+  "core.entry_per_name": "Naam, opgeteld",
+  "core.entry_name": "Naam van het item",
+  "core.entry_value_help": "Een getal, of een waarde tussen accolades zoals {system.cpu}.",
+  "core.entries_kept": "Bewaarde items",
+  "core.missing_entry_name": "Geef het item een naam.",
+  "core.palette": "Palet",
+  "core.colors_by_name": "Kleuren op naam"
 }

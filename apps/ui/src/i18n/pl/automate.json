@@ -631,5 +631,9 @@
   "automate.tpl_signature": "Wpisz tekst za mnie",
   "automate.tpl_signature_desc": "Ctrl + Alt + S wpisuje zdanie, którego ciągle używasz.",
   "automate.tpl_signature_text": "Dzięki, do usłyszenia!",
-  "automate.rec_click_pause": "Kliknij pauzę, aby ją zmienić."
+  "automate.rec_click_pause": "Kliknij pauzę, aby ją zmienić.",
+  "automate.tpl_topartists": "Licz artystów, których słucham",
+  "automate.tpl_topartists_desc": "Każdy nowy utwór dodaje jeden jego artyście na liście vars.artists. Pokaż ją jako Ranking lub Wykres kołowy.",
+  "automate.tpl_countday": "Licz coś każdego dnia",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D dodaje jeden do dzisiejszego dnia na liście vars.daily_count. Pokaż ją jako Wykres słupkowy lub Mapę aktywności w kalendarzu."
 }

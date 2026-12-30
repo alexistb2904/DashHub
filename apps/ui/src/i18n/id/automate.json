@@ -631,5 +631,9 @@
 	"automate.tpl_signature": "Ketikkan teks untuk saya",
 	"automate.tpl_signature_desc": "Ctrl + Alt + S mengetik kalimat yang sering Anda pakai.",
 	"automate.tpl_signature_text": "Terima kasih, sampai jumpa!",
-	"automate.rec_click_pause": "Klik jeda untuk mengubahnya."
+	"automate.rec_click_pause": "Klik jeda untuk mengubahnya.",
+	"automate.tpl_topartists": "Hitung artis yang saya putar",
+	"automate.tpl_topartists_desc": "Setiap lagu baru menambah satu untuk artisnya di daftar vars.artists. Tampilkan dengan Peringkat atau Diagram lingkaran.",
+	"automate.tpl_countday": "Hitung sesuatu setiap hari",
+	"automate.tpl_countday_desc": "Ctrl + Alt + D menambah satu untuk hari ini di daftar vars.daily_count. Tampilkan dengan Grafik batang atau Peta panas kalender."
 }

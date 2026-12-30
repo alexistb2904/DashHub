@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "前回の実行からの秒数",
   "logic.var_run_name": "オートメーション名",
   "logic.var_loop_times": "完了した回数",
-  "logic.var_loop_seconds": "ループ内の経過秒数"
+  "logic.var_loop_seconds": "ループ内の経過秒数",
+  "logic.var_min_hour": "直近1時間の最小",
+  "logic.var_avg_hour": "直近1時間の平均",
+  "logic.var_max_hour": "直近1時間の最大",
+  "logic.var_min_day": "直近24時間の最小",
+  "logic.var_avg_day": "直近24時間の平均",
+  "logic.var_max_day": "直近24時間の最大"
 }

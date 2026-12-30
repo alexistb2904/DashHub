@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
-import { ink, onPhoto, textInk } from "../core/appearance";
+import { ink, onPhoto, textInk, tileAccent } from "../core/appearance";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookOf, testAll } from "../core/logic";
@@ -107,6 +107,7 @@ export function tileStyle(widget: Widget, share?: number[]) {
 	const { background, ...inks } = ink(clear ? undefined : w.bg) as Record<string, string>;
 	return {
 		...inks,
+		...tileAccent(w.accent),
 		...(background ? { "--tile-bg": background } : {}),
 		...photo,
 		...textInk(w.textColor),

@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Los de la app Atajos de este Mac. Un atajo puede, por ejemplo, controlar tu casa HomeKit o activar un modo de concentración.",
   "core.pick_a_shortcut": "Elige un atajo.",
   "core.shortcut_failed": "El atajo se detuvo con un error.",
-  "core.shortcuts_not_answering": "La app Atajos no respondió."
+  "core.shortcuts_not_answering": "La app Atajos no respondió.",
+  "core.history": "Historial",
+  "core.history_description": "Guarda en este PC, hasta 30 días, los valores de los gráficos con periodo y de las cronologías de estados.",
+  "core.add_to_a_list": "Añadir a una lista",
+  "core.add_to_a_list_help": "La variable se convierte en una lista que los gráficos, clasificaciones y tablas pueden mostrar, como vars.name.",
+  "core.one_entry_per": "Una entrada por",
+  "core.entry_per_run": "Ejecución, con su hora",
+  "core.entry_per_day": "Día, sumando",
+  "core.entry_per_name": "Nombre, sumando",
+  "core.entry_name": "Nombre de la entrada",
+  "core.entry_value_help": "Un número o un valor entre llaves como {system.cpu}.",
+  "core.entries_kept": "Entradas que se guardan",
+  "core.missing_entry_name": "Ponle un nombre a la entrada.",
+  "core.palette": "Paleta",
+  "core.colors_by_name": "Colores por nombre"
 }

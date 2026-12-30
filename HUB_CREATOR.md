@@ -126,15 +126,18 @@ y:8 [           ][          ][ btn 4×2 ][ btn 2×2 ][ btn 3×2 ]
 | `timer` | 4 × 2 | `label`, `mode` (down, up, date), `minutes`, `until` (for date), `startSound`, `sound` |
 | `pomodoro` | 4 × 2 | `work`, `rest`, `long` (minutes), `rounds`, `sound` |
 | `value` | 2 × 2 | `label`, `icon`, `text` (with variables, `{system.cpu} %`), `fit` |
-| `gauge` | 4 × 2 | `label`, `path`, `max`, `unit`, `alert` |
-| `graph` | 4 × 2 | `label`, `path`, `max`, `unit` |
+| `gauge` | 4 × 2 | `label`, `path`, `min`, `max`, `unit`, `alert`, `design` (bar, dial, blocks, tank), `steps` |
+| `graph` | 4 × 2 | `label`, `path`, `also` (up to 7 more paths), `names`, `period` (empty for live, or 1h, 6h, 24h, 7d, 30d), `max` (0 fits the values), `unit`, and the look of a line |
 | `goal` | 4 × 2 | `label`, `icon`, `path`, `goal`, `format`, `unit` |
-| `stat` | 4 × 2 | `label`, `icon`, `path`, `format` (compact, full, percent, duration), `unit`, `compare` (a path), `invert`, `trend` (the path of a list), `trendKey` |
-| `linechart` | 8 × 4 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `names`, `area`, `format`, `unit` |
-| `barchart` | 6 × 4 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `max`, `format`, `unit` |
-| `piechart` | 6 × 4 | `label`, `path` (a list), `labelKey`, `valueKey`, `max`, `donut`, `format` |
-| `ranking`, `funnel` | 4 × 4 | `label`, `path` (a list), `labelKey`, `valueKey`, `max`, `share`, `format`, `unit` |
+| `stat` | 4 × 2 | `label`, `icon`, `path`, `format` (compact, full, percent, duration), `unit`, `compare` (a path), `invert`, `trend` (the path of a list), `trendKey`, `period` (1h to 30d, draws what the PC kept of `path`), `steps`, `paint` (text, or background for the whole tile) |
+| `linechart` | 8 × 4 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `names`, `format`, `unit`, and the look of a line |
+| `barchart` | 6 × 4 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey` (several, separated by commas), `names`, `stack`, `grid`, `max`, `format`, `unit`, `palette`, `colors`, `steps` |
+| `piechart` | 6 × 4 | `label`, `path` (a list), `labelKey`, `valueKey`, `max`, `donut`, `legend` (empty for the share, value, both, none), `format`, `palette`, `colors` |
+| `ranking`, `funnel` | 4 × 4 | `label`, `path` (a list), `labelKey`, `valueKey`, `max`, `share`, `format`, `unit`, `palette`, `colors`, `steps` |
 | `heatmap` | 8 × 3 | `label`, `icon`, `path` (a list), `labelKey` (the date), `valueKey`, `weeks`, `format`, `unit` |
+| `table` | 6 × 4 | `label`, `icon`, `path` (a list), `columns` (a list of `key`, `title`), `header`, `max`, `cells` (empty for colored text, fill, bars), `colors`, `steps` |
+| `statusgrid` | 6 × 3 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `max`, `format`, `unit`, `palette`, `colors`, `steps`, `paint` (empty for the whole cell, or text) |
+| `timeline` | 8 × 3 | `label`, `icon`, `paths` (on or off, or a name), `names`, `period` (1h to 30d), `palette`, `colors`, `steps` |
 | `rings` | 4 × 2 | `metrics` (list of cpu, ram, gpu, vram, disk, net, swap), `design` (ring, card) |
 | `text` | 4 × 2 | `text`, `size` (s, m, l), `align` (left, center) |
 | `web` | 6 × 4 | `url`, `zoom`, `reload` (minutes), `interactive` |
@@ -142,7 +145,9 @@ y:8 [           ][          ][ btn 4×2 ][ btn 2×2 ][ btn 3×2 ]
 | `gallery` | 4 × 4 | `source` (photos, folder), `photos` (a list of photo names), `folder`, `design` (slideshow, single, grid, carousel), `every` (seconds, 3 to 120), `effect` (fade, slide, zoom), `fit` (cover, contain), `shuffle` |
 | `video` | 4 × 3 | `source` (videos, folder), `videos`, `folder`, `design` (one, playlist), `fit` (cover, contain), `shuffle`, `sound` |
 
-Every widget also takes `bg` (a background color such as `#1c3f6e`, or `transparent` for no tile at all), `bgImage` (a photo name) with `bgDim` (0 to 0.8), `textColor` and `iconColor` (left out for automatic), `textSize` (s, m, l, xl), `opacity` (0 for no background, up to 1), `corners`, `looks` and `showWhen` (both in section 7).
+Colors of the charts: `palette` (vivid, classic, soft, ocean, sunset, forest, or a list of colors), `colors` (a list of `name`, `color`, for one series or one entry) and `steps` (a list of `value`, `color`: the color from that value on). The look of a line: `shape` (straight, smooth, steps, bars), `stroke` (thin, thick), `area`, `points`, `stack`, `grid`, `zero`, `legend` (empty for the names, last, stats, none), `palette`, `colors`, `steps`.
+
+Every widget also takes `accent` (the color of its lines, bars and highlights), `bg` (a background color such as `#1c3f6e`, or `transparent` for no tile at all), `bgImage` (a photo name) with `bgDim` (0 to 0.8), `textColor` and `iconColor` (left out for automatic), `textSize` (s, m, l, xl), `opacity` (0 for no background, up to 1), `corners`, `looks` and `showWhen` (both in section 7).
 
 Leave the colors out by default: the user's theme already sets them. Keep `bg` for the one or two main keys of a page, and for a state worth noticing.
 
@@ -379,6 +384,7 @@ A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 
 - `flow.call` (`sequence`), `flow.delay` (`ms`, up to 10000), `flow.repeat` (`times` or `until`, `actions`). `until` takes conditions, such as `{ "conds": [{ "path": "loop.seconds", "op": ">=", "value": "60" }] }`, and a second press ends the loop
 - `flow.if` (`branches`, `else`), `flow.set` (`name`, `op`: set, toggle, add, `value`)
+- `flow.append` (`name`, `by`: time, day, name, `label`, `value`, `keep`) builds the list `vars.<name>` for a chart, a ranking or a table
 - `flow.page` (`page`: a page id, next, prev), `flow.profile_on` and `flow.profile_off` (`profile`), `flow.theme` (`theme`), `flow.automation` (`automation`), `flow.stop_automation` (`automation`, empty to stop every loop)
 - `flow.notify` (`title`, `body`, `screens`): a banner on the DashHub screens
 - `flow.pc_notify` (`title`, `body`, `buttons`, `timeout`): a notification on the PC, with up to 3 buttons that run actions

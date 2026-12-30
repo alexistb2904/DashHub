@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "이전 실행 후 지난 초",
   "logic.var_run_name": "자동화 이름",
   "logic.var_loop_times": "완료한 반복 횟수",
-  "logic.var_loop_seconds": "반복에 걸린 초"
+  "logic.var_loop_seconds": "반복에 걸린 초",
+  "logic.var_min_hour": "최근 1시간 최저",
+  "logic.var_avg_hour": "최근 1시간 평균",
+  "logic.var_max_hour": "최근 1시간 최고",
+  "logic.var_min_day": "최근 24시간 최저",
+  "logic.var_avg_day": "최근 24시간 평균",
+  "logic.var_max_day": "최근 24시간 최고"
 }

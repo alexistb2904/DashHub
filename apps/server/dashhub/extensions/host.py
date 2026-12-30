@@ -387,7 +387,7 @@ class Host:
         task = asyncio.current_task()
         polled = float("-inf")
         while True:
-            due = (plugin.always or self.watched()) and self.usage.needs(plugin) and (
+            due = (plugin.always or self.watched() or plugin.id in self.usage.kept) and self.usage.needs(plugin) and (
                 time.monotonic() - polled >= HIDDEN_EVERY or not self.usage.waits(plugin))
             if due:
                 polled = time.monotonic()

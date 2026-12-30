@@ -13,7 +13,7 @@ from ..dashboard import deck, tiles
 from ..displays import devices
 from .html_guide import HTML_GUIDE, html_notes, named, patched
 from ..core.logic import OPS
-from ..dashboard.widget_code import COLOR, FETCHES
+from ..dashboard.widget_code import safe_color
 
 LEVELS = ["read", "use", "full"]
 MAX_TEXT = 40_000
@@ -23,6 +23,10 @@ PRESSES = {"tap": "actions", "hold": "holdActions", "double": "doubleActions"}
 REFUSED = (LookupError, ValueError, TypeError, AttributeError, PermissionError, RuntimeError, aiohttp.ClientError, asyncio.TimeoutError)
 SAVED = {"sequence": "sequences", "automation": "automations", "profile": "profiles"}
 TRIGGERS = ("time", "interval", "when", "change", "timer", "keys", "click", "start")
+
+COLORS = "palette vivid|classic|soft|ocean|sunset|forest or a list of colours, colors [{name, color}] (a fixed colour for a name)"
+STEPS = "steps [{value, color}] (the colour from that value up)"
+PAINT = f"{COLORS}, {STEPS}"
 
 # The widgets the web app draws itself (apps/ui/src/widgets/definitions.ts): default width, default height, fields.
 CORE = {
@@ -38,17 +42,22 @@ CORE = {
     "pomodoro": (4, 2, "work, rest, long (minutes), rounds"),
     "value": (2, 2, "label, icon, text (with {state.path} placeholders), fit"),
     "text": (4, 2, "text (with {state.path} placeholders), size s|m|l, align left|center"),
-    "gauge": (4, 2, "label, path (a state path holding a number), max, unit, alert"),
-    "graph": (4, 2, "label, path, max, unit"),
-    "goal": (4, 2, "label, icon, path, goal, format, unit"),
-    "stat": (4, 2, "label, icon, path, format compact|full|percent|duration, unit, compare (path), invert, trend (path of a list), trendKey"),
-    "linechart": (8, 4, "label, icon, path (a state path holding a list), labelKey, valueKey, names, area, format, unit"),
-    "barchart": (6, 4, "label, icon, path (list), labelKey, valueKey, max, format, unit"),
-    "piechart": (6, 4, "label, path (list), labelKey, valueKey, max, donut, format"),
-    "ranking": (4, 4, "label, path (list), labelKey, valueKey, max, share, format, unit"),
-    "funnel": (4, 4, "label, path (list), labelKey, valueKey, max, share, format, unit"),
+    "gauge": (4, 2, "label, icon, path (a state path holding a number), min, max, unit, alert (percent of max), design bar|dial|blocks|tank, " + STEPS),
+    "graph": (4, 2, "label, icon, path, also [other state paths, same unit], names (of the lines, separated by commas), period empty (live)|1h|6h|24h|7d|30d (the PC keeps the values), "
+                    "max (0 fits the values), unit, shape straight|smooth|steps|bars, stroke thin|thick, area, points, stack, grid (the scale), zero (scale from 0), legend last|stats|none, " + PAINT),
+    "goal": (4, 2, "label, icon, path, goal, format, unit, " + STEPS),
+    "stat": (4, 2, "label, icon, path, format compact|full|percent|duration, unit, compare (path), invert, trend (path of a list), trendKey, "
+                   "period 1h|6h|24h|7d|30d (draws the past the PC keeps, instead of trend), paint text|background (what the steps colour), " + STEPS),
+    "linechart": (8, 4, "label, icon, path (a state path holding a list), labelKey, valueKey (several separated by commas), names, format, unit, shape straight|smooth|steps|bars, stroke thin|thick, area, points, stack, grid (the scale), zero (scale from 0), legend last|stats|none, " + PAINT),
+    "barchart": (6, 4, "label, icon, path (list), labelKey, valueKey (several separated by commas), names, max, stack, grid, format, unit, " + PAINT),
+    "piechart": (6, 4, "label, path (list), labelKey, valueKey, max, donut, legend value|both|none, format, unit, " + COLORS),
+    "ranking": (4, 4, "label, path (list), labelKey, valueKey, max, share, format, unit, " + PAINT),
+    "funnel": (4, 4, "label, path (list), labelKey, valueKey, max, share, format, unit, " + COLORS),
     "heatmap": (8, 3, "label, icon, path (list), labelKey (the date field), valueKey, weeks, format, unit"),
-    "rings": (4, 2, "metrics [cpu, ram, gpu, disk], design ring|card"),
+    "table": (6, 4, "label, icon, path (list), columns [{key, title}], max, header, cells fill|bars (empty: coloured text), colors, " + STEPS),
+    "timeline": (8, 3, "label, icon, paths [state paths that hold a state: true or false, a name], names, period 1h|6h|24h|7d|30d, " + PAINT),
+    "statusgrid": (6, 3, "label, icon, path (list), labelKey, valueKey, max, paint text (empty: the whole cell), format, unit, " + PAINT),
+    "rings": (4, 2, "metrics [cpu, ram, gpu, disk], design ring|card, " + COLORS),
     "web": (6, 4, "url, zoom, reload (minutes), interactive"),
     "stack": (4, 4, "mode swipe|rotate|first (first: the first child whose showWhen holds), every (seconds, for rotate), "
                     "children [widgets without x, y, w, h, each with its own looks and showWhen]"),
@@ -57,10 +66,11 @@ CORE = {
     "html": (4, 4, "label, html (the page you write), actions (what its dashhub.press(n) runs), transparent (no tile behind it). Call get_html_guide before you write one."),
 }
 EVERY = ("showWhen {path, op, value} or {conds, join}: the widget is there only while it holds. giveTo left|right|above|below: the neighbour that grows over its place meanwhile. "
-         "looks [{name, conds, join, style: {bg, textColor, iconColor, opacity, corners}}]: another style while its conditions hold, the first that holds wins. "
-         "bg (#1c3f6e, or transparent), textColor, iconColor, textSize s|m|l|xl, opacity 0 (no tile behind it) to 1, corners 0 to 40.")
-STYLE = {"bg", "textColor", "iconColor", "opacity", "corners"}
-COLOURS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn", "color")
+         "looks [{name, conds, join, style: {bg, textColor, iconColor, accent, opacity, corners}}]: another style while its conditions hold, the first that holds wins. "
+         "bg (#1c3f6e, or transparent), textColor, iconColor, accent (the colour of lines, bars and highlights), textSize s|m|l|xl, opacity 0 (no tile behind it) to 1, corners 0 to 40.")
+STYLE = {"bg", "textColor", "iconColor", "accent", "opacity", "corners"}
+COLOURS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn", "accent", "color")
+PALETTES = ("vivid", "classic", "soft", "ocean", "sunset", "forest")
 # What the owner decided for the code of a Custom HTML widget. An AI never answers for them.
 TRUST = ("shared", "allow", "grants", "refused", "denied", "share")
 CONDITION = '{"path": "system.cpu", "op": ">", "value": 80} or {"conds": [...], "join": "and"}. Ops: ' + ", ".join(OPS)
@@ -86,7 +96,7 @@ A living page. The deck is a screen that follows its owner, not a sheet of keys.
 - rules on a button: label, icon and color follow the state, so the key says what is on and what the next tap does. The first rule that holds wins: put the most urgent first.
 - labels on a button, text on a value: live texts such as {media.title}, with one operation if needed: {vars.price * 1.2}.
 - one key, several jobs: a tap, a long press (holdActions), a double tap, or holdSlider to drag a level. flow.if lets one key start or stop. confirm asks before what can't be taken back.
-- charts, rings and gauges for numbers. Prefer the widgets of the extensions when they do it.
+- charts, rings and gauges for numbers. graph and stat with a period, and timeline, draw what the PC kept. flow.append builds a list in vars.<name> (per run, per day or per name) for the other charts. Prefer the widgets of the extensions when they do it.
 Limits: keys pressed without looking (mic, volume, mute) never move and never sit in a stack that swipes. One to three areas that change are enough on a page. Leave colours to the theme, except bg on the one or two main keys and dark tints in looks: #2a1618 red, #2a2212 amber, #000000 night. A simple request, such as one more key, stays simple.
 
 {"type": "stack", "x": 0, "y": 0, "w": 9, "h": 6, "mode": "first", "children": [
@@ -596,8 +606,14 @@ class DeckTools:
         for part in (widget, *(x["style"] for x in looks), *rules):
             for key in COLOURS:
                 value = part.get(key)
-                if value and value != before.get(key) and not (isinstance(value, str) and COLOR.fullmatch(value) and not FETCHES.search(value)):
+                if value and value != before.get(key) and not safe_color(value):
                     raise ValueError(f"{key} is a colour such as #1c3f6e.")
+        if isinstance(palette := new("palette"), list) and not all(map(safe_color, palette)):
+            raise ValueError("palette is one of " + ", ".join(PALETTES) + ", or a list of colours.")
+        for key, shape in (("colors", '{"name": "Steam", "color": "#5794f2"}'), ("steps", '{"value": 80, "color": "#eb6263"}')):
+            rows = new(key) or []
+            if not isinstance(rows, list) or not all(isinstance(x, dict) and safe_color(x.get("color")) for x in rows):
+                raise ValueError(f"{key} is a list of {shape}.")
 
     def _checked(self, widget, sizes, old, inside=False):
         """The widget as the deck keeps it, or an error that says what to fix. `old` holds the widgets it may come from, by id."""

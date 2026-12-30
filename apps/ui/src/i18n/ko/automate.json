@@ -631,5 +631,9 @@
   "automate.tpl_signature": "텍스트 대신 입력",
   "automate.tpl_signature_desc": "Ctrl + Alt + S를 누르면 자주 쓰는 문장을 입력해요.",
   "automate.tpl_signature_text": "감사합니다, 또 연락드릴게요!",
-  "automate.rec_click_pause": "대기 시간을 클릭하면 바꿀 수 있어요."
+  "automate.rec_click_pause": "대기 시간을 클릭하면 바꿀 수 있어요.",
+  "automate.tpl_topartists": "내가 재생한 아티스트 세기",
+  "automate.tpl_topartists_desc": "새 노래가 나올 때마다 vars.artists 목록에서 해당 아티스트에 1을 더해요. 순위나 원형 차트로 표시해 보세요.",
+  "automate.tpl_countday": "매일 무언가 세기",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D를 누르면 vars.daily_count 목록의 오늘 값에 1을 더해요. 막대 차트나 캘린더 히트맵으로 표시해 보세요."
 }

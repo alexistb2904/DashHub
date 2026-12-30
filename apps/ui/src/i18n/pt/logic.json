@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "Segundos desde a execução anterior",
   "logic.var_run_name": "Nome da automação",
   "logic.var_loop_times": "Rodadas concluídas",
-  "logic.var_loop_seconds": "Segundos no loop"
+  "logic.var_loop_seconds": "Segundos no loop",
+  "logic.var_min_hour": "Mínimo, última hora",
+  "logic.var_avg_hour": "Média, última hora",
+  "logic.var_max_hour": "Máximo, última hora",
+  "logic.var_min_day": "Mínimo, últimas 24 horas",
+  "logic.var_avg_day": "Média, últimas 24 horas",
+  "logic.var_max_day": "Máximo, últimas 24 horas"
 }

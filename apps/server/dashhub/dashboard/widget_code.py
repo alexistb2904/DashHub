@@ -11,13 +11,14 @@ VERSION = 1
 MAX_BYTES = 256 * 1024
 MAX_ACTIONS = 32
 CORE = {"button", "slider", "clock", "worldclock", "gallery", "stack", "video", "timer", "pomodoro", "value", "gauge", "graph", "stat",
-        "linechart", "barchart", "piechart", "ranking", "funnel", "heatmap", "goal", "rings", "text", "web", "html"}
+        "linechart", "barchart", "piechart", "ranking", "funnel", "heatmap", "goal", "rings", "table", "timeline",
+        "statusgrid", "text", "web", "html"}
 # grants and refused are the owner's answers to what a shared page asks for: code that carried them would answer for its next owner.
 # soundWhere names one of the owner's speakers or screens, by its address.
 DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused", "soundWhere", "anyway")
 # A Custom HTML page presses its actions without a tap: this one copies the PC's clipboard into the state, where the page that asked would read it.
 HOLD = {"clipboard.read"}
-COLORS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn")
+COLORS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn", "accent")
 # A colour is pasted into the tile's style: only colour syntax, never url() or image(), which would reach the network.
 COLOR = re.compile(r"[#\w\s.,%()/+-]{1,80}")
 FETCHES = re.compile(r"(url|image|image-set|src|var)\s*\(", re.I)
@@ -97,15 +98,23 @@ def _dicts(value):
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
+def safe_color(value):
+    return isinstance(value, str) and bool(COLOR.fullmatch(value)) and not FETCHES.search(value)
+
+
 def _safe_colors(item):
     held = [(item, COLORS), *((look.get("style"), COLORS) for look in _dicts(item.get("looks"))), *((rule, ("color",)) for rule in _dicts(item.get("rules")))]
     for holder, keys in held:
         if not isinstance(holder, dict):
             continue
         for key in keys:
-            value = holder.get(key)
-            if key in holder and not (isinstance(value, str) and COLOR.fullmatch(value) and not FETCHES.search(value)):
+            if key in holder and not safe_color(holder[key]):
                 del holder[key]
+    if isinstance(item.get("palette"), list):
+        item["palette"] = [c for c in item["palette"] if safe_color(c)][:12]
+    for key in ("colors", "steps"):
+        if key in item:
+            item[key] = [row for row in _dicts(item[key]) if safe_color(row.get("color"))][:50]
 
 
 def check(code, host):

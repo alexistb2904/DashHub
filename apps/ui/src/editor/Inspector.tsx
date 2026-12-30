@@ -5,7 +5,7 @@ import { Icon } from "../core/icons";
 import { actionMeta, api, deck, desktopOptions, editingServer, machineFor, pageIndex, platformOf, plugins, say, type Field, type Page, type Widget } from "../core/store";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
-import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, CLICK_WHEN, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
+import { ACCENT, allWidgets, BACKGROUND, BACKGROUND_PHOTO, CLICK_WHEN, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
 import { actionLabels, nameOf } from "./catalog";
 import { Fields, visibleFields } from "./fields/Fields";
 import { units } from "./format";
@@ -77,6 +77,22 @@ const APPEARANCE = new Set([
 	"iconColor",
 	"textColorOn",
 	"iconColorOn",
+	"accent",
+	"palette",
+	"colors",
+	"steps",
+	"paint",
+	"cells",
+	"shape",
+	"stroke",
+	"area",
+	"points",
+	"stack",
+	"donut",
+	"grid",
+	"legend",
+	"zero",
+	"header",
 	"size",
 	"align",
 	"direction",
@@ -90,7 +106,7 @@ const APPEARANCE = new Set([
 	"look",
 ]);
 // What "Use the theme's style" clears: the tile's own colours, transparency and corners.
-const OWN_STYLE = ["bg", "bgOn", "opacity", "corners", "textColor", "iconColor", "textColorOn", "iconColorOn"];
+const OWN_STYLE = ["bg", "bgOn", "opacity", "corners", "textColor", "iconColor", "accent", "textColorOn", "iconColorOn"];
 const BEHAVIOUR = new Set([
 	"actions",
 	"holdActions",
@@ -264,6 +280,7 @@ function fieldsOf(w: Widget, keys = false): Field[] {
 		BACKGROUND,
 		...TILE_STYLE,
 		...INK,
+		...(keys && w.type === "button" ? [] : [ACCENT]),
 		...(["gallery", "video", "web", "html"].includes(w.type) ? [] : BACKGROUND_PHOTO),
 	];
 }

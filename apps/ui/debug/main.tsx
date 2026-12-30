@@ -11,6 +11,7 @@ import "../src/widgets/OpenWindows";
 import "../src/widgets/Video";
 import "../src/widgets/Stack";
 import "../src/widgets/charts";
+import "../src/widgets/plot";
 import "../src/widgets/pc";
 import { applyAccent } from "../src/core/appearance";
 import { Icon } from "../src/core/icons";

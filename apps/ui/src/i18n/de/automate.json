@@ -631,5 +631,9 @@
 	"automate.tpl_signature": "Einen Text für mich tippen",
 	"automate.tpl_signature_desc": "Strg + Alt + S tippt einen Satz, den du ständig verwendest.",
 	"automate.tpl_signature_text": "Danke, bis bald!",
-	"automate.rec_click_pause": "Klick auf eine Pause, um sie zu ändern."
+	"automate.rec_click_pause": "Klick auf eine Pause, um sie zu ändern.",
+	"automate.tpl_topartists": "Meine gehörten Künstler zählen",
+	"automate.tpl_topartists_desc": "Jedes neue Lied zählt beim Künstler in der Liste vars.artists eins dazu. Zeige sie mit einer Rangliste oder einem Kreisdiagramm an.",
+	"automate.tpl_countday": "Jeden Tag etwas zählen",
+	"automate.tpl_countday_desc": "Ctrl + Alt + D zählt beim heutigen Tag in der Liste vars.daily_count eins dazu. Zeige sie mit einem Balkendiagramm oder einem Heatmap-Kalender an."
 }

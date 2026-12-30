@@ -18,7 +18,7 @@ from ..core.paths import ICONS, read_json
 
 SUPPORT = {"button": "full", "dial": "full", "timer": "timer", "pomodoro": "timer", "slider": "slider",
            **dict.fromkeys(("clock", "worldclock", "value", "text", "gauge", "goal", "rings", "graph", "stat", "linechart", "barchart", "piechart",
-                            "ranking", "funnel", "heatmap"), "simple")}
+                            "ranking", "funnel", "heatmap", "statusgrid", "timeline"), "simple")}
 SUPPORT.update({"media.player": "keys", "discord.controls": "keys", "discord.lobby": "keys", "discord.soundboard": "keys", "soundboard.board": "keys", "discord.mixer": "keys",
                 "discord.voice": "simple", "discord.channel": "simple", "media.lyrics": "lyrics"})
 CARD_ICONS, CARD_NAMES = {"web": "globe", "html": "window"}, {"web": "Web", "html": "HTML"}
@@ -356,6 +356,9 @@ def _leaf(path):
     return str(path or "").rpartition(".")[2]
 
 
+NAMES = ("name", "label", "title", "day", "date", "time")
+
+
 def _rows(data, x="", y=""):
     def value(item):
         if isinstance(item, dict):
@@ -363,8 +366,10 @@ def _rows(data, x="", y=""):
         return _number(item)
 
     def name(item, i):
-        if not (x and isinstance(item, dict)):
+        if not isinstance(item, dict):
             return str(i + 1)
+        if not x:
+            return next((item[k] for k in NAMES if isinstance(item.get(k), str) and item[k]), str(i + 1))
         found = logic.resolve(item, x)
         return "" if found is None else str(found)
 
@@ -699,20 +704,49 @@ def _charted(head, plot, keys, values=(), how=None):
     return {"faces": [head] + ([_big(fmt(max(values), how), "max"), _big(fmt(min(values), how), "min")] if values else []), "body": plot}
 
 
+# Same as PALETTES in apps/ui/src/widgets/paints.ts.
+PALETTES = {
+    "vivid": ("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"),
+    "classic": ("#73bf69", "#f2cc0c", "#8ab8ff", "#ff780a", "#f2495c", "#5794f2", "#b877d9", "#96d98d"),
+    "soft": ("#8fb8ec", "#f0b08a", "#8fd0b5", "#e6cc85", "#e3a3c4", "#b5a9ee"),
+    "ocean": ("#2f8fd8", "#35b5b0", "#7cc4f0", "#4a6fd0", "#8fdcc8", "#5a8fa8"),
+    "sunset": ("#e8604c", "#f2a144", "#d9477f", "#f5c95c", "#a34a8c", "#f08a6c"),
+    "forest": ("#4a9c5d", "#a3b84a", "#2f7f78", "#d0b45c", "#7cc48a", "#8a7a4a"),
+}
+
+
+def _paint(w, name, i, value=None):
+    rows = lambda key: [r for r in w.get(key) or [] if isinstance(r, dict) and r.get("color")] if isinstance(w.get(key), list) else []
+    named = next((r["color"] for r in rows("colors") if str(r.get("name") or "").strip().lower() == str(name or "").strip().lower()), None)
+    if named:
+        return named
+    steps = [(_number(r["value"]), r["color"]) for r in rows("steps") if r.get("value") not in (None, "")]
+    reached = [s for s in steps if value is not None and s[0] <= value]
+    if reached:
+        return max(reached, key=lambda s: s[0])[1]
+    palette = w["palette"] if isinstance(w.get("palette"), list) else PALETTES.get(w.get("palette") or "", ())
+    return palette[i % len(palette)] if palette else None
+
+
+def _painted(face, paint):
+    return {**face, "paint": paint} if paint else face
+
+
 def _gauge(host, w, wide, high):
-    raw, most = _number(logic.resolve(host.state, w.get("path") or "")), _number(w.get("max")) or 100
-    alert = raw / most >= (_number(w.get("alert")) or 85) / 100
+    raw, least, most = _number(logic.resolve(host.state, w.get("path") or "")), _number(w.get("min")), _number(w.get("max")) or 100
+    part, paint = _part((raw - least) / (most - least)) if most > least else 0, _paint({"steps": w.get("steps")}, "", 0, raw)
+    alert = not w.get("steps") and raw / most >= (_number(w.get("alert")) or 85) / 100
     label, text = w.get("label") or _leaf(w.get("path")), f"{_plain(raw)} {w.get('unit') or ''}".strip()
-    ring = {"t": "ring", "ratio": _part(raw / most), "alert": alert}
+    ring = _painted({"t": "ring", "ratio": part, "alert": alert}, paint)
     if wide * high == 1:
         return {"faces": [{**ring, "text": text, "foot": label}]}
-    return {"faces": [_big(text, label), {**ring, "text": f"{round(ring['ratio'] * 100)} %"}], "body": {"t": "bar", "ratio": ring["ratio"], "alert": alert, "ends": ["0", _plain(most)]}}
+    return {"faces": [_big(text, label), {**ring, "text": f"{round(ring['ratio'] * 100)} %"}], "body": _painted({"t": "bar", "ratio": part, "alert": alert, "ends": [_plain(least), _plain(most)]}, paint)}
 
 
 def _goal(host, w, wide, high):
     raw, goal = logic.resolve(host.state, w.get("path") or ""), _number(w.get("goal")) or 100
     share = _part(_number(raw) / goal)
-    ring = {"t": "ring", "ratio": share, "text": f"{round(share * 100)} %"}
+    ring = _painted({"t": "ring", "ratio": share, "text": f"{round(share * 100)} %"}, _paint({"steps": w.get("steps")}, "", 0, _number(raw)))
     text = fmt(None if raw is None else _number(raw), w.get("format"), w.get("unit") or "")
     if wide * high == 1:
         return {"faces": [{**ring, "foot": w.get("label") or text}]}
@@ -747,14 +781,14 @@ def _measures(state, keys, device):
 
 def _rings(host, w, wide, high):
     faces = _measures(host.state, w.get("metrics") or ["cpu", "ram", "gpu"], w.get("device"))
-    return {"faces": faces} if faces else _empty(w, "battery")
+    return {"faces": [_painted(f, _paint(w, f["foot"], i)) for i, f in enumerate(faces)]} if faces else _empty(w, "battery")
 
 
 def _graph(host, w, wide, high):
     now = _number(logic.resolve(host.state, w.get("path") or ""))
     points = _trail((w.get("id"), w.get("path")), round(now, 2))
     head = _big(f"{_plain(now)} {w.get('unit') or ''}".strip(), w.get("label") or _leaf(w.get("path")))
-    return _charted(head, {"t": "plot", "series": [points], "top": _number(w.get("max")) or 100, "span": 59}, wide * high, points)
+    return _charted(head, {"t": "plot", "series": [points], "paints": [_paint(w, _leaf(w.get("path")), 0, now)], "top": _number(w.get("max", 100)), "span": 59}, wide * high, points)
 
 
 def _stat(host, w, wide, high):
@@ -767,8 +801,9 @@ def _stat(host, w, wide, high):
     head = _big(fmt(value, w.get("format"), w.get("unit") or ""), w.get("label") or "", icon=w.get("icon"),
                 foot=f"{'+' if delta > 0 else '−'}{round(abs(delta) * 100)} %" if moved else "",
                 tone="" if w.get("neutral") or not moved else "up" if (delta < 0) == bool(w.get("invert")) else "down")
+    head, paint = _painted(head, _paint({"steps": w.get("steps")}, "", 0, value)), _paint(w, w.get("label") or _leaf(w.get("path")), 0, value)
     trend = [v for _, v in _rows(logic.resolve(state, w["trend"]), "", w.get("trendKey") or "")] if w.get("trend") else []
-    return _charted(head, {"t": "plot", "series": [trend[-120:]]}, wide * high) if len(trend) > 1 else {"faces": [head]}
+    return _charted(head, {"t": "plot", "series": [trend[-120:]], "paints": [paint]}, wide * high) if len(trend) > 1 else {"faces": [head]}
 
 
 def _linechart(host, w, wide, high):
@@ -778,7 +813,9 @@ def _linechart(host, w, wide, high):
     if not series[0]:
         return _empty(w, "line-chart")
     head = _big(fmt(series[0][-1], w.get("format"), w.get("unit") or ""), w.get("label") or "", icon=w.get("icon"))
-    return _charted(head, {"t": "plot", "series": series, "area": w.get("area") is not False}, wide * high, [v for values in series for v in values], w.get("format"))
+    names = [n.strip() for n in str(w.get("names") or "").split(",")]
+    paints = [_paint(w, (names[i:] or [""])[0] or key, i, series[0][-1] if len(series) == 1 else None) for i, key in enumerate(fields[:6])]
+    return _charted(head, {"t": "plot", "series": series, "paints": paints, "area": w.get("area") is not False}, wide * high, [v for values in series for v in values], w.get("format"))
 
 
 def _barchart(host, w, wide, high):
@@ -787,7 +824,7 @@ def _barchart(host, w, wide, high):
     if not values:
         return _empty(w, "chart")
     head = _big(fmt(values[-1] if w.get("hideTotal") else sum(values), w.get("format"), w.get("unit") or ""), w.get("label") or "", icon=w.get("icon"))
-    return _charted(head, {"t": "bars", "values": values}, wide * high, values, w.get("format"))
+    return _charted(head, _painted({"t": "bars", "values": values}, _paint({"palette": w.get("palette")}, "", 0)), wide * high, values, w.get("format"))
 
 
 def _piechart(host, w, wide, high):
@@ -800,8 +837,9 @@ def _piechart(host, w, wide, high):
     if not total:
         return _empty(w, "pie-chart")
     hole = w.get("donut") is not False
-    donut = {"t": "donut", "shares": [round(v / total, 4) for _, v in rows], "hole": hole, "text": fmt(total, w.get("format")) if hole else ""}
-    return {"faces": [donut] + [_big(f"{_plain(v / total * 100)} %", _nice(label), bar=_part(v / total), color=i) for i, (label, v) in enumerate(rows)]}
+    paints = [_paint(w, _nice(label), i) for i, (label, _) in enumerate(rows)]
+    donut = {"t": "donut", "paints": paints, "shares": [round(v / total, 4) for _, v in rows], "hole": hole, "text": fmt(total, w.get("format")) if hole else ""}
+    return {"faces": [donut] + [_painted(_big(f"{_plain(v / total * 100)} %", _nice(label), bar=_part(v / total), color=i), paints[i]) for i, (label, v) in enumerate(rows)]}
 
 
 def _ranks(host, w, wide, high):
@@ -811,7 +849,44 @@ def _ranks(host, w, wide, high):
     if not rows:
         return _empty(w, "funnel" if funnel else "ranking")
     base = rows[0][1] if funnel else max(v for _, v in rows)
-    return {"faces": [_big(fmt(v, w.get("format"), w.get("unit") or ""), _nice(label) or "…", bar=_part(v / base) if base else 0) for label, v in rows]}
+    return {"faces": [_painted(_big(fmt(v, w.get("format"), w.get("unit") or ""), _nice(label) or "…", bar=_part(v / base) if base else 0), _paint(w, _nice(label), i, v))
+                      for i, (label, v) in enumerate(rows)]}
+
+
+def _figure(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _said(value):
+    return i18n.t("core.pc_on" if value else "core.pc_off") if isinstance(value, bool) else "–" if value in (None, "") else str(value)
+
+
+def _statuses(host, w, wide, high):
+    data, key, faces = logic.resolve(host.state, w.get("path") or ""), w.get("valueKey") or "", []
+    items = list(data.values()) if isinstance(data, dict) else data if isinstance(data, list) else []
+    for i, ((label, _), item) in enumerate(zip(_rows(data, w.get("labelKey") or "", key)[:int(_number(w.get("max")) or 24)], items)):
+        raw = item
+        if isinstance(item, dict):
+            others = sorted((v for k, v in item.items() if k not in NAMES), key=lambda v: not isinstance(v, (int, float)))
+            raw = logic.resolve(item, key) if key else item.get("value", others[0] if others else None)
+        number = None if isinstance(raw, bool) or _figure(raw) is None else _figure(raw)
+        text = fmt(number, w.get("format"), w.get("unit") or "") if number is not None else _said(raw)
+        paint = _paint({"colors": w.get("colors")}, raw if isinstance(raw, str) else text, i) or _paint(w, _nice(label), i, number)
+        faces.append(_painted(_big(text, _nice(label) or "…", bar=1), paint))
+    return {"faces": faces, "more": True} if faces else _empty(w, "grid")
+
+
+def _states(host, w, wide, high):
+    paths = [p for p in w.get("paths") or [] if isinstance(p, str)][:12]
+    names, faces = [n.strip() for n in str(w.get("names") or "").split(",")], []
+    for i, path in enumerate(paths):
+        value = logic.resolve(host.state, path)
+        text = _said(value)
+        faces.append(_painted({"t": "words", "text": text, "top": (names[i:] or [""])[0] or _leaf(path), "off": value in (None, "", False)}, _paint(w, text, i) if value else None))
+    return {"faces": faces, "more": True} if faces else _empty(w, "clock")
 
 
 def _heatmap(host, w, wide, high):
@@ -1071,7 +1146,7 @@ VIEWS = {"media.player": _player, "discord.controls": _discord_controls, "discor
          "discord.channel": _discord_channel, "discord.soundboard": _discord_sounds, "soundboard.board": _soundboard, "media.lyrics": _lyrics,
          "button": _button, "slider": _slider, "timer": _timer, "pomodoro": _timer, "clock": _clock, "worldclock": _world, "gauge": _gauge,
          "goal": _goal, "rings": _rings, "graph": _graph, "stat": _stat, "linechart": _linechart, "barchart": _barchart, "piechart": _piechart,
-         "ranking": _ranks, "funnel": _ranks, "heatmap": _heatmap, "value": _value, "text": _note}
+         "ranking": _ranks, "funnel": _ranks, "heatmap": _heatmap, "statusgrid": _statuses, "timeline": _states, "table": _card, "value": _value, "text": _note}
 
 
 def _owner(host, kind):
@@ -1127,6 +1202,8 @@ def _dress(host, w):
         theme["glass"] = _part(_number(glass))
     elif w.get("bg"):
         theme["glass"] = max(theme["glass"], 0.3)
+    if w.get("accent"):
+        theme["accent"] = theme["glow"] = "#%02x%02x%02x" % rgb(w["accent"], theme["accent"])[:3]
     if w.get("strip") or "x" not in w or "y" not in w:
         theme.pop("wall", None)
     grid = (host.deck or {}).get("streamdeck") or {}
@@ -1246,7 +1323,7 @@ class Pad:
         return tuple(round(g + (c - g) * share) for g, c in zip(self.ground, colour))
 
     def tone(self, f):
-        return self.track if f.get("off") else rgb(ALERT) if f.get("alert") else self.series(f["color"]) if "color" in f else self.glow
+        return self.track if f.get("off") else rgb(ALERT) if f.get("alert") else rgb(f["paint"]) if f.get("paint") else self.series(f["color"]) if "color" in f else self.glow
 
     def series(self, i):
         return rgb(SERIES[(i - 1) % len(SERIES)]) if i else self.glow
@@ -1369,8 +1446,9 @@ def _face_bits(P, c, r, f):
 def _face_donut(P, c, r, f):
     k = P.k
     box, at = ((c + 0.08) * k, (r + 0.08) * k, (c + 0.92) * k, (r + 0.92) * k), -90.0
+    paints = f.get("paints") or []
     for i, share in enumerate(f["shares"]):
-        P.pen.pieslice(box, at, at + 360 * share, fill=P.series(i))
+        P.pen.pieslice(box, at, at + 360 * share, fill=rgb(paints[i]) if paints[i:] and paints[i] else P.series(i))
         at += 360 * share
     if f.get("hole"):
         P.pen.ellipse(((c + 0.24) * k, (r + 0.24) * k, (c + 0.76) * k, (r + 0.76) * k), fill=P.ground)
@@ -1512,10 +1590,12 @@ def _body_plot(P, box, b):
     top = b.get("top") or max((max(values, default=0) for values in b["series"]), default=0) or 1
     lines = [[(x0 + 0.08 * k + (x1 - x0 - 0.16 * k) * j / (b.get("span") or len(values) - 1), y1 - 0.08 * k - (y1 - y0 - 0.2 * k) * min(max(v / top, 0), 1))
               for j, v in enumerate(values)] for values in b["series"] if len(values) > 1]
+    paints = b.get("paints") or []
+    shades = [rgb(paints[i]) if paints[i:] and paints[i] else P.series(i) for i in range(len(lines))]
     if lines and b.get("area", True):
-        P.pen.polygon([(lines[0][0][0], y1), *lines[0], (lines[0][-1][0], y1)], fill=P.mix(P.glow, 0.3))
+        P.pen.polygon([(lines[0][0][0], y1), *lines[0], (lines[0][-1][0], y1)], fill=P.mix(shades[0], 0.3))
     for i, points in reversed(list(enumerate(lines))):
-        P.pen.line(points, fill=P.series(i), width=max(round(0.035 * k), 2), joint="curve")
+        P.pen.line(points, fill=shades[i], width=max(round(0.035 * k), 2), joint="curve")
 
 
 def _body_bars(P, box, b):
@@ -1525,7 +1605,7 @@ def _body_bars(P, box, b):
     slot, top = (x1 - x0) / slots, max(max(values), 0) or 1
     for i, v in enumerate(values[-slots:]):
         tall = max((y1 - y0 - 0.2 * k) * max(v, 0) / top, 0.03 * k)
-        P.pen.rounded_rectangle((x0 + slot * (i + 0.2), y1 - 0.1 * k - tall, x0 + slot * (i + 0.8), y1 - 0.1 * k), radius=slot * 0.14, fill=P.glow)
+        P.pen.rounded_rectangle((x0 + slot * (i + 0.2), y1 - 0.1 * k - tall, x0 + slot * (i + 0.8), y1 - 0.1 * k), radius=slot * 0.14, fill=P.tone(b))
 
 
 def _body_heat(P, box, b):

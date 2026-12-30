@@ -5,13 +5,14 @@ import { Icon } from "../../core/icons";
 import type { Look } from "../../core/logic";
 import { type Field, type Widget } from "../../core/store";
 import { Fields } from "../fields/Fields";
-import { BACKGROUND, INK, TILE_STYLE } from "../../widgets/definitions";
+import { ACCENT, BACKGROUND, INK, TILE_STYLE } from "../../widgets/definitions";
 import { CondList, condsText } from "./Conditions";
 
 // In a look an empty value keeps the widget's own style, so the first choice says that instead of "like the theme".
 const styleFields = (): Field[] => [
 	BACKGROUND,
 	...INK,
+	ACCENT,
 	...TILE_STYLE.map((f) => ({ ...f, choices: f.choices!.map(([v, l]): [string, string] => [v, v === "" ? t("editor.look_keep") : l]) })),
 ];
 

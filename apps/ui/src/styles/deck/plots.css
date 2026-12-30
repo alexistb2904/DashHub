@@ -1,0 +1,636 @@
+.own > .graph-line {
+	stroke: var(--c);
+}
+
+.own > .graph-area,
+.chart-area :not(.s0, .own) > .graph-area {
+	fill: var(--c);
+	fill-opacity: 0.25;
+}
+
+.graph-bars {
+	fill: var(--c);
+}
+
+.graph-points {
+	fill: none;
+	stroke: var(--c);
+	stroke-width: calc(var(--sw, 1.5) * 1px + 4px);
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.chart-hold {
+	position: absolute;
+	inset: 0;
+}
+
+.chart.bleed .chart-plot {
+	margin: 0 -16px -12px;
+}
+
+.chart-ticks {
+	position: relative;
+	flex: none;
+	color: var(--text-2);
+	font-size: calc(11px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+}
+
+.chart-ticks b {
+	font-weight: inherit;
+	visibility: hidden;
+}
+
+.chart-ticks span {
+	position: absolute;
+	right: 0;
+	line-height: 1;
+	transform: translateY(50%);
+	white-space: nowrap;
+}
+
+.chart-rule,
+.chart-step,
+.chart-cursor,
+.chart-dot {
+	position: absolute;
+	pointer-events: none;
+}
+
+.chart-rule {
+	right: 0;
+	left: 0;
+	height: 1px;
+	background: var(--line);
+	opacity: 0.7;
+}
+
+.chart-step {
+	right: 0;
+	left: 0;
+	border-top: 1px dashed var(--c);
+}
+
+.chart-cursor {
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	background: var(--text-2);
+}
+
+.chart-dot {
+	width: 8px;
+	height: 8px;
+	margin: 0 0 -4px -4px;
+	border: 2px solid var(--tile);
+	border-radius: 50%;
+	background: var(--c);
+	box-sizing: content-box;
+	transform: translate(-2px, 2px);
+}
+
+.chart-axis.pointed {
+	justify-content: center;
+	color: var(--text);
+}
+
+.chart-key b {
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.chart-key small {
+	margin-right: 4px;
+	color: var(--text-2);
+	font-size: calc(11px * var(--ts, 1));
+	font-weight: 400;
+}
+
+.chart-key-name {
+	overflow: hidden;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chart-legend.stats .chart-key {
+	gap: 10px;
+}
+
+.chart-rules {
+	position: relative;
+	grid-row: 2;
+	grid-column: 1 / -1;
+	pointer-events: none;
+}
+
+.chart-rules span {
+	position: absolute;
+	right: 100%;
+	bottom: -0.6em;
+	margin-right: 8px;
+	color: var(--text-2);
+	font-size: calc(11px * var(--ts, 1));
+	font-style: normal;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.chart-bars.ruled {
+	margin-left: calc(34px * var(--ts, 1));
+	padding-top: 6px;
+}
+
+.chart-bars.ruled .chart-col > * {
+	position: relative;
+	grid-column: var(--i);
+}
+
+.chart-bars.ruled .chart-col-value {
+	display: none;
+}
+
+.chart-bars.ruled :is(.chart-col-bar, .chart-col-group) {
+	grid-row: 2;
+}
+
+.chart-bars.ruled .chart-col-label {
+	grid-row: 3;
+}
+
+.chart-col-bar.own,
+.chart-col-group .chart-col-bar,
+.chart-col:last-child .chart-col-group .chart-col-bar,
+.chart-col:last-child .chart-col-bar.own {
+	background: var(--c);
+}
+
+.chart-col-group {
+	display: flex;
+	align-items: flex-end;
+	gap: 1px;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+}
+
+.stacked .chart-col-group {
+	flex-direction: column-reverse;
+	align-items: stretch;
+	justify-content: flex-start;
+}
+
+.stacked .chart-col-bar {
+	flex: none;
+	min-height: 0;
+}
+
+.stacked .chart-col-bar:not(:last-child) {
+	border-radius: 0;
+}
+
+.grouped .chart-col-value {
+	visibility: hidden;
+}
+
+.chart-col.pointed .chart-col-bar {
+	filter: brightness(1.2);
+}
+
+.bar.own .bar-fill,
+.ranks .bar.own .bar-fill {
+	background: var(--c);
+}
+
+.bar.own.high .bar-text {
+	color: var(--text);
+}
+
+.tile .own .ring-fill {
+	stroke: var(--c);
+}
+
+.ring.own.high .ring-value {
+	color: var(--text);
+}
+
+.goal.own .goal-fill {
+	stroke: var(--c);
+}
+
+.stat.painted .stat-value {
+	color: var(--c);
+}
+
+.stat.painted .graph-line {
+	stroke: var(--c);
+}
+
+.stat.painted .graph-area {
+	fill: var(--c);
+	fill-opacity: 0.25;
+}
+
+.stat.filled,
+.status-cell.filled,
+.data-table td.fill {
+	background: var(--c);
+	color: var(--text);
+}
+
+.stat.filled .graph-line {
+	stroke: var(--text);
+}
+
+.stat.filled .graph-area {
+	fill: var(--text);
+	fill-opacity: 0.2;
+}
+
+.stat.filled .stat-delta {
+	background: rgb(0 0 0 / 0.18);
+	color: var(--text);
+}
+
+/* ---- Gauges ---- */
+
+.gauge {
+	--c: var(--text-2);
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	padding: 10px 14px;
+}
+
+.gauge.high:not(.own) {
+	--c: var(--accent-hi);
+}
+
+.gauge-name {
+	flex: none;
+	overflow: hidden;
+	max-width: 100%;
+	color: var(--text-2);
+	font-size: calc(12px * var(--ts, 1));
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.gauge-value {
+	overflow: hidden;
+	max-width: 100%;
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.gauge.own .gauge-value {
+	color: var(--c);
+}
+
+.gauge-dial {
+	position: relative;
+	flex: 0 1 auto;
+	height: 100%;
+	max-width: 100%;
+	min-height: 0;
+	aspect-ratio: 100 / 80;
+	container-type: inline-size;
+}
+
+.gauge-dial svg {
+	width: 100%;
+	height: 100%;
+}
+
+.gauge-dial path {
+	fill: none;
+	stroke: var(--raise);
+	stroke-width: 9;
+}
+
+.gauge-dial .gauge-fill {
+	stroke: var(--c);
+	transition:
+		stroke-dasharray 600ms var(--ease),
+		stroke 300ms var(--ease);
+}
+
+.gauge-dial .gauge-zone {
+	stroke-width: 2;
+}
+
+.gauge-dial .gauge-value {
+	position: absolute;
+	top: 62%;
+	left: 50%;
+	max-width: 66%;
+	font-size: calc(clamp(10px, 19cqw, 48px) * var(--ts, 1));
+	transform: translate(-50%, -50%);
+}
+
+.gauge-track {
+	display: flex;
+	width: 100%;
+	min-height: 0;
+}
+
+.gauge.is-blocks .gauge-value,
+.gauge.is-tank .gauge-value {
+	font-size: calc(clamp(14px, min(28cqh, 16cqw), 44px) * var(--ts, 1));
+}
+
+.gauge.is-blocks {
+	gap: 8px;
+}
+
+.gauge.is-blocks .gauge-track {
+	flex: 0 1 28px;
+	gap: 3px;
+}
+
+.gauge.is-blocks .gauge-track i {
+	flex: 1;
+	border-radius: calc(2px * var(--round));
+	background: var(--c);
+	opacity: 0.18;
+	transition: opacity 300ms var(--ease);
+}
+
+.gauge.is-blocks .gauge-track i.on {
+	opacity: 1;
+}
+
+.gauge.is-tank .gauge-track {
+	flex: 1;
+	align-items: flex-end;
+	overflow: hidden;
+	max-width: 120px;
+	border-radius: calc(8px * var(--round));
+	background: var(--raise);
+}
+
+.gauge-level {
+	width: 100%;
+	background: var(--c);
+	transition:
+		height 600ms var(--ease),
+		background 300ms var(--ease);
+}
+
+@container (max-height: 74px) {
+	.gauge {
+		padding: 6px 10px;
+	}
+
+	.gauge.is-blocks .gauge-name,
+	.gauge.is-dial .gauge-name,
+	.gauge.is-tank .gauge-name {
+		display: none;
+	}
+}
+
+/* ---- Table ---- */
+
+.data-table {
+	flex: 1;
+	overflow: auto;
+	min-height: 0;
+	margin: 0 -4px;
+	scrollbar-width: none;
+}
+
+.data-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: calc(13px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+}
+
+.data-table th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 3px 8px;
+	background: var(--tile-bg, var(--tile));
+	color: var(--text-2);
+	font-size: calc(12px * var(--ts, 1));
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.data-table td {
+	position: relative;
+	overflow: hidden;
+	max-width: 40cqw;
+	padding: 5px 8px;
+	border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.data-table .number {
+	text-align: right;
+}
+
+.data-table td.ink {
+	color: var(--c);
+	font-weight: 500;
+}
+
+.data-table td.bar {
+	min-width: 72px;
+}
+
+.data-table td.bar i {
+	position: absolute;
+	inset: 3px auto 3px 0;
+	border-radius: calc(3px * var(--round));
+	background: var(--c, var(--accent-hi));
+	opacity: 0.35;
+}
+
+.data-table td span {
+	position: relative;
+}
+
+/* ---- Status grid ---- */
+
+.status-grid {
+	display: grid;
+	flex: 1;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr));
+	grid-auto-rows: minmax(46px, 1fr);
+	gap: 6px;
+	overflow: auto;
+	min-height: 0;
+	scrollbar-width: none;
+}
+
+.status-cell {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 2px;
+	overflow: hidden;
+	min-width: 0;
+	padding: 6px 10px;
+	border-radius: calc(8px * var(--round));
+	background: var(--raise);
+}
+
+.status-cell > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.status-name {
+	color: var(--text-2);
+	font-size: calc(12px * var(--ts, 1));
+	line-height: 1.2;
+}
+
+.status-cell b {
+	font-size: calc(15px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+.status-cell.painted b {
+	color: var(--c);
+}
+
+/* ---- Timeline ---- */
+
+.lanes {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: safe space-evenly;
+	gap: 8px;
+	overflow: hidden;
+	min-height: 0;
+}
+
+.lane {
+	display: grid;
+	flex: 0 1 84px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto minmax(6px, 1fr);
+	gap: 3px 8px;
+	min-height: 0;
+	font-size: calc(12px * var(--ts, 1));
+	line-height: 1.2;
+}
+
+.lane-name,
+.lane-now {
+	overflow: hidden;
+	color: var(--text-2);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lane-now {
+	color: var(--text);
+}
+
+.lane-track {
+	position: relative;
+	grid-column: 1 / -1;
+	overflow: hidden;
+	border-radius: calc(4px * var(--round));
+	background: var(--raise);
+}
+
+.lane-track i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-right: 1px solid var(--tile);
+	background: var(--c);
+}
+
+.lane-track i.none {
+	background: none;
+}
+
+@container (max-width: 260px) {
+	.chart-mid {
+		display: none;
+	}
+}
+
+@container (max-width: 180px) {
+	.chart-ticks,
+	.chart-rules,
+	.chart-legend.stats :is(small, b) {
+		display: none;
+	}
+
+	.chart-bars.ruled {
+		margin-left: 0;
+	}
+
+	.data-table table {
+		table-layout: fixed;
+	}
+
+	.data-table :is(th, td, td.bar) {
+		overflow: hidden;
+		min-width: 0;
+		padding-right: 5px;
+		padding-left: 5px;
+		text-overflow: ellipsis;
+	}
+
+	.data-table :is(th, td):nth-child(n + 3) {
+		display: none;
+	}
+}
+
+@container (max-height: 110px) {
+	.chart-ticks,
+	.chart-rules {
+		display: none;
+	}
+
+	.chart-bars.ruled {
+		margin-left: 0;
+	}
+
+	.data-table thead {
+		display: none;
+	}
+
+	.status-grid {
+		grid-auto-rows: minmax(26px, 1fr);
+		gap: 4px;
+	}
+
+	.status-cell {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px;
+		padding: 2px 8px;
+	}
+
+	.status-cell b {
+		flex: none;
+		font-size: calc(13px * var(--ts, 1));
+	}
+}

@@ -46,6 +46,25 @@ def themes_on_keys():
     assert keytheme.from_oklch(light, chroma, hue) == "#86393f"
 
 
+def chosen_colours():
+    host = SimpleNamespace(state={"list": [{"name": "Steam", "n": 3}, {"name": "Epic", "n": 9}], "on": {"a": True}}, deck={"theme": {}}, actions={}, controls={}, plugins={},
+                           widget_meta=lambda t: None)
+    base = {"id": "c", "path": "list", "w": 4, "h": 4, "palette": "ocean", "colors": [{"name": "steam", "color": "#ff0000"}]}
+    slices, *rows = keyart.view(host, {**base, "type": "piechart"})["faces"]
+    assert slices["paints"] == ["#2f8fd8", "#ff0000"] == [r["paint"] for r in rows], "a colour set for a name wins over the palette"
+    faces = keyart.view(host, {**base, "type": "ranking", "steps": [{"value": 5, "color": "#00ff00"}]})["faces"]
+    assert [f["paint"] for f in faces] == ["#00ff00", "#ff0000"]
+    assert keyart.view(host, {"id": "t", "type": "timeline", "paths": ["on.a"], "w": 2, "h": 2})["faces"][0]["text"] == "On"
+    host.state["checks"] = [{"name": "web", "state": "down"}, {"name": "db", "value": True}, {"name": "disk", "value": 71}]
+    faces = keyart.view(host, {"id": "s", "type": "statusgrid", "path": "checks", "unit": "%", "colors": [{"name": "down", "color": "#ff0000"}], "w": 4, "h": 4})["faces"]
+    assert [f["text"] for f in faces] == ["down", "On", "71 %"] and [f.get("paint") for f in faces] == ["#ff0000", None, None], faces
+    assert keyart.view(host, {"id": "g", "type": "graph", "path": "checks.2.value", "max": 0, "w": 4, "h": 4})["body"]["top"] == 0
+    for kind in ("piechart", "ranking", "statusgrid", "barchart", "linechart", "timeline", "table"):
+        keyart.draw(keyart.signature(host, {**base, "type": kind, "accent": "#112233", "paths": ["on.a"]}), 2, 2, 72)
+    copied = (SERVER.parent / "ui/src/widgets/paints.ts").read_text(encoding="utf-8")
+    assert all(", ".join(f'"{c}"' for c in colours) in copied for colours in keyart.PALETTES.values()), "the keys and the screens share their palettes"
+
+
 def songs_let_go():
     host = SimpleNamespace(state={}, deck={"theme": {}}, actions={}, controls={}, plugins={}, widget_meta=lambda t: None)
 
@@ -95,6 +114,7 @@ def imported_icons():
             assert own.getpixel((12, 36)) == (32, 48, 64), "and keeps its shape"
 
 
+chosen_colours()
 themes_on_keys()
 songs_let_go()
 imported_icons()

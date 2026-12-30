@@ -10,6 +10,7 @@ import { editorColor, openNewTabLinks } from "../core/server";
 import { connect, editing, loadPlugins } from "../core/store";
 import { Setup } from "../setup/Setup";
 import "../widgets/charts";
+import "../widgets/plot";
 import "../widgets/pc";
 import "../widgets/core";
 import "../widgets/CustomHtml";

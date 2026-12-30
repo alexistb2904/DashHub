@@ -13,6 +13,7 @@ import "../../ui/src/widgets/Mixer";
 import "../../ui/src/widgets/Video";
 import "../../ui/src/widgets/Stack";
 import "../../ui/src/widgets/charts";
+import "../../ui/src/widgets/plot";
 import "../../ui/src/widgets/pc";
 import { useTheme } from "../../ui/src/core/appearance";
 import { widgetFor } from "../../ui/src/core/registry";

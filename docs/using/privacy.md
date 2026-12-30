@@ -38,6 +38,7 @@ order: 150
 - DashHub only listens to your keyboard and mouse while one of your automations starts on a shortcut or a click, or while an extension has a shortcut you chose, such as the one that saves a clip. It compares each press with those shortcuts, on your PC, and keeps or sends nothing.
 - Clips is off until you turn it on. It then keeps the last seconds of your screen, and the sounds you added, in the memory of your PC, and writes them to your clips folder only when a key or an automation asks. Your microphone is left out unless you turn it on. Nothing is sent anywhere.
 - The Sound visualizer only listens while one of its widgets is on a screen. It keeps nothing, and sends that screen only the height of the bars. It hears a microphone only if you add one to a widget.
+- A chart with a period, and a state timeline, make DashHub keep the values they show for up to 30 days, in the file `storage/history.db` of its data folder. Values that no page shows over time are not kept. A screen that may not see a value now can't see its past either.
 
 ## What leaves your PC
 

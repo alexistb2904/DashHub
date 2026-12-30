@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "Önceki çalıştırmadan beri geçen saniye",
   "logic.var_run_name": "Otomasyon adı",
   "logic.var_loop_times": "Tamamlanan turlar",
-  "logic.var_loop_seconds": "Döngüde geçen saniye"
+  "logic.var_loop_seconds": "Döngüde geçen saniye",
+  "logic.var_min_hour": "En düşük, son 1 saat",
+  "logic.var_avg_hour": "Ortalama, son 1 saat",
+  "logic.var_max_hour": "En yüksek, son 1 saat",
+  "logic.var_min_day": "En düşük, son 24 saat",
+  "logic.var_avg_day": "Ortalama, son 24 saat",
+  "logic.var_max_day": "En yüksek, son 24 saat"
 }

@@ -52,6 +52,8 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | `effect(fn)` | Runs `fn` now and again whenever a signal it reads changes, outside any component. Returns a function that stops it. |
 | `run(w, action, params)` | Runs one of the actions listed in the widget's `may`. Errors show on the screen. |
 | `t(key, values)` | Translates a key. Call it inside the component. |
+| `colorOf(w, name, index)` | The color of one series or slice, from the `palette` and `colors` fields of the widget, or `undefined` to keep yours. New after 0.5.8: check it before using it. |
+| `curve(points, shape)` | The end of an SVG path through `points` (`[[x, y], …]`, after an `M`). `shape` is `"straight"`, `"smooth"` or `"steps"`. New after 0.5.8. |
 | `locale()` | Locale code for `Intl` and `toLocale…String`, such as `"en-US"`. |
 | `now()` | Current time in seconds, corrected to the PC's clock. |
 | `openSheet(Component, props, owner)` | Opens a full-screen sheet over the pages. The component gets `props` and `close`. With the id of your widget as `owner`, the sheet closes when an automation or a profile changes the page, or when the widget is hidden. Without it, the sheet stays, and the automatic change of profile waits until it closes. |

@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Bu Mac'teki Kestirmeler uygulamasında bulunanlar. Bir kestirme örneğin HomeKit evini denetleyebilir veya bir Odak açabilir.",
   "core.pick_a_shortcut": "Bir kestirme seç.",
   "core.shortcut_failed": "Kestirme bir hatayla durdu.",
-  "core.shortcuts_not_answering": "Kestirmeler uygulaması yanıt vermedi."
+  "core.shortcuts_not_answering": "Kestirmeler uygulaması yanıt vermedi.",
+  "core.history": "Geçmiş",
+  "core.history_description": "Dönemi olan grafiklerin ve durum zaman çizelgelerinin değerlerini bu PC'de en fazla 30 gün saklar.",
+  "core.add_to_a_list": "Listeye ekle",
+  "core.add_to_a_list_help": "Değişken, grafiklerin, sıralamaların ve tabloların vars.name olarak gösterebileceği bir listeye dönüşür.",
+  "core.one_entry_per": "Şunun için bir kayıt",
+  "core.entry_per_run": "Çalıştırma, saatiyle",
+  "core.entry_per_day": "Gün, toplanarak",
+  "core.entry_per_name": "Ad, toplanarak",
+  "core.entry_name": "Kaydın adı",
+  "core.entry_value_help": "Bir sayı ya da {system.cpu} gibi süslü parantez içinde bir değer.",
+  "core.entries_kept": "Saklanan kayıt sayısı",
+  "core.missing_entry_name": "Kayda bir ad ver.",
+  "core.palette": "Palet",
+  "core.colors_by_name": "Ada göre renkler"
 }

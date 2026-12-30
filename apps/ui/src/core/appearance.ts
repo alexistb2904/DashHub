@@ -111,6 +111,15 @@ function lum(css: string) {
 	return seen;
 }
 
+/** Black or white, whichever reads better on this colour. */
+export const inkOn = (color: string) => (lum(color) > 0.3 ? "#161314" : "#ffffff");
+
+// The accent of one tile, as picked: the tokens of styles/deck/tokens.css that follow from it are set beside it.
+export const tileAccent = (color: unknown) => {
+	const own = color ? plainColor(color) : undefined;
+	return own ? { "--accent-raw": own, "--accent": own, "--accent-hi": own, "--tint": /^#[\da-f]{6}$/i.test(own) ? `${own}59` : own, "--on-accent": inkOn(own) } : {};
+};
+
 // A text colour the owner picked, kept only where it can be read. Under 3:1 against its surface the automatic text takes over,
 // so a white label chosen at night does not vanish when the theme turns light.
 export function legible(color: string | undefined, surface?: string) {

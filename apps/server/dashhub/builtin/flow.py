@@ -113,6 +113,35 @@ class Flow(Plugin):
             new = convert(render(value, self.host.state)) if isinstance(value, str) else convert(value)
         self.host.set_var(name, new)
 
+    @action("append", "core.add_to_a_list", icon="chart", fields=[
+        field("name", "core.variable", help="core.add_to_a_list_help"),
+        field("by", "core.one_entry_per", kind="select", default="time",
+              choices=[["time", "core.entry_per_run"], ["day", "core.entry_per_day"], ["name", "core.entry_per_name"]]),
+        field("label", "core.entry_name", when="by=name", help="core.use_a_value_in_braces"),
+        field("value", "core.value", default="1", help="core.entry_value_help"),
+        field("keep", "core.entries_kept", kind="number", default=100),
+    ])
+    def append(self, name="", by="time", label="", value="1", keep=100):
+        name, state = str(name).strip(), self.host.state
+        if not name:
+            raise ValueError(i18n.t("core.missing_variable_name"))
+        value = convert(render(value, state)) if isinstance(value, str) else convert(value)
+        rows = [r for r in state["vars"].get(name) or [] if isinstance(r, dict)] if isinstance(state["vars"].get(name), list) else []
+        if by in ("day", "name"):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(i18n.t("core.the_value_to_add_must_be"))
+            key = time.strftime("%Y-%m-%d") if by == "day" else render(str(label), state).strip()[:80]
+            if not key:
+                raise ValueError(i18n.t("core.missing_entry_name"))
+            old = next((r for r in rows if r.get(by) == key), None)
+            before = old.get("value") if old else 0
+            total = round((before if isinstance(before, (int, float)) else 0) + value, 6)
+            # The entry moves to the end, so the ones that go first are those nothing was added to for the longest.
+            rows = [*(r for r in rows if r is not old), {by: key, "value": total}]
+        else:
+            rows = [*rows, {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "value": value[:200] if isinstance(value, str) else value}]
+        self.host.set_var(name, rows[-min(max(int(float(keep or 100)), 1), 500):])
+
     @action("delay", "core.wait", icon="clock", fields=[field("ms", "core.duration_in_milliseconds", kind="number", default=500)])
     async def delay(self, ms=500):
         await asyncio.sleep(min(max(float(ms), 0), 10000) / 1000)

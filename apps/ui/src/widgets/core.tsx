@@ -14,6 +14,7 @@ import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { cpuTemperatureSetup } from "./cpuTemperature";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
+import { colorOf, stepColor, stepsOf } from "./paints";
 import { ringPlan } from "./ringPlan";
 import { useLatest } from "./useLatest";
 
@@ -845,10 +846,12 @@ export function ChartHead({ icon, label, value }: { icon?: string; label?: strin
 	);
 }
 
-export function Bar({ label, text, short, ratio, alert = 0.85 }: { label: string; text: string; short?: string; ratio: number; alert?: number }) {
+type BarProps = { label: string; text: string; short?: string; ratio: number; alert?: number; color?: string };
+
+export function Bar({ label, text, short, ratio, alert = 0.85, color }: BarProps) {
 	const r = Math.min(1, Math.max(0, ratio || 0));
 	return (
-		<div class={`bar${r >= alert ? " high" : ""}`}>
+		<div class={`bar${r >= alert ? " high" : ""}${color ? " own" : ""}`} style={color && { "--c": color }}>
 			<span class="bar-label">{label}</span>
 			<span class={`bar-text${short ? " has-short" : ""}`}>
 				<span class="long">{text}</span>
@@ -860,6 +863,11 @@ export function Bar({ label, text, short, ratio, alert = 0.85 }: { label: string
 		</div>
 	);
 }
+
+const GAUGES = new Set(["dial", "blocks", "tank"]);
+const DIAL = "M16.08 71.2A40 40 0 1 1 83.92 71.2";
+const DIAL_ZONES = "M10.14 74.9A47 47 0 1 1 89.86 74.9";
+const BLOCKS = 20;
 
 function Gauge({ w, data }: WidgetProps) {
 	const readings = data ?? state.value;
@@ -882,44 +890,68 @@ function Gauge({ w, data }: WidgetProps) {
 			</div>
 		);
 	}
+	const off = unavailable || missingCpuTemp;
+	const min = Number(w.min) || 0;
+	const share = (v: number) => (v - min) / (max - min || 1);
+	const ratio = off ? 0 : Math.min(1, Math.max(0, share(raw)));
+	const text = missingCpuTemp ? t("hub.cpu_temperature_unavailable") : unavailable ? "—" : `${Math.round(raw * 10) / 10} ${w.unit ?? ""}`.trim();
+	const alert = (Number(w.alert) || 85) / 100;
+	const color = off ? undefined : (stepColor(w.steps, raw) ?? (w.accent ? "var(--accent-hi)" : undefined));
+	const label = w.label || w.path;
+	if (!GAUGES.has(w.design)) {
+		return (
+			<div class="bars">
+				<Bar label={label} text={text} ratio={ratio} alert={alert} color={color} />
+			</div>
+		);
+	}
+	const zones = stepsOf(w.steps)
+		.map((s) => ({ ...s, at: Math.max(0, share(s.value) * 100) }))
+		.filter((s) => s.at < 100);
 	return (
-		<div class="bars">
-			<Bar
-				label={w.label || w.path}
-				text={missingCpuTemp ? t("hub.cpu_temperature_unavailable") : unavailable ? "—" : `${Math.round(raw * 10) / 10} ${w.unit ?? ""}`.trim()}
-				ratio={unavailable || missingCpuTemp ? 0 : raw / max}
-				alert={(Number(w.alert) || 85) / 100}
-			/>
-		</div>
-	);
-}
-
-function Graph({ w, data }: WidgetProps) {
-	const [points, setPoints] = useState<number[]>([]);
-	const max = Number(w.max) || 100;
-	const from = useRef(data);
-	from.current = data;
-	useEffect(() => {
-		const read = () => Number(resolve(from.current ?? state.peek(), w.path ?? "")) || 0;
-		// The catalogue shows what the graph becomes after two minutes on a page.
-		setPoints(w.example ? Array.from({ length: 59 }, (_, i) => (read() || max / 3) * (0.8 + 0.3 * Math.sin(i / 5) * Math.cos(i / 11))) : []);
-		const sample = () => setPoints((p) => [...p.slice(-59), read()]);
-		sample();
-		const id = setInterval(sample, 2000);
-		return () => clearInterval(id);
-	}, [w.path]);
-	const last = points[points.length - 1] ?? 0;
-	const xy = points.map((v, i) => `${(i / 59) * 100},${40 - Math.min(1, Math.max(0, v / max)) * 38}`);
-	return (
-		<div class="graph">
-			<span class="value-head">
-				<span>{w.label || w.path}</span>
+		<div class={`gauge is-${w.design}${ratio >= alert ? " high" : ""}${color ? " own" : ""}`} style={color && { "--c": color }} role="img" aria-label={`${label}: ${text}`}>
+			{w.design === "dial" ? (
+				<span class="gauge-dial" aria-hidden="true">
+					<svg viewBox="0 0 100 80">
+						<path d={DIAL} pathLength="100" />
+						{ratio > 0 && <path class="gauge-fill" d={DIAL} pathLength="100" stroke-dasharray={`${ratio * 100} 200`} />}
+						{zones.map((s, i) => (
+							<path
+								key={s.value}
+								class="gauge-zone"
+								d={DIAL_ZONES}
+								pathLength="100"
+								style={{ stroke: s.color }}
+								stroke-dasharray={`${(zones[i + 1]?.at ?? 100) - s.at} 200`}
+								stroke-dashoffset={-s.at}
+							/>
+						))}
+					</svg>
+					<span class="gauge-value" data-fit>
+						{text}
+					</span>
+				</span>
+			) : (
+				<>
+					<span class="gauge-value" data-fit aria-hidden="true">
+						{text}
+					</span>
+					<span class="gauge-track" aria-hidden="true">
+						{w.design === "blocks" ? (
+							Array.from({ length: BLOCKS }, (_, i) => {
+								const at = (i + 0.5) / BLOCKS,
+									own = stepColor(w.steps, min + at * (max - min));
+								return <i key={i} class={at <= ratio ? "on" : ""} style={own && { "--c": own }} />;
+							})
+						) : (
+							<i class="gauge-level" style={{ height: `${ratio * 100}%` }} />
+						)}
+					</span>
+				</>
+			)}
+			<span class="gauge-name" aria-hidden="true">
+				{label}
 			</span>
-			<span class="graph-now">{`${Math.round(last * 10) / 10} ${w.unit ?? ""}`.trim()}</span>
-			<svg class="graph-plot" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={t("hub.name_over_time", { name: w.label || w.path })}>
-				{xy.length > 1 && <polygon class="graph-area" points={`0,40 ${xy.join(" ")} ${((points.length - 1) / 59) * 100},40`} />}
-				{xy.length > 1 && <polyline class="graph-line" points={xy.join(" ")} />}
-			</svg>
 		</div>
 	);
 }
@@ -968,9 +1000,9 @@ function SystemStats({ w, data }: WidgetProps) {
 	const keys: string[] = w.metrics?.length ? w.metrics : ["cpu", "ram", "vram"];
 	return (
 		<div class="bars">
-			{keys.map((k) => {
+			{keys.map((k, i) => {
 				const m = all.find((x) => x.key === k);
-				return m && <Bar key={k} label={m.name} text={m.text} short={m.short} ratio={m.ratio} alert={m.alert} />;
+				return m && <Bar key={k} label={m.name} text={m.text} short={m.short} ratio={m.ratio} alert={m.alert} color={colorOf(w, m.name, i)} />;
 			})}
 		</div>
 	);
@@ -1029,7 +1061,10 @@ function Rings({ w, data }: WidgetProps) {
 			style={plan ? { "--cols": plan.cols, "--rows": plan.rows, "--d": `${plan.dial}px` } : undefined}>
 			{plan && plan.shown < rings.length && <span class="rings-more">+{rings.length - plan.shown}</span>}
 			{plan &&
-				rings.slice(0, plan.shown).map((r) => {
+				rings.slice(0, plan.shown).map((r, i) => {
+					const color = colorOf(w, r.name, i);
+					const own = color ? " own" : "",
+						paint = color && { "--c": color };
 					const v = r.level === undefined || r.level === null ? null : Math.round(Math.min(100, Math.max(0, r.level)));
 					const label = `${r.name}, ${v === null ? "…" : t("hub.n", { n: v })}`;
 					const [before, after] = t("hub.n", { n: "|" }).split("|");
@@ -1047,7 +1082,7 @@ function Rings({ w, data }: WidgetProps) {
 						</svg>
 					);
 					return card ? (
-						<div key={r.key} class={`rc${r.high ? " high" : ""}${r.off ? " off" : ""}`} role="img" aria-label={label}>
+						<div key={r.key} class={`rc${r.high ? " high" : ""}${r.off ? " off" : ""}${own}`} style={paint} role="img" aria-label={label}>
 							<span class="rc-head" aria-hidden="true">
 								<Icon name={r.icon} size={18} />
 								<span class="rc-title">{r.name}</span>
@@ -1065,7 +1100,7 @@ function Rings({ w, data }: WidgetProps) {
 							</span>
 						</div>
 					) : (
-						<div key={r.key} class={`ring${r.high ? " high" : ""}${r.off ? " off" : ""}`} role="img" aria-label={label}>
+						<div key={r.key} class={`ring${r.high ? " high" : ""}${r.off ? " off" : ""}${own}`} style={paint} role="img" aria-label={label}>
 							<span class="ring-dial">
 								{arc(RING, "ring-arc")}
 								<Icon name={r.icon} size={20} />
@@ -1093,7 +1128,6 @@ registerWidget("timer", TimerWidget);
 registerWidget("pomodoro", Pomodoro);
 registerWidget("value", Value);
 registerWidget("gauge", Gauge);
-registerWidget("graph", Graph);
 registerWidget("text", Text);
 registerWidget("web", Web);
 registerWidget("system.stats", SystemStats);

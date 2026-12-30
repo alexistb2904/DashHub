@@ -73,6 +73,17 @@ export const INK: Field[] = [
 	},
 ];
 
+export const ACCENT: Field = {
+	key: "accent",
+	get label() {
+		return t("editor.tile_accent");
+	},
+	get help() {
+		return t("editor.tile_accent_help");
+	},
+	kind: "inkcolor",
+};
+
 export const PHOTO_DIM = 0.35;
 export const BACKGROUND_PHOTO: Field[] = [
 	{
@@ -127,9 +138,11 @@ export const TEXT_FIT: Field = {
 	default: true,
 } as Field;
 
-const LIST: Field = { key: "path", label: "hub.list_variable", kind: "path", help: "hub.list_variable_help" };
-const LABEL_KEY = text("labelKey", "hub.label_field", { help: "hub.label_field_help" });
-const VALUE_KEY = text("valueKey", "hub.value_field", { help: "hub.value_field_help" });
+const LIST: Field = { key: "path", label: "hub.list_variable", kind: "path", source: "list", help: "hub.list_variable_help" };
+const LABEL_KEY: Field = { key: "labelKey", label: "hub.label_field", kind: "itemkey", help: "hub.label_field_help" };
+const VALUE_KEY: Field = { key: "valueKey", label: "hub.value_field", kind: "itemkey", help: "hub.value_field_help" };
+const VALUE_KEYS: Field = { key: "valueKey", label: "hub.value_fields", kind: "itemkey", multi: true, help: "hub.value_fields_help" };
+const NAMES = text("names", "hub.series_names", { help: "hub.series_names_help" });
 const FORMAT = choice(
 	"format",
 	"hub.number_format",
@@ -142,6 +155,65 @@ const FORMAT = choice(
 	"compact"
 );
 const UNIT = text("unit", "hub.unit");
+const PALETTE: Field = { key: "palette", label: "hub.palette", kind: "palette", default: "" };
+const COLORS: Field = { key: "colors", label: "hub.colors_by_name", kind: "namecolors", help: "hub.colors_by_name_help" };
+const STEPS: Field = { key: "steps", label: "hub.color_steps", kind: "steps", help: "hub.color_steps_help" };
+const GRID: Field = { ...bool("grid", "hub.show_the_scale", true), unset: false };
+const SHAPE: Field = {
+	...choice(
+		"shape",
+		"hub.line_shape",
+		[
+			["straight", "hub.shape_straight"],
+			["smooth", "hub.shape_smooth"],
+			["steps", "hub.shape_steps"],
+			["bars", "hub.shape_bars"],
+		],
+		"smooth"
+	),
+	unset: "straight",
+};
+const STROKE = choice(
+	"stroke",
+	"hub.line_width",
+	[
+		["thin", "hub.width_thin"],
+		["", "hub.normal"],
+		["thick", "hub.width_thick"],
+	],
+	""
+);
+const LEGEND = choice(
+	"legend",
+	"hub.legend",
+	[
+		["", "hub.legend_names"],
+		["last", "hub.legend_last"],
+		["stats", "hub.legend_stats"],
+		["none", "hub.legend_none"],
+	],
+	""
+);
+const LINE_LOOK: Field[] = [
+	SHAPE,
+	STROKE,
+	bool("area", "hub.fill_under_the_line", true),
+	bool("points", "hub.show_the_points", false),
+	bool("stack", "hub.stack_the_series", false),
+	GRID,
+	bool("zero", "hub.start_at_zero", true),
+	LEGEND,
+	PALETTE,
+	COLORS,
+	STEPS,
+];
+const PERIODS: [string, string][] = [
+	["1h", "hub.period_1h"],
+	["6h", "hub.period_6h"],
+	["24h", "hub.period_24h"],
+	["7d", "hub.period_7d"],
+	["30d", "hub.period_30d"],
+];
 
 export const SHOW_WHEN: Field = {
 	key: "showWhen",
@@ -191,6 +263,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "button",
 		label: "hub.empty_button",
+		section: "hub.section_controls",
 		icon: "app",
 		w: 2,
 		h: 2,
@@ -258,6 +331,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "slider",
 		label: "editor.slider",
+		section: "hub.section_controls",
 		icon: "sliders",
 		w: 2,
 		h: 6,
@@ -297,6 +371,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "clock",
 		label: "hub.clock",
+		section: "hub.section_time",
 		icon: "clock",
 		w: 4,
 		h: 2,
@@ -332,6 +407,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "worldclock",
 		label: "hub.world_clock",
+		section: "hub.section_time",
 		icon: "globe",
 		w: 4,
 		h: 4,
@@ -352,6 +428,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "gallery",
 		label: "hub.gallery",
+		section: "hub.section_content",
 		icon: "image",
 		w: 4,
 		h: 4,
@@ -418,6 +495,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "stack",
 		label: "hub.stack",
+		section: "hub.section_controls",
 		icon: "layers",
 		w: 4,
 		h: 4,
@@ -439,6 +517,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "video",
 		label: "hub.video",
+		section: "hub.section_content",
 		icon: "video",
 		w: 4,
 		h: 3,
@@ -481,6 +560,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "timer",
 		label: "hub.timer",
+		section: "hub.section_time",
 		icon: "clock",
 		w: 4,
 		h: 2,
@@ -506,6 +586,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "pomodoro",
 		label: "hub.pomodoro",
+		section: "hub.section_time",
 		icon: "timer",
 		w: 4,
 		h: 2,
@@ -520,6 +601,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "value",
 		label: "editor.value_2",
+		section: "hub.section_values",
 		icon: "type",
 		w: 2,
 		h: 2,
@@ -533,6 +615,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "gauge",
 		label: "hub.gauge",
+		section: "hub.section_values",
 		icon: "battery",
 		w: 4,
 		h: 2,
@@ -540,26 +623,46 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			text("label", "hub.title"),
 			{ key: "path", label: "hub.variable", kind: "path", default: "system.cpu" },
 			{ key: "max", label: "hub.maximum_value", kind: "number", default: 100 },
+			{ key: "min", label: "hub.minimum_value", kind: "number", default: 0 },
 			text("unit", "hub.unit", { default: "%" }),
 			{ key: "alert", label: "hub.turn_red_at_of_maximum", kind: "number", default: 85 },
+			variant(
+				"design",
+				"hub.layout",
+				[
+					["bar", "hub.gauge_bar"],
+					["dial", "hub.gauge_dial"],
+					["blocks", "hub.gauge_blocks"],
+					["tank", "hub.gauge_tank"],
+				],
+				"bar"
+			),
+			STEPS,
 		],
 	},
 	{
 		type: "graph",
 		label: "hub.graph",
+		section: "hub.section_values",
 		icon: "sliders",
 		w: 4,
 		h: 2,
 		fields: [
 			text("label", "hub.title"),
+			{ key: "icon", label: "editor.icon", kind: "icon" },
 			{ key: "path", label: "hub.tracked_variable", kind: "path", default: "system.cpu" },
-			{ key: "max", label: "hub.maximum_value", kind: "number", default: 100 },
+			{ key: "also", label: "hub.more_variables", kind: "paths", help: "hub.more_variables_help" },
+			NAMES,
+			{ ...choice("period", "hub.period", [["", "hub.period_live"], ...PERIODS], ""), help: "hub.period_help" },
+			{ key: "max", label: "hub.maximum_value", kind: "number", default: 100, help: "hub.maximum_value_help" },
 			text("unit", "hub.unit", { default: "%" }),
+			...LINE_LOOK.map((f) => (f.key === "grid" ? { ...f, default: false } : f)),
 		],
 	},
 	{
 		type: "stat",
 		label: "hub.stat",
+		section: "hub.section_values",
 		icon: "pulse",
 		w: 4,
 		h: 2,
@@ -571,13 +674,25 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			UNIT,
 			{ key: "compare", label: "hub.compare_with", kind: "path", help: "hub.compare_with_help" },
 			bool("invert", "hub.lower_is_better", false),
-			{ key: "trend", label: "hub.trend_list", kind: "path", help: "hub.trend_list_help" },
-			text("trendKey", "hub.trend_value_field"),
+			{ key: "trend", label: "hub.trend_list", kind: "path", source: "list", help: "hub.trend_list_help" },
+			{ key: "trendKey", label: "hub.trend_value_field", kind: "itemkey", source: "trend" },
+			{ ...choice("period", "hub.trend_period", [["", "hub.period_none"], ...PERIODS], ""), help: "hub.trend_period_help" },
+			choice(
+				"paint",
+				"hub.color_applies_to",
+				[
+					["text", "hub.color_the_number"],
+					["background", "hub.color_the_tile"],
+				],
+				"text"
+			),
+			STEPS,
 		],
 	},
 	{
 		type: "linechart",
 		label: "hub.line_chart",
+		section: "hub.section_charts",
 		icon: "line-chart",
 		w: 8,
 		h: 4,
@@ -586,16 +701,17 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			{ key: "icon", label: "editor.icon", kind: "icon" },
 			{ ...LIST, default: "weather.hours" },
 			{ ...LABEL_KEY, default: "time" },
-			text("valueKey", "hub.value_fields", { default: "temp", help: "hub.value_fields_help" }),
-			text("names", "hub.series_names", { help: "hub.series_names_help" }),
-			bool("area", "hub.fill_under_the_line", true),
+			{ ...VALUE_KEYS, default: "temp" },
+			NAMES,
 			FORMAT,
 			UNIT,
+			...LINE_LOOK,
 		],
 	},
 	{
 		type: "barchart",
 		label: "hub.bar_chart",
+		section: "hub.section_charts",
 		icon: "chart",
 		w: 6,
 		h: 4,
@@ -604,15 +720,22 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			{ key: "icon", label: "editor.icon", kind: "icon" },
 			{ ...LIST, default: "weather.days" },
 			{ ...LABEL_KEY, default: "date" },
-			{ ...VALUE_KEY, default: "high" },
+			{ ...VALUE_KEYS, default: "high" },
+			NAMES,
 			{ key: "max", label: "hub.bars_shown", kind: "number", default: 30, help: "hub.bars_shown_help" },
 			FORMAT,
 			UNIT,
+			bool("stack", "hub.stack_the_series", false),
+			GRID,
+			PALETTE,
+			COLORS,
+			STEPS,
 		],
 	},
 	{
 		type: "piechart",
 		label: "hub.pie_chart",
+		section: "hub.section_charts",
 		icon: "pie-chart",
 		w: 6,
 		h: 4,
@@ -622,13 +745,28 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			LABEL_KEY,
 			VALUE_KEY,
 			{ key: "max", label: "hub.slices_shown", kind: "number", default: 5, help: "hub.slices_shown_help" },
-			bool("donut", "hub.donut", true),
 			FORMAT,
+			UNIT,
+			bool("donut", "hub.donut", true),
+			choice(
+				"legend",
+				"hub.legend",
+				[
+					["", "hub.legend_share"],
+					["value", "hub.legend_value"],
+					["both", "hub.legend_both"],
+					["none", "hub.legend_none"],
+				],
+				""
+			),
+			PALETTE,
+			COLORS,
 		],
 	},
 	{
 		type: "ranking",
 		label: "hub.ranking",
+		section: "hub.section_lists",
 		icon: "ranking",
 		w: 4,
 		h: 4,
@@ -641,11 +779,15 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			bool("share", "hub.show_the_share", true),
 			FORMAT,
 			UNIT,
+			PALETTE,
+			COLORS,
+			STEPS,
 		],
 	},
 	{
 		type: "funnel",
 		label: "hub.funnel",
+		section: "hub.section_lists",
 		icon: "funnel",
 		w: 4,
 		h: 4,
@@ -658,11 +800,14 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			bool("share", "hub.show_the_share", true),
 			FORMAT,
 			UNIT,
+			PALETTE,
+			COLORS,
 		],
 	},
 	{
 		type: "heatmap",
 		label: "editor.calendar_heatmap",
+		section: "hub.section_charts",
 		icon: "calendar",
 		w: 8,
 		h: 3,
@@ -680,6 +825,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "goal",
 		label: "hub.goal",
+		section: "hub.section_values",
 		icon: "target",
 		w: 4,
 		h: 2,
@@ -690,11 +836,89 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 			{ key: "goal", label: "hub.goal_value", kind: "number", default: 1000 },
 			FORMAT,
 			UNIT,
+			STEPS,
+		],
+	},
+	{
+		type: "table",
+		label: "hub.table",
+		section: "hub.section_lists",
+		icon: "list",
+		w: 6,
+		h: 4,
+		fields: [
+			text("label", "hub.title"),
+			{ key: "icon", label: "editor.icon", kind: "icon" },
+			{ ...LIST, default: "weather.days" },
+			{ key: "columns", label: "hub.columns", kind: "columns", help: "hub.columns_help" },
+			{ key: "max", label: "hub.rows_shown", kind: "number", default: 20 },
+			bool("header", "hub.show_the_header", true),
+			choice(
+				"cells",
+				"hub.cells",
+				[
+					["", "hub.cells_text"],
+					["fill", "hub.cells_fill"],
+					["bars", "hub.cells_bars"],
+				],
+				""
+			),
+			COLORS,
+			STEPS,
+		],
+	},
+	{
+		type: "timeline",
+		label: "hub.state_timeline",
+		section: "hub.section_charts",
+		icon: "clock",
+		w: 8,
+		h: 3,
+		fields: [
+			text("label", "hub.title"),
+			{ key: "icon", label: "editor.icon", kind: "icon" },
+			{ key: "paths", label: "hub.variables", kind: "paths", default: ["media.playing"], help: "hub.timeline_help" },
+			NAMES,
+			choice("period", "hub.period", PERIODS, "24h"),
+			PALETTE,
+			COLORS,
+			STEPS,
+		],
+	},
+	{
+		type: "statusgrid",
+		label: "hub.status_grid",
+		section: "hub.section_lists",
+		icon: "grid",
+		w: 6,
+		h: 3,
+		fields: [
+			text("label", "hub.title"),
+			{ key: "icon", label: "editor.icon", kind: "icon" },
+			{ ...LIST, help: "hub.status_grid_help" },
+			{ ...LABEL_KEY, help: "hub.label_field_name_help" },
+			VALUE_KEY,
+			{ key: "max", label: "hub.rows_shown", kind: "number", default: 24 },
+			FORMAT,
+			UNIT,
+			choice(
+				"paint",
+				"hub.color_applies_to",
+				[
+					["", "hub.color_the_cell"],
+					["text", "hub.color_the_number"],
+				],
+				""
+			),
+			PALETTE,
+			COLORS,
+			STEPS,
 		],
 	},
 	{
 		type: "rings",
 		label: "editor.pc_load_rings",
+		section: "hub.section_values",
 		icon: "cpu",
 		w: 4,
 		h: 2,
@@ -709,11 +933,14 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 				],
 				"ring"
 			),
+			PALETTE,
+			COLORS,
 		],
 	},
 	{
 		type: "text",
 		label: "hub.text",
+		section: "hub.section_content",
 		icon: "type",
 		w: 4,
 		h: 2,
@@ -743,6 +970,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "web",
 		label: "hub.web_page",
+		section: "hub.section_content",
 		icon: "globe",
 		w: 6,
 		h: 4,
@@ -756,6 +984,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	{
 		type: "html",
 		label: "hub.custom_html",
+		section: "hub.section_content",
 		icon: "window",
 		w: 4,
 		h: 4,
@@ -815,6 +1044,6 @@ const DIAL: WidgetMeta = {
 };
 
 export function allWidgets(): WidgetMeta[] {
-	const core = [...CORE_WIDGETS, DIAL].map((m) => ({ ...m, label: t(m.label), fields: m.fields.map(translateField) }));
+	const core = [...CORE_WIDGETS, DIAL].map((m) => ({ ...m, label: t(m.label), section: m.section && t(m.section), fields: m.fields.map(translateField) }));
 	return [...core, ...plugins.value.flatMap((p) => p.widgets).map(liveStats)];
 }

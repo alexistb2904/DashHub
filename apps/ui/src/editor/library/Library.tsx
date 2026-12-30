@@ -160,6 +160,8 @@ const HOME: Record<string, [string, string]> = {
 	"games.programs": ["core", "button"],
 };
 
+const SECTIONS = ["controls", "time", "values", "charts", "lists", "content"];
+
 // Not a widget: the entry opens the paste dialog for the spot it was dropped on.
 const CODE = "code";
 
@@ -179,6 +181,7 @@ export function useCategories(): Category[] {
 					base: newWidget(m.type)!,
 					from: essentials,
 					source: essentials,
+					section: m.section && t(m.section),
 				};
 				const styles = m.type === "clock" ? m.fields.find((f) => f.key === "design")!.choices!.slice(1) : [];
 				return [
@@ -198,8 +201,11 @@ export function useCategories(): Category[] {
 				base: { type: CODE, w: 2, h: 2 },
 				from: essentials,
 				source: essentials,
+				section: t("hub.section_content"),
 			}),
 		};
+		const order = SECTIONS.map((id) => t(`hub.section_${id}`));
+		core.items.sort((a, b) => order.indexOf(a.section ?? "") - order.indexOf(b.section ?? ""));
 		const groups = new Map<string, PluginInfo[]>();
 		for (const p of plugins.value) if (p.enabled || p.widgets.length) groups.set(p.category, [...(groups.get(p.category) ?? []), p]);
 		const rest = [...groups]
@@ -232,7 +238,7 @@ export function useCategories(): Category[] {
 					...item,
 					from: home.name,
 					source: from === core ? home.name : item.source,
-					section: undefined,
+					section: home === core ? home.items[at]?.section : undefined,
 					sectionOff: undefined,
 				});
 				from.items = from.items.filter((i) => i !== item);
@@ -475,7 +481,7 @@ export function Library() {
 
 	const cpuPlatform = platformOf(currentPage()?.machine);
 	const rows = (c: Category, shared = sharedBadge(c)) =>
-		(c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q)).map((part) => (
+		(c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q || c.id === "core")).map((part) => (
 			<Fragment key={part.name}>
 				{part.name && (
 					<h4 class="lib-sub">

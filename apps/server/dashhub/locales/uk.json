@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Команди з програми «Швидкі команди» на цьому Mac. Наприклад, команда може керувати домом HomeKit або вмикати фокусування.",
   "core.pick_a_shortcut": "Виберіть швидку команду.",
   "core.shortcut_failed": "Швидка команда зупинилася з помилкою.",
-  "core.shortcuts_not_answering": "Програма «Швидкі команди» не відповіла."
+  "core.shortcuts_not_answering": "Програма «Швидкі команди» не відповіла.",
+  "core.history": "Історія",
+  "core.history_description": "Зберігає на цьому ПК до 30 днів значення графіків із періодом і хронологій станів.",
+  "core.add_to_a_list": "Додати до списку",
+  "core.add_to_a_list_help": "Змінна стає списком, який можуть показувати графіки, рейтинги й таблиці, як vars.name.",
+  "core.one_entry_per": "Один запис на",
+  "core.entry_per_run": "Запуск, із його часом",
+  "core.entry_per_day": "День, із підсумовуванням",
+  "core.entry_per_name": "Назву, із підсумовуванням",
+  "core.entry_name": "Назва запису",
+  "core.entry_value_help": "Число або значення у фігурних дужках, наприклад {system.cpu}.",
+  "core.entries_kept": "Скільки записів зберігати",
+  "core.missing_entry_name": "Дайте запису назву.",
+  "core.palette": "Палітра",
+  "core.colors_by_name": "Кольори за назвами"
 }

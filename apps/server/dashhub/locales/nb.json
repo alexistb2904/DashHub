@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Snarveiene i Snarveier-appen på denne Mac-en. En snarvei kan for eksempel styre HomeKit-hjemmet ditt eller slå på en fokusmodus.",
   "core.pick_a_shortcut": "Velg en snarvei.",
   "core.shortcut_failed": "Snarveien stoppet med en feil.",
-  "core.shortcuts_not_answering": "Snarveier-appen svarte ikke."
+  "core.shortcuts_not_answering": "Snarveier-appen svarte ikke.",
+  "core.history": "Logg",
+  "core.history_description": "Beholder verdiene til diagrammene med periode og til tilstandstidslinjene i opptil 30 dager, på denne PC-en.",
+  "core.add_to_a_list": "Legg til i en liste",
+  "core.add_to_a_list_help": "Variabelen blir en liste som diagrammer, rangeringer og tabeller kan vise, som vars.name.",
+  "core.one_entry_per": "Én oppføring per",
+  "core.entry_per_run": "Kjøring, med tidspunkt",
+  "core.entry_per_day": "Dag, lagt sammen",
+  "core.entry_per_name": "Navn, lagt sammen",
+  "core.entry_name": "Navn på oppføringen",
+  "core.entry_value_help": "Et tall, eller en verdi i klammeparenteser som {system.cpu}.",
+  "core.entries_kept": "Oppføringer som beholdes",
+  "core.missing_entry_name": "Gi oppføringen et navn.",
+  "core.palette": "Palett",
+  "core.colors_by_name": "Farger etter navn"
 }

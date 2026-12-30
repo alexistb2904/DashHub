@@ -55,6 +55,9 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 | `sound` | One of the built-in sounds, or none, with a button to hear it. Play it on the screen with `window.DashHub.sound(name)`. New in 0.3.0. | the sound name, or `""` for none |
 | `bgcolor` | Background color swatches, with a free color | CSS color |
 | `inkcolor` | The same for a text or an icon. | CSS color |
+| `palette` | The palettes of the charts, or colors the user picks. Read it with [`DashHub.colorOf`](widget-api.md). New after 0.5.8. | palette name, `list` of CSS colors, or `""` for the theme |
+| `namecolors` | One color per name. `url` lists the names, as for `remote`. New after 0.5.8. | `list` of `{name, color}` |
+| `steps` | A color from each value on. New after 0.5.8. | `list` of `{value, color}` |
 | `image` | One of the photos sent to DashHub | photo name |
 | `images`, `videos` | Several photos, or several videos | `list` of names |
 | `folder`, `folders` | A folder of the PC, or several | path, or `list` of paths |

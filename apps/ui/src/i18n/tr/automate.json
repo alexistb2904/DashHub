@@ -631,5 +631,9 @@
   "automate.tpl_signature": "Benim yerime metin yaz",
   "automate.tpl_signature_desc": "Ctrl + Alt + S sürekli kullandığın bir cümleyi yazar.",
   "automate.tpl_signature_text": "Teşekkürler, görüşmek üzere!",
-  "automate.rec_click_pause": "Değiştirmek için bir duraklamaya tıkla."
+  "automate.rec_click_pause": "Değiştirmek için bir duraklamaya tıkla.",
+  "automate.tpl_topartists": "Dinlediğim sanatçıları say",
+  "automate.tpl_topartists_desc": "Her yeni şarkı, vars.artists listesindeki sanatçısına bir ekler. Listeyi Sıralama veya Pasta grafik ile göster.",
+  "automate.tpl_countday": "Her gün bir şey say",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D, vars.daily_count listesinde bugüne bir ekler. Listeyi Çubuk grafik veya Takvim ısı haritası ile göster."
 }

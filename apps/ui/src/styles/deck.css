@@ -14,6 +14,7 @@
 @import "./deck/link.css";
 @import "./deck/timer.css";
 @import "./deck/charts.css";
+@import "./deck/plots.css";
 @import "./deck/note-and-sheet.css";
 @import "./deck/small-tiles.css";
 @import "./deck/empty-state.css";

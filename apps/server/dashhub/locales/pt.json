@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Os do app Atalhos deste Mac. Um atalho pode, por exemplo, controlar sua casa HomeKit ou ativar um Foco.",
   "core.pick_a_shortcut": "Escolha um atalho.",
   "core.shortcut_failed": "O atalho parou com um erro.",
-  "core.shortcuts_not_answering": "O app Atalhos não respondeu."
+  "core.shortcuts_not_answering": "O app Atalhos não respondeu.",
+  "core.history": "Histórico",
+  "core.history_description": "Guarda neste PC, por até 30 dias, os valores dos gráficos com período e das linhas do tempo de estados.",
+  "core.add_to_a_list": "Adicionar a uma lista",
+  "core.add_to_a_list_help": "A variável vira uma lista que gráficos, rankings e tabelas podem mostrar, como vars.name.",
+  "core.one_entry_per": "Uma entrada por",
+  "core.entry_per_run": "Execução, com o horário",
+  "core.entry_per_day": "Dia, somando",
+  "core.entry_per_name": "Nome, somando",
+  "core.entry_name": "Nome da entrada",
+  "core.entry_value_help": "Um número ou um valor entre chaves como {system.cpu}.",
+  "core.entries_kept": "Entradas guardadas",
+  "core.missing_entry_name": "Dê um nome à entrada.",
+  "core.palette": "Paleta",
+  "core.colors_by_name": "Cores por nome"
 }

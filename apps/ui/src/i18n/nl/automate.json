@@ -631,5 +631,9 @@
   "automate.tpl_signature": "Een tekst voor me typen",
   "automate.tpl_signature_desc": "Ctrl + Alt + S typt een zin die je steeds gebruikt.",
   "automate.tpl_signature_text": "Bedankt, tot snel!",
-  "automate.rec_click_pause": "Klik op een pauze om die te wijzigen."
+  "automate.rec_click_pause": "Klik op een pauze om die te wijzigen.",
+  "automate.tpl_topartists": "Tel de artiesten die ik beluister",
+  "automate.tpl_topartists_desc": "Elk nieuw nummer telt er één bij op voor de artiest in de lijst vars.artists. Toon de lijst met een Ranglijst of een Cirkeldiagram.",
+  "automate.tpl_countday": "Elke dag iets tellen",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D telt er één bij op voor vandaag in de lijst vars.daily_count. Toon de lijst met een Staafdiagram of een Kalender met heatmap."
 }

@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "Seconden sinds de vorige uitvoering",
   "logic.var_run_name": "Naam van de automatisering",
   "logic.var_loop_times": "Voltooide rondes",
-  "logic.var_loop_seconds": "Seconden in de lus"
+  "logic.var_loop_seconds": "Seconden in de lus",
+  "logic.var_min_hour": "Laagste, afgelopen uur",
+  "logic.var_avg_hour": "Gemiddelde, afgelopen uur",
+  "logic.var_max_hour": "Hoogste, afgelopen uur",
+  "logic.var_min_day": "Laagste, afgelopen 24 uur",
+  "logic.var_avg_day": "Gemiddelde, afgelopen 24 uur",
+  "logic.var_max_day": "Hoogste, afgelopen 24 uur"
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, say } from "../../core/store";
-import { format } from "../../widgets/charts";
+import { format } from "../../widgets/numbers";
 import { Fields } from "../fields/Fields";
 import { Select } from "../ui";
 

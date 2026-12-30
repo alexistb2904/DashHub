@@ -22,13 +22,12 @@
 }
 
 @container (max-width: 150px) {
-	.graph {
-		padding: 10px 10px 0;
+	.chart {
+		padding: 10px;
 	}
 
-	.graph-plot {
-		width: calc(100% + 20px);
-		margin: 0 -10px;
+	.chart.bleed .chart-plot {
+		margin: 0 -10px -10px;
 	}
 }
 

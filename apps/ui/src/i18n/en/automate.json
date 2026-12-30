@@ -631,5 +631,9 @@
 	"automate.tpl_signature": "Type a text for me",
 	"automate.tpl_signature_desc": "Ctrl + Alt + S types a sentence you use all the time.",
 	"automate.tpl_signature_text": "Thanks, talk soon!",
-	"automate.rec_click_pause": "Click a pause to change it."
+	"automate.rec_click_pause": "Click a pause to change it.",
+	"automate.tpl_topartists": "Count the artists I play",
+	"automate.tpl_topartists_desc": "Each new song adds one to its artist in the list vars.artists. Show it with a Ranking or a Pie chart.",
+	"automate.tpl_countday": "Count something every day",
+	"automate.tpl_countday_desc": "Ctrl + Alt + D adds one to today in the list vars.daily_count. Show it with a Bar chart or a Calendar heatmap."
 }

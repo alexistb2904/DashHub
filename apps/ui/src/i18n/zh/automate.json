@@ -631,5 +631,9 @@
   "automate.tpl_signature": "帮我输入文字",
   "automate.tpl_signature_desc": "按 Ctrl + Alt + S 输入你常用的一句话。",
   "automate.tpl_signature_text": "谢谢，回头聊！",
-  "automate.rec_click_pause": "点击停顿即可修改。"
+  "automate.rec_click_pause": "点击停顿即可修改。",
+  "automate.tpl_topartists": "统计我播放的歌手",
+  "automate.tpl_topartists_desc": "每播放一首新歌，列表 vars.artists 中对应歌手加一。可以用排行或饼图显示。",
+  "automate.tpl_countday": "每天计数",
+  "automate.tpl_countday_desc": "按 Ctrl + Alt + D 为列表 vars.daily_count 中的今天加一。可以用柱状图或日历热力图显示。"
 }

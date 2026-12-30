@@ -11,6 +11,7 @@ import "../widgets/OpenWindows";
 import "../widgets/Video";
 import "../widgets/Stack";
 import "../widgets/charts";
+import "../widgets/plot";
 import "../widgets/pc";
 import { openNewTabLinks } from "../core/server";
 import { connect, desktopOptions, loadPlugins } from "../core/store";

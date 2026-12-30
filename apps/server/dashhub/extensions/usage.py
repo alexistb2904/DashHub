@@ -29,7 +29,7 @@ class Usage:
     def __init__(self, host):
         self.host = host
         self.scans = {}
-        self.words = self.types = self.used = self.automated = self.unseen = self.asked = self.sensor_defaults = self.open_apps = frozenset()
+        self.words = self.types = self.used = self.automated = self.unseen = self.asked = self.sensor_defaults = self.open_apps = self.kept = frozenset()
         self.everything = True
         self.holds = {}
         self.timer = None
@@ -63,6 +63,8 @@ class Usage:
         theirs = mirror.server_deck if mirror and mirror.server_deck and any(mirror.client.config["permissions"].get(r) for r in ("status", "extensions")) else {"pages": []}
         enabled = [p for p in plugins.values() if self.host.enabled(p)]
         watched = [list(getattr(p, "watching", tuple)()) for p in enabled if p.wanted()]
+        history = plugins.get("history")
+        self.kept = frozenset(s for p in history.watching() for s in (p.split(".")[0], p.partition("_")[0])) if history and history in enabled else frozenset()
         text = json.dumps([cfg, theirs, watched], ensure_ascii=False)
         self.words, self.open_apps = frozenset(WORD.findall(text)), frozenset(OPEN_APP.findall(text))
         self.asked = frozenset(w for words in (*watched, *(p.reads or () for p in enabled)) for w in words)

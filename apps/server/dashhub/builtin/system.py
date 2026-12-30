@@ -360,6 +360,8 @@ class System(Plugin):
     widgets = [
         dict(type="system.stats", label="core.pc_load_bars", icon="cpu", w=4, h=2, keywords=["cpu", "gpu", "ram", "vram", "load"], fields=[
             field("metrics", "core.metrics_shown", kind="multi", choices=METRICS, default=["cpu", "ram", "disk"] if sys.platform == "darwin" else ["cpu", "ram", "vram"]),
+            field("palette", "core.palette", kind="palette", default=""),
+            field("colors", "core.colors_by_name", kind="namecolors"),
         ]),
         dict(type="system.top", label="core.busiest_apps", icon="app", w=4, h=4, keywords=["process", "task", "manager", "cpu", "ram", "memory", "app"], fields=[
             field("sort", "core.sort_by", kind="variant", default="cpu", choices=[["cpu", "core.cpu"], ["ram", "core.memory"]]),
@@ -661,7 +663,7 @@ class System(Plugin):
             profiles = self.host.profiles()
             modes = {deck.profile_trigger(p) for p in profiles if p.get("apps")}
             modes |= {"fullscreen" for p in profiles if p.get("anyFullscreen")}
-            shown = self.host.watched() and not self.host.usage.waits(self)
+            shown = (self.host.watched() or self.id in self.host.usage.kept) and not self.host.usage.waits(self)
             # A condition on a widget or in an automation reads it too.
             front_need = bool(shown and (modes & {"foreground", "fullscreen"} or self.host.usage.reads("system", "focus", strict=True)))
             watchers = self.focus_listeners

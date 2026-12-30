@@ -10,6 +10,7 @@ import "../widgets/OpenWindows";
 import "../widgets/Video";
 import "../widgets/Stack";
 import "../widgets/charts";
+import "../widgets/plot";
 import "../widgets/pc";
 import { Deck } from "../hub/Deck";
 import { stayOnCast } from "../hub/castReceiver";

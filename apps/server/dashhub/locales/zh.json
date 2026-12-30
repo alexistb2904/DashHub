@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "这台 Mac 的“快捷指令”App 中的快捷指令。例如，它可以控制你的 HomeKit 家庭，或打开专注模式。",
   "core.pick_a_shortcut": "请选择一个快捷指令。",
   "core.shortcut_failed": "快捷指令因错误而停止。",
-  "core.shortcuts_not_answering": "“快捷指令”App 没有响应。"
+  "core.shortcuts_not_answering": "“快捷指令”App 没有响应。",
+  "core.history": "历史",
+  "core.history_description": "在这台电脑上保存带时间范围的图表和状态时间线的数值，最长 30 天。",
+  "core.add_to_a_list": "添加到列表",
+  "core.add_to_a_list_help": "该变量会变成一个列表，图表、排行和表格可以用 vars.name 显示它。",
+  "core.one_entry_per": "每条记录对应",
+  "core.entry_per_run": "每次运行（带时间）",
+  "core.entry_per_day": "每天（累加）",
+  "core.entry_per_name": "每个名称（累加）",
+  "core.entry_name": "记录名称",
+  "core.entry_value_help": "数字，或花括号中的值，例如 {system.cpu}。",
+  "core.entries_kept": "保留条数",
+  "core.missing_entry_name": "请给记录起个名称。",
+  "core.palette": "调色板",
+  "core.colors_by_name": "按名称配色"
 }

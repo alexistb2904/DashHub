@@ -72,6 +72,7 @@ The editor, profiles, automations, AI agents and privacy.
 | [The editor](using/editor.md) | Build a page, add ready-made pages and profiles, let a page scroll, and play the built-in tutorials. |
 | [Profiles](using/profiles.md) | Group pages in profiles that open by themselves with an app, at set times or on an event. |
 | [Automations and sequences](using/automations.md) | Give a button several actions, or let DashHub run actions on its own. |
+| [Charts and statistics](using/charts.md) | Pick a chart, choose its colors, keep the past of a value, and fill a chart from an automation. |
 | [The AI assistant](using/ai-assistant.md) | Ask the AI of the editor to build or change your pages, choose the model, and control what it does. |
 | [Import and export](using/import-export.md) | Save a profile to a file, share it, import one, or let your own AI build one. |
 | [AI coding agents](using/ai-agents.md) | Follow Claude Code, Codex and other coding agents, and answer their requests from a screen. |

@@ -576,5 +576,11 @@
 	"logic.var_run_last_seconds": "Detik sejak proses sebelumnya",
 	"logic.var_run_name": "Nama otomatisasi",
 	"logic.var_loop_times": "Putaran selesai",
-	"logic.var_loop_seconds": "Detik dalam perulangan"
+	"logic.var_loop_seconds": "Detik dalam perulangan",
+	"logic.var_min_hour": "Terendah, 1 jam terakhir",
+	"logic.var_avg_hour": "Rata-rata, 1 jam terakhir",
+	"logic.var_max_hour": "Tertinggi, 1 jam terakhir",
+	"logic.var_min_day": "Terendah, 24 jam terakhir",
+	"logic.var_avg_day": "Rata-rata, 24 jam terakhir",
+	"logic.var_max_day": "Tertinggi, 24 jam terakhir"
 }

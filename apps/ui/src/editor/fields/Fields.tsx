@@ -12,6 +12,7 @@ import { alphabetical } from "../library/groups";
 import { CodeField } from "../code/Code";
 import { AppField, ProcessField } from "./AppField";
 import { DevicesField } from "./DevicesField";
+import { ColumnsField, ItemKeyField, NamedColorsField, PaletteField, StepsField } from "./ChartFields";
 import { FolderField, FoldersField } from "./FolderField";
 import { GameEditField } from "./GameEditor";
 import { GameLibrariesField } from "./GameLibraries";
@@ -203,7 +204,7 @@ export function rangeText(x: Range, v: number) {
 
 function FieldRow({ field: f, values, onChange }: { field: Field; values: Values; onChange: Change }) {
 	const variables = useVariables();
-	const value = values[f.key] ?? f.default;
+	const value = values[f.key] ?? f.unset ?? f.default;
 	const set = (v: unknown) => onChange({ [f.key]: v });
 	const id = `f-${useId().replace(/[^a-z0-9]/gi, "")}`;
 	const box = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
@@ -322,6 +323,21 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 		case "inkcolor":
 			control = <ColorField value={value ?? ""} set={set} colors={TEXT_COLORS} label={f.label} auto />;
 			break;
+		case "palette":
+			control = <PaletteField field={f} value={value} set={set} />;
+			break;
+		case "namecolors":
+			control = <NamedColorsField field={f} value={value} values={values} set={set} />;
+			break;
+		case "steps":
+			control = <StepsField field={f} value={value} set={set} />;
+			break;
+		case "itemkey":
+			control = <ItemKeyField id={id} field={f} value={value ?? ""} values={values} set={set} />;
+			break;
+		case "columns":
+			control = <ColumnsField field={f} value={value} values={values} set={set} />;
+			break;
 		case "desktop_widget":
 			control = (
 				<Select
@@ -375,7 +391,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 		case "path":
 			control = (
 				<>
-					<VariableSelect id={id} value={value ?? ""} onChange={set} />
+					<VariableSelect id={id} value={value ?? ""} onChange={set} lists={f.source === "list"} />
 					{value && <span class="hint">{t("editor.current_value_value", { value: formatValue(resolve(state.value, value), value) })}</span>}
 				</>
 			);

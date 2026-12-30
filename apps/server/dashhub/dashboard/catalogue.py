@@ -13,7 +13,7 @@ from .starters import state, when
 
 COLS, ROWS = 16, 10
 
-BUILTIN = {"flow", "windows", "keyboard", "mouse", "sound", "system", "timer", "api", "brightness"}
+BUILTIN = {"flow", "windows", "keyboard", "mouse", "sound", "system", "timer", "history", "api", "brightness"}
 
 # Swapped in, in this order, for a widget whose extension is not installed. A kind already on the page is skipped.
 FALLBACKS = (

@@ -51,6 +51,7 @@ const wait = (ms: number): Action => ({ do: "flow.delay", ms });
 const bright = (percent: number): Action => ({ do: "brightness.set", display: "all", percent });
 const volume = (step: number): Action => ({ do: "windows.volume_step", step });
 const setVar = (name: string, op: string, value: string): Action => ({ do: "flow.set", name, op, value });
+const append = (name: string, by: string, label = "", keep = 100): Action => ({ do: "flow.append", name, by, label, value: "1", keep });
 const pauseMusic = () => ifThen(cond("media.playing", "true"), [{ do: "media.toggle" }]);
 const playMusic = () => ifThen(cond("media.playing", "false"), [{ do: "media.toggle" }]);
 const muteOn = () => ifThen(cond("windows.muted", "false"), [{ do: "windows.mute" }]);
@@ -264,6 +265,11 @@ export const TEMPLATES: Template[] = [
 		actions: [desktop(t("automate.tpl_batterydesk_note"), "{battery.list.0.name}", "bottom-right")],
 	})),
 
+	automation("topartists", "media", "chart", () => ({
+		trigger: changes("media.title"),
+		only: only(cond("media.playing", "true"), cond("media.artist", "true")),
+		actions: [append("artists", "name", "{media.artist}", 50)],
+	})),
 	automation("song", "media", "music", () => ({
 		trigger: changes("media.title"),
 		only: only(cond("media.playing", "true")),
@@ -377,6 +383,7 @@ export const TEMPLATES: Template[] = [
 		ifThen(cond("discord.deaf", "false"), [{ do: "discord.deafen" }]),
 	]),
 
+	automation("countday", "wellbeing", "chart", () => ({ trigger: keys("ctrl+alt+d"), actions: [append("daily_count", "day", "", 366)] })),
 	automation("break", "wellbeing", "timer", () => ({ trigger: every(60), actions: [notify(t("automate.tpl_break_note"), t("automate.tpl_break_body"))] })),
 	automation("eyes", "wellbeing", "eye", () => ({ trigger: every(20), actions: [notify(t("automate.tpl_eyes_note"), t("automate.tpl_eyes_body"))] })),
 	automation("posture", "wellbeing", "user", () => ({ trigger: every(45), actions: [notify(t("automate.tpl_posture_note"), t("automate.tpl_posture_body"))] })),

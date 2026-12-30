@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Ceux de l'app Raccourcis de ce Mac. Un raccourci peut par exemple piloter ta maison HomeKit ou activer un mode de concentration.",
   "core.pick_a_shortcut": "Choisis un raccourci.",
   "core.shortcut_failed": "Le raccourci s'est arrêté sur une erreur.",
-  "core.shortcuts_not_answering": "L'app Raccourcis n'a pas répondu."
+  "core.shortcuts_not_answering": "L'app Raccourcis n'a pas répondu.",
+  "core.history": "Historique",
+  "core.history_description": "Garde les valeurs des graphiques qui ont une période et des frises d'états, pendant 30 jours au plus, sur ce PC.",
+  "core.add_to_a_list": "Ajouter à une liste",
+  "core.add_to_a_list_help": "La variable devient une liste que les graphiques, les classements et les tableaux peuvent afficher, sous le nom vars.name.",
+  "core.one_entry_per": "Une entrée par",
+  "core.entry_per_run": "Exécution, avec son heure",
+  "core.entry_per_day": "Jour, en additionnant",
+  "core.entry_per_name": "Nom, en additionnant",
+  "core.entry_name": "Nom de l'entrée",
+  "core.entry_value_help": "Un nombre, ou une valeur entre accolades comme {system.cpu}.",
+  "core.entries_kept": "Entrées gardées",
+  "core.missing_entry_name": "Donne un nom à l'entrée.",
+  "core.palette": "Palette",
+  "core.colors_by_name": "Couleurs par nom"
 }

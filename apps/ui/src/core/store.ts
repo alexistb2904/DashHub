@@ -116,6 +116,8 @@ export type Field = {
 	label: string;
 	kind: string;
 	default?: any;
+	/** What a widget saved before this field existed does without it, when that is not the default. */
+	unset?: any;
 	choices?: [any, string, string?][];
 	help?: string;
 	source?: string;

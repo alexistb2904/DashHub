@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "この Mac のショートカットアプリにあるものです。たとえば HomeKit の家を操作したり、集中モードをオンにしたりできます。",
   "core.pick_a_shortcut": "ショートカットを選んでください。",
   "core.shortcut_failed": "ショートカットがエラーで停止しました。",
-  "core.shortcuts_not_answering": "ショートカットアプリが応答しませんでした。"
+  "core.shortcuts_not_answering": "ショートカットアプリが応答しませんでした。",
+  "core.history": "履歴",
+  "core.history_description": "期間を指定したグラフと状態タイムラインの値を、このPCに最大30日間保存します。",
+  "core.add_to_a_list": "リストに追加",
+  "core.add_to_a_list_help": "変数がリストになり、グラフ、ランキング、表で vars.name として表示できます。",
+  "core.one_entry_per": "項目の単位",
+  "core.entry_per_run": "実行ごと（時刻付き）",
+  "core.entry_per_day": "日ごとに合計",
+  "core.entry_per_name": "名前ごとに合計",
+  "core.entry_name": "項目の名前",
+  "core.entry_value_help": "数値、または {system.cpu} のような波かっこ付きの値。",
+  "core.entries_kept": "保持する項目数",
+  "core.missing_entry_name": "項目に名前を付けてください。",
+  "core.palette": "パレット",
+  "core.colors_by_name": "名前ごとの色"
 }

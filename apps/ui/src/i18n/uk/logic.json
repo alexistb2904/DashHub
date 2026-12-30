@@ -576,5 +576,11 @@
   "logic.var_run_last_seconds": "Секунд від попереднього запуску",
   "logic.var_run_name": "Назва автоматизації",
   "logic.var_loop_times": "Виконано повторів",
-  "logic.var_loop_seconds": "Секунд у циклі"
+  "logic.var_loop_seconds": "Секунд у циклі",
+  "logic.var_min_hour": "Мінімум за годину",
+  "logic.var_avg_hour": "Середнє за годину",
+  "logic.var_max_hour": "Максимум за годину",
+  "logic.var_min_day": "Мінімум за 24 години",
+  "logic.var_avg_day": "Середнє за 24 години",
+  "logic.var_max_day": "Максимум за 24 години"
 }

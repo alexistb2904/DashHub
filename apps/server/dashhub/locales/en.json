@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "The ones in the Shortcuts app on this Mac. A shortcut can control your HomeKit home or turn on a Focus, for example.",
   "core.pick_a_shortcut": "Pick a shortcut.",
   "core.shortcut_failed": "The shortcut stopped with an error.",
-  "core.shortcuts_not_answering": "The Shortcuts app didn't answer."
+  "core.shortcuts_not_answering": "The Shortcuts app didn't answer.",
+  "core.history": "History",
+  "core.history_description": "Keeps the values of the charts with a period and of the state timelines, for up to 30 days, on this PC.",
+  "core.add_to_a_list": "Add to a list",
+  "core.add_to_a_list_help": "The variable becomes a list that charts, rankings and tables can show, as vars.name.",
+  "core.one_entry_per": "One entry per",
+  "core.entry_per_run": "Run, with its time",
+  "core.entry_per_day": "Day, added up",
+  "core.entry_per_name": "Name, added up",
+  "core.entry_name": "Name of the entry",
+  "core.entry_value_help": "A number, or a value in braces like {system.cpu}.",
+  "core.entries_kept": "Entries kept",
+  "core.missing_entry_name": "Give the entry a name.",
+  "core.palette": "Palette",
+  "core.colors_by_name": "Colors by name"
 }

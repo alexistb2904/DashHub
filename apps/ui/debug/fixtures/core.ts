@@ -50,6 +50,18 @@ const make: MakeFixture = (T) => {
 			ranking: { label: "Languages", path: "dbg.langs", labelKey: "name", valueKey: "value" },
 			funnel: { label: "Signups", path: "dbg.steps", labelKey: "name", valueKey: "value" },
 			heatmap: { label: "Commits", icon: "calendar", path: "dbg.days", labelKey: "day", valueKey: "value" },
+			table: { label: "Languages", icon: "list", path: "dbg.langs", cells: "bars" },
+			statusgrid: {
+				label: "Languages",
+				path: "dbg.langs",
+				labelKey: "name",
+				valueKey: "value",
+				steps: [
+					{ value: 0, color: "#0aac23" },
+					{ value: 4000, color: "#d28e05" },
+				],
+			},
+			timeline: { label: "Today", icon: "clock", paths: ["media.playing", "windows.muted"] },
 			goal: { label: "Sales", icon: "target", path: "dbg.sales" },
 			text: { text: "Stand-up at 10:00. Ship the checkout fix, then review the mixer page with {media.artist}." },
 			timer: { label: "Tea" },

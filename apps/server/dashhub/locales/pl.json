@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Skróty z aplikacji Skróty na tym Macu. Skrót może na przykład sterować domem HomeKit albo włączyć tryb skupienia.",
   "core.pick_a_shortcut": "Wybierz skrót.",
   "core.shortcut_failed": "Skrót zakończył się błędem.",
-  "core.shortcuts_not_answering": "Aplikacja Skróty nie odpowiedziała."
+  "core.shortcuts_not_answering": "Aplikacja Skróty nie odpowiedziała.",
+  "core.history": "Historia",
+  "core.history_description": "Przechowuje na tym komputerze przez maksymalnie 30 dni wartości wykresów z okresem i osi czasu stanów.",
+  "core.add_to_a_list": "Dodaj do listy",
+  "core.add_to_a_list_help": "Zmienna staje się listą, którą mogą pokazywać wykresy, rankingi i tabele, jako vars.name.",
+  "core.one_entry_per": "Jeden wpis na",
+  "core.entry_per_run": "Uruchomienie, z godziną",
+  "core.entry_per_day": "Dzień, zsumowane",
+  "core.entry_per_name": "Nazwę, zsumowane",
+  "core.entry_name": "Nazwa wpisu",
+  "core.entry_value_help": "Liczba lub wartość w nawiasach, np. {system.cpu}.",
+  "core.entries_kept": "Liczba przechowywanych wpisów",
+  "core.missing_entry_name": "Nadaj wpisowi nazwę.",
+  "core.palette": "Paleta",
+  "core.colors_by_name": "Kolory według nazwy"
 }

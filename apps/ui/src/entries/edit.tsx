@@ -12,6 +12,7 @@ import { CommandPalette } from "../editor/CommandPalette";
 import { Editor } from "../editor/Editor";
 import "../core/fit";
 import "../widgets/charts";
+import "../widgets/plot";
 import "../widgets/pc";
 import "../widgets/core";
 import "../widgets/CustomHtml";

@@ -631,5 +631,9 @@
   "automate.tpl_signature": "Skriv en tekst for meg",
   "automate.tpl_signature_desc": "Ctrl + Alt + S skriver en setning du bruker hele tiden.",
   "automate.tpl_signature_text": "Takk, snakkes snart!",
-  "automate.rec_click_pause": "Klikk på en pause for å endre den."
+  "automate.rec_click_pause": "Klikk på en pause for å endre den.",
+  "automate.tpl_topartists": "Tell artistene jeg spiller",
+  "automate.tpl_topartists_desc": "Hver nye sang legger til én på artisten i listen vars.artists. Vis den med en Rangering eller et Sektordiagram.",
+  "automate.tpl_countday": "Tell noe hver dag",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D legger til én på dagen i dag i listen vars.daily_count. Vis den med et Søylediagram eller et Kalender varmekart."
 }

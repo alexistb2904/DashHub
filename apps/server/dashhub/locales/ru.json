@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Команды из приложения «Быстрые команды» на этом Mac. Например, команда может управлять домом HomeKit или включать фокусирование.",
   "core.pick_a_shortcut": "Выберите быструю команду.",
   "core.shortcut_failed": "Быстрая команда остановилась с ошибкой.",
-  "core.shortcuts_not_answering": "Приложение «Быстрые команды» не ответило."
+  "core.shortcuts_not_answering": "Приложение «Быстрые команды» не ответило.",
+  "core.history": "История",
+  "core.history_description": "Хранит на этом ПК до 30 дней значения графиков с периодом и хронологий состояний.",
+  "core.add_to_a_list": "Добавить в список",
+  "core.add_to_a_list_help": "Переменная становится списком, который могут показывать графики, рейтинги и таблицы, как vars.name.",
+  "core.one_entry_per": "Одна запись на",
+  "core.entry_per_run": "Запуск, с его временем",
+  "core.entry_per_day": "День, с суммированием",
+  "core.entry_per_name": "Имя, с суммированием",
+  "core.entry_name": "Имя записи",
+  "core.entry_value_help": "Число или значение в фигурных скобках, например {system.cpu}.",
+  "core.entries_kept": "Сколько записей хранить",
+  "core.missing_entry_name": "Дайте записи имя.",
+  "core.palette": "Палитра",
+  "core.colors_by_name": "Цвета по именам"
 }

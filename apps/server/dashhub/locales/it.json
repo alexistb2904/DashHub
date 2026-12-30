@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Quelli dell'app Comandi Rapidi di questo Mac. Un comando rapido può, per esempio, controllare la tua casa HomeKit o attivare una full immersion.",
   "core.pick_a_shortcut": "Scegli un comando rapido.",
   "core.shortcut_failed": "Il comando rapido si è interrotto con un errore.",
-  "core.shortcuts_not_answering": "L'app Comandi Rapidi non ha risposto."
+  "core.shortcuts_not_answering": "L'app Comandi Rapidi non ha risposto.",
+  "core.history": "Cronologia",
+  "core.history_description": "Conserva su questo PC, fino a 30 giorni, i valori dei grafici con un periodo e delle cronologie di stato.",
+  "core.add_to_a_list": "Aggiungi a una lista",
+  "core.add_to_a_list_help": "La variabile diventa una lista che grafici, classifiche e tabelle possono mostrare, come vars.name.",
+  "core.one_entry_per": "Una voce per",
+  "core.entry_per_run": "Esecuzione, con l'ora",
+  "core.entry_per_day": "Giorno, sommando",
+  "core.entry_per_name": "Nome, sommando",
+  "core.entry_name": "Nome della voce",
+  "core.entry_value_help": "Un numero o un valore tra parentesi graffe come {system.cpu}.",
+  "core.entries_kept": "Voci da conservare",
+  "core.missing_entry_name": "Dai un nome alla voce.",
+  "core.palette": "Tavolozza",
+  "core.colors_by_name": "Colori per nome"
 }

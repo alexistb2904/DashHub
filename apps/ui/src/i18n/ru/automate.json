@@ -631,5 +631,9 @@
   "automate.tpl_signature": "Напечатать текст за меня",
   "automate.tpl_signature_desc": "Ctrl + Alt + S печатает фразу, которую вы часто используете.",
   "automate.tpl_signature_text": "Спасибо, до связи!",
-  "automate.rec_click_pause": "Нажмите на паузу, чтобы изменить её."
+  "automate.rec_click_pause": "Нажмите на паузу, чтобы изменить её.",
+  "automate.tpl_topartists": "Считать исполнителей, которых я слушаю",
+  "automate.tpl_topartists_desc": "Каждая новая песня прибавляет единицу её исполнителю в списке vars.artists. Покажите его виджетом «Рейтинг» или «Круговая диаграмма».",
+  "automate.tpl_countday": "Считать что-то каждый день",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D прибавляет единицу к сегодняшнему дню в списке vars.daily_count. Покажите его виджетом «Гистограмма» или «Тепловая карта по дням»."
 }

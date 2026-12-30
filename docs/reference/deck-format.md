@@ -44,6 +44,16 @@ On `system.focus`, `==` and `!=` ignore a final `.exe` or `.app`. `system.open.<
 
 Variables are published in the state under `vars` (`vars.stream_live`) and kept in `vars.json` in the data folder. `"true"` and `"false"` become booleans, and a number becomes a number. A label can show them: `{vars.deaths} deaths`.
 
+`flow.append` turns a variable into a list that the charts, rankings and tables can draw (new after 0.5.8):
+
+```json
+{ "do": "flow.append", "name": "temperature", "by": "time", "value": "{system.cpu_temp}", "keep": 100 }
+{ "do": "flow.append", "name": "coffees", "by": "day", "value": "1" }
+{ "do": "flow.append", "name": "artists", "by": "name", "label": "{media.artist}", "value": "1" }
+```
+
+`by` decides what an entry is: each run with its `time`, one `day`, or one `name`. With `day` and `name`, the value is added to the entry that is already there. `keep` is how many entries stay, 500 at most.
+
 ## If, Else if, Else
 
 ```json

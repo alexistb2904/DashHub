@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "이 Mac의 단축어 앱에 있는 단축어입니다. 예를 들어 HomeKit 집을 제어하거나 집중 모드를 켤 수 있습니다.",
   "core.pick_a_shortcut": "단축어를 선택하세요.",
   "core.shortcut_failed": "단축어가 오류로 중단되었습니다.",
-  "core.shortcuts_not_answering": "단축어 앱이 응답하지 않았습니다."
+  "core.shortcuts_not_answering": "단축어 앱이 응답하지 않았습니다.",
+  "core.history": "기록",
+  "core.history_description": "기간이 있는 차트와 상태 타임라인의 값을 이 PC에 최대 30일 동안 저장해요.",
+  "core.add_to_a_list": "목록에 추가",
+  "core.add_to_a_list_help": "변수가 목록이 되어 차트, 순위, 표에서 vars.name으로 표시할 수 있어요.",
+  "core.one_entry_per": "항목 기준",
+  "core.entry_per_run": "실행마다(시간 포함)",
+  "core.entry_per_day": "날짜별 합산",
+  "core.entry_per_name": "이름별 합산",
+  "core.entry_name": "항목 이름",
+  "core.entry_value_help": "숫자 또는 {system.cpu}처럼 중괄호에 넣은 값이에요.",
+  "core.entries_kept": "보관할 항목 수",
+  "core.missing_entry_name": "항목 이름을 입력하세요.",
+  "core.palette": "팔레트",
+  "core.colors_by_name": "이름별 색"
 }

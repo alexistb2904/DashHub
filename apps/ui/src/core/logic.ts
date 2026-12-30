@@ -82,9 +82,9 @@ export function testAll(state: State, conds: Cond[], join?: string): boolean {
 	return live.length > 0 && (found || run);
 }
 
-export type LookStyle = { bg?: string; textColor?: string; iconColor?: string; opacity?: string; corners?: string };
+export type LookStyle = { bg?: string; textColor?: string; iconColor?: string; accent?: string; opacity?: string; corners?: string };
 export type Look = { name?: string; join?: "and" | "or"; conds: Cond[]; style: LookStyle };
-export const LOOK_KEYS = ["bg", "textColor", "iconColor", "opacity", "corners"] as const;
+export const LOOK_KEYS = ["bg", "textColor", "iconColor", "accent", "opacity", "corners"] as const;
 
 // The first rule that holds dresses the widget, an empty value keeps the widget's own.
 export const lookIndex = (looks: unknown, state: State) =>
@@ -108,6 +108,17 @@ export function render(template: string, state: State): string {
 		}
 		return v === null || v === undefined ? "" : String(v);
 	});
+}
+
+export function listPaths(state: any, prefix = "", depth = 0, out: string[] = []): string[] {
+	if (Array.isArray(state)) {
+		if (state.length && prefix) out.push(prefix);
+	} else if (state && typeof state === "object" && depth < 4) {
+		const values = Object.values(state);
+		if (depth && values.length > 1 && values.every((v) => typeof v === "number")) out.push(prefix);
+		for (const key of Object.keys(state)) listPaths(state[key], prefix ? `${prefix}.${key}` : key, depth + 1, out);
+	}
+	return out;
 }
 
 export function paths(state: any, prefix = "", depth = 0, out: string[] = []): string[] {

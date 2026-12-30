@@ -1283,5 +1283,19 @@
   "core.apple_shortcut_help": "Pintasan dari aplikasi Pintasan di Mac ini. Pintasan bisa, misalnya, mengontrol rumah HomeKit Anda atau menyalakan Fokus.",
   "core.pick_a_shortcut": "Pilih pintasan.",
   "core.shortcut_failed": "Pintasan berhenti karena kesalahan.",
-  "core.shortcuts_not_answering": "Aplikasi Pintasan tidak menjawab."
+  "core.shortcuts_not_answering": "Aplikasi Pintasan tidak menjawab.",
+  "core.history": "Riwayat",
+  "core.history_description": "Menyimpan nilai grafik berperiode dan linimasa status, hingga 30 hari, di PC ini.",
+  "core.add_to_a_list": "Tambahkan ke daftar",
+  "core.add_to_a_list_help": "Variabel menjadi daftar yang bisa ditampilkan grafik, peringkat, dan tabel, sebagai vars.name.",
+  "core.one_entry_per": "Satu entri per",
+  "core.entry_per_run": "Eksekusi, dengan waktunya",
+  "core.entry_per_day": "Hari, dijumlahkan",
+  "core.entry_per_name": "Nama, dijumlahkan",
+  "core.entry_name": "Nama entri",
+  "core.entry_value_help": "Angka, atau nilai dalam kurung kurawal seperti {system.cpu}.",
+  "core.entries_kept": "Jumlah entri disimpan",
+  "core.missing_entry_name": "Beri nama entri ini.",
+  "core.palette": "Palet",
+  "core.colors_by_name": "Warna menurut nama"
 }

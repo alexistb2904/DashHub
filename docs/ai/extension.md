@@ -108,6 +108,7 @@ Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=
 | `order` | every one of `choices`, in the user's order, gives a list. New after 0.5.3 |
 | `installs` | settings only: what the plugin can install in other programs, rows from `url`. New after 0.4.7. See [field()](../reference/fields.md) |
 | `secret` | never sent to browser, empty save keeps it. MUST hold every token/password |
+| `palette`, `namecolors` | colors of a chart: palette name or list of colors, `[{name,color}]` (names from `url`, like `remote`). Draw with `DashHub.colorOf(w, name, index)`. New after 0.5.8 |
 | `keys`, `app`, `process`, `path`, `paths`, `page`, `icon`, `sound`, `bgcolor`, `inkcolor`, `image`, `images`, `videos`, `folder`, `folders`, `actions` | pickers |
 
 MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind="remote"` from a plugin route with `custom=True`. NEVER a bare text input for them. Ex: `field("container", "docker.container", kind="remote", url="/p/docker/containers", custom=True)`.

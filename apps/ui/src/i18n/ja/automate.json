@@ -631,5 +631,9 @@
   "automate.tpl_signature": "テキストを代わりに入力",
   "automate.tpl_signature_desc": "Ctrl + Alt + S で、よく使う文章を入力します。",
   "automate.tpl_signature_text": "ありがとうございます。また連絡します！",
-  "automate.rec_click_pause": "待ち時間をクリックすると変更できます。"
+  "automate.rec_click_pause": "待ち時間をクリックすると変更できます。",
+  "automate.tpl_topartists": "再生したアーティストを数える",
+  "automate.tpl_topartists_desc": "新しい曲のたびに、リスト vars.artists のそのアーティストに 1 を加えます。ランキングか円グラフで表示できます。",
+  "automate.tpl_countday": "毎日何かを数える",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D を押すと、リスト vars.daily_count の今日の値に 1 を加えます。棒グラフかカレンダーヒートマップで表示できます。"
 }

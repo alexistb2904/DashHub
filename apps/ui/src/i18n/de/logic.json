@@ -576,5 +576,11 @@
 	"logic.var_run_last_seconds": "Sekunden seit dem vorherigen Durchlauf",
 	"logic.var_run_name": "Name der Automatisierung",
 	"logic.var_loop_times": "Abgeschlossene Runden",
-	"logic.var_loop_seconds": "Sekunden in der Schleife"
+	"logic.var_loop_seconds": "Sekunden in der Schleife",
+	"logic.var_min_hour": "Tiefstwert, letzte Stunde",
+	"logic.var_avg_hour": "Durchschnitt, letzte Stunde",
+	"logic.var_max_hour": "Höchstwert, letzte Stunde",
+	"logic.var_min_day": "Tiefstwert, letzte 24 Stunden",
+	"logic.var_avg_day": "Durchschnitt, letzte 24 Stunden",
+	"logic.var_max_day": "Höchstwert, letzte 24 Stunden"
 }

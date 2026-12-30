@@ -631,5 +631,9 @@
   "automate.tpl_signature": "Scrivi un testo per me",
   "automate.tpl_signature_desc": "Ctrl + Alt + S digita una frase che usi sempre.",
   "automate.tpl_signature_text": "Grazie, a presto!",
-  "automate.rec_click_pause": "Fai clic su una pausa per cambiarla."
+  "automate.rec_click_pause": "Fai clic su una pausa per cambiarla.",
+  "automate.tpl_topartists": "Conta gli artisti che ascolto",
+  "automate.tpl_topartists_desc": "Ogni nuovo brano aggiunge uno al suo artista nella lista vars.artists. Mostrala con una Classifica o un Grafico a torta.",
+  "automate.tpl_countday": "Conta qualcosa ogni giorno",
+  "automate.tpl_countday_desc": "Ctrl + Alt + D aggiunge uno a oggi nella lista vars.daily_count. Mostrala con un Grafico a barre o una Mappa di calore per giorno."
 }
