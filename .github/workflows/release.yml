@@ -65,7 +65,7 @@ jobs:
               if: runner.os == 'Linux'
               run: |
                   sudo apt-get update
-                  sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libxdo-dev
+                  sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libxdo-dev fonts-noto-color-emoji
 
             - uses: actions/setup-python@v6
               with:
@@ -151,6 +151,12 @@ jobs:
                   if [ "$RUNNER_OS" = Linux ]; then
                     libs=$(find "$GITHUB_WORKSPACE/apps/desktop/src-tauri/resources/server/_internal" -maxdepth 1 -type d -name '*.libs' | paste -sd: -)
                     echo "LD_LIBRARY_PATH=$libs" >> "$GITHUB_ENV"
+                    # The WebKit of the AppImage crashes on the emoji font of Fedora (see use_own_emoji in main.rs).
+                    mkdir -p "$GITHUB_WORKSPACE/apps/desktop/src-tauri/linux/fonts"
+                    cp /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf "$GITHUB_WORKSPACE/apps/desktop/src-tauri/linux/fonts/emoji.ttf"
+                    cp /usr/share/doc/fonts-noto-color-emoji/copyright "$GITHUB_WORKSPACE/apps/desktop/src-tauri/linux/fonts/LICENSE"
+                    jq '.bundle.linux.appimage.files = {"/usr/share/dashhub/fonts": "linux/fonts"}' "$GITHUB_WORKSPACE/release.conf.json" > "$RUNNER_TEMP/release.conf.json"
+                    mv "$RUNNER_TEMP/release.conf.json" "$GITHUB_WORKSPACE/release.conf.json"
                     # linuxdeploy embeds it in the AppImage, for AppImageUpdate and similar tools.
                     echo "LDAI_UPDATE_INFORMATION=gh-releases-zsync|${RELEASES%%/*}|${RELEASES##*/}|latest|DashHub_*_amd64.AppImage.zsync" >> "$GITHUB_ENV"
                   fi

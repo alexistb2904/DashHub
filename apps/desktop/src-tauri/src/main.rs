@@ -84,6 +84,8 @@ fn main() {
     {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
+    #[cfg(target_os = "linux")]
+    use_own_emoji();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
         .plugin(tauri_plugin_deep_link::init())
@@ -592,6 +594,10 @@ fn start(app: &AppHandle) {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000);
     }
+    #[cfg(target_os = "linux")]
+    if own_fonts() {
+        cmd.env_remove(FONTS);
+    }
     if let Some(exit) = server.last_exit.take() {
         cmd.env("DASHHUB_LAST_EXIT", exit);
     }
@@ -1053,6 +1059,43 @@ fn install(app: &AppHandle) {
 }
 
 #[cfg(target_os = "linux")]
+const FONTS: &str = "FONTCONFIG_FILE";
+#[cfg(target_os = "linux")]
+fn fonts_file() -> Option<PathBuf> {
+    let absolute = |key: &str| std::env::var_os(key).map(PathBuf::from).filter(|path| path.is_absolute());
+    let cache = absolute("XDG_CACHE_HOME").or_else(|| Some(absolute("HOME")?.join(".cache")))?;
+    Some(cache.join("com.dashhub.desktop").join("fonts.conf"))
+}
+#[cfg(target_os = "linux")]
+fn own_fonts() -> bool {
+    std::env::var_os(FONTS).is_some_and(|set| fonts_file().is_some_and(|own| own.as_os_str() == set))
+}
+/// The WebKit inside the AppImage crashes when it draws an emoji of a COLRv1 font, the one Fedora ships, and leaves a window
+/// that no longer answers. The AppImage brings the same emoji as pictures, and WebKit only sees those.
+#[cfg(target_os = "linux")]
+fn use_own_emoji() {
+    let (Some(appdir), Some(file)) = (std::env::var_os("APPDIR").filter(|_| std::env::var_os("APPIMAGE").is_some()), fonts_file()) else { return };
+    if std::env::var_os(FONTS).is_some() && !own_fonts() {
+        return;
+    }
+    // Copied out of the AppImage: its folder changes at every start, and a second start ends at once while the first one runs.
+    let (shipped, fonts) = (PathBuf::from(appdir).join("usr/share/dashhub/fonts/emoji.ttf"), file.with_file_name("fonts"));
+    let size = |path: &std::path::Path| std::fs::metadata(path).map(|found| found.len()).ok();
+    let (copy, partial) = (fonts.join("emoji.ttf"), fonts.join(format!("emoji.{}", std::process::id())));
+    if size(&shipped).is_none() || std::fs::create_dir_all(&fonts).is_err() {
+        return;
+    }
+    if size(&copy) != size(&shipped) && std::fs::copy(&shipped, &partial).and_then(|_| std::fs::rename(&partial, &copy)).is_err() {
+        let _ = std::fs::remove_file(&partial);
+        return;
+    }
+    let config = format!(include_str!("../linux/fonts.conf"), fonts = fonts.to_string_lossy().replace('&', "&amp;").replace('<', "&lt;"));
+    if std::fs::read_to_string(&file).is_ok_and(|now| now == config) || std::fs::write(&file, config).is_ok() {
+        std::env::set_var(FONTS, file);
+    }
+}
+
+#[cfg(target_os = "linux")]
 fn relaunch_appimage() -> bool {
     use std::os::unix::process::CommandExt;
     let (Some(image), Some(appdir)) = (std::env::var_os("APPIMAGE"), std::env::var("APPDIR").ok()) else {
@@ -1062,6 +1105,9 @@ fn relaunch_appimage() -> bool {
     cmd.args(std::env::args_os().skip(1));
     let home = std::env::var_os("OWD").or_else(|| std::env::var_os("HOME")).unwrap_or_else(|| "/".into());
     cmd.current_dir(&home).env("PWD", &home);
+    if own_fonts() {
+        cmd.env_remove(FONTS);
+    }
     for (key, value) in std::env::vars_os() {
         let name = key.to_string_lossy();
         if name == "PWD" {

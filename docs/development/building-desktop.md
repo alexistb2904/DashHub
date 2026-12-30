@@ -73,3 +73,5 @@ sh tools/local-install/install-linux.sh --udev                  # installs in ~/
 export LD_LIBRARY_PATH=$PWD/apps/desktop/src-tauri/resources/server/_internal/hidapi.libs
 cd apps/desktop && npx @tauri-apps/cli@2 build --bundles appimage
 ```
+
+This local AppImage has no emoji font of its own. On Fedora, its window then crashes on an emoji. The release workflow adds the font (see `appimage.files` in `.github/workflows/release.yml`).
