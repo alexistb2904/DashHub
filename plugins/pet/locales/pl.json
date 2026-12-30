@@ -59,7 +59,7 @@
 	"pet.help_level": "Zdobywanie poziomów",
 	"pet.help_level_text": "Wszystko, co robisz z {name}, daje doświadczenie, a najwięcej daje gra. {name} rośnie na poziomach 3, 6 i 11. Każdy poziom odblokowuje nowości w sklepie, a stroje do tego czasu pozostają niespodzianką.",
 	"pet.help_needs": "Jedzenie, radość i energia",
-	"pet.help_needs_text": "W ciągu dnia powoli spadają, ale tylko gdy {name} ma widżet lub jest wygaszaczem ekranu. W nocy {name} śpi i odzyskuje energię. Jeśli wyjedziesz na kilka dni, po powrocie zastaniesz po prostu głodnego zwierzaka.",
+	"pet.help_needs_text": "W ciągu dnia powoli spadają, ale tylko gdy {name} ma widżet lub jest wygaszaczem ekranu. W nocy {name} odzyskuje energię. Gdy zmęczy się w dzień, zasypia, a energia powoli wraca. Jeśli wyjedziesz na kilka dni, po powrocie zastaniesz po prostu głodnego zwierzaka.",
 	"pet.help_tree": "Drzewo",
 	"pet.help_tree_text": "Podlej je, gdy przycisk się podświetli, a będzie rosło przez 8 godzin. Gdy pada, deszcz robi to za ciebie. Duże drzewo daje jabłka co 6 godzin.",
 	"pet.help_world": "Jego świat",

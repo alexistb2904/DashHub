@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { act, bigDay, easter, feastOf, FOODS, fresh, GOAL_COINS, goalsOf, GROWN, GUESTS, giftOf, guestOf, hasRoom, isSecret, ITEMS, levelOf, live, mood, progress, ripe, SHELVES, stageOf, thirsty } from "../../../../plugins/pet/game.js";
+import { act, bigDay, drowsy, easter, feastOf, FOODS, fresh, GOAL_COINS, goalsOf, GROWN, GUESTS, giftOf, guestOf, hasRoom, isSecret, ITEMS, levelOf, live, mood, progress, ripe, SHELVES, stageOf, thirsty } from "../../../../plugins/pet/game.js";
 
 const at = (day, h, m = 0) => new Date(2026, 5, day, h, m).getTime() / 1000;
 const noon = at(1, 12);
@@ -10,6 +10,16 @@ const later = live(start, at(1, 18));
 assert.ok(later.food < start.food && later.joy < start.joy && later.rest < start.rest, "a day tires it");
 const slept = live({ ...start, at: at(1, 23), rest: 10 }, at(2, 6));
 assert.ok(slept.rest > 80 && slept.food > 50, "a night rests it and costs little food");
+assert.ok(!drowsy(start, at(1, 23), false), "the night alone does not put it to sleep while the PC is on");
+assert.ok(drowsy(start, at(1, 23), true) && !drowsy(start, noon, true), "with the PC off, it sleeps at night");
+const weary = { ...start, at: at(1, 9), rest: 27 };
+const dozing = live(weary, at(1, 11));
+assert.ok(drowsy(dozing, at(1, 11), false) && dozing.rest > live(weary, at(1, 10)).rest, "tired in the day, it sleeps and its energy goes up");
+assert.ok(live(live(weary, at(1, 11)), at(1, 12)).rest > dozing.rest + 7, "it goes on after it was saved");
+let peak = 0;
+for (let h = 9; h < 22; h++) peak = Math.max(peak, live(weary, at(1, h)).rest);
+const up = live(weary, at(1, 14));
+assert.ok(peak >= 50 && peak < 56 && !up.doze, "it wakes up once rested");
 const twice = live(live(start, at(1, 15)), at(1, 18));
 for (const k of ["food", "joy", "rest", "tree"]) assert.ok(Math.abs(twice[k] - later[k]) < 0.01, `${k} is the same in one step or two`);
 const lost = live(start, at(1, 12) + 200 * 86400);

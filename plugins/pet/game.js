@@ -1,6 +1,9 @@
 const HOUR = 3600;
 const STEP = HOUR / 2;
 const AWAY_MAX = 14 * 24 * HOUR;
+// Too tired, it sleeps until it has enough energy again, whatever the hour.
+const TIRED_AT = 25;
+const AWAKE_AT = 50;
 const WET_FOR = 8 * HOUR;
 const RIPE_AFTER = 6 * HOUR;
 export const GROWN = 72;
@@ -231,6 +234,7 @@ export const fresh = (now) => ({
 	streak: 0,
 	best: 0,
 	hello: 0,
+	doze: false,
 	met: [],
 	did: {},
 	own: [],
@@ -242,6 +246,8 @@ export const bedtime = (at) => {
 	const hour = new Date(at * 1000).getHours();
 	return hour >= 22 || hour < 7;
 };
+/** Whether it sleeps by itself: the night alone is no reason while the PC is on. */
+export const drowsy = (s, at, alone) => Boolean(s.doze || (alone && bedtime(at)));
 export const dayOf = (at) => {
 	const d = new Date(at * 1000);
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -253,7 +259,8 @@ function tire(out, from, to) {
 			asleep = bedtime(t);
 		out.food = cap(out.food - hours * (asleep ? 1.5 : 4));
 		out.joy = cap(out.joy - hours * (asleep ? 1 : 3));
-		out.rest = cap(out.rest + hours * (asleep ? 12 : -4.5));
+		out.doze = out.rest < (out.doze ? AWAKE_AT : TIRED_AT);
+		out.rest = cap(out.rest + hours * (asleep ? 12 : out.doze ? 8 : -4.5));
 	}
 }
 
@@ -280,7 +287,7 @@ export const stageOf = (xp) => [3, 6, 11].filter((level) => levelOf(xp) >= level
 export const treeStage = (tree) => (tree < 4 ? 0 : tree < 16 ? 1 : tree < 36 ? 2 : tree < GROWN ? 3 : 4);
 export const ripe = (s, now) => s.tree >= GROWN && now - s.picked >= RIPE_AFTER;
 export const thirsty = (s, now) => s.tree < GROWN && s.wet - now < HOUR;
-export const mood = (s) => (s.food < 25 ? "hungry" : s.rest < 20 ? "tired" : s.joy < 25 ? "bored" : (s.food + s.joy + s.rest) / 3 > 65 ? "happy" : "fine");
+export const mood = (s) => (s.food < 25 ? "hungry" : s.doze ? "tired" : s.joy < 25 ? "bored" : (s.food + s.joy + s.rest) / 3 > 65 ? "happy" : "fine");
 export const giftReady = (s, now) => s.gift !== dayOf(now);
 export const giftOf = (s, now) => (15 + 5 * Math.min(7, s.gift === dayOf(now - 24 * HOUR) ? s.streak : 0)) * (bigDay(s.born, now) ? 2 : 1);
 

@@ -42,7 +42,7 @@ import {
 import { type Side } from "../core/theme";
 import { useClock } from "../core/useClock";
 import { Approval } from "../widgets/Approval";
-import { ownLayout, PageGrid, phone } from "./PageGrid";
+import { isShown, ownLayout, PageGrid, phone } from "./PageGrid";
 import { LinkLayer } from "./SleepFace";
 import { SaverFace } from "./Saver";
 import { saverAt, swallow } from "./idle";
@@ -309,7 +309,7 @@ function useFollow() {
 			const d = deck.value,
 				choice = profileChoice.value;
 			if (!d?.profiles?.length || editing.value || !online.value) return;
-			const busy = Date.now() - touched.current < 5000 || !!sheet.value || !!banner.value?.approval_id || (state.value.agents?.attention ?? 0) > 0;
+			const busy = Date.now() - touched.current < 5000 || (!!sheet.value && !sheet.value.owner) || !!banner.value?.approval_id || (state.value.agents?.attention ?? 0) > 0;
 			const now = Date.now(),
 				auto = autoMachine();
 			readings();
@@ -354,8 +354,19 @@ function useFollow() {
 	}, [every]);
 }
 
+/** Whether this widget is on the page this screen shows. A stack counts whichever of its widgets is in front. */
+function onScreen(id: string) {
+	const pages = shownPages.value,
+		holds = (w: Widget): boolean => isShown(w) && (w.id === id || (Array.isArray(w.children) && w.children.some(holds)));
+	return Boolean(pages[Math.min(pageIndex.value, pages.length - 1)]?.widgets.some(holds));
+}
+
 export function SheetLayer() {
 	const current = sheet.value;
+	const orphan = Boolean(current?.owner && !onScreen(current.owner));
+	useLayoutEffect(() => {
+		if (orphan) closeSheet();
+	}, [orphan]);
 	const last = useRef(current);
 	const box = useRef<HTMLDivElement>(null);
 	// What changed while the sheet was not drawn would glide in now. It lands at once, as if the sheet had stayed drawn.

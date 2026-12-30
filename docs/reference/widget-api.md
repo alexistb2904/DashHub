@@ -54,7 +54,7 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | `t(key, values)` | Translates a key. Call it inside the component. |
 | `locale()` | Locale code for `Intl` and `toLocale…String`, such as `"en-US"`. |
 | `now()` | Current time in seconds, corrected to the PC's clock. |
-| `openSheet(Component, props)` | Opens a full-screen sheet over the pages. The component gets `props` and `close`. |
+| `openSheet(Component, props, owner)` | Opens a full-screen sheet over the pages. The component gets `props` and `close`. With the id of your widget as `owner`, the sheet closes when an automation or a profile changes the page, or when the widget is hidden. Without it, the sheet stays, and the automatic change of profile waits until it closes. |
 | `closeSheet()` | Closes it. |
 | `registerOpener(pluginId, fn)` | What a tap on one of this plugin's notifications does. `fn` gets the `open` value given to `self.notify`, for example to call `openSheet`. |
 | `openNotification(n)` | Does what a tap on a notification of the `notifications` state does: it shows its page, runs its actions and calls its opener. Returns `false` when it has none of them. |

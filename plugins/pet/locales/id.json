@@ -59,7 +59,7 @@
 	"pet.help_level": "Naik level",
 	"pet.help_level_text": "Semua yang kamu lakukan dengan {name} memberi pengalaman, dan permainan memberi paling banyak. {name} tumbuh di level 3, 6, dan 11. Setiap level membuka barang baru di toko, dan pakaian tetap jadi kejutan sampai saat itu.",
 	"pet.help_needs": "Kenyang, ceria, dan energi",
-	"pet.help_needs_text": "Semuanya turun pelan-pelan sepanjang hari, dan hanya selama {name} punya widget atau menjadi screensaver Anda. Malam hari {name} tidur dan energinya pulih. Jika Anda pergi beberapa hari, saat kembali ia hanya akan lapar.",
+	"pet.help_needs_text": "Semuanya turun pelan-pelan sepanjang hari, dan hanya selama {name} punya widget atau menjadi screensaver Anda. Malam hari energi {name} pulih. Jika lelah di siang hari, ia tertidur dan energinya pulih pelan-pelan. Jika Anda pergi beberapa hari, saat kembali ia hanya akan lapar.",
 	"pet.help_tree": "Pohon",
 	"pet.help_tree_text": "Siram saat tombolnya menyala, dan pohon tumbuh selama 8 jam. Saat hujan, hujan yang menyiramnya. Setelah tinggi, pohon berbuah apel tiap 6 jam.",
 	"pet.help_world": "Dunianya",

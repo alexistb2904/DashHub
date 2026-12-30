@@ -59,7 +59,7 @@
 	"pet.help_level": "Im Level aufsteigen",
 	"pet.help_level_text": "Alles, was du mit {name} machst, bringt Erfahrung, am meisten das Spiel. {name} wächst bei Level 3, 6 und 11. Jedes Level schaltet Neues im Laden frei, und die Outfits bleiben bis dahin eine Überraschung.",
 	"pet.help_needs": "Futter, Spaß und Energie",
-	"pet.help_needs_text": "Sie sinken im Lauf des Tages langsam, und nur solange {name} ein Widget hat oder dein Bildschirmschoner ist. Nachts schläft {name} und tankt neue Energie. Wenn du ein paar Tage weg bist, hat es bei deiner Rückkehr nur Hunger.",
+	"pet.help_needs_text": "Sie sinken im Lauf des Tages langsam, und nur solange {name} ein Widget hat oder dein Bildschirmschoner ist. Nachts tankt {name} neue Energie. Bei Müdigkeit schläft {name} auch tagsüber ein, und die Energie kommt langsam zurück. Wenn du ein paar Tage weg bist, hat es bei deiner Rückkehr nur Hunger.",
 	"pet.help_tree": "Der Baum",
 	"pet.help_tree_text": "Gieße ihn, wenn die Taste aufleuchtet, dann wächst er 8 Stunden lang. Wenn es regnet, übernimmt das der Regen. Ist er groß, trägt er alle 6 Stunden Äpfel.",
 	"pet.help_world": "Seine Welt",

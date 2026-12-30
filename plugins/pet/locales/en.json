@@ -59,7 +59,7 @@
 	"pet.help_level": "Gaining levels",
 	"pet.help_level_text": "Everything you do with {name} gives experience, and the game gives the most. {name} grows at levels 3, 6 and 11. Each level opens new things in the shop, and the outfits stay a surprise until then.",
 	"pet.help_needs": "Food, fun and energy",
-	"pet.help_needs_text": "They go down slowly during the day, and only while {name} has a widget or is your screensaver. At night {name} sleeps and gets its energy back. If you leave for a few days, it will only be hungry when you come back.",
+	"pet.help_needs_text": "They go down slowly during the day, and only while {name} has a widget or is your screensaver. At night {name} gets its energy back. If it gets tired during the day, it falls asleep and its energy slowly comes back. If you leave for a few days, it will only be hungry when you come back.",
 	"pet.help_tree": "The tree",
 	"pet.help_tree_text": "Water it when the button lights up, and it grows for 8 hours. When it rains, the rain does it for you. Once it is tall, it gives apples every 6 hours.",
 	"pet.help_world": "Its world",

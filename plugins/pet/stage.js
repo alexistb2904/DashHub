@@ -39,6 +39,7 @@ const USES = {
 };
 const DANCES = ["hop", "spin", "sway", "nod", "slide"];
 const DIZZY_PATS = 6;
+const RESTS = ["idle", "sleep", "look", "front", "hide"];
 
 /** What moves on the canvas: the pet's own life, what it is asked to do, and the mini-game. */
 export function stage(canvas) {
@@ -52,8 +53,8 @@ export function stage(canvas) {
 		from = 1,
 		clock = 0,
 		last = 0,
-		drawn = 0,
 		frame = 0,
+		timer = 0,
 		running = false,
 		thunder = 0,
 		room = null,
@@ -87,6 +88,7 @@ export function stage(canvas) {
 		step.fn?.();
 	};
 	const begin = (steps) => {
+		wake();
 		P.end = null;
 		P.meal = false;
 		queue = steps;
@@ -314,13 +316,23 @@ export function stage(canvas) {
 		else spots = paint.draw({ ...view, pet: P, meal: P.meal, asleep: P.pose.asleep, beat: still.matches ? null : beatNow(), dim }, clock);
 	}
 
+	const pace = () => {
+		if (game || rope) return 60;
+		if (still.matches) return 3;
+		if (view.resting) return 6;
+		return view.music || P.fx.length || P.press || !RESTS.includes(P.act) ? 20 : 12;
+	};
+	/** Asks for the next picture. The wait is a timer, because each frame asked for wakes the whole page, up to 144 times a second. */
+	function wake(wait = 0) {
+		const ask = () => (frame = requestAnimationFrame(tick));
+		clearTimeout(timer);
+		cancelAnimationFrame(frame);
+		if (running) wait ? (timer = setTimeout(ask, wait)) : ask();
+	}
+
 	function tick(at) {
-		if (!running) return;
-		frame = requestAnimationFrame(tick);
-		const fps = game || rope ? 60 : still.matches ? 4 : view?.resting ? 8 : 20;
-		if (!view || at - drawn < 1000 / fps - 4) return;
-		const dt = Math.min(0.25, last ? (at - last) / 1000 : 0);
-		last = drawn = at;
+		const dt = Math.min(0.4, last ? (at - last) / 1000 : 0);
+		last = at;
 		clock += dt;
 		if (game) fall(dt);
 		if (!game) live(dt);
@@ -332,6 +344,8 @@ export function stage(canvas) {
 			const y = Math.max(0, canvas.clientHeight * (1 - spots.pet.y) - room.h * 0.4);
 			canvas.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 		}
+		const fps = pace();
+		wake(fps === 60 ? 0 : 1000 / fps - 8);
 	}
 
 	return {
@@ -352,6 +366,7 @@ export function stage(canvas) {
 			P.lift = 0;
 			P.fx = [];
 			game = { x: 0.5, to: 0.5, left: GAME_SECONDS, total: GAME_SECONDS, score: 0, falls: [], fx: [], next: 0.4, done };
+			wake();
 		},
 		stop: () => (game = null),
 		steer: (x) => game && (game.to = Math.min(0.95, Math.max(0.05, x))),
@@ -368,6 +383,7 @@ export function stage(canvas) {
 			P.act = edge ? "pull" : "idle";
 			P.t = P.d = 0;
 			if (!edge) P.x = 0.6;
+			wake();
 		},
 		at: (x, y) => paint.at(x, y),
 		/** Something of the scene was touched, or the ground itself: it goes there. */
@@ -395,11 +411,11 @@ export function stage(canvas) {
 			if (running) return;
 			running = true;
 			last = 0;
-			frame = requestAnimationFrame(tick);
+			wake();
 		},
 		pause() {
 			running = false;
-			cancelAnimationFrame(frame);
+			wake();
 		},
 	};
 }

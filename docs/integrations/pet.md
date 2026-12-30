@@ -16,7 +16,7 @@ You can change its name in **Settings → Standby**, in the settings of its widg
 
 ## Food, fun and energy
 
-The buttons are in the ground, under the house, and each one has its own bar. The first three go down slowly during the day. **Feed** fills the first one: the apple is free, the soup costs 4 coins and the cake costs 8. **Play** and a pat on the head fill the second one. **Nap** fills the third one, and so does the night: the pet sleeps from 10 PM to 7 AM.
+The buttons are in the ground, under the house, and each one has its own bar. The first three go down slowly during the day. **Feed** fills the first one: the apple is free, the soup costs 4 coins and the cake costs 8. **Play** and a pat on the head fill the second one. **Nap** fills the third one, and so does the night, from 10 PM to 7 AM. When its energy falls below 25%, the pet falls asleep by itself. Its energy then comes back slowly, and it wakes up at 50%, after about three hours. Otherwise it only sleeps at night when the PC is off. With the PC on, it stays awake under your screensaver, and it dances if there is music.
 
 They only go down while the pet has a widget on a page or is your screensaver. If you take both away, they stay as they are until you bring it back. If you only chose it for when DashHub stops responding, they go down while that screen shows it.
 

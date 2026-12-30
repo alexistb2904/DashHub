@@ -1,6 +1,6 @@
 import { thumb } from "./art.js";
 import { canCare, care, onChange, pet, showing } from "./care.js";
-import { bedtime, bigDay, feastOf, floorsOf, FOODS, giftOf, giftReady, GOAL_COINS, goalsOf, GROWN, GUESTS, guestOf, hasRoom, isSecret, ITEMS, levelOf, mood, progress, ripe, SHELVES, stageOf, thirsty } from "./game.js";
+import { bigDay, drowsy, feastOf, floorsOf, FOODS, giftOf, giftReady, GOAL_COINS, goalsOf, GROWN, GUESTS, guestOf, hasRoom, isSecret, ITEMS, levelOf, mood, progress, ripe, SHELVES, stageOf, thirsty } from "./game.js";
 import { stage } from "./stage.js";
 
 const { Icon, html, hooks, live: state, locale, now, t } = window.DashHub;
@@ -37,15 +37,9 @@ export function Thumb({ id, size = 12, of }) {
 
 function usePet() {
 	const [, draw] = useState(0);
-	useEffect(() => {
-		const tell = () => draw((n) => n + 1),
-			id = setInterval(tell, 20_000),
-			off = onChange(tell);
-		return () => {
-			clearInterval(id);
-			off();
-		};
-	}, []);
+	useEffect(() => onChange(() => draw((n) => n + 1)), []);
+	// Reading it draws this again every 20 seconds, for the needs and the time.
+	void state.value;
 	return pet();
 }
 
@@ -197,7 +191,7 @@ const SHEETS = ["shop", "album", "goals", "help", "weather"];
  * The pet at home. Its controls are in the ground of the scene, and a longer page opens beside it. `mode`: "idle" for a screen nobody touches, "lost" while the PC is away, "full" once opened, "tile" for the widget.
  * `edge` answers where the pages are while they come back in: the pet runs in front of them.
  */
-export function Face({ mode = "full", awake = true, weather = state.value.weather, edge, top = 0, start = "", opened, onOpen }) {
+export function Face({ mode = "full", awake = true, weather = state.value.weather, edge, top = 0, start = "", opened, onOpen, close }) {
 	const s = usePet(),
 		at = now(),
 		box = useRef(null),
@@ -235,7 +229,8 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 		const it = (show.current = stage(canvas.current));
 		let seen = true;
 		const page = document.documentElement,
-			under = () => ("lost" in page.dataset && !box.current.closest(".lost")) || (page.dataset.covered && !box.current.closest(".saver, .lost"));
+			layer = box.current.closest(".track > .page, .sheet"),
+			under = () => layer?.hasAttribute("inert") || ("lost" in page.dataset && !box.current.closest(".lost")) || (page.dataset.covered && !box.current.closest(".saver, .lost"));
 		let on = false;
 		const go = () => {
 			const was = on;
@@ -252,6 +247,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 		document.addEventListener("visibilitychange", go);
 		const covers = new MutationObserver(go);
 		covers.observe(page, { attributeFilter: ["data-covered", "data-lost"] });
+		if (layer) covers.observe(layer, { attributeFilter: ["inert"] });
 		return () => {
 			it.pause();
 			if (mode === "lost") showing(false);
@@ -293,7 +289,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 			feast: feastOf(s.born, at),
 			music,
 			guest,
-			sleepy: bedtime(at) && !cares,
+			sleepy: drowsy(s, at, mode === "lost" && !cares),
 			resting: !awake,
 			clock: mode === "idle" || mode === "lost" ? time : null,
 			real: {
@@ -313,7 +309,10 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 		const r = canvas.current.getBoundingClientRect();
 		show.current.pull(() => (edge() * innerWidth - r.left) / r.width);
 	}, [edge]);
-	useEffect(() => setView(start), [opened]);
+	useEffect(() => {
+		stop();
+		setView(start);
+	}, [opened]);
 	useEffect(() => {
 		if (!awake) setView("");
 	}, [awake]);
@@ -384,7 +383,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 	};
 	const picture = `${name}, ${t("pet.level", { n: level })}, ${t(`pet.mood_${feel}`)}`,
 		gift = giftReady(s, at),
-		back = () => setView("");
+		back = () => (start && close ? close() : setView(""));
 
 	const goals = goalsOf(s, at),
 		title = t("pet.level", { n: level });

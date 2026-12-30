@@ -59,7 +59,7 @@
 	"pet.help_level": "Gå opp i nivå",
 	"pet.help_level_text": "Alt du gjør med {name} gir erfaring, og spillet gir mest. {name} vokser på nivå 3, 6 og 11. Hvert nivå åpner nye ting i butikken, og antrekkene er en overraskelse frem til da.",
 	"pet.help_needs": "Mat, moro og energi",
-	"pet.help_needs_text": "De synker sakte i løpet av dagen, og bare så lenge {name} har en widget eller er skjermspareren din. Om natten sover {name} og får energien tilbake. Hvis du er borte noen dager, er kjæledyret bare sultent når du kommer tilbake.",
+	"pet.help_needs_text": "De synker sakte i løpet av dagen, og bare så lenge {name} har en widget eller er skjermspareren din. Om natten får {name} energien tilbake. Ved tretthet på dagtid blir det en lur, og energien kommer sakte tilbake. Hvis du er borte noen dager, er kjæledyret bare sultent når du kommer tilbake.",
 	"pet.help_tree": "Treet",
 	"pet.help_tree_text": "Vann det når knappen lyser, så vokser det i 8 timer. Når det regner, gjør regnet det for deg. Når det er stort, gir det epler hver 6. time.",
 	"pet.help_world": "Verdenen",

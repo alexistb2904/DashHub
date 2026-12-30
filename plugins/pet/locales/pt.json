@@ -59,7 +59,7 @@
 	"pet.help_level": "Subir de nível",
 	"pet.help_level_text": "Tudo o que você faz com {name} dá experiência, e o jogo é o que mais dá. {name} cresce nos níveis 3, 6 e 11. Cada nível libera novidades na loja, e as roupas são uma surpresa até lá.",
 	"pet.help_needs": "Comida, diversão e energia",
-	"pet.help_needs_text": "Elas diminuem devagar durante o dia, e só enquanto {name} tem um widget ou é o protetor de tela. À noite, {name} dorme e recupera a energia. Se você sumir por alguns dias, na volta a única queixa será a fome.",
+	"pet.help_needs_text": "Elas diminuem devagar durante o dia, e só enquanto {name} tem um widget ou é o protetor de tela. À noite, {name} recupera a energia. Se o cansaço bater durante o dia, pega no sono e a energia volta aos poucos. Se você sumir por alguns dias, na volta a única queixa será a fome.",
 	"pet.help_tree": "A árvore",
 	"pet.help_tree_text": "Regue quando o botão acender, e ela cresce por 8 horas. Quando chove, a chuva faz isso por você. Depois de grande, ela dá maçãs a cada 6 horas.",
 	"pet.help_world": "O mundo dele",

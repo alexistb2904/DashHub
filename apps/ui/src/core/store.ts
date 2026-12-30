@@ -240,7 +240,8 @@ export type Notif = {
 	page?: string;
 	tap?: boolean;
 };
-export type Sheet = { component: ComponentType<any>; props: Record<string, any> };
+/** `owner`: the widget it belongs to. Such a sheet closes with its widget, and never keeps the screen from changing page or profile. */
+export type Sheet = { component: ComponentType<any>; props: Record<string, any>; owner?: string };
 
 export const deck = signal<Deck | null>(null);
 export const state = signal<State>({});
@@ -416,8 +417,8 @@ export const desktopChanged = signal(0);
 /** The tutorial: the editor runs on made-up pages that never leave this window. */
 export const practicing = typeof location !== "undefined" && new URLSearchParams(location.search).has("tour");
 
-export function openSheet(component: ComponentType<any>, props: Record<string, any> = {}) {
-	if (!editing.value) sheet.value = { component, props };
+export function openSheet(component: ComponentType<any>, props: Record<string, any> = {}, owner?: string) {
+	if (!editing.value) sheet.value = { component, props, owner };
 }
 
 export function closeSheet() {
@@ -676,7 +677,9 @@ export function goToPage(target: string | number) {
 	let index = typeof target === "number" ? target : pages.findIndex((p) => p.id === target);
 	if (target === "next") index = (pageIndex.value + 1) % pages.length;
 	if (target === "prev") index = (pageIndex.value - 1 + pages.length) % pages.length;
-	if (index >= 0 && index < pages.length) pageIndex.value = index;
+	if (index < 0 || index >= pages.length) return;
+	if (sheet.value?.owner) closeSheet();
+	pageIndex.value = index;
 }
 
 const loaded = new Set<string>();

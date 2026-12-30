@@ -74,8 +74,9 @@ def cleaning():
     assert wild["own"] == ["hat.cap"] and wild["on"] == {"hat": "cap"} and wild["gift"] < "2027" and "extra" not in wild
     odd = mod.clean({**good, "own": ["hat.nan", "hat.zzz", "neck.scarf"], "on": {"hat": float("nan"), "neck": "scarf"}}, NOW)
     assert odd["on"] == {"neck": "scarf"} and mod.clean({**odd, "on": {"hat": "zzz"}}, NOW)["on"] == {}, "only what a screen can draw is worn"
-    old = {k: v for k, v in good.items() if k not in ("met", "did", "hello")}
+    old = {k: v for k, v in good.items() if k not in ("met", "did", "hello", "doze")}
     assert mod.clean(old, NOW) == good, "a pet from before the visitors is still welcome"
+    assert mod.clean({**good, "doze": True}, NOW)["doze"] is True and mod.clean({**good, "doze": "x"}, NOW)["doze"] is False
     odd = mod.clean({**good, "met": ["cat", "wolf", 4], "did": {"day": "2026-09-21", "eat": 1e9, "pat": 5000, "x": 1}}, NOW)
     assert odd["met"] == ["cat"] and odd["did"] == {"day": "2026-09-21", "pat": 999} and mod.clean({**good, "met": 4, "did": {"day": "../x"}}, NOW) == good
     for bad in (None, [], {**good, "food": "9"}, {**good, "xp": float("nan")}, {**good, "coins": True}, {k: v for k, v in good.items() if k != "at"}):

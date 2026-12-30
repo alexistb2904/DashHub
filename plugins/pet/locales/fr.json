@@ -59,7 +59,7 @@
 	"pet.help_level": "Monter de niveau",
 	"pet.help_level_text": "Tout ce que tu fais avec {name} donne de l'expérience, et c'est le jeu qui en donne le plus. {name} grandit aux niveaux 3, 6 et 11. Chaque niveau débloque des nouveautés dans la boutique, et les tenues restent une surprise jusque-là.",
 	"pet.help_needs": "Faim, joie et forme",
-	"pet.help_needs_text": "Elles baissent doucement dans la journée, et seulement si {name} a un widget ou sert d'écran de veille. La nuit, {name} dort et retrouve la forme. Si tu pars quelques jours, il aura seulement faim à ton retour.",
+	"pet.help_needs_text": "Elles baissent doucement dans la journée, et seulement si {name} a un widget ou sert d'écran de veille. La nuit, {name} retrouve la forme. S'il est fatigué dans la journée, il s'endort et son énergie remonte doucement. Si tu pars quelques jours, il aura seulement faim à ton retour.",
 	"pet.help_tree": "L'arbre",
 	"pet.help_tree_text": "Arrose-le quand le bouton s'allume, et il pousse pendant 8 heures. Quand il pleut, la pluie s'en charge. Une fois grand, il donne des pommes toutes les 6 heures.",
 	"pet.help_world": "Son monde",

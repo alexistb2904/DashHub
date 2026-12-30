@@ -59,7 +59,7 @@
 	"pet.help_level": "Seviye atlama",
 	"pet.help_level_text": "{name} ile yaptığın her şey deneyim kazandırır, en çoğunu oyun verir. {name} 3., 6. ve 11. seviyelerde büyür. Her seviye mağazada yeni şeyler açar ve kıyafetler o zamana kadar sürpriz kalır.",
 	"pet.help_needs": "Tokluk, neşe ve enerji",
-	"pet.help_needs_text": "Gün içinde yavaşça azalırlar. Bu yalnızca {name} bir widget'ta veya ekran koruyucudayken olur. Geceleri {name} uyur ve enerjisini toplar. Birkaç gün uzak kalırsan döndüğünde yalnızca karnı acıkmış olur.",
+	"pet.help_needs_text": "Gün içinde yavaşça azalırlar. Bu yalnızca {name} bir widget'ta veya ekran koruyucudayken olur. Geceleri {name} enerjisini toplar. Gündüz yorulursa uykuya dalar ve enerjisi yavaş yavaş geri gelir. Birkaç gün uzak kalırsan döndüğünde yalnızca karnı acıkmış olur.",
 	"pet.help_tree": "Ağaç",
 	"pet.help_tree_text": "Düğme yandığında sula, 8 saat boyunca büyür. Yağmur yağınca bu işi yağmur yapar. Boy atınca her 6 saatte bir elma verir.",
 	"pet.help_world": "Onun dünyası",

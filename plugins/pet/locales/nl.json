@@ -59,7 +59,7 @@
 	"pet.help_level": "Niveaus halen",
 	"pet.help_level_text": "Alles wat je met {name} doet geeft ervaring, en het spel het meest. {name} groeit op level 3, 6 en 11. Elk level brengt nieuwe dingen in de winkel, en de outfits blijven tot dan een verrassing.",
 	"pet.help_needs": "Eten, plezier en energie",
-	"pet.help_needs_text": "Ze zakken overdag langzaam, en alleen zolang {name} een widget heeft of je schermbeveiliging is. 's Nachts slaapt {name} en komt de energie terug. Als je een paar dagen weg bent, wacht er bij je terugkomst gewoon een hongerig huisdier op je.",
+	"pet.help_needs_text": "Ze zakken overdag langzaam, en alleen zolang {name} een widget heeft of je schermbeveiliging is. 's Nachts komt de energie van {name} terug. Bij vermoeidheid overdag volgt een dutje en komt de energie langzaam terug. Als je een paar dagen weg bent, wacht er bij je terugkomst gewoon een hongerig huisdier op je.",
 	"pet.help_tree": "De boom",
 	"pet.help_tree_text": "Geef hem water als de knop oplicht, dan groeit hij 8 uur lang. Als het regent, doet de regen dat voor je. Is hij groot, dan geeft hij elke 6 uur appels.",
 	"pet.help_world": "Zijn wereld",

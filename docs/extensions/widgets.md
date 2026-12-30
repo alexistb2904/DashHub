@@ -34,7 +34,7 @@ widgets = [dict(type="counter.big", may=["counter.add"], label="counter.big_coun
 - Reading `state.value` inside the component is enough for it to redraw when the state changes.
 - `run(w, action, params)` runs an action. List the actions a widget calls in its declaration, `may=["counter.add"]`: the server refuses the others.
 - `Key` is the core touch key, with the press animation, long press (`onHold`) and double tap (`onDouble`). Use it for anything the user taps.
-- `openSheet(Component, props)` opens a full-screen view over the pages, like the music player or the weather forecast. The component gets its props and a `close` function. The `sheet-body` and `sheet-title` classes give the shared layout.
+- `openSheet(Component, props)` opens a full-screen view over the pages, like the music player or the weather forecast. The component gets its props and a `close` function. Pass the id of your widget as a third argument if the view has to leave when the page changes or the widget is hidden. The `sheet-body` and `sheet-title` classes give the shared layout.
 - `Empty` is the placeholder for a widget that has nothing to show yet.
 
 The [reference](../reference/widget-api.md#the-widget-api) lists the whole API.

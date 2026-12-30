@@ -50,7 +50,7 @@ KEYWORDS = ["tamagotchi", "virtual pet", "animal", "mascot", "mascotte", "compag
 
 def fresh(at):
     return {"v": 1, "born": at, "at": at, "stopped": 0, "food": 70, "joy": 70, "rest": 90, "xp": 0, "coins": 40, "tree": 6, "wet": at + WET_FOR, "picked": at,
-            "gift": "", "paid": 0, "streak": 0, "best": 0, "hello": 0, "met": [], "did": {}, "own": [], "on": {}}
+            "gift": "", "paid": 0, "streak": 0, "best": 0, "hello": 0, "doze": False, "met": [], "did": {}, "own": [], "on": {}}
 
 
 def clean(raw, at):
@@ -68,6 +68,7 @@ def clean(raw, at):
     out.update({key: number(key, high) for key, high in LIMITS.items()})
     out.update({key: number(key, at + ahead) for key, ahead in (("at", 0), ("born", 0), ("picked", 0), ("wet", WET_FOR))})
     out.update({key: number(key, at) for key in ("stopped", "hello") if key in raw})
+    out["doze"] = raw.get("doze") is True
     if isinstance(raw.get("gift"), str) and DATE.fullmatch(raw["gift"]):
         # A day ahead at most: the screen can be in another time zone.
         out["gift"] = min(raw["gift"], time.strftime("%Y-%m-%d", time.gmtime(at + 86400)))

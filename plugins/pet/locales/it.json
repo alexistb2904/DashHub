@@ -59,7 +59,7 @@
 	"pet.help_level": "Salire di livello",
 	"pet.help_level_text": "Tutto quello che fai con {name} dà esperienza, e il gioco ne dà più di tutto. {name} cresce ai livelli 3, 6 e 11. Ogni livello sblocca novità nel negozio, e gli abiti restano una sorpresa fino ad allora.",
 	"pet.help_needs": "Cibo, allegria ed energia",
-	"pet.help_needs_text": "Calano piano piano durante il giorno, e solo se {name} ha un widget o fa da salvaschermo. Di notte {name} dorme e recupera energia. Se stai via qualche giorno, al tuo ritorno avrà solo fame.",
+	"pet.help_needs_text": "Calano piano piano durante il giorno, e solo se {name} ha un widget o fa da salvaschermo. Di notte {name} recupera energia. Se si stanca durante il giorno, si addormenta e l'energia torna piano piano. Se stai via qualche giorno, al tuo ritorno avrà solo fame.",
 	"pet.help_tree": "L'albero",
 	"pet.help_tree_text": "Annaffialo quando il pulsante si illumina e crescerà per 8 ore. Quando piove, ci pensa la pioggia. Una volta alto, dà mele ogni 6 ore.",
 	"pet.help_world": "Il suo mondo",

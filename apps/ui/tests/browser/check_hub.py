@@ -385,3 +385,65 @@ def check_pet_saver(browser, base):
     page.locator(".saver").wait_for(state="detached", timeout=5000)
     context.close()
     print("pet screensaver: it leaves at once with reduced motion")
+
+
+PET_PAGES = """() => { const { deck } = window.DashHub;
+  const page = (id, widgets) => ({ id, name: id, icon: "home", cols: 12, rows: 8, widgets });
+  const other = [{ id: "note1", type: "text", text: "Hi", x: 0, y: 0, w: 4, h: 4 }];
+  const pet = { id: "pet1", type: "pet.home", x: 0, y: 0, w: 12, h: 8 };
+  const profiles = [{ id: "home", name: "Home", icon: "home", pages: ["a", "b"], apps: [] },
+    { id: "game", name: "Game", icon: "gamepad", pages: ["b"], apps: ["zz-game.exe"], mode: "foreground" }];
+  deck.value = { ...deck.value, pages: [page("a", [pet]), page("b", other)], profiles, defaultProfile: "home", idle: { ...deck.value.idle, seconds: 0 } }; }"""
+PET_DRAWS = """() => { window.petDraws = { page: 0, sheet: 0 }; const draw = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (...a) {
+    if (this.canvas.isConnected) window.petDraws[this.canvas.closest(".sheet") ? "sheet" : "page"]++;
+    return draw.apply(this, a); }; }"""
+
+
+def check_pet_sheet(browser, base):
+    context = browser.new_context(viewport={"width": 1024, "height": 600})
+    page = context.new_page()
+    page.add_init_script("""const Real = EventSource; window.EventSource = class extends Real {
+      constructor(...a) { super(...a); window.hubEvents = this; } };""")
+    page.goto(base)
+    page.wait_for_function("window.DashHub?.deck.value && window.DashHub.plugins.value.length > 0")
+    page.evaluate(PET_DRAWS)
+    sheet = page.locator(".sheet.show .pt")
+
+    def start():
+        page.evaluate(PET_PAGES)
+        page.evaluate("window.hubEvents.dispatchEvent(new MessageEvent('client', { data: JSON.stringify([{ do: 'flow.page', page: 'a' }]) }))")
+        page.locator(".tile[data-type='pet.home'] .pt-go", has_text="Album").click()
+        sheet.wait_for()
+
+    def draws(where):
+        page.wait_for_timeout(300)
+        page.evaluate("window.petDraws = { page: 0, sheet: 0 }")
+        page.wait_for_timeout(1000)
+        seen = page.evaluate("window.petDraws")
+        assert [k for k in seen if seen[k]] == where, (where, seen)
+
+    start()
+    draws(["sheet"])
+    sheet.get_by_role("button", name="Back", exact=True).click()
+    page.locator(".sheet.show").wait_for(state="detached", timeout=2000)
+    draws(["page"])
+
+    for where in ("b", "a"):
+        start()
+        page.evaluate("(p) => window.hubEvents.dispatchEvent(new MessageEvent('client', { data: JSON.stringify([{ do: 'flow.page', page: p }]) }))", where)
+        page.locator(".sheet.show").wait_for(state="detached", timeout=2000)
+        draws([] if where == "b" else ["page"])
+
+    start()
+    page.evaluate("""() => { const { deck } = window.DashHub, d = structuredClone(deck.value);
+      d.pages[0].widgets[0].showWhen = { path: "nothing.here", op: "==", value: "1" }; deck.value = d; }""")
+    page.locator(".sheet.show").wait_for(state="detached", timeout=2000)
+
+    start()
+    page.evaluate("""() => { const { state } = window.DashHub;
+      const front = () => ({ ...state.value, system: { ...state.value.system, focus: "zz-game.exe" } });
+      setInterval(() => window.hubEvents.dispatchEvent(new MessageEvent("state", { data: JSON.stringify(front()) })), 50); }""")
+    page.locator(".sheet.show").wait_for(state="detached", timeout=12000)
+    context.close()
+    print("pet sheet: back goes to the page, and a page, a profile or a hidden widget closes it")
