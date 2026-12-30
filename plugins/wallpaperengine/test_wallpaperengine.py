@@ -44,7 +44,7 @@ wallpaper("3333", "A preset", file=None, dependency="1111")
 
 
 class Engine:
-    playlists_work, restarts = True, False
+    official, restarts = True, False
 
     def __init__(self):
         self.shown, self.told, self.drawn, self.on, self.quiet, self.black = {"left": FOREST, "right": CITY}, [], [], True, False, False
@@ -70,6 +70,14 @@ class Engine:
 
     def playlist(self, name, screens):
         self.told.append((name, [s["id"] for s in screens]))
+
+    def profiles(self):
+        return ["Work", "Movie night"]
+
+    def profile(self, name):
+        if not self.on:
+            raise RuntimeError("closed")
+        self.told.append(("profile", name))
 
     def pause(self, on):
         self.told.append(("pause", on))
@@ -121,6 +129,15 @@ async def check_plugin():
     await plugin.playlist("Evening", "right")
     assert engine.told[-1] == ("Evening", ["right"])
     await refused(plugin.playlist("Morning"))
+    await plugin.profile("Movie night")
+    assert engine.told[-1] == ("profile", "Movie night")
+    assert await refused(plugin.profile("Gone")) == plugin.t("wallpaperengine.profile_not_found") and engine.told[-1] == ("profile", "Movie night")
+    listed = plugin.profile._dh["fields"][0]["url"].rsplit("/", 1)[-1]
+    choices = next(handler for _, path, handler in plugin.routes() if path == listed)
+    assert json.loads((await choices(None)).body) == [{"value": n, "label": n} for n in ("Work", "Movie night")], "the editor lists them"
+    engine.official = False
+    assert await refused(plugin.profile("Work")) == plugin.t("wallpaperengine.problem_profiles")
+    engine.official = True
     await plugin.pause()
     await plugin.pause()
     assert engine.told[-2:] == [("pause", True), ("pause", False)]
@@ -161,6 +178,7 @@ async def check_plugin():
     engine.on = False
     assert not (await plugin.poll())["running"]
     assert await refused(plugin.set("1111")) == plugin.t("wallpaperengine.problem_closed")
+    assert await refused(plugin.profile("Work")) == plugin.t("wallpaperengine.problem_closed")
     await plugin.stop()
 
 
@@ -175,6 +193,7 @@ def check_windows():
     file = (FOREST / "scene.pkg").as_posix()
     general = {"user": {"monitormap": {left.replace("\\", "/"): {"location": 1}, right.replace("\\", "/"): {"location": 0}}},
                "playlists": [{"name": "Evening", "items": []}],
+               "profiles": [{"name": "Work", "layout": 0, "selectedwallpapers": {}}, {"name": "Movie night"}, {"layout": 0}],
                "wallpaperconfig": {"layout": 0, "selectedwallpapers": {"Monitor0": {"file": file}, "Monitor1": {"file": (CITY / "city.mp4").as_posix()}}}}
     engine = engine_windows.Engine()
     engine.exe, engine.running = home / "wallpaper32.exe", lambda: True
@@ -192,14 +211,21 @@ def check_windows():
     assert all(s["span"] and s["size"] == (4480, 1440) for s in screens(engine_windows.SPAN))
     assert engine.playlists() == ["Evening"] and engine.roots()[0] == BASE / "steamapps/workshop/content/431960"
 
+    (home / "config.json").write_text('{"someone": {"gen', "utf-8")
+    engine.stamp = None
+    assert engine.profiles() == ["Work", "Movie night"], "still known while the file is half written"
+
     (home / "config.json").write_text(json.dumps({"WsiAccount": {"general": {"user": {}}}}), "utf-8")
     engine.stamp = None
+    assert engine.profiles() == [], "no profile was ever saved"
     assert [s["folder"] for s in asyncio.run(engine.screens())] == [None, None], "no wallpaper was ever chosen"
 
     lines = []
     engine_windows.subprocess = types.SimpleNamespace(list2cmdline=engine_windows.subprocess.list2cmdline, DEVNULL=-3, run=lambda line, **_: lines.append(line))
     engine.show([(s, CITY) for s in screens(engine_windows.CLONE)])
     assert len(lines) == 1 and lines[0].endswith("-location Monitor0"), "cloned monitors are told once"
+    engine.profile("Movie night")
+    assert lines[-1].endswith(' -control openProfile -profile "Movie night"'), "one order for every monitor"
     engine._tell("applyProperties", raw=' -properties RAW~({"car":"4"})~END')
     assert lines[-1].endswith('RAW~({"car":"4"})~END'), "its quotes are not escaped"
 

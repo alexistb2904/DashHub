@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Hintergrundbild wechseln",
   "wallpaperengine.random_wallpaper": "Zufälliges Hintergrundbild",
   "wallpaperengine.start_playlist": "Playlist mit Hintergrundbildern starten",
+  "wallpaperengine.apply_profile": "Hintergrundbild-Profil anwenden",
   "wallpaperengine.next_in_playlist": "Nächstes Hintergrundbild der Playlist",
   "wallpaperengine.pause_wallpaper": "Hintergrundbild anhalten",
   "wallpaperengine.mute_wallpaper": "Hintergrundbild stummschalten",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Leer lassen, um alle deine Hintergrundbilder zu verwenden.",
   "wallpaperengine.playlist": "Playlist",
   "wallpaperengine.playlist_help": "Die in Wallpaper Engine gespeicherten Playlists. Nur unter Windows.",
+  "wallpaperengine.profile": "Profil",
+  "wallpaperengine.profile_help": "Die in den Anzeigeeinstellungen von Wallpaper Engine gespeicherten Profile. Ein Profil ändert alle Monitore auf einmal. Nur unter Windows.",
   "wallpaperengine.op": "Was passiert",
   "wallpaperengine.op_toggle": "Umschalten",
   "wallpaperengine.op_pause": "Anhalten",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Abonniere welche in Wallpaper Engine, dann erscheinen sie hier.",
   "wallpaperengine.not_found": "Dieses Hintergrundbild ist nicht auf deinem PC",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine hat keine Playlist mit diesem Namen",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine hat kein Profil mit diesem Namen",
   "wallpaperengine.problem_missing": "Installiere Wallpaper Engine über Steam und starte es einmal",
   "wallpaperengine.problem_missing_linux": "Installiere linux-wallpaperengine, um diese Erweiterung unter Linux zu nutzen",
   "wallpaperengine.problem_closed": "Wallpaper Engine läuft nicht",
   "wallpaperengine.problem_refused": "linux-wallpaperengine konnte dieses Hintergrundbild nicht anzeigen",
   "wallpaperengine.problem_monitor": "Dieser Monitor ist nicht angeschlossen",
-  "wallpaperengine.problem_playlists": "Playlists funktionieren nur unter Windows"
+  "wallpaperengine.problem_playlists": "Playlists funktionieren nur unter Windows",
+  "wallpaperengine.problem_profiles": "Profile funktionieren nur unter Windows"
 }

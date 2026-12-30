@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "壁紙を変更",
   "wallpaperengine.random_wallpaper": "ランダムな壁紙",
   "wallpaperengine.start_playlist": "壁紙のプレイリストを開始",
+  "wallpaperengine.apply_profile": "壁紙のプロファイルを適用",
   "wallpaperengine.next_in_playlist": "プレイリストの次の壁紙",
   "wallpaperengine.pause_wallpaper": "壁紙を一時停止",
   "wallpaperengine.mute_wallpaper": "壁紙をミュート",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "空欄にすると、すべての壁紙から選びます。",
   "wallpaperengine.playlist": "プレイリスト",
   "wallpaperengine.playlist_help": "Wallpaper Engine に保存されたプレイリスト。Windows のみ。",
+  "wallpaperengine.profile": "プロファイル",
+  "wallpaperengine.profile_help": "Wallpaper Engine のディスプレイ設定に保存されたプロファイル。すべてのモニターを一度に切り替えます。Windows のみ。",
   "wallpaperengine.op": "動作",
   "wallpaperengine.op_toggle": "切り替え",
   "wallpaperengine.op_pause": "一時停止",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Wallpaper Engine でサブスクライブすると、ここに表示されます。",
   "wallpaperengine.not_found": "この壁紙は PC にありません",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine にこの名前のプレイリストはありません",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine にこの名前のプロファイルはありません",
   "wallpaperengine.problem_missing": "Steam から Wallpaper Engine をインストールし、一度起動してください",
   "wallpaperengine.problem_missing_linux": "Linux でこの拡張機能を使うには linux-wallpaperengine をインストールしてください",
   "wallpaperengine.problem_closed": "Wallpaper Engine が起動していません",
   "wallpaperengine.problem_refused": "linux-wallpaperengine はこの壁紙を表示できませんでした",
   "wallpaperengine.problem_monitor": "このモニターは接続されていません",
-  "wallpaperengine.problem_playlists": "プレイリストは Windows でのみ使えます"
+  "wallpaperengine.problem_playlists": "プレイリストは Windows でのみ使えます",
+  "wallpaperengine.problem_profiles": "プロファイルは Windows でのみ使えます"
 }

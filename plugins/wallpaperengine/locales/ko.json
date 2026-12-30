@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "배경화면 바꾸기",
   "wallpaperengine.random_wallpaper": "무작위 배경화면",
   "wallpaperengine.start_playlist": "배경화면 재생목록 시작",
+  "wallpaperengine.apply_profile": "배경화면 프로필 적용",
   "wallpaperengine.next_in_playlist": "재생목록의 다음 배경화면",
   "wallpaperengine.pause_wallpaper": "배경화면 일시정지",
   "wallpaperengine.mute_wallpaper": "배경화면 음소거",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "비워 두면 모든 배경화면을 사용합니다.",
   "wallpaperengine.playlist": "재생목록",
   "wallpaperengine.playlist_help": "Wallpaper Engine에 저장된 재생목록입니다. Windows 전용입니다.",
+  "wallpaperengine.profile": "프로필",
+  "wallpaperengine.profile_help": "Wallpaper Engine의 디스플레이 설정에 저장된 프로필입니다. 프로필 하나로 모든 모니터가 한 번에 바뀝니다. Windows 전용입니다.",
   "wallpaperengine.op": "동작",
   "wallpaperengine.op_toggle": "전환",
   "wallpaperengine.op_pause": "일시정지",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Wallpaper Engine에서 구독하면 여기에 나타납니다.",
   "wallpaperengine.not_found": "이 배경화면은 PC에 없습니다",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine에 이 이름의 재생목록이 없습니다",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine에 이 이름의 프로필이 없습니다",
   "wallpaperengine.problem_missing": "Steam에서 Wallpaper Engine을 설치하고 한 번 실행하세요",
   "wallpaperengine.problem_missing_linux": "Linux에서 이 확장 기능을 쓰려면 linux-wallpaperengine을 설치하세요",
   "wallpaperengine.problem_closed": "Wallpaper Engine이 실행 중이 아닙니다",
   "wallpaperengine.problem_refused": "linux-wallpaperengine이 이 배경화면을 표시하지 못했습니다",
   "wallpaperengine.problem_monitor": "이 모니터는 연결되어 있지 않습니다",
-  "wallpaperengine.problem_playlists": "재생목록은 Windows에서만 작동합니다"
+  "wallpaperengine.problem_playlists": "재생목록은 Windows에서만 작동합니다",
+  "wallpaperengine.problem_profiles": "프로필은 Windows에서만 작동합니다"
 }

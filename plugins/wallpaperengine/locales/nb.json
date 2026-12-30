@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Bytt bakgrunn",
   "wallpaperengine.random_wallpaper": "Tilfeldig bakgrunn",
   "wallpaperengine.start_playlist": "Start en spilleliste med bakgrunner",
+  "wallpaperengine.apply_profile": "Bruk en bakgrunnsprofil",
   "wallpaperengine.next_in_playlist": "Neste bakgrunn i spillelisten",
   "wallpaperengine.pause_wallpaper": "Sett bakgrunnen på pause",
   "wallpaperengine.mute_wallpaper": "Demp bakgrunnen",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "La stå tomt for å bruke alle bakgrunnene dine.",
   "wallpaperengine.playlist": "Spilleliste",
   "wallpaperengine.playlist_help": "Spillelistene som er lagret i Wallpaper Engine. Bare på Windows.",
+  "wallpaperengine.profile": "Profil",
+  "wallpaperengine.profile_help": "Profilene som er lagret i skjerminnstillingene i Wallpaper Engine. En profil endrer alle skjermer samtidig. Bare på Windows.",
   "wallpaperengine.op": "Hva den gjør",
   "wallpaperengine.op_toggle": "Veksle",
   "wallpaperengine.op_pause": "Sett på pause",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Abonner på noen i Wallpaper Engine, så vises de her.",
   "wallpaperengine.not_found": "Denne bakgrunnen finnes ikke på PC-en din",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine har ingen spilleliste med dette navnet",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine har ingen profil med dette navnet",
   "wallpaperengine.problem_missing": "Installer Wallpaper Engine fra Steam og start det én gang",
   "wallpaperengine.problem_missing_linux": "Installer linux-wallpaperengine for å bruke denne utvidelsen på Linux",
   "wallpaperengine.problem_closed": "Wallpaper Engine kjører ikke",
   "wallpaperengine.problem_refused": "linux-wallpaperengine kunne ikke vise denne bakgrunnen",
   "wallpaperengine.problem_monitor": "Denne skjermen er ikke koblet til",
-  "wallpaperengine.problem_playlists": "Spillelister fungerer bare på Windows"
+  "wallpaperengine.problem_playlists": "Spillelister fungerer bare på Windows",
+  "wallpaperengine.problem_profiles": "Profiler fungerer bare på Windows"
 }

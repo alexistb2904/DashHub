@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Змінити шпалери",
   "wallpaperengine.random_wallpaper": "Випадкові шпалери",
   "wallpaperengine.start_playlist": "Запустити плейлист шпалер",
+  "wallpaperengine.apply_profile": "Застосувати профіль шпалер",
   "wallpaperengine.next_in_playlist": "Наступні шпалери плейлиста",
   "wallpaperengine.pause_wallpaper": "Призупинити шпалери",
   "wallpaperengine.mute_wallpaper": "Вимкнути звук шпалер",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Залиште порожнім, щоб використовувати всі ваші шпалери.",
   "wallpaperengine.playlist": "Плейлист",
   "wallpaperengine.playlist_help": "Плейлисти, збережені в Wallpaper Engine. Лише у Windows.",
+  "wallpaperengine.profile": "Профіль",
+  "wallpaperengine.profile_help": "Профілі, збережені в налаштуваннях екранів Wallpaper Engine. Профіль змінює шпалери одразу на всіх моніторах. Лише у Windows.",
   "wallpaperengine.op": "Що робить",
   "wallpaperengine.op_toggle": "Перемкнути",
   "wallpaperengine.op_pause": "Призупинити",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Підпишіться на шпалери в Wallpaper Engine, і вони з'являться тут.",
   "wallpaperengine.not_found": "Цих шпалер немає на вашому ПК",
   "wallpaperengine.playlist_not_found": "У Wallpaper Engine немає плейлиста з такою назвою",
+  "wallpaperengine.profile_not_found": "У Wallpaper Engine немає профілю з такою назвою",
   "wallpaperengine.problem_missing": "Установіть Wallpaper Engine зі Steam і запустіть один раз",
   "wallpaperengine.problem_missing_linux": "Установіть linux-wallpaperengine, щоб користуватися цим розширенням у Linux",
   "wallpaperengine.problem_closed": "Wallpaper Engine не запущено",
   "wallpaperengine.problem_refused": "linux-wallpaperengine не вдалося показати ці шпалери",
   "wallpaperengine.problem_monitor": "Цей монітор не підключено",
-  "wallpaperengine.problem_playlists": "Плейлисти працюють лише у Windows"
+  "wallpaperengine.problem_playlists": "Плейлисти працюють лише у Windows",
+  "wallpaperengine.problem_profiles": "Профілі працюють лише у Windows"
 }

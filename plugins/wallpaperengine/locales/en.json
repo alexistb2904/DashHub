@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Change the wallpaper",
   "wallpaperengine.random_wallpaper": "Random wallpaper",
   "wallpaperengine.start_playlist": "Start a playlist of wallpapers",
+  "wallpaperengine.apply_profile": "Apply a wallpaper profile",
   "wallpaperengine.next_in_playlist": "Next wallpaper in the playlist",
   "wallpaperengine.pause_wallpaper": "Pause the wallpaper",
   "wallpaperengine.mute_wallpaper": "Mute the wallpaper",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Leave empty to use every wallpaper you have.",
   "wallpaperengine.playlist": "Playlist",
   "wallpaperengine.playlist_help": "The playlists saved in Wallpaper Engine. Windows only.",
+  "wallpaperengine.profile": "Profile",
+  "wallpaperengine.profile_help": "The profiles saved in the display settings of Wallpaper Engine. A profile changes every monitor at once. Windows only.",
   "wallpaperengine.op": "What it does",
   "wallpaperengine.op_toggle": "Switch",
   "wallpaperengine.op_pause": "Pause",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Subscribe to some in Wallpaper Engine and they appear here.",
   "wallpaperengine.not_found": "This wallpaper isn't on your PC",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine has no playlist with this name",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine has no profile with this name",
   "wallpaperengine.problem_missing": "Install Wallpaper Engine from Steam and start it once",
   "wallpaperengine.problem_missing_linux": "Install linux-wallpaperengine to use this extension on Linux",
   "wallpaperengine.problem_closed": "Wallpaper Engine isn't running",
   "wallpaperengine.problem_refused": "linux-wallpaperengine couldn't show this wallpaper",
   "wallpaperengine.problem_monitor": "This monitor isn't connected",
-  "wallpaperengine.problem_playlists": "Playlists only work on Windows"
+  "wallpaperengine.problem_playlists": "Playlists only work on Windows",
+  "wallpaperengine.problem_profiles": "Profiles only work on Windows"
 }

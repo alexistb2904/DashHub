@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Duvar kağıdını değiştir",
   "wallpaperengine.random_wallpaper": "Rastgele duvar kağıdı",
   "wallpaperengine.start_playlist": "Duvar kağıdı listesi başlat",
+  "wallpaperengine.apply_profile": "Duvar kağıdı profili uygula",
   "wallpaperengine.next_in_playlist": "Listedeki sonraki duvar kağıdı",
   "wallpaperengine.pause_wallpaper": "Duvar kağıdını duraklat",
   "wallpaperengine.mute_wallpaper": "Duvar kağıdının sesini kapat",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Tüm duvar kağıtlarını kullanmak için boş bırak.",
   "wallpaperengine.playlist": "Oynatma listesi",
   "wallpaperengine.playlist_help": "Wallpaper Engine içinde kayıtlı listeler. Yalnızca Windows.",
+  "wallpaperengine.profile": "Profil",
+  "wallpaperengine.profile_help": "Wallpaper Engine ekran ayarlarında kayıtlı profiller. Bir profil tüm monitörleri aynı anda değiştirir. Yalnızca Windows.",
   "wallpaperengine.op": "Ne yapar",
   "wallpaperengine.op_toggle": "Değiştir",
   "wallpaperengine.op_pause": "Duraklat",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Wallpaper Engine içinde birkaçına abone ol, burada görünsünler.",
   "wallpaperengine.not_found": "Bu duvar kağıdı bilgisayarında yok",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine içinde bu adda bir liste yok",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine içinde bu adda bir profil yok",
   "wallpaperengine.problem_missing": "Wallpaper Engine uygulamasını Steam'den kur ve bir kez başlat",
   "wallpaperengine.problem_missing_linux": "Bu uzantıyı Linux'ta kullanmak için linux-wallpaperengine kur",
   "wallpaperengine.problem_closed": "Wallpaper Engine çalışmıyor",
   "wallpaperengine.problem_refused": "linux-wallpaperengine bu duvar kağıdını gösteremedi",
   "wallpaperengine.problem_monitor": "Bu monitör bağlı değil",
-  "wallpaperengine.problem_playlists": "Listeler yalnızca Windows'ta çalışır"
+  "wallpaperengine.problem_playlists": "Listeler yalnızca Windows'ta çalışır",
+  "wallpaperengine.problem_profiles": "Profiller yalnızca Windows'ta çalışır"
 }

@@ -300,19 +300,27 @@ class WallpaperEngine(Plugin):
     @action("playlist", "wallpaperengine.start_playlist", icon="list", fields=[
         field("playlist", "wallpaperengine.playlist", kind="remote", url="/p/wallpaperengine/playlists", custom=True, help="wallpaperengine.playlist_help"), MONITOR])
     async def playlist(self, playlist="", monitor=""):
-        await self._playlists_only()
+        self._official_only("playlists")
         if playlist not in self.engine.playlists():
             raise ValueError(self.t("wallpaperengine.playlist_not_found"))
         await self._ask(self.engine.playlist, playlist, await self._on(monitor))
 
     @action("next", "wallpaperengine.next_in_playlist", icon="next", fields=[MONITOR])
     async def next(self, monitor=""):
-        await self._playlists_only()
+        self._official_only("playlists")
         await self._ask(self.engine.next, await self._on(monitor))
 
-    async def _playlists_only(self):
-        if not self.engine.playlists_work:
-            raise RuntimeError(self.t("wallpaperengine.problem_playlists"))
+    @action("profile", "wallpaperengine.apply_profile", icon="monitor", short="wallpaperengine.apply_profile", fields=[
+        field("profile", "wallpaperengine.profile", kind="remote", url="/p/wallpaperengine/profiles", custom=True, help="wallpaperengine.profile_help")])
+    async def profile(self, profile=""):
+        self._official_only("profiles")
+        if profile not in await self._ask(self.engine.profiles):
+            raise ValueError(self.t("wallpaperengine.profile_not_found"))
+        await self._ask(self.engine.profile, profile)
+
+    def _official_only(self, what):
+        if not self.engine.official:
+            raise RuntimeError(self.t(f"wallpaperengine.problem_{what}"))
 
     @action("pause", "wallpaperengine.pause_wallpaper", icon="pause", icon_on="play", short="wallpaperengine.pause_wallpaper", active="wallpaperengine.paused", fields=[
         field("op", "wallpaperengine.op", kind="select", default="toggle", choices=[
@@ -338,7 +346,7 @@ class WallpaperEngine(Plugin):
 
     def routes(self):
         return [("GET", "library", self._get_library), ("GET", "monitors", self._get_monitors), ("GET", "playlists", self._get_playlists),
-                ("GET", "thumb", self._get_thumb), ("GET", "shot", self._get_shot)]
+                ("GET", "profiles", self._get_profiles), ("GET", "thumb", self._get_thumb), ("GET", "shot", self._get_shot)]
 
     async def _get_library(self, req):
         return web.json_response([{"value": i["id"], "label": i["title"], "v": i["v"]} for i in (await self._library()).values()])
@@ -349,6 +357,10 @@ class WallpaperEngine(Plugin):
 
     async def _get_playlists(self, req):
         return web.json_response([] if self.engine.problem() else self.engine.playlists())
+
+    async def _get_profiles(self, req):
+        names = [] if self.engine.problem() else await asyncio.to_thread(self.engine.profiles)
+        return web.json_response([{"value": name, "label": name} for name in names])
 
     async def _get_thumb(self, req):
         item = (await self._library()).get(req.query.get("id"))

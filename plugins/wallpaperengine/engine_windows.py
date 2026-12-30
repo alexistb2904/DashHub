@@ -61,7 +61,7 @@ def _shot(hwnd):
 
 class Engine:
     interval = 3
-    playlists_work, restarts = True, False
+    official, restarts = True, False
 
     def __init__(self):
         self.exe = installed()
@@ -116,6 +116,14 @@ class Engine:
     def playlists(self):
         return [p["name"] for p in self._config().get("general", {}).get("playlists") or [] if p.get("name")]
 
+    def profiles(self):
+        try:
+            saved = self._config()
+        except (OSError, ValueError):
+            # Wallpaper Engine writes the file again right after each profile, so a quick second press may catch it half written.
+            saved = self.saved
+        return [p["name"] for p in saved.get("general", {}).get("profiles") or [] if p.get("name")]
+
     def _tell(self, order, *args, raw=""):
         if not self.running():
             raise RuntimeError("closed")
@@ -129,6 +137,9 @@ class Engine:
     def playlist(self, name, screens):
         for place in {s["place"] for s in screens}:
             self._tell("openPlaylist", "-playlist", name, "-location", place)
+
+    def profile(self, name):
+        self._tell("openProfile", "-profile", name)
 
     def next(self, screens):
         for place in {s["place"] for s in screens}:

@@ -53,7 +53,7 @@ def read_args(args):
 
 class Engine:
     interval = 5
-    playlists_work, restarts = False, True
+    official, restarts = False, True
 
     def __init__(self):
         # The arguments outlive the program: when it crashes, the next one still knows the other monitors.
@@ -113,6 +113,9 @@ class Engine:
                  "size": tuple(m["area"][2:]), "span": False, "props": {}} for m in monitors]
 
     def playlists(self):
+        return []
+
+    def profiles(self):
         return []
 
     def _start(self, screens, rest):

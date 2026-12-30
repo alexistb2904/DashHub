@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Сменить обои",
   "wallpaperengine.random_wallpaper": "Случайные обои",
   "wallpaperengine.start_playlist": "Запустить плейлист обоев",
+  "wallpaperengine.apply_profile": "Применить профиль обоев",
   "wallpaperengine.next_in_playlist": "Следующие обои плейлиста",
   "wallpaperengine.pause_wallpaper": "Приостановить обои",
   "wallpaperengine.mute_wallpaper": "Отключить звук обоев",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Оставьте пустым, чтобы использовать все ваши обои.",
   "wallpaperengine.playlist": "Плейлист",
   "wallpaperengine.playlist_help": "Плейлисты, сохранённые в Wallpaper Engine. Только в Windows.",
+  "wallpaperengine.profile": "Профиль",
+  "wallpaperengine.profile_help": "Профили, сохранённые в настройках экранов Wallpaper Engine. Профиль меняет обои сразу на всех мониторах. Только в Windows.",
   "wallpaperengine.op": "Что делает",
   "wallpaperengine.op_toggle": "Переключить",
   "wallpaperengine.op_pause": "Приостановить",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Подпишитесь на обои в Wallpaper Engine, и они появятся здесь.",
   "wallpaperengine.not_found": "Этих обоев нет на вашем ПК",
   "wallpaperengine.playlist_not_found": "В Wallpaper Engine нет плейлиста с таким названием",
+  "wallpaperengine.profile_not_found": "В Wallpaper Engine нет профиля с таким названием",
   "wallpaperengine.problem_missing": "Установите Wallpaper Engine из Steam и запустите один раз",
   "wallpaperengine.problem_missing_linux": "Установите linux-wallpaperengine, чтобы использовать это расширение в Linux",
   "wallpaperengine.problem_closed": "Wallpaper Engine не запущен",
   "wallpaperengine.problem_refused": "linux-wallpaperengine не удалось показать эти обои",
   "wallpaperengine.problem_monitor": "Этот монитор не подключён",
-  "wallpaperengine.problem_playlists": "Плейлисты работают только в Windows"
+  "wallpaperengine.problem_playlists": "Плейлисты работают только в Windows",
+  "wallpaperengine.problem_profiles": "Профили работают только в Windows"
 }

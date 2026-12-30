@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Ganti wallpaper",
   "wallpaperengine.random_wallpaper": "Wallpaper acak",
   "wallpaperengine.start_playlist": "Mulai playlist wallpaper",
+  "wallpaperengine.apply_profile": "Terapkan profil wallpaper",
   "wallpaperengine.next_in_playlist": "Wallpaper berikutnya di playlist",
   "wallpaperengine.pause_wallpaper": "Jeda wallpaper",
   "wallpaperengine.mute_wallpaper": "Bisukan wallpaper",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Kosongkan untuk memakai semua wallpaper Anda.",
   "wallpaperengine.playlist": "Playlist",
   "wallpaperengine.playlist_help": "Playlist yang tersimpan di Wallpaper Engine. Hanya di Windows.",
+  "wallpaperengine.profile": "Profil",
+  "wallpaperengine.profile_help": "Profil yang tersimpan di pengaturan tampilan Wallpaper Engine. Satu profil mengubah semua monitor sekaligus. Hanya di Windows.",
   "wallpaperengine.op": "Fungsinya",
   "wallpaperengine.op_toggle": "Alihkan",
   "wallpaperengine.op_pause": "Jeda",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Berlangganan beberapa di Wallpaper Engine dan semuanya muncul di sini.",
   "wallpaperengine.not_found": "Wallpaper ini tidak ada di PC Anda",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine tidak punya playlist dengan nama ini",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine tidak punya profil dengan nama ini",
   "wallpaperengine.problem_missing": "Pasang Wallpaper Engine dari Steam dan jalankan sekali",
   "wallpaperengine.problem_missing_linux": "Pasang linux-wallpaperengine untuk memakai ekstensi ini di Linux",
   "wallpaperengine.problem_closed": "Wallpaper Engine tidak berjalan",
   "wallpaperengine.problem_refused": "linux-wallpaperengine tidak dapat menampilkan wallpaper ini",
   "wallpaperengine.problem_monitor": "Monitor ini tidak terhubung",
-  "wallpaperengine.problem_playlists": "Playlist hanya berfungsi di Windows"
+  "wallpaperengine.problem_playlists": "Playlist hanya berfungsi di Windows",
+  "wallpaperengine.problem_profiles": "Profil hanya berfungsi di Windows"
 }

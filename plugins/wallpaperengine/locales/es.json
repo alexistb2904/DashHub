@@ -4,6 +4,7 @@
   "wallpaperengine.set_wallpaper": "Cambiar el fondo de pantalla",
   "wallpaperengine.random_wallpaper": "Fondo de pantalla al azar",
   "wallpaperengine.start_playlist": "Iniciar una lista de fondos de pantalla",
+  "wallpaperengine.apply_profile": "Aplicar un perfil de fondos de pantalla",
   "wallpaperengine.next_in_playlist": "Siguiente fondo de la lista",
   "wallpaperengine.pause_wallpaper": "Pausar el fondo de pantalla",
   "wallpaperengine.mute_wallpaper": "Silenciar el fondo de pantalla",
@@ -14,6 +15,8 @@
   "wallpaperengine.among_help": "Déjalo vacío para usar todos tus fondos de pantalla.",
   "wallpaperengine.playlist": "Lista",
   "wallpaperengine.playlist_help": "Las listas guardadas en Wallpaper Engine. Solo en Windows.",
+  "wallpaperengine.profile": "Perfil",
+  "wallpaperengine.profile_help": "Los perfiles guardados en los ajustes de pantalla de Wallpaper Engine. Un perfil cambia todos los monitores a la vez. Solo en Windows.",
   "wallpaperengine.op": "Qué hace",
   "wallpaperengine.op_toggle": "Alternar",
   "wallpaperengine.op_pause": "Pausar",
@@ -37,10 +40,12 @@
   "wallpaperengine.no_wallpapers_hint": "Suscríbete a algunos en Wallpaper Engine y aparecerán aquí.",
   "wallpaperengine.not_found": "Este fondo de pantalla no está en tu PC",
   "wallpaperengine.playlist_not_found": "Wallpaper Engine no tiene ninguna lista con ese nombre",
+  "wallpaperengine.profile_not_found": "Wallpaper Engine no tiene ningún perfil con ese nombre",
   "wallpaperengine.problem_missing": "Instala Wallpaper Engine desde Steam y ábrelo una vez",
   "wallpaperengine.problem_missing_linux": "Instala linux-wallpaperengine para usar esta extensión en Linux",
   "wallpaperengine.problem_closed": "Wallpaper Engine no está abierto",
   "wallpaperengine.problem_refused": "linux-wallpaperengine no pudo mostrar este fondo de pantalla",
   "wallpaperengine.problem_monitor": "Este monitor no está conectado",
-  "wallpaperengine.problem_playlists": "Las listas solo funcionan en Windows"
+  "wallpaperengine.problem_playlists": "Las listas solo funcionan en Windows",
+  "wallpaperengine.problem_profiles": "Los perfiles solo funcionan en Windows"
 }
