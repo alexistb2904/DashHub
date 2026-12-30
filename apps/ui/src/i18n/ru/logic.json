@@ -375,6 +375,7 @@
   "logic.var_errors": "Ошибки",
   "logic.var_folders": "Папки",
   "logic.var_has_unread": "Есть непрочитанные",
+  "logic.var_has_lyrics": "Текст песни (word, line, plain)",
   "logic.var_checked": "Проверено",
   "logic.var_label": "Метка",
   "logic.var_latency": "Задержка",

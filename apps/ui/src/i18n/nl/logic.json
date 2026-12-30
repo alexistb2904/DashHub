@@ -375,6 +375,7 @@
   "logic.var_errors": "Fouten",
   "logic.var_folders": "Mappen",
   "logic.var_has_unread": "Heeft ongelezen",
+  "logic.var_has_lyrics": "Songtekst (word, line, plain)",
   "logic.var_checked": "Gecontroleerd",
   "logic.var_label": "Label",
   "logic.var_latency": "Latentie",

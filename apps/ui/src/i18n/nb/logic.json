@@ -375,6 +375,7 @@
   "logic.var_errors": "Feil",
   "logic.var_folders": "Mapper",
   "logic.var_has_unread": "Har uleste",
+  "logic.var_has_lyrics": "Sangtekst (word, line, plain)",
   "logic.var_checked": "Sjekket",
   "logic.var_label": "Etikett",
   "logic.var_latency": "Forsinkelse",

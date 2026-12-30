@@ -384,6 +384,7 @@ class Media(Plugin):
                 "whole": bool(self.config.get("words", True) and self.config.get("whole")),
                 "pos": round(min(pos, dur) if dur else pos, 1),
                 "dur": round(dur, 1),
+                "has_lyrics": self._has_lyrics(found["title"], found["artist"], dur),
             }
         old = self.last
         expected = old.get("pos", 0) + (time.time() - self.sent_at if old.get("playing") else 0)
@@ -403,6 +404,21 @@ class Media(Plugin):
             raise web.HTTPNotFound()
         data, kind = found
         return web.Response(body=data, content_type=kind, headers={"Cache-Control": "max-age=3600"})
+
+    def _has_lyrics(self, title, artist, duration):
+        """Either "word", "line" or "plain" (no timing), False without lyrics, None as long as nobody searched."""
+        if not self.config.get("lyrics", True) or not title:
+            return False
+        key = f"{title}|{artist}"
+        found = self.lyrics_cache.get(key)
+        if found is None:
+            # The song is only sent to the lyrics sites when the deck reads this value, or when a widget shows the lyrics.
+            if key not in self.searches and self.host.usage.reads(self.id, "has_lyrics", strict=True):
+                asyncio.create_task(self.lyrics_of(key, title, artist or "", duration)).add_done_callback(lambda _: self.refresh())
+            return None
+        if not found["lines"]:
+            return False
+        return "word" if found.get("words") else "line" if found["synced"] else "plain"
 
     async def lyrics(self, req):
         m = dict(req.query) if req.query.get("title") else self.last

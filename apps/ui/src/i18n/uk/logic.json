@@ -375,6 +375,7 @@
   "logic.var_errors": "Помилки",
   "logic.var_folders": "Теки",
   "logic.var_has_unread": "Є непрочитані",
+  "logic.var_has_lyrics": "Текст пісні (word, line, plain)",
   "logic.var_checked": "Перевірено",
   "logic.var_label": "Мітка",
   "logic.var_latency": "Затримка",

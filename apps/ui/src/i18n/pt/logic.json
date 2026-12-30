@@ -375,6 +375,7 @@
   "logic.var_errors": "Erros",
   "logic.var_folders": "Pastas",
   "logic.var_has_unread": "Tem não lidos",
+  "logic.var_has_lyrics": "Letra (word, line, plain)",
   "logic.var_checked": "Verificado",
   "logic.var_label": "Etiqueta",
   "logic.var_latency": "Latência",

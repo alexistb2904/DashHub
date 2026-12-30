@@ -375,6 +375,7 @@
 	"logic.var_errors": "Fehler",
 	"logic.var_folders": "Ordner",
 	"logic.var_has_unread": "Hat Ungelesenes",
+	"logic.var_has_lyrics": "Songtext (word, line, plain)",
 	"logic.var_checked": "Geprüft",
 	"logic.var_label": "Label",
 	"logic.var_latency": "Latenz",

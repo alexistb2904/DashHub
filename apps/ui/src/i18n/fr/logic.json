@@ -375,6 +375,7 @@
 	"logic.var_errors": "Erreurs",
 	"logic.var_folders": "Dossiers",
 	"logic.var_has_unread": "Messages non lus",
+	"logic.var_has_lyrics": "Paroles (word, line, plain)",
 	"logic.var_checked": "Vérifié",
 	"logic.var_label": "Libellé",
 	"logic.var_latency": "Latence",

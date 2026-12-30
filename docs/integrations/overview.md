@@ -22,7 +22,7 @@ DashHub's own extensions (sound, hardware, keyboard, mouse, computer...) are on 
 
 The apps and devices of the [next section](#guides) each have a page. These have none:
 
-- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify, Deezer, Apple Music or YouTube Music extension is connected, the same player gets like, shuffle and repeat buttons while that app is playing.
+- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify, Deezer, Apple Music or YouTube Music extension is connected, the same player gets like, shuffle and repeat buttons while that app is playing. The variable `media.has_lyrics` tells conditions and automations which lyrics the song has: `word`, `line`, `plain` (without timing) or `false`. It is empty while they are searched.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons. On Linux, see [SteelSeries headsets](../getting-started/linux-integrations.md#steelseries-headsets).
 - **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
 - **Weather:** current conditions and an hourly forecast.

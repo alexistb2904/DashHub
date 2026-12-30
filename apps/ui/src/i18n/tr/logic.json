@@ -375,6 +375,7 @@
   "logic.var_errors": "Hatalar",
   "logic.var_folders": "Klasörler",
   "logic.var_has_unread": "Okunmamış var",
+  "logic.var_has_lyrics": "Şarkı sözleri (word, line, plain)",
   "logic.var_checked": "Kontrol edildi",
   "logic.var_label": "Etiket",
   "logic.var_latency": "Gecikme",

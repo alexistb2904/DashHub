@@ -375,6 +375,7 @@
   "logic.var_errors": "エラー",
   "logic.var_folders": "フォルダー",
   "logic.var_has_unread": "未読あり",
+  "logic.var_has_lyrics": "歌詞 (word, line, plain)",
   "logic.var_checked": "確認済み",
   "logic.var_label": "ラベル",
   "logic.var_latency": "レイテンシ",

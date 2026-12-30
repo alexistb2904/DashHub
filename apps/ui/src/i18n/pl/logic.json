@@ -375,6 +375,7 @@
   "logic.var_errors": "Błędy",
   "logic.var_folders": "Foldery",
   "logic.var_has_unread": "Ma nieprzeczytane",
+  "logic.var_has_lyrics": "Tekst utworu (word, line, plain)",
   "logic.var_checked": "Sprawdzono",
   "logic.var_label": "Etykieta",
   "logic.var_latency": "Opóźnienie",

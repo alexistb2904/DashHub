@@ -232,3 +232,45 @@ async def one_search():
 
 
 asyncio.run(one_search())
+
+
+async def has_lyrics():
+    asked, read = [], [False]
+    host = SimpleNamespace(set_state=lambda *_: None, kick=lambda *_: None, usage=SimpleNamespace(reads=lambda *_, **__: read[0]))
+    media = Media(host, {})
+    media.config = {"lead": {"all": 0.5}}
+    await media.start()
+    line = [[0, "x", []]]
+    answers = {"word": {"lines": line, "synced": True, "words": True}, "line": {"lines": line, "synced": True, "words": False},
+               "plain": {"lines": line, "synced": False, "words": False}, "none": {"lines": [], "synced": False}}
+
+    async def find(title, *_):
+        asked.append(title)
+        return answers[title]
+
+    async def playing(_):
+        return {"title": song, "artist": "", "playing": True, "pos": 0, "dur": 60}
+
+    async def settle():
+        for _ in range(5):
+            await asyncio.sleep(0)
+
+    media._find_lyrics, media._backend = find, SimpleNamespace(read=playing)
+    song = "word"
+    assert (await media.poll())["has_lyrics"] is None
+    await settle()
+    assert not asked, "nothing is searched while the deck does not read the value"
+    read[0] = True
+    for song, expected in (("word", "word"), ("line", "line"), ("plain", "plain"), ("none", False)):
+        await media.poll()
+        assert media.last["title"] == song and media.last["has_lyrics"] is None, "the value of the song before does not stay"
+        await settle()
+        assert (await media.poll())["has_lyrics"] == expected
+        assert await media.poll() is None, "nothing new to publish"
+    assert asked == ["word", "line", "plain", "none"]
+    media.config["lyrics"] = False
+    await media.configure()
+    assert (media._has_lyrics("word", "", 60), len(asked)) == (False, 4), "the search is off"
+
+
+asyncio.run(has_lyrics())

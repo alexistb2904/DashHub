@@ -375,6 +375,7 @@
   "logic.var_errors": "错误",
   "logic.var_folders": "文件夹",
   "logic.var_has_unread": "有未读",
+  "logic.var_has_lyrics": "歌词 (word, line, plain)",
   "logic.var_checked": "已检查",
   "logic.var_label": "标签",
   "logic.var_latency": "延迟",

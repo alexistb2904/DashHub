@@ -375,6 +375,7 @@
 	"logic.var_errors": "Kesalahan",
 	"logic.var_folders": "Folder",
 	"logic.var_has_unread": "Ada yang belum dibaca",
+	"logic.var_has_lyrics": "Lirik (word, line, plain)",
 	"logic.var_checked": "Diperiksa",
 	"logic.var_label": "Label",
 	"logic.var_latency": "Latensi",

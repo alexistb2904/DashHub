@@ -375,6 +375,7 @@
   "logic.var_errors": "오류",
   "logic.var_folders": "폴더 목록",
   "logic.var_has_unread": "읽지 않은 항목 있음",
+  "logic.var_has_lyrics": "가사 (word, line, plain)",
   "logic.var_checked": "확인함",
   "logic.var_label": "라벨",
   "logic.var_latency": "지연 시간",

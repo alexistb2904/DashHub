@@ -375,6 +375,7 @@
   "logic.var_errors": "Errori",
   "logic.var_folders": "Cartelle",
   "logic.var_has_unread": "Ha non letti",
+  "logic.var_has_lyrics": "Testo (word, line, plain)",
   "logic.var_checked": "Controllato",
   "logic.var_label": "Etichetta",
   "logic.var_latency": "Latenza",
