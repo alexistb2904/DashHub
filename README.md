@@ -44,6 +44,12 @@ DashHub runs on your PC and puts your music, games, Discord, lights and AI agent
   <img src="https://img.shields.io/badge/screens-Android%202.3%2B%20%7C%20Nest%20Hub%20%7C%20Chromecast%20%7C%20any%20browser-555?style=flat-square" alt="Android 2.3 and later, Nest Hub, Chromecast, any browser">
 </p>
 
+## Meet Dashy
+
+<a href="docs/integrations/pet.md"><img src="docs/media/readme/dashy.webp" alt="Dashy, a small red key with a sprout on its head, stands on a desk in front of a tablet that shows its house. It dances with headphones, its house grows, and at night it stays on the standby screens. Then the screens go back to their DashHub pages" width="100%"></a>
+
+New in 0.5.8: **Dashy** lives on your screens. Feed it, play with it and dress it up, and its house grows into a castle. It has the weather of your city, dances to your music, and stays there when the PC is off. Turn it on under **Extensions → Pet**, or choose it as a screensaver in **Settings → Standby**. [Everything about Dashy](docs/integrations/pet.md).
+
 ## A clock and a song, or everything at once
 
 <table>
