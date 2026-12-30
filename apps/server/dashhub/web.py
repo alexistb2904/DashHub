@@ -173,6 +173,10 @@ async def _close_streams(app):
 
 
 def _on_power(app, loop, event):
+    if event == "session":
+        loop.call_soon_threadsafe(app["host"].kick, "windows")
+        return
+
     def notify_activity():
         for pid in ("activity", "windows"):
             plugin = app["host"].plugins.get(pid)

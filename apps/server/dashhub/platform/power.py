@@ -8,6 +8,9 @@ WM_ENDSESSION = 0x0016
 PBT_APMSUSPEND = 0x0004
 PBT_APMRESUMESUSPEND = 0x0007
 PBT_APMRESUMEAUTOMATIC = 0x0012
+WM_WTSSESSION_CHANGE = 0x02B1
+WTS_SESSION_LOCK = 7
+WTS_SESSION_UNLOCK = 8
 SM_SHUTTINGDOWN = 0x2000
 END_WAIT = 4  # seconds the server gets to stop its extensions once Windows ends the session
 
@@ -114,7 +117,8 @@ async def _logind():
 
 def _emit(event):
     global asleep
-    asleep = event in ("sleep", "end")
+    if event != "session":
+        asleep = event in ("sleep", "end")
     try:
         _listener(event)
     except Exception:
@@ -129,6 +133,10 @@ def on_message(msg, wparam):
         elif wparam in (PBT_APMRESUMESUSPEND, PBT_APMRESUMEAUTOMATIC):
             _emit("wake")
         return True
+    if msg == WM_WTSSESSION_CHANGE:
+        if wparam in (WTS_SESSION_LOCK, WTS_SESSION_UNLOCK):
+            _emit("session")
+        return 0
     if msg == WM_QUERYENDSESSION:
         ending = True
         _emit("sleep")
@@ -148,6 +156,8 @@ def on_message(msg, wparam):
 
 
 def _pump():
+    import ctypes
+
     import win32api
     import win32gui
 
@@ -160,5 +170,6 @@ def _pump():
     wc.lpszClassName = "DashHubPower"
     wc.hInstance = win32api.GetModuleHandle(None)
     win32gui.RegisterClass(wc)
-    win32gui.CreateWindow(wc.lpszClassName, "DashHub", 0, 0, 0, 0, 0, 0, 0, wc.hInstance, None)
+    hwnd = win32gui.CreateWindow(wc.lpszClassName, "DashHub", 0, 0, 0, 0, 0, 0, 0, wc.hInstance, None)
+    ctypes.windll.wtsapi32.WTSRegisterSessionNotification(hwnd, 0)
     win32gui.PumpMessages()

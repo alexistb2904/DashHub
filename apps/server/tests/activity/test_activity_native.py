@@ -121,6 +121,21 @@ class NativeTests(unittest.TestCase):
         self.assertTrue(native._stick_moved(108))
 
     @unittest.skipUnless(sys.platform == "win32", "Windows only")
+    def test_the_lock_picture_counts_as_locked_before_the_password_page(self):
+        native = activity_native._Windows()
+        self.assertEqual(native._session(25, 0), 1)
+        self.assertIn(native._session(25, 4), (0, 1))
+        desktop = mock.Mock(return_value=0)
+        native.user = mock.Mock(OpenInputDesktop=desktop)
+        for flags, locked in ((0, True), (1, False)):
+            native._session = lambda kind, index, flags=flags: flags
+            self.assertIs(native._locked(), locked)
+        desktop.assert_not_called()
+        native._session = lambda kind, index: -1
+        native._locked()
+        desktop.assert_called_once()
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows only")
     def test_places_without_a_controller_are_asked_again_when_a_device_appears(self):
         native = activity_native._Windows()
         asked, devices = [], [3]

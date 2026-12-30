@@ -188,13 +188,14 @@ class _Windows:
         running = C.c_int()
         if self.user.SystemParametersInfoW(0x72, 0, C.byref(running), 0) and running.value:
             return True
-        if not self.wts:
-            return False
+        return bool(self._session(8, 0))  # WTSConnectState
+
+    def _session(self, kind, index):
         data, size = C.c_void_p(), C.c_ulong()
-        if not self.wts.WTSQuerySessionInformationW(None, 0xFFFFFFFF, 8, C.byref(data), C.byref(size)):
-            return False
+        if not self.wts or not self.wts.WTSQuerySessionInformationW(None, 0xFFFFFFFF, kind, C.byref(data), C.byref(size)):
+            return None
         try:
-            return C.cast(data, C.POINTER(C.c_int))[0] != 0
+            return C.cast(data, C.POINTER(C.c_int))[index]
         finally:
             self.wts.WTSFreeMemory(data)
 
@@ -234,6 +235,10 @@ class _Windows:
         return moved
 
     def _locked(self):
+        # The lock picture is on the ordinary desktop: only the password page behind it changes the input desktop.
+        flags = self._session(25, 4)  # WTSSessionInfoEx, SessionFlags: 0 locked, 1 unlocked, -1 unknown
+        if flags in (0, 1):
+            return flags == 0
         handle = self.user.OpenInputDesktop(0, False, 1)  # DESKTOP_READOBJECTS
         if not handle:
             # Winlogon and UAC's secure desktop can deny access. Neither is trackable.

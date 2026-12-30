@@ -113,6 +113,11 @@ async def main():
         net.asyncio.create_subprocess_exec = real
     assert started[0].returncode is not None, "ping kept running after the server stopped"
 
+    power.asleep = True
+    assert power.on_message(power.WM_WTSSESSION_CHANGE, power.WTS_SESSION_LOCK) == 0
+    assert events[-1] == "session" and power.asleep, "a PC that locks as it goes to sleep is still asleep"
+    power.asleep = False
+
     assert power.on_message(0x0001, 0) is None, "other messages go to Windows"
     print("Windows session end: no program starts, the server stops in order.")
 
