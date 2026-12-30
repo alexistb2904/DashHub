@@ -2,9 +2,9 @@ import type { MetaDescriptor } from "react-router";
 
 export const SITE = "DashHub";
 export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
-import { SUBREDDIT } from "../server/announcements/reddit";
-import { SVG } from "./cover";
-import { LANGS, type Lang, lang, locale, localPath, t } from "./i18n";
+import { SUBREDDIT } from "../server/announcements/reddit.ts";
+import { SVG } from "./cover.ts";
+import { LANGS, type Lang, lang, locale, localPath, t } from "./i18n.ts";
 
 export const REDDIT = SUBREDDIT;
 
@@ -18,6 +18,10 @@ function localized(value: any, origin: string): any {
 	return value.startsWith(`${origin}/`) ? origin + localPath(value.slice(origin.length)) : t(value);
 }
 
+/** Google cuts a title after about 60 characters: the first of these that fits, else the last. */
+export const fitTitle = (...titles: string[]) => titles.find((title) => title.length <= 60) ?? titles.at(-1)!;
+export const listingTitle = (id: string, name: string) => fitTitle(t(id, name), `${name} | ${SITE}`, name);
+
 type Seo = { title: string; description: string; origin: string; path: string; image?: string; noindex?: boolean; type?: string; jsonLd?: object | object[] };
 
 export function seo({ title, description, origin, path, image, noindex, type = "website", jsonLd }: Seo): MetaDescriptor[] {
@@ -27,6 +31,7 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 	// Discord, X and Facebook don't show SVG previews.
 	const own = image && !SVG.test(image) ? new URL(image, origin).href : null;
 	const img = own ?? `${origin}/og.png`;
+	const card = image?.startsWith("/og/");
 	const alt = own ? title : t("common.dashhub_on_a_nest_hub_a");
 	const tags: MetaDescriptor[] = [
 		{ title },
@@ -47,12 +52,12 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 		{ property: "og:url", content: url },
 		{ property: "og:image", content: img },
 		{ property: "og:image:alt", content: alt },
-		...(own
+		...(own && !card
 			? []
 			: [
 					{ property: "og:image:width", content: "1200" },
 					{ property: "og:image:height", content: "630" },
-					{ property: "og:image:type", content: "image/png" },
+					{ property: "og:image:type", content: card ? "image/jpeg" : "image/png" },
 				]),
 		{ property: "og:locale", content: OG_LOCALES[lang()] },
 		{ name: "twitter:card", content: "summary_large_image" },
@@ -61,7 +66,7 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 		{ name: "twitter:image", content: img },
 		{ name: "twitter:image:alt", content: alt },
 	];
-	if (noindex) tags.push({ name: "robots", content: "noindex, follow" });
+	tags.push({ name: "robots", content: noindex ? "noindex, follow" : "max-image-preview:large" });
 	for (const ld of [jsonLd ?? []].flat()) tags.push({ "script:ld+json": localized(ld, origin) });
 	return tags;
 }

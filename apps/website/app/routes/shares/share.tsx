@@ -5,6 +5,7 @@ import { canModerate, getUser } from "../../../server/auth";
 import { commentProblem, deletable, logDeleted } from "../../../server/comments";
 import { db, shareComments, shareRatings } from "../../../server/db";
 import { env } from "../../../server/env";
+import { cardPath } from "../../../server/pictures/card";
 import { boundedForm } from "../../../server/feedback/feedback-content";
 import { renderMarkdown } from "../../../server/markdown";
 import { listShareComments, readableShare, shareRating } from "../../../server/shares/share-store";
@@ -14,8 +15,7 @@ import { Gallery } from "../../components/store/Gallery";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
 import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
-import { shareImages } from "../../cover";
-import { count, crumbs, date, seo } from "../../seo";
+import { count, crumbs, date, listingTitle, seo } from "../../seo";
 import type { Route } from "./+types/share";
 import { bare, rich, t } from "../../i18n";
 import { Link } from "../../link";
@@ -43,6 +43,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		comments: talk,
 		rating,
 		mine: mine?.stars ?? null,
+		card: cardPath(KINDS[kind].path.slice(1), share),
 		origin: env.publicUrl,
 	};
 }
@@ -155,11 +156,11 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 	const k = KINDS[d.share.kind];
 	const path = `${k.path}/${d.share.slug}`;
 	return seo({
-		title: t(d.share.kind === "theme" ? "store.title_theme" : "store.title_widget", d.share.title),
+		title: listingTitle(d.share.kind === "theme" ? "store.title_theme" : "store.title_widget", d.share.title),
 		description: d.share.summary,
 		origin: d.origin,
 		path,
-		image: shareImages(d.share.images)[0],
+		image: d.card,
 		noindex: d.share.blocked || !d.share.approved,
 		jsonLd: [
 			{

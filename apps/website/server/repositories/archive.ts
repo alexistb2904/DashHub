@@ -3,7 +3,9 @@ export type Repo = { host: "github" | "gitlab"; path: string; url: string };
 export const SHA = /^[0-9a-f]{40,64}$/;
 
 /** The text of an answer, or null once it grows past the limit. The size header alone can be missing or wrong. */
-export async function bounded(res: Response, limit: number) {
+export const bounded = async (res: Response, limit: number) => (await boundedBytes(res, limit))?.toString("utf8") ?? null;
+
+export async function boundedBytes(res: Response, limit: number) {
 	if (Number(res.headers.get("content-length") ?? 0) > limit) return null;
 	const chunks: Uint8Array[] = [];
 	let size = 0;
@@ -12,7 +14,7 @@ export async function bounded(res: Response, limit: number) {
 		if (size > limit) return null;
 		chunks.push(chunk);
 	}
-	return Buffer.concat(chunks).toString("utf8");
+	return Buffer.concat(chunks);
 }
 
 /** The archive of a release: of the commit recorded for it when there is one, so moving the tag changes nothing. */

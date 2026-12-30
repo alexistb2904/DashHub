@@ -8,6 +8,7 @@ import { categoryName } from "../../categories";
 import { dashhub } from "../../../server/releases/dashhub";
 import { comments, db, extensions, likes } from "../../../server/db";
 import { env } from "../../../server/env";
+import { cardPath } from "../../../server/pictures/card";
 import { boundedForm } from "../../../server/feedback/feedback-content";
 import { renderMarkdown } from "../../../server/markdown";
 import { syncExtension } from "../../../server/extensions/sync";
@@ -19,7 +20,7 @@ import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/L
 import { Icon } from "../../components/ui/Icon";
 import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/store/Install";
 import { shareImages } from "../../cover";
-import { count, crumbs, date, seo } from "../../seo";
+import { count, crumbs, date, listingTitle, seo } from "../../seo";
 import { track } from "../../track";
 import type { Route } from "./+types/extension";
 import { rich, t } from "../../i18n";
@@ -50,6 +51,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		owner,
 		breaks: info.breaks,
 		versions: info.versions,
+		card: cardPath("extensions", ext),
 		origin: env.publicUrl,
 	};
 }
@@ -105,11 +107,11 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 	const image = shareImages(ext.images, ext.youtubeId)[0];
 	return [
 		...seo({
-			title: t("store.title_extension", ext.title),
+			title: listingTitle("store.title_extension", ext.title),
 			description: ext.summary.slice(0, 300),
 			origin: d.origin,
 			path,
-			image,
+			image: d.card,
 			noindex: ext.status !== "published",
 			jsonLd: [
 				{
@@ -124,7 +126,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 					isAccessibleForFree: true,
 					offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
 					keywords: ext.tags.join(", "),
-					...(image ? { image } : {}),
+					...(image ? { image: new URL(image, d.origin).href } : {}),
 					...(latest
 						? {
 								softwareVersion: latest.version,

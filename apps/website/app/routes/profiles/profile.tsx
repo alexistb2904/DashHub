@@ -4,14 +4,14 @@ import { log } from "../../../server/admin/audit";
 import { canModerate, getUser } from "../../../server/auth";
 import { db, packs, users } from "../../../server/db";
 import { env } from "../../../server/env";
+import { cardPath } from "../../../server/pictures/card";
 import { publishedTitles } from "../../../server/extensions/catalog";
 import { renderMarkdown } from "../../../server/markdown";
 import { fileList, syncPack } from "../../../server/profiles/packs";
 import { Gallery } from "../../components/store/Gallery";
 import { AuthorLink, ModeratorNotice, TurnedOff } from "../../components/store/Listing";
 import { Icon } from "../../components/ui/Icon";
-import { shareImages } from "../../cover";
-import { count, crumbs, date, seo } from "../../seo";
+import { count, crumbs, date, listingTitle, seo } from "../../seo";
 import type { Route } from "./+types/profile";
 import { rich, t } from "../../i18n";
 import { Link } from "../../link";
@@ -40,6 +40,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		html: renderMarkdown(pack.description),
 		owner,
 		mod: canModerate(user),
+		card: cardPath("profiles", pack),
 		origin: env.publicUrl,
 	};
 }
@@ -59,11 +60,11 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 	const path = `/profiles/${d.pack.slug}`;
 	return [
 		...seo({
-			title: t("store.title_profile", d.pack.title),
+			title: listingTitle("store.title_profile", d.pack.title),
 			description: d.pack.summary,
 			origin: d.origin,
 			path,
-			image: shareImages(d.pack.images)[0],
+			image: d.card,
 			noindex: d.pack.blocked,
 			jsonLd: [
 				{

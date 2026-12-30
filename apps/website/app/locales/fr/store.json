@@ -533,5 +533,9 @@
 	"store.a_picture_is_10_mb_at_most": "Une image fait 10 Mo au maximum.",
 	"store.editor": "Éditeur",
 	"store.nothing_to_preview_yet": "Rien à afficher pour l'instant.",
-	"store.the_preview_didnt_load": "L'aperçu ne s'est pas chargé. Reviens à l'éditeur et réessaie."
+	"store.the_preview_didnt_load": "L'aperçu ne s'est pas chargé. Reviens à l'éditeur et réessaie.",
+	"store.card_extensions": "Obtenir l'extension",
+	"store.card_profiles": "Obtenir le profil",
+	"store.card_themes": "Obtenir le thème",
+	"store.card_widgets": "Obtenir le widget"
 }

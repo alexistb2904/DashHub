@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The background of every listing's link preview, public/og/background.png. After a change, take a 1200 × 630 screenshot of this page served from public/, and raise DESIGN in server/pictures/card.ts. -->
+<meta charset="utf-8" />
+<style>
+	@font-face {
+		font-family: "Google Sans";
+		src: url("/fonts/GoogleSansFlex.woff2");
+		font-weight: 400 700;
+	}
+	body {
+		position: relative;
+		width: 1200px;
+		height: 630px;
+		margin: 0;
+		overflow: hidden;
+		background:
+			linear-gradient(90deg, #0d0607 0 22%, #0d060780 60%, transparent), linear-gradient(0deg, #0d0607 0, transparent 22%),
+			repeating-linear-gradient(90deg, #0000 0 26px, #0006 34px, #0009 38px, #0000 40px), radial-gradient(90% 95% at 82% 100%, #e02f3c, #8a1c26 42%, #2a0c10 82%, #160809);
+	}
+	div {
+		position: absolute;
+		left: 56px;
+		top: 52px;
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		color: #fff;
+		font: 600 30px "Google Sans";
+	}
+	img {
+		width: 48px;
+		height: 48px;
+	}
+</style>
+<div><img src="/logo.png" alt="" />DashHub</div>

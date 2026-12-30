@@ -31,18 +31,20 @@ export class Refused extends Error {}
 let busy = 0;
 const waiting: (() => void)[] = [];
 
-/** sharp shares four threads with every file read and DNS lookup of the site, so only two pictures are shrunk at a time. */
-export async function compress(input: Buffer) {
+/** sharp shares four threads with every file read and DNS lookup of the site, so only two pictures are worked on at a time. */
+export async function inTurn<T>(work: () => Promise<T>) {
 	if (busy >= 2) await new Promise<void>((go) => waiting.push(go));
 	else busy++;
 	try {
-		return await shrink(input);
+		return await work();
 	} finally {
 		const next = waiting.shift();
 		if (next) next();
 		else busy--;
 	}
 }
+
+export const compress = (input: Buffer) => inTurn(() => shrink(input));
 
 /** Every picture is shrunk to WebP first, so Imgur and the disk only ever get small files. */
 async function shrink(input: Buffer) {

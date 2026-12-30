@@ -533,5 +533,9 @@
 	"store.a_picture_is_10_mb_at_most": "A picture is 10 MB at most.",
 	"store.editor": "Editor",
 	"store.nothing_to_preview_yet": "Nothing to preview yet.",
-	"store.the_preview_didnt_load": "The preview didn't load. Go back to the editor and try again."
+	"store.the_preview_didnt_load": "The preview didn't load. Go back to the editor and try again.",
+	"store.card_extensions": "Get this extension",
+	"store.card_profiles": "Get this profile",
+	"store.card_themes": "Get this theme",
+	"store.card_widgets": "Get this widget"
 }

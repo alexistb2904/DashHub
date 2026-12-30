@@ -55,6 +55,8 @@ COPY --from=deps /src/apps/website/node_modules node_modules
 COPY --from=build /src/apps/website/package.json ./
 COPY --from=build /src/apps/website/build build
 COPY --from=build /src/apps/website/drizzle drizzle
+# The link preview of a listing is drawn with its title: these cover the alphabets and emojis the site's font lacks.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig-config fonts-dejavu-core fonts-wqy-microhei fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
 USER node
 EXPOSE 3000

@@ -533,5 +533,9 @@
 	"store.a_picture_is_10_mb_at_most": "Una imagen puede pesar 10 MB como máximo.",
 	"store.editor": "Editor",
 	"store.nothing_to_preview_yet": "Todavía no hay nada que mostrar.",
-	"store.the_preview_didnt_load": "La vista previa no se ha cargado. Vuelve al editor e inténtalo de nuevo."
+	"store.the_preview_didnt_load": "La vista previa no se ha cargado. Vuelve al editor e inténtalo de nuevo.",
+	"store.card_extensions": "Obtener la extensión",
+	"store.card_profiles": "Obtener el perfil",
+	"store.card_themes": "Obtener el tema",
+	"store.card_widgets": "Obtener el widget"
 }

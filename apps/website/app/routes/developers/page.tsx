@@ -6,7 +6,7 @@ import { CopyButton } from "../../components/developers/CopyButton";
 import { DeveloperShell } from "../../components/developers/DeveloperShell";
 import { Icon } from "../../components/ui/Icon";
 import { Link } from "../../link";
-import { article, crumbs, seo } from "../../seo";
+import { article, crumbs, fitTitle, seo } from "../../seo";
 import type { Route } from "./+types/page";
 
 export function loader({ params }: Route.LoaderArgs) {
@@ -29,7 +29,7 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 	if (!data) return [];
 	const { page, sections, origin } = data;
 	const { path, description } = page;
-	const title = `${page.title} | DashHub developers`;
+	const title = fitTitle(`${page.title} | DashHub developers`, `${page.title} | DashHub`, page.title);
 	return [
 		...seo({
 			title,
