@@ -228,7 +228,9 @@ export function LinkLayer({ covered = false }: { covered?: boolean }) {
 	return (
 		<div ref={box} class={`link lost lost-${face}${awake ? "" : " rests"}`} role="alertdialog" aria-modal="true" aria-label={t("hub.pc_not_reachable")} data-noswipe>
 			<div class="lost-face" style={{ ...drift, "--lost-top": `${top}px` }}>
-				{face === "pet" && Pet && <Pet mode="lost" awake={awake && !edge} weather={weather ? { ...state.value.weather, ...weather } : state.value.weather} top={top} edge={edge ?? undefined} />}
+				{face === "pet" && Pet && (
+					<Pet mode="lost" awake={awake && !edge} weather={weather ? { ...state.value.weather, ...weather } : state.value.weather} top={top} edge={edge ?? undefined} />
+				)}
 				{/* Until Open-Meteo answers, the last weather the PC sent, without its hours: they may be old. */}
 				{face === "clock" && <SleepFace shows={wanted} weather={weather ?? { ...state.value.weather, hours: undefined }} />}
 				{face === "page" && <LostPage />}

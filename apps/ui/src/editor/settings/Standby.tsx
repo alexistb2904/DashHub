@@ -308,10 +308,7 @@ export function StandbySettings() {
 			)}
 			{(uses("clock") || lost !== "black") && (
 				<Group icon="clock" title={t("settings.clock_group")} hint={t("settings.clock_group_hint")}>
-					<Setting
-						id="sleep"
-						label={t("settings.saver_clock_shows")}
-						hint={t(weather ? "settings.saver_clock_shows_hint" : "editor.sleep_screen_needs_weather")}>
+					<Setting id="sleep" label={t("settings.saver_clock_shows")} hint={t(weather ? "settings.saver_clock_shows_hint" : "editor.sleep_screen_needs_weather")}>
 						<span class="chips">
 							{SLEEP_SHOWS.map((key) => {
 								const on = shows.includes(key);

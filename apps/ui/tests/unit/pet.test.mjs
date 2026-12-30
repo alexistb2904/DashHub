@@ -1,5 +1,30 @@
 import assert from "node:assert/strict";
-import { act, bigDay, drowsy, easter, feastOf, FOODS, fresh, GOAL_COINS, goalsOf, GROWN, GUESTS, giftOf, guestOf, hasRoom, isSecret, ITEMS, levelOf, live, mood, progress, ripe, SHELVES, stageOf, thirsty } from "../../../../plugins/pet/game.js";
+import {
+	act,
+	bigDay,
+	drowsy,
+	easter,
+	feastOf,
+	FOODS,
+	fresh,
+	GOAL_COINS,
+	goalsOf,
+	GROWN,
+	GUESTS,
+	giftOf,
+	guestOf,
+	hasRoom,
+	isSecret,
+	ITEMS,
+	levelOf,
+	live,
+	mood,
+	progress,
+	ripe,
+	SHELVES,
+	stageOf,
+	thirsty,
+} from "../../../../plugins/pet/game.js";
 
 const at = (day, h, m = 0) => new Date(2026, 5, day, h, m).getTime() / 1000;
 const noon = at(1, 12);
@@ -63,14 +88,25 @@ const hat = act(rich, "buy", "hat.cap", noon).state;
 assert.ok(hat.own.includes("hat.cap") && hat.on.hat === "cap" && hat.coins === 4965);
 assert.equal(act(hat, "put", "hat.cap", noon).state.on.hat, undefined, "putting on what is worn takes it off");
 assert.equal(act(rich, "put", "hat.cap", noon).no, "unknown");
-assert.ok(!hasRoom(rich, "corner") && hasRoom({ ...rich, on: { house: "house" } }, "corner") && !hasRoom({ ...rich, on: { house: "manor" } }, "loft") && hasRoom({ ...rich, on: { house: "castle" } }, "loft"));
+assert.ok(
+	!hasRoom(rich, "corner") &&
+		hasRoom({ ...rich, on: { house: "house" } }, "corner") &&
+		!hasRoom({ ...rich, on: { house: "manor" } }, "loft") &&
+		hasRoom({ ...rich, on: { house: "castle" } }, "loft")
+);
 assert.ok(!hasRoom(start, "branch") && hasRoom(grown, "branch"), "a swing needs a larger tree");
 const shop = (id) => ITEMS.find((x) => x.id === id);
-assert.ok(isSecret(start, shop("hat.crown")) && !isSecret(rich, shop("hat.crown")) && !isSecret(start, shop("house.castle")), "outfits hide until their level, the rest never does");
+assert.ok(
+	isSecret(start, shop("hat.crown")) && !isSecret(rich, shop("hat.crown")) && !isSecret(start, shop("house.castle")),
+	"outfits hide until their level, the rest never does"
+);
 
 const goals = goalsOf(start, noon);
 assert.equal(new Set(goals.map((g) => g.id)).size, 3);
-assert.ok(Array.from({ length: 7 }, (_, d) => goalsOf(start, noon + d * 86400)[0].id).some((id) => id !== goals[0].id), "the goals change with the day");
+assert.ok(
+	Array.from({ length: 7 }, (_, d) => goalsOf(start, noon + d * 86400)[0].id).some((id) => id !== goals[0].id),
+	"the goals change with the day"
+);
 for (const { id, n } of goals) {
 	const what = { score: "play", tree: "water" }[id] ?? id;
 	let s = { ...start, food: 50, rest: 50, joy: 20, coins: 500, wet: noon },
@@ -82,14 +118,31 @@ for (const { id, n } of goals) {
 	}
 	assert.equal(paid, 1, `${id} pays once`);
 	assert.equal(goalsOf(s, noon).find((g) => g.id === id).done, n);
-	assert.equal(goalsOf(s, noon + 86400).every((g) => g.done === 0), true, "the next day starts again");
+	assert.equal(
+		goalsOf(s, noon + 86400).every((g) => g.done === 0),
+		true,
+		"the next day starts again"
+	);
 }
 
 const sunny = { kind: "clear", phase: "day", season: "summer" };
 const visits = Array.from({ length: 400 }, (_, i) => guestOf(start, sunny, noon + i * 900));
 assert.deepEqual([...new Set(visits.map((v) => v?.id))].sort(), ["bird", "butterfly", "cat", undefined].sort(), "who comes depends on the world");
 assert.deepEqual(guestOf(start, sunny, noon + 899), guestOf(start, sunny, noon), "it stays a quarter of an hour, on every screen");
-assert.ok(GUESTS.every((g) => ["spring", "winter"].some((season) => ["day", "night"].some((phase) => ["clear", "rain", "snow", "fog"].some((kind) => g.when({ kind, phase, season }, { tree: GROWN, on: { yard: "flowers", under: "bones" } }) || g.when({ kind, phase, season }, { tree: 0, on: { yard: "pond" } }))))), "every visitor can come");
+assert.ok(
+	GUESTS.every((g) =>
+		["spring", "winter"].some((season) =>
+			["day", "night"].some((phase) =>
+				["clear", "rain", "snow", "fog"].some(
+					(kind) =>
+						g.when({ kind, phase, season }, { tree: GROWN, on: { yard: "flowers", under: "bones" } }) ||
+						g.when({ kind, phase, season }, { tree: 0, on: { yard: "pond" } })
+				)
+			)
+		)
+	),
+	"every visitor can come"
+);
 const met = act(start, "greet", "cat", noon);
 assert.ok(met.state.met.includes("cat") && met.state.coins >= start.coins + 25);
 assert.equal(act(met.state, "greet", "cat", noon + 60).no, "greeted");
@@ -106,7 +159,15 @@ assert.equal(act(start, "play", 1e9, noon).gain <= 60 + 20 + GOAL_COINS, true, "
 assert.equal(act({ ...start, rest: 3 }, "play", 10, noon).no, "tired");
 
 const on = (y, m, d) => new Date(y, m - 1, d, 12).getTime() / 1000;
-assert.deepEqual([2026, 2027, 2028, 2030].map((y) => [easter(y).getMonth() + 1, easter(y).getDate()]), [[4, 5], [3, 28], [4, 16], [4, 21]]);
+assert.deepEqual(
+	[2026, 2027, 2028, 2030].map((y) => [easter(y).getMonth() + 1, easter(y).getDate()]),
+	[
+		[4, 5],
+		[3, 28],
+		[4, 16],
+		[4, 21],
+	]
+);
 for (const [day, feast, big] of [
 	[on(2026, 12, 1), "christmas", false],
 	[on(2026, 12, 25), "christmas", true],
@@ -128,7 +189,10 @@ assert.equal(mood({ food: 10, joy: 90, rest: 90 }), "hungry");
 assert.equal(mood({ food: 90, joy: 90, rest: 90 }), "happy");
 assert.equal(new Set(ITEMS.map((x) => x.id)).size, ITEMS.length);
 assert.deepEqual([...new Set(ITEMS.map((x) => x.slot))].sort(), SHELVES.flatMap((s) => s.slots).sort(), "every item is on a shelf of the shop");
-assert.ok(FOODS.some((f) => f.price === 0), "it can always eat");
+assert.ok(
+	FOODS.some((f) => f.price === 0),
+	"it can always eat"
+);
 
 const kept = new Map();
 globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };

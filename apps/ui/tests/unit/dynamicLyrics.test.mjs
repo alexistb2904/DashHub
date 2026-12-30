@@ -473,9 +473,21 @@ test("around a circle, a line crosses from left to right and two short words sta
 	const words = [2, 2, 3, 2, 3, 2];
 	const long = aroundLayout(words, 300, 400, 80, 3, false);
 	assert.deepEqual([long.split, long.pivot, long.halves.map((rows) => rows.length > 0)], ["around", 3, [true, true]]);
-	for (const [half, from] of [[long.halves[0], 0], [long.halves[1], 3]])
+	for (const [half, from] of [
+		[long.halves[0], 0],
+		[long.halves[1], 3],
+	])
 		for (const row of half) assert.ok(words.slice(from + row.from, from + row.to).reduce((sum, wide) => sum + wide, 0) * long.font <= 300.01);
-	assert.deepEqual(aroundLayout([1, 1, 1], 300, 400, 80, 2, true).halves.map((rows) => rows.length > 0), [true, true]);
-	assert.deepEqual(aroundLayout([2, 2], 300, 400, 80, 1, false).halves.map((rows) => rows.length > 0), [true, false]);
-	assert.deepEqual(aroundLayout([2, 2], 300, 400, 80, 1, true).halves.map((rows) => rows.length > 0), [false, true]);
+	assert.deepEqual(
+		aroundLayout([1, 1, 1], 300, 400, 80, 2, true).halves.map((rows) => rows.length > 0),
+		[true, true]
+	);
+	assert.deepEqual(
+		aroundLayout([2, 2], 300, 400, 80, 1, false).halves.map((rows) => rows.length > 0),
+		[true, false]
+	);
+	assert.deepEqual(
+		aroundLayout([2, 2], 300, 400, 80, 1, true).halves.map((rows) => rows.length > 0),
+		[false, true]
+	);
 });

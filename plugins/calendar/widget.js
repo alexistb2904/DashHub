@@ -123,7 +123,13 @@ function EventSheet({ w, e: opened }) {
   useTick(15000);
   const e = events().find((x) => x.id === opened.id) ?? opened;
   const d = useDetails(e.id);
-  const left = e.all_day ? "" : e.start > now() ? t("calendar.starts_in", { time: wait(e.start - now()) }) : e.end > now() ? t("calendar.ends_in", { time: wait(e.end - now()) }) : "";
+  const left = e.all_day
+    ? ""
+    : e.start > now()
+      ? t("calendar.starts_in", { time: wait(e.start - now()) })
+      : e.end > now()
+        ? t("calendar.ends_in", { time: wait(e.end - now()) })
+        : "";
   return html`
     <div class="sheet-body cal-sheet">
       <h2 class="sheet-title">${e.title || t("calendar.untitled")}</h2>
