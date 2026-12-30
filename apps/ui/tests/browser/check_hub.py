@@ -432,6 +432,25 @@ def check_pet_sheet(browser, base):
         assert [k for k in seen if seen[k]] == where, (where, seen)
 
     start()
+    late = page.evaluate("""async () => { const { openSheet, closeSheet, html } = window.DashHub, set = window.setTimeout, clear = window.clearTimeout;
+      const waiting = new Map(), Page = () => html`<p>again</p>`;
+      window.setTimeout = (fn, ms, ...rest) => { const id = set(fn, ms, ...rest); if (ms === 400) waiting.set(id, fn); return id; };
+      window.clearTimeout = (id) => { waiting.delete(id); clear(id); };
+      closeSheet();
+      await new Promise((done) => set(done, 200));
+      const waited = waiting.size;
+      openSheet(Page, {});
+      for (let n = 0; n < 5; n++) await null;
+      for (const fn of waiting.values()) fn();
+      Object.assign(window, { setTimeout: set, clearTimeout: clear });
+      const box = document.querySelector(".sheet.show");
+      const seen = [waited, Boolean(box), box?.classList.contains("gone")];
+      closeSheet();
+      return seen; }""")
+    assert late == [1, True, False], ("a sheet opened again while the last one goes away stays blank", late)
+    page.locator(".sheet.show").wait_for(state="detached", timeout=2000)
+
+    start()
     draws(["sheet"])
     sheet.get_by_role("button", name="Back", exact=True).click()
     page.locator(".sheet.show").wait_for(state="detached", timeout=2000)

@@ -376,7 +376,8 @@ export function SheetLayer() {
 		for (const a of box.current.getAnimations({ subtree: true })) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
 	}
 	if (current) last.current = current;
-	useEffect(() => {
+	// Before the next picture, or a sheet opened again on a slow screen would be hidden by the end of the last one.
+	useLayoutEffect(() => {
 		if (current) return;
 		const id = setTimeout(() => box.current?.classList.add("gone"), 400);
 		return () => clearTimeout(id);
