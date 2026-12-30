@@ -381,10 +381,18 @@ def check_pet_saver(browser, base):
     page.wait_for_function("""() => { const { deck } = window.DashHub;
       if (deck.value.idle.mode !== "pet") deck.value = { ...deck.value, idle: { ...deck.value.idle, mode: "pet", night: null, seconds: 1 } };
       return document.querySelector(".saver .pt"); }""", timeout=15000)
+    assert page.locator(".saver .pt-cards").count() == 0, "a card shows while none is turned on"
+    page.evaluate("""() => { const { deck } = window.DashHub;
+      deck.value = { ...deck.value, idle: { ...deck.value.idle, overlays: ["music", "notification"] } }; }""")
+    page.wait_for_function("""() => { const { state } = window.DashHub;
+      const media = { has: true, playing: true, title: "A song of the test", artist: "Someone" };
+      if (state.value.media?.title !== media.title) state.value = { ...state.value, media };
+      return document.querySelector(".saver .pt-cards")?.textContent.includes(media.title); }""", timeout=15000)
+    assert page.locator(".saver .pt-cards > div").count() == 2 and page.locator(".saver-over").count() == 0, "the cards are not in the ground of the scene"
     page.mouse.click(500, 300)
     page.locator(".saver").wait_for(state="detached", timeout=5000)
     context.close()
-    print("pet screensaver: it leaves at once with reduced motion")
+    print("pet screensaver: the cards that are turned on are in the ground, it leaves at once with reduced motion")
 
 
 PET_PAGES = """() => { const { deck } = window.DashHub;
@@ -429,6 +437,20 @@ def check_pet_sheet(browser, base):
     page.locator(".sheet.show").wait_for(state="detached", timeout=2000)
     draws(["page"])
 
+    page.locator(".tile[data-type='pet.home'] .pt-go", has_text="Shop").click()
+    sheet.wait_for()
+    seen = set()
+    for tab in ("House", "Garden", "Outfit"):
+        sheet.locator(".pt-tabs button", has_text=tab).click()
+        items = sheet.locator(".pt-scroll:visible .pt-item")
+        items.first.wait_for(timeout=5000)
+        assert sheet.locator(".pt-scroll:visible").count() == 1, "two shelves show at once"
+        seen.add(items.first.get_attribute("aria-label"))
+    assert len(seen) == 3, seen
+    page.wait_for_function("document.querySelectorAll('.sheet.show .pt-item').length > 100", timeout=10000)
+    sheet.get_by_role("button", name="Back", exact=True).click()
+    page.locator(".sheet.show").wait_for(state="detached", timeout=2000)
+
     for where in ("b", "a"):
         start()
         page.evaluate("(p) => window.hubEvents.dispatchEvent(new MessageEvent('client', { data: JSON.stringify([{ do: 'flow.page', page: p }]) }))", where)
@@ -446,4 +468,4 @@ def check_pet_sheet(browser, base):
       setInterval(() => window.hubEvents.dispatchEvent(new MessageEvent("state", { data: JSON.stringify(front()) })), 50); }""")
     page.locator(".sheet.show").wait_for(state="detached", timeout=12000)
     context.close()
-    print("pet sheet: back goes to the page, and a page, a profile or a hidden widget closes it")
+    print("pet sheet: back goes to the page, each shelf of the shop shows its items, and a page, a profile or a hidden widget closes it")

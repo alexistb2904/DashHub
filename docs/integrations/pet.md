@@ -9,7 +9,7 @@ order: 465
 **Pet** is a small red key with a sprout on its head. It lives in a house with a tree, and it is the same pet on all your screens. You can meet it in three places:
 
 - **As a widget.** Turn on **Extensions → Pet**, then add the **Pet** widget to a page. A tap on a small tile opens it on the whole screen.
-- **As a screensaver.** In **Settings → Standby**, choose **Pet** under **Screensaver**.
+- **As a screensaver.** In **Settings → Standby**, choose **Pet** under **Screensaver**. Under **Also show**, choose what the scene shows too: the time in the sky, the song and the last notification in the ground.
 - **While the PC is off.** In **Settings → Standby**, choose **Pet** under **When DashHub stops responding**. See [When the PC is off](../screens/overview.md#when-the-pc-is-off).
 
 You can change its name in **Settings → Standby**, in the settings of its widget, or under **Extensions → Pet**.

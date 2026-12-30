@@ -40,7 +40,7 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | Name | Meaning |
 | --- | --- |
 | `registerWidget(type, Component)` | Registers a widget. The component gets `{ w }`, the widget as saved: `id`, `type`, `x`, `y`, `w`, `h` and its field values. |
-| `registerFace(id, Component)` | Registers what fills the screen as a screensaver, or while the PC can't be reached. Only the Pet extension has a choice in the settings for now. The component gets `mode` (`"idle"` or `"lost"`), `awake`, `weather`, `top` (pixels taken by the buttons) and `edge`. New after 0.5.0: check it before using it. |
+| `registerFace(id, Component)` | Registers what fills the screen as a screensaver, or while the PC can't be reached. Only the Pet extension has a choice in the settings for now. The component gets `mode` (`"idle"` or `"lost"`), `awake`, `weather`, `top` (pixels taken by the buttons) and `edge`. New after 0.5.0: check it before using it. As a screensaver it also gets, since 0.5.8, `time` (whether to show the time) and `cards` (the song and the last notification, when they are turned on: an entry is `null` while it has nothing to show). |
 | `html` | [htm](https://github.com/developit/htm) bound to Preact: `` html`<div class="x">${value}</div>` ``. |
 | `h` | Preact's `h`, for those who prefer it to `html`. |
 | `hooks` | `preact/hooks`: `useState`, `useEffect`, `useRef`, `useMemo`… |

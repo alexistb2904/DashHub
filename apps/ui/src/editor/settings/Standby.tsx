@@ -55,6 +55,7 @@ export function StandbySettings() {
 							setIdle((x) => {
 								if (v === "dim") delete x.mode;
 								else x.mode = v as Saver;
+								if (v === "pet") x.overlays ??= ["time"];
 							});
 							if (v === "pet") void wakePet();
 						}}

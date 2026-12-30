@@ -4,7 +4,7 @@ import { bigDay, drowsy, feastOf, floorsOf, FOODS, giftOf, giftReady, GOAL_COINS
 import { stage } from "./stage.js";
 
 const { Icon, html, hooks, live: state, locale, now, t } = window.DashHub;
-const { useEffect, useLayoutEffect, useRef, useState } = hooks;
+const { useEffect, useLayoutEffect, useMemo, useRef, useState } = hooks;
 
 const KINDS = { rain: "rain", snow: "snow", bolt: "storm", cloud: "cloud", fog: "fog" };
 const WINDY = { "km/h": 38, mph: 24 };
@@ -67,50 +67,69 @@ const Head = ({ title, back, children }) => html`<header class="pt-head">
 
 const REAL = ["thermometer", "forecast", "turntable"];
 
+/** One kind of item of the shop. It is only drawn again when something it shows changes, not each time the PC sends its state. */
+function Slot({ slot, s, ask }) {
+	const level = levelOf(s.xp),
+		room = hasRoom(s, slot),
+		stage = Math.max(1, stageOf(s.xp)),
+		latest = useRef(ask);
+	latest.current = ask;
+	return useMemo(
+		() => html`<section>
+			<h3>${t(`pet.${slot}`)}${!room && html`<small>${t(slot === "branch" ? "pet.larger_tree" : "pet.larger_house")}</small>`}</h3>
+			<div class="pt-items">
+				${ITEMS.filter((x) => x.slot === slot).map((x, i) => {
+					const own = s.own.includes(x.id),
+						worn = s.on[slot] === x.look,
+						locked = !own && level < x.level,
+						secret = isSecret(s, x),
+						label = secret ? t("pet.secret") : REAL.includes(x.look) ? t(`pet.${x.look}`) : `${t(`pet.${slot}`)} ${i + 1}`,
+						price = locked ? t("pet.level", { n: x.level }) : t("pet.n_coins", { n: x.price });
+					return html`<button
+						key=${x.id}
+						type="button"
+						class=${`pt-item${worn ? " on" : ""}${secret ? " secret" : locked ? " locked" : !own && s.coins < x.price ? " dear" : ""}`}
+						aria-pressed=${own ? worn : undefined}
+						aria-label=${own ? label : `${label}, ${price}`}
+						title=${secret || REAL.includes(x.look) ? label : undefined}
+						onClick=${() => latest.current(own ? "put" : "buy", x.id)}>
+						<${Thumb} id=${secret ? "mystery" : x.id} size=${20} of=${stage} />
+						${worn
+							? html`<span class="pt-worn"><${Icon} name="check" size=${16} />${t("pet.in_use")}</span>`
+							: own
+								? html`<span>${t("pet.owned")}</span>`
+								: locked
+									? html`<span><${Icon} name="lock" size=${14} />${price}</span>`
+									: html`<${Coins} n=${x.price} />`}
+					</button>`;
+				})}
+			</div>
+		</section>`,
+		[slot, level, room, stage, s.coins, s.on[slot], String(s.own), locale()]
+	);
+}
+
 function Shop({ s, ask, back }) {
 	const [shelf, setShelf] = useState("outfit"),
-		level = levelOf(s.xp);
+		[built, setBuilt] = useState({});
+	// One slot at a time, after each picture: first the open shelf, then the others, which wait hidden so that a tab opens at once.
+	useEffect(() => {
+		const next = [SHELVES.find((x) => x.id === shelf), ...SHELVES].find((x) => (built[x.id] ?? 0) < x.slots.length);
+		if (!next) return;
+		const id = setTimeout(() => setBuilt({ ...built, [next.id]: (built[next.id] ?? 0) + 1 }));
+		return () => clearTimeout(id);
+	}, [shelf, built]);
 	return html`<${Head} title=${t("pet.shop")} back=${back}><${Coins} n=${s.coins} /><//>
 		<div class="pt-tabs" role="group" aria-label=${t("pet.shop")}>
 			${SHELVES.map(
 				(x) => html`<button key=${x.id} type="button" aria-pressed=${x.id === shelf} onClick=${() => setShelf(x.id)}><${Icon} name=${x.icon} size=${18} /><span>${t(`pet.tab_${x.id}`)}</span></button>`
 			)}
 		</div>
-		<div class="pt-scroll" key=${shelf} tabIndex="0" role="region" aria-label=${t(`pet.tab_${shelf}`)}>
-			${SHELVES.find((x) => x.id === shelf).slots.map((slot) => {
-				const room = hasRoom(s, slot);
-				return html`<section key=${slot}>
-					<h3>${t(`pet.${slot}`)}${!room && html`<small>${t(slot === "branch" ? "pet.larger_tree" : "pet.larger_house")}</small>`}</h3>
-					<div class="pt-items">
-						${ITEMS.filter((x) => x.slot === slot).map((x, i) => {
-							const own = s.own.includes(x.id),
-								worn = s.on[slot] === x.look,
-								locked = !own && level < x.level,
-								secret = isSecret(s, x),
-								label = secret ? t("pet.secret") : REAL.includes(x.look) ? t(`pet.${x.look}`) : `${t(`pet.${slot}`)} ${i + 1}`,
-								price = locked ? t("pet.level", { n: x.level }) : t("pet.n_coins", { n: x.price });
-							return html`<button
-								key=${x.id}
-								type="button"
-								class=${`pt-item${worn ? " on" : ""}${secret ? " secret" : locked ? " locked" : !own && s.coins < x.price ? " dear" : ""}`}
-								aria-pressed=${own ? worn : undefined}
-								aria-label=${own ? label : `${label}, ${price}`}
-								title=${secret || REAL.includes(x.look) ? label : undefined}
-								onClick=${() => ask(own ? "put" : "buy", x.id)}>
-								<${Thumb} id=${secret ? "mystery" : x.id} size=${20} of=${Math.max(1, stageOf(s.xp))} />
-								${worn
-									? html`<span class="pt-worn"><${Icon} name="check" size=${16} />${t("pet.in_use")}</span>`
-									: own
-										? html`<span>${t("pet.owned")}</span>`
-										: locked
-											? html`<span><${Icon} name="lock" size=${14} />${price}</span>`
-											: html`<${Coins} n=${x.price} />`}
-							</button>`;
-						})}
-					</div>
-				</section>`;
-			})}
-		</div>`;
+		${SHELVES.map(
+			(x) => html`<div key=${x.id} class="pt-scroll" hidden=${x.id !== shelf} tabIndex="0" role="region" aria-label=${t(`pet.tab_${x.id}`)}>
+				${x.slots.slice(0, built[x.id] ?? 0).map((slot) => html`<${Slot} key=${slot} slot=${slot} s=${s} ask=${ask} />`)}
+			</div>`
+		)}`;
 }
 
 const Album = ({ s, back }) => html`<${Head} title=${t("pet.album")} back=${back}><span class="pt-count">${s.met?.length ?? 0} / ${GUESTS.length}</span><//>
@@ -190,8 +209,9 @@ const SHEETS = ["shop", "album", "goals", "help", "weather"];
 /**
  * The pet at home. Its controls are in the ground of the scene, and a longer page opens beside it. `mode`: "idle" for a screen nobody touches, "lost" while the PC is away, "full" once opened, "tile" for the widget.
  * `edge` answers where the pages are while they come back in: the pet runs in front of them.
+ * `time` and `cards` are what the screensaver shows too: the time goes in the sky, the cards in the ground, where each keeps its place while it is empty.
  */
-export function Face({ mode = "full", awake = true, weather = state.value.weather, edge, top = 0, start = "", opened, onOpen, close }) {
+export function Face({ mode = "full", awake = true, weather = state.value.weather, edge, top = 0, start = "", opened, onOpen, close, time: clock = mode === "lost", cards = [] }) {
 	const s = usePet(),
 		at = now(),
 		box = useRef(null),
@@ -276,7 +296,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 		for (const el of [box, scene, panel]) if (el.current) watch.observe(el.current);
 		fit();
 		return () => watch.disconnect();
-	}, [top, house, mode, s.on.under, s.on.top, sheet, rests, Boolean(shown)]);
+	}, [top, house, mode, s.on.under, s.on.top, sheet, rests, Boolean(shown), cards.length]);
 
 	const tell = () =>
 		show.current.set({
@@ -291,7 +311,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 			guest,
 			sleepy: drowsy(s, at, mode === "lost" && !cares),
 			resting: !awake,
-			clock: mode === "idle" || mode === "lost" ? time : null,
+			clock: clock ? time : null,
 			real: {
 				time: `${date.getHours()}:${date.getMinutes()}`,
 				date: date.getDate(),
@@ -445,5 +465,6 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
 		</div>
 		${mode === "tile" && layout === "bare" && html`<button type="button" class="pt-open" aria-label=${picture} onClick=${() => onOpen?.("")}></button>`}
 		${shown && html`<aside ref=${panel} class=${sheet ? "pt-sheet" : "pt-dock"} inert=${!cares || !!edge}>${page}</aside>`}
+		${mode === "idle" && cards.length > 0 && html`<aside ref=${panel} class="pt-dock pt-cards">${cards.map((card, i) => html`<div key=${i}>${card}</div>`)}</aside>`}
 	</div>`;
 }

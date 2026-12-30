@@ -1,6 +1,6 @@
 import { effect, signal } from "@preact/signals";
 import htm from "htm";
-import { h, type ComponentType } from "preact";
+import { h, type ComponentChildren, type ComponentType } from "preact";
 import * as hooks from "preact/hooks";
 import { Approval } from "../widgets/Approval";
 import { Markdown } from "../widgets/Markdown";
@@ -60,6 +60,9 @@ export type FaceProps = {
 	top?: number;
 	/** While the pages come back in from the right: where their left side is, from 1 (still out) to 0. */
 	edge?: () => number;
+	/** What the screensaver shows too: the time, then the cards of the song and of the last notification. */
+	time?: boolean;
+	cards?: ComponentChildren[];
 };
 const faces = new Map<string, ComponentType<FaceProps>>();
 

@@ -17,39 +17,49 @@ export function background(idle: Idle) {
 	return { ...ink(idle.bg), ...(idle.bg2 ? { background: `linear-gradient(160deg, ${paint(idle.bg)}, ${paint(idle.bg2)})` } : {}) };
 }
 
+function playing() {
+	const media = state.value.media;
+	if (!media?.has || !media.playing) return null;
+	return (
+		<div class="saver-card">
+			<img key={coverUrl(media)} src={coverUrl(media)} alt="" width={44} height={44} onError={(e) => (e.currentTarget.hidden = true)} />
+			<span>
+				<b>{media.title}</b>
+				<small>{media.artist}</small>
+			</span>
+		</div>
+	);
+}
+
+function lastNotification() {
+	const last = state.value.notifications?.list?.at(-1);
+	if (!last) return null;
+	return (
+		<div class="saver-card">
+			<Icon name="bell" size={22} />
+			<span>
+				<b>{last.title}</b>
+				<small>{[last.app, last.time && hourMinute(new Date(last.time * 1000))].filter(Boolean).join(" · ")}</small>
+			</span>
+		</div>
+	);
+}
+
+/** One entry for each card that is turned on, null while it has nothing to show. */
+const cardsOf = (shows: string[]) => [...(shows.includes("music") ? [playing()] : []), ...(shows.includes("notification") ? [lastNotification()] : [])];
+
 function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
 	const shows = idle.overlays ?? [];
 	const now = useClock(shows.length > 0, 15000);
-	const media = state.value.media;
-	const playing = shows.includes("music") && media?.has && media.playing ? media : null;
-	const last = shows.includes("notification") ? state.value.notifications?.list?.at(-1) : null;
-	const time = shows.includes("time") && mode !== "clock" && mode !== "pet";
-	if (!time && !playing && !last) return null;
+	const time = shows.includes("time") && mode !== "clock";
+	const cards = cardsOf(shows);
+	if (!time && !cards.some(Boolean)) return null;
 	// Still pixels wear an OLED panel: the overlays drift a few pixels every minute.
 	const drift = mode === "black" ? { transform: `translate(${(now.getMinutes() % 5) * 3}px, ${-(now.getMinutes() % 3) * 3}px)` } : undefined;
 	return (
 		<div class="saver-over" style={drift}>
 			{time && <time class="saver-time">{hourMinute(now)}</time>}
-			<div class="saver-cards">
-				{playing && (
-					<div class="saver-card">
-						<img src={coverUrl(playing)} alt="" width={44} height={44} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
-						<span>
-							<b>{playing.title}</b>
-							<small>{playing.artist}</small>
-						</span>
-					</div>
-				)}
-				{last && (
-					<div class="saver-card">
-						<Icon name="bell" size={22} />
-						<span>
-							<b>{last.title}</b>
-							<small>{[last.app, last.time && hourMinute(new Date(last.time * 1000))].filter(Boolean).join(" · ")}</small>
-						</span>
-					</div>
-				)}
-			</div>
+			<div class="saver-cards">{cards}</div>
 		</div>
 	);
 }
@@ -84,6 +94,7 @@ export function SaverFace({
 	const page = mode === "page" ? deck.value?.pages.find((p) => p.id === idle.page) : undefined;
 	const face = mode === "pet" && Pet ? "pet" : mode === "photos" && idle.photos?.length ? "photos" : mode === "page" && page ? "page" : mode === "black" ? "black" : "clock";
 	const weather = state.value.weather;
+	const overlays = idle.overlays ?? [];
 	return (
 		<div ref={box} class={`saver saver-${face}${wakes ? " wakes" : ""}${preview ? " preview" : ""}`} style={face === "clock" ? background(idle) : undefined} aria-hidden="true">
 			{face === "clock" && (
@@ -93,14 +104,14 @@ export function SaverFace({
 					style={idle.image || idle.bg ? { color: "var(--text)" } : undefined}
 				/>
 			)}
-			{face === "pet" && Pet && <Pet mode="idle" weather={weather} edge={edge} />}
+			{face === "pet" && Pet && <Pet mode="idle" weather={weather} edge={edge} time={overlays.includes("time")} cards={cardsOf(overlays)} />}
 			{face === "photos" && <Photos idle={idle} />}
 			{face === "page" && (
 				<section class="page" inert>
 					<PageGrid page={page!} />
 				</section>
 			)}
-			<Overlays idle={idle} mode={face} />
+			{face !== "pet" && <Overlays idle={idle} mode={face} />}
 		</div>
 	);
 }
