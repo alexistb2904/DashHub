@@ -18,8 +18,8 @@ assert.ok(drowsy(dozing, at(1, 11), false) && dozing.rest > live(weary, at(1, 10
 assert.ok(live(live(weary, at(1, 11)), at(1, 12)).rest > dozing.rest + 7, "it goes on after it was saved");
 let peak = 0;
 for (let h = 9; h < 22; h++) peak = Math.max(peak, live(weary, at(1, h)).rest);
-const up = live(weary, at(1, 14));
-assert.ok(peak >= 50 && peak < 56 && !up.doze, "it wakes up once rested");
+const rested = live(weary, at(1, 14));
+assert.ok(peak >= 50 && peak < 56 && !rested.doze, "it wakes up once rested");
 const twice = live(live(start, at(1, 15)), at(1, 18));
 for (const k of ["food", "joy", "rest", "tree"]) assert.ok(Math.abs(twice[k] - later[k]) < 0.01, `${k} is the same in one step or two`);
 const lost = live(start, at(1, 12) + 200 * 86400);
