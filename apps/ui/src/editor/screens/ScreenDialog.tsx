@@ -133,7 +133,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 	const [can, setCan] = useState<Can>(value.can ?? "view");
 	const [commands, setCommands] = useState(value.commands !== false);
 	const [patient, setPatient] = useState(!!value.patient);
-	const [rail, setRail] = useState<Rail>({ side: value.side, size: value.size, bar: value.bar });
+	const [rail, setRail] = useState<Rail>({ side: value.side, size: value.size, bar: value.bar, hide_profiles: value.hide_profiles });
 	const [saver, setSaver] = useState(value.saver ?? "");
 	const [removing, setRemoving] = useState(false);
 	const [customised] = useState(() => !!(value.side || value.size || value.bar || value.saver || value.patient || value.display_failover || value.commands === false));
@@ -158,6 +158,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 		side: s.side,
 		size: s.size,
 		bar: s.bar,
+		hide_profiles: !!s.hide_profiles,
 		saver: s.saver ?? "",
 		name: s.name?.trim() ?? "",
 		display_failover: s.display_failover?.trim() ?? "",
@@ -236,6 +237,11 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 			<Group icon="layers" title={t("setup.what_this_screen_shows")}>
 				<RadioBar label={t("setup.what_this_screen_shows")} value={show} options={SHOWS.map(([value, label]) => ({ value, label: t(label) }))} onChange={setShow} />
 				{show === "pc" && <p class="hint">{autoHint(source)}</p>}
+				{show === "pc" && profiles.length > 0 && (
+					<Setting label={t("access.profile_button")} hint={t("access.profile_button_hint")}>
+						<Switch checked={!rail.hide_profiles} label={t("access.profile_button")} onChange={(on) => setRail({ ...rail, hide_profiles: !on })} />
+					</Setting>
+				)}
 				{show === "profile" &&
 					(profiles.length ? (
 						<>

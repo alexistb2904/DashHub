@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { hourMinute, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { faceFor } from "../core/registry";
-import { carryOn, check, deck, dimmed, goToSleep, lingering, link, live as state, online, plugins, viewport } from "../core/store";
+import { carryOn, check, deck, dimmed, goToSleep, link, live as state, online, plugins, viewport } from "../core/store";
 import { useClock } from "../core/useClock";
 import { swallow, worksAlone } from "./idle";
 import { PageGrid } from "./PageGrid";
@@ -193,10 +193,6 @@ export function LinkLayer({ covered = false }: { covered?: boolean }) {
 		document.documentElement.toggleAttribute("data-lost", open);
 		return () => document.documentElement.removeAttribute("data-lost");
 	}, [open]);
-	useLayoutEffect(() => {
-		lingering.value = open && (face === "pet" || instead === "black");
-		return () => void (lingering.value = false);
-	}, [open, face, instead]);
 	useLayoutEffect(() => setTop(bar.current?.offsetHeight ?? 0), [open, viewport.value, face]);
 
 	const close = () => {

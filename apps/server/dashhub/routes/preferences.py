@@ -35,7 +35,8 @@ def _rail(screen):
     return {**({"side": screen["side"]} if screen.get("side") in SIDES else {}),
             **({"size": size} if type(size) is int and 40 <= size <= 120 else {}),
             **({"bar": screen["bar"]} if screen.get("bar") in BARS else {}),
-            **({"saver": screen["saver"]} if screen.get("saver") in SAVERS else {})}
+            **({"saver": screen["saver"]} if screen.get("saver") in SAVERS else {}),
+            **({"hide_profiles": True} if screen.get("hide_profiles") is True else {})}
 
 
 def _backup(screen, errors):
@@ -134,8 +135,12 @@ def _sync_casts(app):
     old, app["casts"] = app["casts"], _keepers(app)
     for ip, keeper in app["casts"].items():
         previous = old.pop(ip, None)
-        if previous and previous.hub_url == keeper.hub_url:
-            previous.patient = keeper.patient
+        # A page that is connected hears of its new pages by itself: starting the cast again would only turn the screen off and on.
+        told = previous and ip in app["shown"] and previous.hub_url.partition("?")[0] == keeper.hub_url.partition("?")[0]
+        if previous and (told or previous.hub_url == keeper.hub_url):
+            previous.patient, previous.show, previous.hub_url = keeper.patient, keeper.show, keeper.hub_url
+            if told:
+                app["shown"][ip] = keeper.show
             app["casts"][ip] = previous
             continue
         if previous:

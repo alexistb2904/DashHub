@@ -37,6 +37,8 @@
 	"access.control_means_server": "bisa melakukan semuanya, termasuk tindakan PC tertaut.",
 	"access.rail": "Bilah navigasi",
 	"access.rail_hint": "Sisi tempat layar ini menampilkan tombol halaman, seberapa tebal bilahnya, dan kapan bilah muncul. Pada Otomatis, ponsel menyembunyikannya: geser dari tepi atau ketuk titik-titiknya untuk memunculkannya lagi.",
+	"access.profile_button": "Tombol profil",
+	"access.profile_button_hint": "Tombol di bilah navigasi untuk mengganti profil. Tanpa tombol ini, profil tidak bisa diganti dari layar ini.",
 	"access.nav": "Tampilkan bilah",
 	"access.nav_auto": "Otomatis",
 	"access.nav_show": "Selalu terlihat",

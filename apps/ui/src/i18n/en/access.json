@@ -37,6 +37,8 @@
 	"access.control_means_server": "it can do everything, linked PCs' actions included.",
 	"access.rail": "Navigation bar",
 	"access.rail_hint": "The side where this screen shows its page buttons, how thick the bar is and when it shows. On Automatic, a phone hides it: swipe in from the edge or tap the dots to bring it back.",
+	"access.profile_button": "Profile button",
+	"access.profile_button_hint": "The button of the navigation bar that switches profiles. Without it, the profile can't be changed from this screen.",
 	"access.nav": "Show the bar",
 	"access.nav_auto": "Automatic",
 	"access.nav_show": "Always visible",

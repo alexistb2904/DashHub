@@ -37,6 +37,8 @@
 	"access.control_means_server": "연결된 PC의 작업을 포함해 모든 걸 할 수 있어요.",
 	"access.rail": "탐색 바",
 	"access.rail_hint": "이 화면이 페이지 버튼을 표시하는 위치, 바의 두께, 표시되는 시점입니다. 자동이면 휴대폰에서는 바가 숨겨집니다. 가장자리에서 안쪽으로 밀거나 점을 탭하면 다시 나타납니다.",
+	"access.profile_button": "프로필 버튼",
+	"access.profile_button_hint": "탐색 바에서 프로필을 바꾸는 버튼이에요. 끄면 이 화면에서 프로필을 바꿀 수 없어요.",
 	"access.nav": "바 표시",
 	"access.nav_auto": "자동",
 	"access.nav_show": "항상 표시",

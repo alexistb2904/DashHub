@@ -19,7 +19,7 @@ async def _check_clock_under_continuous_updates():
     host = SimpleNamespace(clients=set(), kick=lambda: None, state={}, deck={}, mirror=None, me=None, deck_for=lambda device: {},
                           visible=lambda data, role, commands=True: data,
                           notice=lambda item, commands=True: item, usage=SimpleNamespace(scans=False))
-    app.update(host=host, settings={"port": 4000}, viewers={}, shown={})
+    app.update(host=host, settings={"port": 4000, "casts": []}, viewers={}, shown={})
 
     async def events(request):
         request["role"] = request["see"] = "admin"
@@ -64,7 +64,7 @@ async def _check_burst_is_one_message():
     host = SimpleNamespace(clients=set(), kick=lambda: None, state={}, deck={}, mirror=None, me=None, deck_for=lambda device: {},
                           visible=lambda data, role, commands=True: data,
                           notice=lambda item, commands=True: item, usage=SimpleNamespace(scans=False))
-    app.update(host=host, settings={"port": 4000}, viewers={}, shown={})
+    app.update(host=host, settings={"port": 4000, "casts": []}, viewers={}, shown={})
 
     async def events(request):
         request["role"] = request["see"] = "admin"

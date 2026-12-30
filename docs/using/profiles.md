@@ -37,6 +37,10 @@ The profile button in the side bar lists the profiles, and **All pages** shows e
 - **Switch profiles automatically** is on by default. Turn it off, and this screen changes only when you choose.
 - **Keep this profile** locks the current one on this screen.
 
+To take the button away from one screen, open that screen in **Settings → Devices** and turn off **Profile button**. The screen still switches by itself when your profiles say so.
+
+To hold a screen to a single profile, choose **A profile** under **What this screen shows** instead. It then shows only the pages of that profile, without the button, and no app or automation switches it.
+
 A switch waits for five seconds after a touch, and while a sheet or an agent's request is open.
 
 ## How DashHub finds the app in front

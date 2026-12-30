@@ -37,6 +37,8 @@
 	"access.control_means_server": "puede hacerlo todo, incluidas las acciones de los PC vinculados.",
 	"access.rail": "Barra de navegación",
 	"access.rail_hint": "El lado donde esta pantalla muestra sus botones de páginas, el grosor de la barra y cuándo aparece. En automático, un móvil la oculta: desliza desde el borde o toca los puntos para recuperarla.",
+	"access.profile_button": "Botón de perfil",
+	"access.profile_button_hint": "El botón de la barra de navegación que cambia de perfil. Sin él, no se puede cambiar de perfil desde esta pantalla.",
 	"access.nav": "Mostrar la barra",
 	"access.nav_auto": "Automático",
 	"access.nav_show": "Siempre visible",

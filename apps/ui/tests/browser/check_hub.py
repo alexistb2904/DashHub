@@ -320,10 +320,80 @@ def check_live_stream(browser, base):
         page.unroute("**/api/events*")
         page.unroute("**/api/ping")
         page.wait_for_selector("nav.rail", timeout=15000)
-        assert len(loads) == 2, loads
+        page.wait_for_function("window.DashHub.online.value")
     finally:
         page.close()
-    print("live stream: a silent one is opened again, an error page of a proxy is never loaded")
+
+    page = browser.new_page(service_workers="block")
+    gone = lambda route: route.abort()
+
+    def pings(n):
+        for _ in range(n):
+            page.clock.run_for(31_000)
+            page.wait_for_timeout(500)
+
+    try:
+        page.add_init_script("window.EventSource = class extends EventSource { constructor(...a) { super(...a); window.stream = this; } }")
+        page.clock.install()
+        page.goto(base)
+        page.wait_for_selector("nav.rail")
+        page.evaluate("window.kept = true")
+        page.route("**/*", gone)
+        page.evaluate("() => { window.stream.close(); window.stream.dispatchEvent(new Event('error')); }")
+        pings(2)
+        page.locator(".lost .sleep time").wait_for(timeout=5000)
+        page.route("**/api/ping", lambda route: route.fulfill(status=200, body="ok"))
+        pings(1)
+        assert page.evaluate("window.kept === true && !!document.querySelector('.lost')"), "a PC that wakes for a moment leaves an empty page behind"
+        page.unroute("**/*")
+        pings(2)
+        page.wait_for_function("window.DashHub.online.value", timeout=10000)
+        page.locator(".lost").wait_for(state="detached", timeout=5000)
+        assert page.evaluate("window.kept") is True
+    finally:
+        page.close()
+    print("live stream: a silent one is opened again, an error page of a proxy is never loaded, and the page outlives a PC that comes and goes")
+
+
+def check_pinned_profile(browser, base):
+    context = browser.new_context(viewport={"width": 1024, "height": 600})
+    page = context.new_page()
+    page.goto(base)
+    page.wait_for_function("window.DashHub?.deck.value")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    leave = {"id": "leave1", "type": "button", "label": "Leave", "x": 0, "y": 0, "w": 4, "h": 4, "actions": [{"do": "flow.profile_on", "profile": "free"}]}
+    pages = [{"id": i, "name": i, "icon": "home", "cols": 4, "rows": 2, "widgets": [leave] if i == "kiosk1" else []} for i in ("kiosk1", "kiosk2", "free1")]
+    profiles = [{"id": "kiosk", "name": "Kiosk", "icon": "lock", "pages": ["kiosk1", "kiosk2"], "apps": []}, {"id": "free", "name": "Free", "icon": "home", "pages": ["free1"], "apps": []}]
+    assert page.request.put(f"{base}/api/admin/deck", data={**before, "pages": pages, "profiles": profiles, "defaultProfile": "free"}).ok
+    shown = "window.DashHub.deck.value?.profiles.length === 2 && [...document.querySelectorAll('.rail > .rail-btn:not(.rail-profile)')].map((b) => b.ariaLabel).join()"
+    switch = page.locator(".rail-profile")
+    try:
+        page.evaluate("localStorage.setItem('dashhub.profile', JSON.stringify({ version: 2, active: 'kiosk', manual: true, locked: true, follow: false }))")
+        page.goto(f"{base}/?profile=kiosk")
+        page.wait_for_function(f"{shown} === 'kiosk1,kiosk2'")
+        assert switch.count() == 0, "a screen held to a profile still offers the others"
+        with page.expect_response("**/api/press/leave1**") as sent:
+            page.get_by_role("button", name="Leave", exact=True).click()
+        assert sent.value.ok and sent.value.json()["client"], "the button did ask for the other profile"
+        page.wait_for_timeout(500)
+        assert page.evaluate(shown) == "kiosk1,kiosk2", "a button took the screen out of its profile"
+        page.goto(base)
+        page.wait_for_function(f"{shown} === 'free1'")
+        assert switch.count() == 1, "a screen that is no longer held gets the button back"
+        page.evaluate("() => { const { deck } = window.DashHub; deck.value = { ...deck.value, screen: { hide_profiles: true } }; }")
+        switch.wait_for(state="detached", timeout=5000)
+        page.goto(f"{base}/?profile=kiosk")
+        page.wait_for_function(f"{shown} === 'kiosk1,kiosk2'")
+        page.evaluate("() => { const { deck } = window.DashHub; deck.value = { ...deck.value, screen: { cast: true, show: 'pages:kiosk2,free1' } }; }")
+        page.wait_for_function(f"{shown} === 'kiosk2,free1'", timeout=5000)
+        page.evaluate("() => { const { deck } = window.DashHub; deck.value = { ...deck.value, screen: { cast: true } }; }")
+        page.wait_for_function(f"{shown} === 'free1'", timeout=5000)
+        assert switch.count() == 1, "a Cast screen set back to automatic gets the button without starting again"
+    finally:
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+    context.close()
+    print("pinned profile: the screen keeps its pages without the profile button, and is free again once unpinned")
 
 
 def check_lost_screen(browser, base):

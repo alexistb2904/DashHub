@@ -22,7 +22,7 @@ MAX_DEVICES = 24
 MAX_LUX = 200_000
 TOKEN = re.compile(r"[A-Za-z0-9_-]{32,64}", re.ASCII)
 SCREEN_DEFAULTS = {"can": "view", "commands": True, "show": ""}
-SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size", "bar", "saver", "display_failover")
+SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size", "bar", "saver", "hide_profiles", "display_failover")
 
 
 def digest(value):
@@ -70,7 +70,7 @@ def clean_screen(body):
         if key == "display_failover":
             value = origin(value)
         valid = (value in ("view", "control") if key == "can" else
-                 type(value) is bool if key == "commands" else
+                 type(value) is bool if key in ("commands", "hide_profiles") else
                  value == "" or (isinstance(value, str) and SHOW.fullmatch(value)) if key == "show" else
                  value in SIDES if key == "side" else
                  integer(value, 40, 120) if key == "size" else

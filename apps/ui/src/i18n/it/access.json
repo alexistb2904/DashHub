@@ -37,6 +37,8 @@
 	"access.control_means_server": "può fare tutto, comprese le azioni dei PC collegati.",
 	"access.rail": "Barra di navigazione",
 	"access.rail_hint": "Il lato in cui questo schermo mostra i pulsanti delle pagine, lo spessore della barra e quando appare. In automatico, un telefono la nasconde: scorri dal bordo o tocca i puntini per farla tornare.",
+	"access.profile_button": "Pulsante del profilo",
+	"access.profile_button_hint": "Il pulsante della barra di navigazione che cambia profilo. Senza, non si può cambiare profilo da questo schermo.",
 	"access.nav": "Mostra la barra",
 	"access.nav_auto": "Automatico",
 	"access.nav_show": "Sempre visibile",

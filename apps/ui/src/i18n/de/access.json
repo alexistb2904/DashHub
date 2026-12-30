@@ -37,6 +37,8 @@
 	"access.control_means_server": "es kann alles tun, auch die Aktionen der verknüpften PCs.",
 	"access.rail": "Navigationsleiste",
 	"access.rail_hint": "Auf welcher Seite dieser Bildschirm seine Seitentasten zeigt, wie breit die Leiste ist und wann sie erscheint. Bei Automatisch blendet ein Handy sie aus: Wische vom Rand herein oder tippe auf die Punkte, um sie zurückzuholen.",
+	"access.profile_button": "Profiltaste",
+	"access.profile_button_hint": "Die Taste in der Navigationsleiste, die das Profil wechselt. Ohne sie lässt sich das Profil auf diesem Bildschirm nicht wechseln.",
 	"access.nav": "Leiste anzeigen",
 	"access.nav_auto": "Automatisch",
 	"access.nav_show": "Immer sichtbar",

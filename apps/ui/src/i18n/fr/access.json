@@ -37,6 +37,8 @@
 	"access.control_means_server": "il peut tout faire, y compris les actions des PC liés.",
 	"access.rail": "Barre de navigation",
 	"access.rail_hint": "Le côté où cet écran affiche ses boutons de pages, l'épaisseur de la barre et quand elle s'affiche. En automatique, un téléphone la cache : glisse depuis le bord ou touche les points pour la faire revenir.",
+	"access.profile_button": "Bouton de profil",
+	"access.profile_button_hint": "Le bouton de la barre de navigation qui change de profil. Sans lui, on ne peut pas changer de profil depuis cet écran.",
 	"access.nav": "Afficher la barre",
 	"access.nav_auto": "Automatique",
 	"access.nav_show": "Toujours visible",

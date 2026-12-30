@@ -241,6 +241,19 @@ async def test_cast_moves():
     assert app["casts"]["192.168.1.51"].uuid == "nest" and app["settings"]["hub_ip"] == "192.168.1.51"
 
 
+async def test_cast_changes_pages():
+    app = make_app("pages", casts=[{"ip": "192.168.1.50", "show": "", "name": "Nest"}, {"ip": "192.168.1.60", "show": "", "name": "TV"}])
+    started = []
+    with patch.object(cast.CastKeeper, "start", lambda k, **_: started.append(k.hub_ip)), patch.object(preferences, "hub_url", lambda *a: "http://pc/"):
+        app["casts"] = preferences._keepers(app)
+        nest = app["casts"]["192.168.1.50"]
+        app["shown"] = {"192.168.1.50": ""}
+        app["settings"]["casts"] = [{**c, "show": "profile:p1"} for c in app["settings"]["casts"]]
+        preferences._sync_casts(app)
+        assert app["casts"]["192.168.1.50"] is nest and started == ["192.168.1.60"], "a connected page changes by itself, the cast starts again only without one"
+        assert nest.show == app["shown"]["192.168.1.50"] == "profile:p1" and nest.hub_url == "http://pc/?profile=p1"
+
+
 async def test_cast_stops_one():
     app = make_app("stop", casts=[{"ip": "192.168.1.50", "show": "profile:p1", "name": "Nest"}, {"ip": "192.168.1.60", "show": "", "name": "TV"}])
     app["loop"], app["managed"] = asyncio.get_running_loop(), True

@@ -77,7 +77,7 @@ export type Deck = {
 	apis?: ApiSource[];
 	automations?: any[];
 	sounds?: Record<string, string>;
-	screen?: Rail & { show?: string; saver?: Saver };
+	screen?: Rail & { show?: string; saver?: Saver; cast?: boolean };
 	machine?: MachineInfo;
 	/** What this screen is called in the layouts of the pages. */
 	layout_key?: string;
@@ -110,7 +110,7 @@ export type Idle = {
 };
 export type MachineInfo = { me: string; auto: string; bound: string[] };
 export type { Side };
-export type Rail = { side?: Side; size?: number; bar?: Bar };
+export type Rail = { side?: Side; size?: number; bar?: Bar; hide_profiles?: boolean };
 export type Field = {
 	key: string;
 	label: string;
@@ -290,40 +290,41 @@ export const link = signal<"up" | "down" | "sleep">("up");
 export const dimmed = signal(false);
 /** The screen saver hides the pages. */
 export const covered = signal(false);
-/** What shows while the PC is away brings the pages back itself, so they are joined again without loading anew. */
-export const lingering = signal(false);
 const asleep = computed(() => dimmed.value || link.value === "sleep");
 
 const CHOICE_KEY = "dashhub.profile";
+const pinned = typeof location === "undefined" ? null : new URLSearchParams(location.search);
+const urlProfile = pinned?.get("profile");
 function savedChoice(): Choice {
 	try {
-		return restoreChoice(JSON.parse(localStorage.getItem(CHOICE_KEY) ?? "{}"));
+		const saved = restoreChoice(JSON.parse(localStorage.getItem(CHOICE_KEY) ?? "{}"));
+		// Up to 0.5.7, a profile pinned by the address was saved as a choice of this screen, which kept it once unpinned.
+		return urlProfile && saved.locked && saved.active === urlProfile ? START : saved;
 	} catch {
 		return START;
 	}
 }
-const pinned = typeof location === "undefined" ? null : new URLSearchParams(location.search);
-const pinnedProfile = pinned?.get("profile");
 const urlPages = pinned?.get("pages")?.split(",") ?? [];
-/** What the PC set for this screen in its settings: "profile:<id>" or "pages:<id>,<id>", for a screen whose address pins nothing. */
+/** What the PC set for this screen in its settings: "profile:<id>" or "pages:<id>,<id>", for a screen whose address pins nothing.
+ * DashHub itself wrote the address of a Cast screen, when the cast started: its settings are newer. */
+const byAddress = () => !deck.value?.screen?.cast;
 function screenShow(kind: "profile" | "pages") {
 	const show = deck.value?.screen?.show ?? "";
 	return show.startsWith(`${kind}:`) ? show.slice(kind.length + 1).split(",") : [];
 }
-export const pinnedPages = computed(() => (urlPages.length ? urlPages : screenShow("pages")));
-export const profileChoice = signal<Choice>(
-	pinnedProfile ? { active: pinnedProfile, manual: true, locked: true, follow: false } : typeof localStorage === "undefined" ? START : savedChoice()
-);
+export const pinnedPages = computed(() => (urlPages.length && byAddress() ? urlPages : screenShow("pages")));
+/** The profile this screen is held to, by its address or by its settings: nothing on the screen or on the PC switches it. */
+export const pinnedProfile = computed(() => {
+	const id = (byAddress() && urlProfile) || screenShow("profile")[0];
+	return deck.value?.profiles?.some((p) => p.id === id) ? id : undefined;
+});
+export const profileChoice = signal<Choice>(typeof localStorage === "undefined" ? START : savedChoice());
 if (typeof localStorage !== "undefined")
 	effect(() => {
 		const { active, manual, locked, follow } = profileChoice.value;
 		localStorage.setItem(CHOICE_KEY, JSON.stringify({ version: 2, active, manual, locked, follow }));
 	});
-export const effectiveProfile = computed(() => {
-	const forced = pinnedProfile ? undefined : screenShow("profile")[0];
-	const choice = forced ? { active: forced, manual: true, locked: true, follow: false } : profileChoice.value;
-	return activeProfile(deck.value?.profiles ?? [], choice, deck.value?.defaultProfile);
-});
+export const effectiveProfile = computed(() => pinnedProfile.value ?? activeProfile(deck.value?.profiles ?? [], profileChoice.value, deck.value?.defaultProfile));
 export const profileBy = computed(() => {
 	const choice = profileChoice.value,
 		shown = effectiveProfile.value;
@@ -662,7 +663,7 @@ function obey(items: Action[] | undefined) {
 	for (const a of items ?? []) {
 		if (a?.do === "flow.page") goToPage(a.page);
 		else if (a?.do === "flow.open" && !editing.value) void import("./registry").then((r) => r.openWith(a.plugin, a.params));
-		else if (a?.do === "flow.profile" && !screenShow("profile").length && deck.value?.profiles?.some((p) => p.id === a.profile)) {
+		else if (a?.do === "flow.profile" && !pinnedProfile.value && deck.value?.profiles?.some((p) => p.id === a.profile)) {
 			const next = switchProfile(profileChoice.value, a.profile, a.on === true, effectiveProfile.value);
 			if (next === profileChoice.value) continue;
 			profileChoice.value = next;
@@ -854,8 +855,9 @@ function resume() {
 	void loadPlugins().catch(console.error);
 }
 
+/** The page stays: loading it anew from a PC that goes away again halfway would leave an empty screen that nothing brings back. */
 function rejoin() {
-	if (!lingering.value) return location.reload();
+	if (!deck.value) return location.reload();
 	reopen();
 	void loadPlugins().catch(console.error);
 	schedule();

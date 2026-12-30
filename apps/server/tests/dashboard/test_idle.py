@@ -49,6 +49,9 @@ assert preferences._rail({"saver": "black"}) == {"saver": "black"}
 assert preferences._rail({"saver": "sparkles"}) == {}
 assert preferences._rail({"bar": "swipe"}) == {"bar": "swipe"}
 assert preferences._rail({"bar": "sometimes"}) == {}
+assert preferences._rail({"hide_profiles": True}) == {"hide_profiles": True}
+assert preferences._rail({"hide_profiles": False}) == preferences._rail({"hide_profiles": "yes"}) == {}
+assert companion.clean_screen({"hide_profiles": False}) == {"hide_profiles": False}, "a phone can show the button again"
 nav = {"swipe": "y", "dotsAt": "bottom", "dots": True}
 deck._nav(nav)
 assert nav == {"swipe": "y", "dotsAt": "bottom", "dots": True}

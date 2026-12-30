@@ -27,6 +27,7 @@ import {
 	openSheet,
 	pageIndex,
 	pinnedPages,
+	pinnedProfile,
 	profileChoice,
 	readings,
 	say,
@@ -308,7 +309,7 @@ function useFollow() {
 		const id = setInterval(() => {
 			const d = deck.value,
 				choice = profileChoice.value;
-			if (!d?.profiles?.length || editing.value || !online.value) return;
+			if (!d?.profiles?.length || pinnedProfile.value || editing.value || !online.value) return;
 			const busy = Date.now() - touched.current < 5000 || (!!sheet.value && !sheet.value.owner) || !!banner.value?.approval_id || (state.value.agents?.attention ?? 0) > 0;
 			const now = Date.now(),
 				auto = autoMachine();
@@ -513,6 +514,12 @@ export function Deck() {
 	const [intro, setIntro] = useState(!companionScreen);
 	const [navOpen, setNavOpen] = useState(false);
 	const profileId = effectiveProfile.value;
+	const held = pinnedProfile.value ?? pinnedPages.value.join();
+	const heldBefore = useRef(held);
+	useEffect(() => {
+		if (heldBefore.current !== held) openProfile();
+		heldBefore.current = held;
+	}, [held]);
 	useEffect(() => {
 		const id = setTimeout(() => setIntro(false), INTRO_MS);
 		return () => clearTimeout(id);
@@ -631,7 +638,7 @@ export function Deck() {
 				<button type="button" class="nav-scrim" aria-label={t("hub.hide_navigation")} title={t("hub.hide_navigation")} onClick={() => setNavOpen(false)} />
 			)}
 			<nav class="rail" ref={rail} aria-label={t("hub.pages")} inert={covered} aria-hidden={covered}>
-				{(d.profiles?.length ?? 0) > 0 && !pinnedPages.value.length && (
+				{(d.profiles?.length ?? 0) > 0 && !pinnedPages.value.length && !pinnedProfile.value && !d.screen?.hide_profiles && (
 					<button
 						type="button"
 						class={`rail-btn rail-profile${profileChoice.value.locked ? " locked" : ""}`}

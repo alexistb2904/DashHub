@@ -37,6 +37,8 @@
 	"access.control_means_server": "它可以做任何事，包括已关联电脑的操作。",
 	"access.rail": "导航栏",
 	"access.rail_hint": "此屏幕显示页面按钮的位置、导航栏的粗细以及何时显示。选择自动时，手机会隐藏导航栏：从边缘向内滑动或点按圆点即可重新显示。",
+	"access.profile_button": "配置文件按钮",
+	"access.profile_button_hint": "导航栏中用于切换配置文件的按钮。关闭后，无法在此屏幕上切换配置文件。",
 	"access.nav": "显示导航栏",
 	"access.nav_auto": "自动",
 	"access.nav_show": "始终显示",

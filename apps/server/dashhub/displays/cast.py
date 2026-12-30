@@ -17,6 +17,7 @@ APP_BACKDROP = "E8C28D3C"
 CHECK_EVERY = 30
 PAGE_GRACE = 45
 LOST_AFTER = 75
+RELAUNCHES = 3
 SEARCH_AFTER = 3
 SEARCH_EVERY = 600
 
@@ -166,6 +167,8 @@ class CastKeeper:
         self.reason = None
         self.busy = None
         self.loaded_at = time.time()
+        self.missing_at = None
+        self.relaunches = 0
         self.sure_at = time.time()
         # False once the owner stopped this screen: nothing here turns it back on.
         self.auto = not paused
@@ -273,10 +276,17 @@ class CastKeeper:
                 app = dev.status.app_id if dev.status else None
                 seen = self.page(self.hub_ip)
                 self.busy = None
-                if app == DASHCAST_ID and seen == self.show:
+                here = app == DASHCAST_ID and seen == self.show
+                if here or force:
+                    self.relaunches = 0
+                # A page that was fine has as long to come back as one just loaded: after a sleep, it only looks for the PC every 30 seconds.
+                self.missing_at = None if here or app != DASHCAST_ID else self.missing_at or time.time()
+                if here:
                     self.reason = None
-                elif app == DASHCAST_ID and not force and time.time() - self.loaded_at < PAGE_GRACE:
+                elif app == DASHCAST_ID and not force and time.time() - max(self.loaded_at, self.missing_at) < PAGE_GRACE * 2 ** self.relaunches:
                     self.reason = "loading"
+                elif app == DASHCAST_ID and not force and self.relaunches >= RELAUNCHES:
+                    self.reason = "missing" if seen is None else "wrong"
                 elif app not in (None, APP_BACKDROP, DASHCAST_ID) and self.patient and not force:
                     self.busy = dev.status.display_name or app
                     self.reason = "busy"
@@ -284,7 +294,11 @@ class CastKeeper:
                     return True
                 else:
                     self.reason = "loading" if app != DASHCAST_ID else "missing" if seen is None else "wrong"
-                    self._load(dev, quit_first=app == DASHCAST_ID and force)
+                    # Our page took the place of DashCast, which hears nothing any more: only starting it again brings a dead page back.
+                    # Behind Docker's gateway a page is never seen though it works, so this stops after a few tries.
+                    if app == DASHCAST_ID:
+                        self.relaunches += 1
+                    self._load(dev, quit_first=app == DASHCAST_ID)
                 self.last_error = None
                 self.failures = 0
                 self.last_ok = time.time()

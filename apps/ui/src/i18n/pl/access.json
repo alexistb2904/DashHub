@@ -37,6 +37,8 @@
 	"access.control_means_server": "może wszystko, także uruchamiać akcje połączonych komputerów.",
 	"access.rail": "Pasek nawigacji",
 	"access.rail_hint": "Strona, po której ten ekran pokazuje przyciski stron, grubość paska i to, kiedy się pojawia. W trybie automatycznym telefon go ukrywa: przesuń palcem od krawędzi lub dotknij kropek, aby go przywrócić.",
+	"access.profile_button": "Przycisk profilu",
+	"access.profile_button_hint": "Przycisk na pasku nawigacji, który zmienia profil. Bez niego nie można zmienić profilu na tym ekranie.",
 	"access.nav": "Pokazuj pasek",
 	"access.nav_auto": "Automatycznie",
 	"access.nav_show": "Zawsze widoczny",

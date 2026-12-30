@@ -178,6 +178,20 @@ def smoke(page, base, *, capture):
     assert capabilities["display_failover"] == DEFAULT_BACKUP
     assert screen_deck(base, PHONE_HEADERS)["screen"]["show"] == "profile:test-companion-profile"
 
+    for hidden in (True, False):
+        page.get_by_role("tab", name="Devices", exact=True).click()
+        panel.get_by_role("button", name="Settings for Kitchen Panel", exact=True).click()
+        ip_settings.get_by_role("radio", name="A profile" if hidden else "Automatic profile", exact=True, checked=True).wait_for()
+        assert ip_settings.get_by_role("checkbox", name="Profile button").count() == (0 if hidden else 1), "a screen held to a profile has no button to hide"
+        ip_settings.get_by_role("radio", name="Automatic profile", exact=True).click()
+        ip_settings.locator(".switch", has=page.get_by_role("checkbox", name="Profile button")).click()
+        if not hidden:
+            ip_settings.get_by_role("radio", name="A profile", exact=True).click()
+            ip_settings.get_by_role("radiogroup", name="A profile", exact=True).get_by_role("radio", name="Companion test profile", exact=False).click()
+        ip_settings.get_by_role("button", name="Save", exact=True).click()
+        ip_settings.wait_for(state="hidden")
+        assert screen_deck(base, PHONE_HEADERS)["screen"].get("hide_profiles", False) is hidden
+
     page.get_by_role("tab", name="Devices", exact=True).click()
     panel.get_by_role("button", name="Settings for workshop.local", exact=True).click()
     browser_settings = page.get_by_role("dialog", name="192.168.10.43 (workshop.local)")

@@ -142,7 +142,8 @@ async def events(req):
     host.clients.add(queue)
     _viewers_changed(req.app)
     viewers[req.remote] = viewers.get(req.remote, 0) + 1
-    req.app["shown"][req.remote] = shown(req.query)
+    cast = _cast_of(req)
+    req.app["shown"][req.remote] = shown(req.query) if cast is None else cast["show"]
     host.kick()
     if host.usage.scans:
         # The author of an extension only reloads the page after changing its widget.js.
@@ -258,8 +259,14 @@ def _screen_deck(cfg, role, req, rev=None, machine=None, name=None):
     shared = _activity_shared(req)
     out["pages"] = [{**deck.only_layouts(page, lambda key: key.rpartition("@")[0] == name), "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
     screen = screen_of(req.app["settings"], req.remote) or {}
-    out["screen"] = {k: screen[k] for k in ("side", "size", "bar", "show", "saver") if screen.get(k)}
+    out["screen"] = {k: screen[k] for k in ("side", "size", "bar", "show", "saver", "hide_profiles") if screen.get(k)}
+    if _cast_of(req):
+        out["screen"]["cast"] = True
     return out
+
+
+def _cast_of(req):
+    return next((c for c in req.app["settings"]["casts"] if c["ip"] == req.remote), None)
 
 
 def _named_sources(host):

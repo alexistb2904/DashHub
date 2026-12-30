@@ -37,6 +37,8 @@
 	"access.control_means_server": "リンクされた PC のアクションを含め、何でもできます。",
 	"access.rail": "ナビゲーションバー",
 	"access.rail_hint": "この画面がページボタンを表示する位置、バーの太さ、表示するタイミングです。自動の場合、スマホではバーが隠れます。端からスワイプするか、点をタップすると再表示されます。",
+	"access.profile_button": "プロファイルボタン",
+	"access.profile_button_hint": "ナビゲーションバーにある、プロファイルを切り替えるボタンです。オフにすると、この画面からプロファイルを切り替えられません。",
 	"access.nav": "バーの表示",
 	"access.nav_auto": "自動",
 	"access.nav_show": "常に表示",

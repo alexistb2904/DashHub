@@ -37,6 +37,8 @@
 	"access.control_means_server": "het kan alles doen, ook de acties van gekoppelde pc's.",
 	"access.rail": "Navigatiebalk",
 	"access.rail_hint": "De kant waar dit scherm zijn paginaknoppen toont, hoe dik de balk is en wanneer hij verschijnt. Bij Automatisch verbergt een telefoon hem: veeg vanaf de rand of tik op de stippen om hem terug te halen.",
+	"access.profile_button": "Profielknop",
+	"access.profile_button_hint": "De knop in de navigatiebalk waarmee je van profiel wisselt. Zonder deze knop kan het profiel niet vanaf dit scherm worden gewisseld.",
 	"access.nav": "Balk tonen",
 	"access.nav_auto": "Automatisch",
 	"access.nav_show": "Altijd zichtbaar",

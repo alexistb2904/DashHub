@@ -37,6 +37,8 @@
 	"access.control_means_server": "den kan gjøre alt, også handlingene til tilkoblede PC-er.",
 	"access.rail": "Navigasjonslinje",
 	"access.rail_hint": "Siden der denne skjermen viser sideknappene sine, hvor tykk linjen er og når den vises. På Automatisk skjuler en telefon den: sveip inn fra kanten eller trykk på prikkene for å hente den tilbake.",
+	"access.profile_button": "Profilknapp",
+	"access.profile_button_hint": "Knappen i navigasjonslinjen som bytter profil. Uten den kan ikke profilen byttes fra denne skjermen.",
 	"access.nav": "Vis linjen",
 	"access.nav_auto": "Automatisk",
 	"access.nav_show": "Alltid synlig",

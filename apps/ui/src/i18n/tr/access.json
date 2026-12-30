@@ -37,6 +37,8 @@
 	"access.control_means_server": "her şeyi yapabilir, bağlı PC'lerin eylemleri dahil.",
 	"access.rail": "Gezinme çubuğu",
 	"access.rail_hint": "Bu ekranın sayfa düğmelerini hangi kenarda gösterdiği, çubuğun kalınlığı ve ne zaman göründüğü. Otomatikte telefon çubuğu gizler: geri getirmek için kenardan içeri kaydır veya noktalara dokun.",
+	"access.profile_button": "Profil düğmesi",
+	"access.profile_button_hint": "Gezinme çubuğunda profil değiştiren düğme. O olmadan bu ekrandan profil değiştirilemez.",
 	"access.nav": "Çubuğu göster",
 	"access.nav_auto": "Otomatik",
 	"access.nav_show": "Her zaman görünür",

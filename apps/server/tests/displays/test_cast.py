@@ -34,8 +34,24 @@ k = keeper_on(APP_BACKDROP, patient=True)
 assert k.cast() and k._load.called, "a free Hub gets the page even when patient"
 k = keeper_on(DASHCAST_ID, page="profile:p1", show="profile:p1")
 assert k.cast(force=True) and not k._load.called and k.reason is None, "a working DashHub page is left alone"
-k = keeper_on(DASHCAST_ID, page="profile:old", show="profile:p1")
-assert k.cast() and k._load.call_args.kwargs == {"quit_first": False} and k.reason == "wrong"
+with mock.patch("dashhub.displays.cast.time.time") as clock:
+    clock.return_value = 1000
+    k = keeper_on(DASHCAST_ID)
+    assert k.cast() and not k._load.called and k.reason == "loading", "after a night, the page has time to find the PC again"
+    clock.return_value = 1050
+    assert k.cast() and k._load.call_args.kwargs == {"quit_first": True}, "a dead page hears nothing: DashCast starts again"
+    k.loaded_at = 1050
+    clock.return_value = 1100
+    assert k.cast() and k._load.call_count == 1, "it waits longer the second time"
+    for clock.return_value in range(1140, 9000, 60):
+        assert k.cast()
+    assert k._load.call_count == 3 and k.reason == "missing", "a page nobody can see, such as behind Docker, is not restarted for ever"
+    k.page = lambda ip: ""
+    assert k.cast() and k.reason is None and k.relaunches == 0
+    k.page = lambda ip: None
+    assert k.cast() and k._load.call_count == 3
+    clock.return_value += 50
+    assert k.cast() and k._load.call_count == 4, "a page that was back can be started again"
 k = keeper_on(DASHCAST_ID, page=None)
 k.loaded_at = time.time()
 assert k.cast() and not k._load.called and k.reason == "loading", "a page just loaded gets time to connect"
