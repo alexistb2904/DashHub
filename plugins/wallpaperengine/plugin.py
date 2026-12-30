@@ -356,10 +356,13 @@ class WallpaperEngine(Plugin):
         return web.json_response([{"value": "", "label": self.t("wallpaperengine.every_monitor")}, *({"value": s["id"], "label": s["name"]} for s in screens)])
 
     async def _get_playlists(self, req):
-        return web.json_response([] if self.engine.problem() else self.engine.playlists())
+        return await self._names(self.engine.playlists)
 
     async def _get_profiles(self, req):
-        names = [] if self.engine.problem() else await asyncio.to_thread(self.engine.profiles)
+        return await self._names(self.engine.profiles)
+
+    async def _names(self, listed):
+        names = [] if self.engine.problem() else await asyncio.to_thread(listed)
         return web.json_response([{"value": name, "label": name} for name in names])
 
     async def _get_thumb(self, req):

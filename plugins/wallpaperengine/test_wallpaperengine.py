@@ -132,9 +132,10 @@ async def check_plugin():
     await plugin.profile("Movie night")
     assert engine.told[-1] == ("profile", "Movie night")
     assert await refused(plugin.profile("Gone")) == plugin.t("wallpaperengine.profile_not_found") and engine.told[-1] == ("profile", "Movie night")
-    listed = plugin.profile._dh["fields"][0]["url"].rsplit("/", 1)[-1]
-    choices = next(handler for _, path, handler in plugin.routes() if path == listed)
-    assert json.loads((await choices(None)).body) == [{"value": n, "label": n} for n in ("Work", "Movie night")], "the editor lists them"
+    for action, names in ((plugin.playlist, ["Evening"]), (plugin.profile, ["Work", "Movie night"])):
+        listed = action._dh["fields"][0]["url"].rsplit("/", 1)[-1]
+        choices = next(handler for _, path, handler in plugin.routes() if path == listed)
+        assert json.loads((await choices(None)).body) == [{"value": n, "label": n} for n in names], "the editor lists them"
     engine.official = False
     assert await refused(plugin.profile("Work")) == plugin.t("wallpaperengine.problem_profiles")
     engine.official = True
