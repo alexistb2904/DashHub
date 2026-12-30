@@ -358,7 +358,7 @@ def check_live_stream(browser, base):
 CAST_SDK = """window.cast = { framework: (() => {
   const make = () => class {}, started = [], pictures = [];
   window.castSeen = { started, pictures };
-  const receiver = { addEventListener: (_, ready) => { receiver.ready = ready; }, getPlayerManager: () => ({ load: (r) => { pictures.push(r.media); return Promise.resolve(); } }),
+  const receiver = { addEventListener: (_, ready) => { receiver.ready = ready; }, setLastSenderDisconnectedHandler: (left) => { window.castSeen.left = left; }, getPlayerManager: () => ({ load: (r) => { pictures.push(r.media); return Promise.resolve(); } }),
     start: (options) => { started.push(options);
       const layer = document.createElement("touch-controls"); layer.style.cssText = "display:block;position:fixed;inset:0;z-index:99999"; document.body.append(layer);
       receiver.ready(); } };
@@ -386,6 +386,7 @@ def check_cast_receiver(browser, base):
     try:
         page.wait_for_function("window.castSeen?.pictures.length === 1")
         assert page.evaluate("castSeen.started.length === 1 && castSeen.started[0].disableIdleTimeout")
+        assert page.evaluate("typeof castSeen.left") == "function", "the receiver closes the page when the PC leaves"
         assert page.evaluate("castSeen.pictures[0].contentId.startsWith('data:')"), "the picture must not need the PC"
         assert page.evaluate("document.elementFromPoint(512, 300).tagName") != "TOUCH-CONTROLS", "Google's layer takes the touches"
         page.clock.fast_forward(9 * 60_000 + 1000)

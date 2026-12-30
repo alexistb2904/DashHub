@@ -36,6 +36,8 @@ export function stayOnCast() {
 			setInterval(showPicture, RENEW_EVERY);
 		});
 
+		// Otherwise the SDK closes the page as soon as DashHub quits or the PC shuts down.
+		receiver.setLastSenderDisconnectedHandler(() => {});
 		const options = new framework.CastReceiverOptions();
 		options.disableIdleTimeout = true;
 		options.skipPlayersLoad = true;
