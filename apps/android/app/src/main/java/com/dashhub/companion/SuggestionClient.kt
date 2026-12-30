@@ -11,11 +11,12 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 
 /** Uses the desktop's private-ticket API. No account or pairing with a PC is required. */
 internal object SuggestionClient {
     const val MAX_LENGTH = 1000
-    private const val ENDPOINT = "https://dashhub.alexistb.com/api/v1/feedback"
+    private const val ENDPOINT = "https://getdashhub.app/api/v1/feedback"
     private const val LIMIT = 4 * 1024 * 1024
     private val lock = Any()
 
@@ -31,7 +32,7 @@ internal object SuggestionClient {
             .put("lang", ConfigurationCompat.getLocales(context.resources.configuration)[0]?.language)
             .put("system", "Android " + Build.VERSION.RELEASE)
             .put("receipt", true)
-        val (status, data) = request("", body)
+        val (status, data) = request(context, "", body)
         val ticket = data?.optJSONObject("ticket") ?: return Sent(status)
         val id = ticket.optInt("id")
         val key = ticket.optString("token")
@@ -48,19 +49,19 @@ internal object SuggestionClient {
 
     fun inbox(context: Context): List<FeedbackProtocol.Summary> {
         val rows = synchronized(lock) { local(context) }
-        return if (rows.isEmpty()) emptyList() else FeedbackProtocol.summaries(rows, inboxRequest(rows, detail = false))
+        return if (rows.isEmpty()) emptyList() else FeedbackProtocol.summaries(rows, inboxRequest(context, rows, detail = false))
     }
 
     fun thread(context: Context, id: Int): FeedbackProtocol.Thread? {
         val row = synchronized(lock) { local(context).firstOrNull { it.id == id } } ?: return null
-        return FeedbackProtocol.thread(row, inboxRequest(listOf(row), detail = true))
+        return FeedbackProtocol.thread(row, inboxRequest(context, listOf(row), detail = true))
     }
 
     fun reply(context: Context, id: Int, text: String): Int {
         val message = text.trim()
         require(message.isNotEmpty() && message.length <= MAX_LENGTH)
         val row = synchronized(lock) { local(context).firstOrNull { it.id == id } } ?: return 409
-        return request("/reply", JSONObject().put("receipt", row.token).put("text", message)).first
+        return request(context, "/reply", JSONObject().put("receipt", row.token).put("text", message)).first
     }
 
     fun markSeen(context: Context, id: Int, count: Int) = synchronized(lock) {
@@ -69,9 +70,9 @@ internal object SuggestionClient {
             save(context, rows.map { if (it.id == id) it.copy(seen = count) else it })
     }
 
-    private fun inboxRequest(rows: List<FeedbackProtocol.Ticket>, detail: Boolean): JSONObject {
+    private fun inboxRequest(context: Context, rows: List<FeedbackProtocol.Ticket>, detail: Boolean): JSONObject {
         val payload = JSONObject().put("receipts", JSONArray(rows.map { it.token })).put("detail", detail).put("conversation", true)
-        val (status, data) = request("/inbox", payload)
+        val (status, data) = request(context, "/inbox", payload)
         if (status != 200 || data == null || data.optJSONArray("tickets") == null)
             throw IOException("Feedback unavailable")
         return data
@@ -102,9 +103,10 @@ internal object SuggestionClient {
         }
     }
 
-    private fun request(path: String, data: JSONObject): Pair<Int, JSONObject?> {
+    private fun request(context: Context, path: String, data: JSONObject): Pair<Int, JSONObject?> {
         val body = data.toString().toByteArray(Charsets.UTF_8)
         val connection = URL(ENDPOINT + path).openConnection() as HttpURLConnection
+        if (connection is HttpsURLConnection) legacyTlsFactory(context)?.let { connection.sslSocketFactory = it }
         try {
             connection.requestMethod = "POST"
             connection.instanceFollowRedirects = false

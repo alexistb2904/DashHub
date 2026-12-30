@@ -11,7 +11,7 @@ In short:
 
 ## Reporting
 
-If someone breaks these rules, use **Report content** in the menu of the comment or issue on GitHub, or write to the maintainer, [@alexistb2904](https://github.com/alexistb2904), at the contact address in the [terms of the website](https://dashhub.alexistb.com/terms). For something that happened on Discord, a private message to the maintainer there works too.
+If someone breaks these rules, use **Report content** in the menu of the comment or issue on GitHub, or write to the maintainer, [@alexistb2904](https://github.com/alexistb2904), at the contact address in the [terms of the website](https://getdashhub.app/terms). For something that happened on Discord, a private message to the maintainer there works too.
 
 Say what happened, where, and add a link or a screenshot if you can. Every report is read and kept confidential.
 

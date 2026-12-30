@@ -8,6 +8,7 @@ import type { EntryContext, HandleErrorFunction } from "react-router";
 import { isRouteErrorResponse, ServerRouter } from "react-router";
 import { env } from "../server/env";
 import { init } from "../server/init";
+import { movedPage } from "../server/old-domain";
 import { markdownFor } from "../server/seo/seo";
 import { NonceContext } from "./nonce";
 
@@ -67,6 +68,8 @@ export const handleError: HandleErrorFunction = (error, { request }) => {
 
 export default async function handleRequest(request: Request, status: number, headers: Headers, routerContext: EntryContext) {
 	await init();
+	const moved = status === 200 && movedPage(request);
+	if (moved) return moved;
 	const nonce = randomBytes(16).toString("base64");
 	securityHeaders(headers, nonce);
 	if (request.method.toUpperCase() === "HEAD") return new Response(null, { status, headers });

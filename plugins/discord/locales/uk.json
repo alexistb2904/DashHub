@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "ID застосунку (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "Приховати мене в списку голосового каналу",
   "discord.call": "Дзвінок",
-  "discord.create_an_application_at_discord_com": "Вставте сюди Client ID створеного вами застосунку Discord. Посібник з усіма кроками: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Вставте сюди Client ID створеного вами застосунку Discord. Посібник з усіма кроками: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Мікрофон Discord",
   "discord.discord_output": "Вихід Discord",
   "discord.voice_channel": "Голосовий канал",

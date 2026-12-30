@@ -28,7 +28,7 @@ export function DiscordGuide() {
 			</ol>
 			<p class="hint">{t("setup.discord_later")}</p>
 			<p class="hint">
-				{t("setup.discord_full_guide")} <Link href="https://dashhub.alexistb.com/docs/discord">{t("setup.open_the_guide")}</Link>
+				{t("setup.discord_full_guide")} <Link href="https://getdashhub.app/docs/discord">{t("setup.open_the_guide")}</Link>
 			</p>
 		</div>
 	);

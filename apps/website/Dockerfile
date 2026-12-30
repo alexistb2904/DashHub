@@ -43,6 +43,7 @@ COPY --from=demo /src/apps/website/demo/dist/assets apps/website/public/assets
 COPY --from=demo /src/apps/website/demo/dist/hub.html /src/apps/website/demo/dist/editor.html /src/apps/website/demo/dist/widget.html apps/website/public/demo/
 # Forms are refused behind the HTTPS proxy unless the build knows the public address.
 ARG PUBLIC_URL
+ARG OLD_PUBLIC_URL
 RUN test -n "$PUBLIC_URL" || (echo "PUBLIC_URL must be available at build time, or every form on the site fails." && exit 1)
 RUN cd apps/website && pnpm build
 

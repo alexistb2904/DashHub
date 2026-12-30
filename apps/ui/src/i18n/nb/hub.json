@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub prøver igjen hvert 10. sekund og kommer tilbake av seg selv.",
 	"hub.custom_html": "Egen HTML",
 	"hub.html_code": "HTML, CSS og JavaScript",
-	"hub.html_code_help": "Din egen HTML, CSS og JavaScript. Veiledningen viser hvordan du leser variabler, kjører handlinger og legger til innstillinger: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "Din egen HTML, CSS og JavaScript. Veiledningen viser hvordan du leser variabler, kjører handlinger og legger til innstillinger: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Tilstand som deles med siden",
 	"hub.html_paths_help": "Variabler siden kan lese, som media.title. De koden din nevner i anførselstegn, som dashhub.state[\"media.artist\"], legges til av seg selv. Trykk på en for å slutte å dele den. Siden ser ingenting annet.",
 	"hub.html_needs": "Nødvendige utvidelser",

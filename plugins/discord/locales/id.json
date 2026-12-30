@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "ID aplikasi (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "Sembunyikan saya dari daftar saluran suara",
   "discord.call": "Panggilan",
-  "discord.create_an_application_at_discord_com": "Tempel Client ID aplikasi Discord yang kamu buat di sini. Panduan semua langkah: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Tempel Client ID aplikasi Discord yang kamu buat di sini. Panduan semua langkah: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Mik Discord",
   "discord.discord_output": "Output Discord",
   "discord.voice_channel": "Saluran suara",

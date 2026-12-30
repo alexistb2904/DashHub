@@ -264,7 +264,7 @@
   "images": [
    "/shots/discord.jpg"
   ],
-  "description": "See who's in your voice channel and who's talking, and give each person their own volume. Other tiles show a text channel, your direct messages and groups, the voice channels of a server you can join with a tap, and the Discord soundboard. Keys mute, deafen, leave the call or toggle push to talk.\n\n## Connect Discord\n\nDiscord only talks to apps you create yourself. It's free, takes about two minutes and needs no code.\n\n1. At [discord.com/developers/applications](https://discord.com/developers/applications), click **New Application** and name it DashHub.\n2. Under **OAuth2**, add the redirect `http://localhost`, turn on **Public Client** and save.\n3. Copy the **Client ID** into DashHub, under **Editor → Extensions → Discord**.\n4. Discord asks on your PC whether DashHub can connect. Click **Authorize**.\n\n[The Discord guide](https://dashhub.alexistb.com/docs/discord)"
+  "description": "See who's in your voice channel and who's talking, and give each person their own volume. Other tiles show a text channel, your direct messages and groups, the voice channels of a server you can join with a tap, and the Discord soundboard. Keys mute, deafen, leave the call or toggle push to talk.\n\n## Connect Discord\n\nDiscord only talks to apps you create yourself. It's free, takes about two minutes and needs no code.\n\n1. At [discord.com/developers/applications](https://discord.com/developers/applications), click **New Application** and name it DashHub.\n2. Under **OAuth2**, add the redirect `http://localhost`, turn on **Public Client** and save.\n3. Copy the **Client ID** into DashHub, under **Editor → Extensions → Discord**.\n4. Discord asks on your PC whether DashHub can connect. Click **Authorize**.\n\n[The Discord guide](https://getdashhub.app/docs/discord)"
  },
  {
   "slug": "media",
@@ -358,7 +358,7 @@
   "images": [
    "/shots/api-requests.jpg"
   ],
-  "description": "If a service has a web API, you can put it on a tile without writing an extension: the visitors of your site, the downloads of a release, the price of electricity. You send the request in the editor, click the value you want in the answer, and a figure or a chart shows it.\n\nA key can also send a request, for example to a webhook.\n\n## Your first request\n\n1. In the editor, open **Automations and APIs**, then **API requests**, and create a request.\n2. Paste the address and click **Send**. The answer shows as a tree.\n3. Click the value to keep and choose how often to refresh it.\n4. Add a **Key figure** widget to a page and type the name of your request, like `api.weather`.\n\n[The guide, with examples to copy](https://dashhub.alexistb.com/docs/api-requests)"
+  "description": "If a service has a web API, you can put it on a tile without writing an extension: the visitors of your site, the downloads of a release, the price of electricity. You send the request in the editor, click the value you want in the answer, and a figure or a chart shows it.\n\nA key can also send a request, for example to a webhook.\n\n## Your first request\n\n1. In the editor, open **Automations and APIs**, then **API requests**, and create a request.\n2. Paste the address and click **Send**. The answer shows as a tree.\n3. Click the value to keep and choose how often to refresh it.\n4. Add a **Key figure** widget to a page and type the name of your request, like `api.weather`.\n\n[The guide, with examples to copy](https://getdashhub.app/docs/api-requests)"
  },
  {
   "slug": "habits",
@@ -726,7 +726,7 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mcp",
   "since": "0.3.7",
   "images": [],
-  "description": "Tell the AI app on your PC what you want, such as \"make a page for my stream with my OBS scenes and a mute key\", and it builds the page with your own scenes, devices and apps. It can also press a button, change an extension's settings or read what your screens show.\n\nYou pick what it may do: look only, press your buttons, or change the deck. If you don't like the result, ask it to undo.\n\n## Connect your AI app\n\n1. Turn on **AI assistants (MCP)** in **Editor → Extensions**.\n2. Copy the address it shows and add it to your AI app as an MCP server.\n3. Ask for something.\n\nOnly an app on the same PC that has this address can connect. Keep the address to yourself.\n\n[The setup guide for Claude and other apps](https://dashhub.alexistb.com/docs/mcp)"
+  "description": "Tell the AI app on your PC what you want, such as \"make a page for my stream with my OBS scenes and a mute key\", and it builds the page with your own scenes, devices and apps. It can also press a button, change an extension's settings or read what your screens show.\n\nYou pick what it may do: look only, press your buttons, or change the deck. If you don't like the result, ask it to undo.\n\n## Connect your AI app\n\n1. Turn on **AI assistants (MCP)** in **Editor → Extensions**.\n2. Copy the address it shows and add it to your AI app as an MCP server.\n3. Ask for something.\n\nOnly an app on the same PC that has this address can connect. Keep the address to yourself.\n\n[The setup guide for Claude and other apps](https://getdashhub.app/docs/mcp)"
  },
  {
   "slug": "meetings",
@@ -873,7 +873,7 @@
   "images": [
    "/shots/push.jpg"
   ],
-  "description": "Send a number, a word or a state from a script, Home Assistant, a CI job or a Raspberry Pi, and it shows on a tile. The same request can show a banner on every screen, open a page or run one of your sequences.\n\n```sh\ncurl -X POST http://127.0.0.1:<port>/api/push/temperature -d 21.5\n```\n\n## Set it up\n\n1. Turn on **Webhooks** in **Editor → Extensions**.\n2. Send a request like the one above, with the port shown in **Editor → Settings → Network**.\n3. Add the **Webhook value** widget and pick the name you used.\n\nOnly programs on your PC can send at first. A setting opens it to your network, with a key.\n\n[The webhooks guide](https://dashhub.alexistb.com/docs/webhooks)"
+  "description": "Send a number, a word or a state from a script, Home Assistant, a CI job or a Raspberry Pi, and it shows on a tile. The same request can show a banner on every screen, open a page or run one of your sequences.\n\n```sh\ncurl -X POST http://127.0.0.1:<port>/api/push/temperature -d 21.5\n```\n\n## Set it up\n\n1. Turn on **Webhooks** in **Editor → Extensions**.\n2. Send a request like the one above, with the port shown in **Editor → Settings → Network**.\n3. Add the **Webhook value** widget and pick the name you used.\n\nOnly programs on your PC can send at first. A setting opens it to your network, with a key.\n\n[The webhooks guide](https://getdashhub.app/docs/webhooks)"
  },
  {
   "slug": "radio",

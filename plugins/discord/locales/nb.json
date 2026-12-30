@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "Applikasjons-ID (klient-ID)",
   "discord.hide_me_from_the_voice_channel_list": "Skjul meg fra talekanallisten",
   "discord.call": "Ring",
-  "discord.create_an_application_at_discord_com": "Lim inn Client ID-en til Discord-appen du laget. Veiledning med alle trinnene: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Lim inn Client ID-en til Discord-appen du laget. Veiledning med alle trinnene: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord mikrofon",
   "discord.discord_output": "Discord utgang",
   "discord.voice_channel": "Stemmekanal",

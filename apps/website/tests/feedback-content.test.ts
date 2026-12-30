@@ -19,7 +19,7 @@ test("ticket capability is random, validated, and not stored as-is", () => {
 });
 
 test("plain text and HTTPS links are accepted, executable URLs are not", () => {
-	assert.deepEqual(replyParts("  Go to Settings. ", "https://dashhub.alexistb.com/docs\nhttps://github.com/alexistb2904/DashHub")?.links.length, 2);
+	assert.deepEqual(replyParts("  Go to Settings. ", "https://getdashhub.app/docs\nhttps://github.com/alexistb2904/DashHub")?.links.length, 2);
 	assert.equal(replyParts("text", "javascript:alert(1)"), null);
 	assert.equal(replyParts("text", "https://name:password@example.org/"), null);
 	assert.equal(replyParts("x".repeat(4001), ""), null);

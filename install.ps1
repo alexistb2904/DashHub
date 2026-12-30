@@ -121,7 +121,7 @@ function Invoke-DashHubInstaller {
         # The same file on GitHub would count as a download. The site only knows the official repository.
         if ($Repo -eq 'alexistb2904/DashHub') {
             try {
-                $latest = Invoke-RestMethod -UseBasicParsing -Uri 'https://dashhub.alexistb.com/api/v1/latest.json' -TimeoutSec 15 `
+                $latest = Invoke-RestMethod -UseBasicParsing -Uri 'https://getdashhub.app/api/v1/latest.json' -TimeoutSec 15 `
                     -Headers @{ 'User-Agent' = $Agent }
                 if ($latest.version) { return [string]$latest.version }
             } catch { }

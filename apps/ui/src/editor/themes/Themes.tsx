@@ -140,7 +140,7 @@ function CommunityLooks({ query }: { query: string }) {
 				{!!shown.length && <span class="count">{`${shown.length}${shares.next ? "+" : ""}`}</span>}
 				<span class="look-head-tools">
 					<SortBy value={sort} onChange={setSort} />
-					<a class="btn small ghost" href="https://dashhub.alexistb.com/share?kind=theme" target="_blank" rel="noopener noreferrer">
+					<a class="btn small ghost" href="https://getdashhub.app/share?kind=theme" target="_blank" rel="noopener noreferrer">
 						<Icon name="external" size={14} />
 						{t("settings.theme_share")}
 					</a>

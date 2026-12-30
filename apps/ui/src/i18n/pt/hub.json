@@ -302,7 +302,7 @@
 	"hub.tries_again": "O DashHub tenta de novo a cada 10 segundos e volta sozinho.",
 	"hub.custom_html": "HTML personalizado",
 	"hub.html_code": "HTML, CSS e JavaScript",
-	"hub.html_code_help": "O teu HTML, CSS e JavaScript. O guia mostra como ler variáveis, executar ações e adicionar definições: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "O teu HTML, CSS e JavaScript. O guia mostra como ler variáveis, executar ações e adicionar definições: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Estado compartilhado com a página",
 	"hub.html_paths_help": "As variáveis que a página pode ler, como media.title. As que o seu código escreve entre aspas, como dashhub.state[\"media.artist\"], entram sozinhas. Toque numa para deixar de compartilhá-la. A página não vê mais nada.",
 	"hub.html_needs": "Extensões necessárias",

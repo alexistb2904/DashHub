@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "Identifiant de l'application (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "Me masquer dans la liste du salon vocal",
   "discord.call": "Appel",
-  "discord.create_an_application_at_discord_com": "Colle ici le Client ID de l'appli Discord que tu as créée. Guide avec toutes les étapes : https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Colle ici le Client ID de l'appli Discord que tu as créée. Guide avec toutes les étapes : https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Micro Discord",
   "discord.discord_output": "Sortie Discord",
   "discord.voice_channel": "Salon vocal",

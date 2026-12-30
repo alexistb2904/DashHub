@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub は 10 秒ごとに再試行し、自動で復帰します。",
 	"hub.custom_html": "カスタム HTML",
 	"hub.html_code": "HTML、CSS、JavaScript",
-	"hub.html_code_help": "あなたの HTML、CSS、JavaScript。変数の読み取り、アクションの実行、設定の追加はガイドを参照: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "あなたの HTML、CSS、JavaScript。変数の読み取り、アクションの実行、設定の追加はガイドを参照: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "ページと共有する状態",
 	"hub.html_paths_help": "ページが読める変数 (例: media.title)。コードが引用符で書いた変数 (dashhub.state[\"media.artist\"] など) は自動で追加されます。タップすると共有をやめられます。ページにはそれ以外は見えません。",
 	"hub.html_needs": "必要な拡張機能",

@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/badge/Download-for%20PC-86393F?style=for-the-badge&logo=github&logoColor=white" alt="Download DashHub for PC"></a>
-  <a href="https://dashhub.alexistb.com/download#android-companion"><img src="https://img.shields.io/badge/Android-app-2F2A2B?style=for-the-badge&logo=android&logoColor=white" alt="Android app"></a>
-  <a href="https://dashhub.alexistb.com"><img src="https://img.shields.io/badge/Try%20it-in%20your%20browser-2F2A2B?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Try DashHub in your browser"></a>
+  <a href="https://getdashhub.app/download#android-companion"><img src="https://img.shields.io/badge/Android-app-2F2A2B?style=for-the-badge&logo=android&logoColor=white" alt="Android app"></a>
+  <a href="https://getdashhub.app"><img src="https://img.shields.io/badge/Try%20it-in%20your%20browser-2F2A2B?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Try DashHub in your browser"></a>
 </p>
 
 <p align="center">
@@ -22,9 +22,9 @@
 DashHub runs on your PC and puts your music, games, Discord, lights and AI agents on another screen, over your own network. Tap the phone and the PC reacts. There is no account to create, and if you were about to buy a Stream Deck, try the phone in your drawer first.
 
 <p align="center">
-  <a href="https://dashhub.alexistb.com"><strong>Website</strong></a> ·
+  <a href="https://getdashhub.app"><strong>Website</strong></a> ·
   <a href="docs/README.md">Documentation</a> ·
-  <a href="https://dashhub.alexistb.com/extensions">Extensions</a> ·
+  <a href="https://getdashhub.app/extensions">Extensions</a> ·
   <a href="https://youtu.be/D9KbH6HgBWM">Film</a> ·
   <a href="https://discord.gg/JCHJynjHPg">Discord</a> ·
   <a href="https://github.com/alexistb2904/DashHub/releases">Changelog</a>
@@ -32,7 +32,7 @@ DashHub runs on your PC and puts your music, games, Discord, lights and AI agent
 
 <p align="center">
   <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/github/v/release/alexistb2904/DashHub?style=flat-square&label=release&color=86393F" alt="Latest release"></a>
-  <a href="https://github.com/alexistb2904/DashHub/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdashhub.alexistb.com%2Fapi%2Fv1%2Fbadge%2Fdownloads" alt="Downloads"></a>
+  <a href="https://github.com/alexistb2904/DashHub/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgetdashhub.app%2Fapi%2Fv1%2Fbadge%2Fdownloads" alt="Downloads"></a>
   <a href="https://github.com/alexistb2904/DashHub/stargazers"><img src="https://img.shields.io/github/stars/alexistb2904/DashHub?style=flat-square&color=86393F" alt="GitHub stars"></a>
   <a href="https://discord.gg/JCHJynjHPg"><img src="https://img.shields.io/discord/1578777258871623722?style=flat-square&logo=discord&logoColor=white&label=discord&color=5865F2" alt="Discord members online"></a>
   <a href="https://github.com/alexistb2904/DashHub/actions/workflows/test.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/alexistb2904/DashHub/test.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
@@ -189,13 +189,13 @@ Pick what starts it, such as a shortcut, a time, an app that comes to the front 
 
 <img src="docs/media/readme/editor.webp" alt="The DashHub editor on a PC, with the library on the left, the page in the middle and the settings of the player on the right. The phone in front shows the same page" width="100%">
 
-Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/using/editor.md) and [Button logic](docs/using/automations.md), or [try the editor in your browser](https://dashhub.alexistb.com/demo/editor.html).
+Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/using/editor.md) and [Button logic](docs/using/automations.md), or [try the editor in your browser](https://getdashhub.app/demo/editor.html).
 
 ### Pick a theme, or make one
 
 <img src="docs/media/readme/themes.webp" alt="Six screens, each in its own theme: green terminal text, purple with a game library, bright blue, candy pink, cream paper with a serif font, and deep ocean blue" width="100%">
 
-Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/themes) has more. Change the colors, the font and the corners to make your own, then export it to a file to share it. A theme covers all your screens at once, in a light and a dark version. Set the hours for each, or let it follow the sun. It never moves your navigation bar without asking.
+Twelve themes come with DashHub, and [the store](https://getdashhub.app/themes) has more. Change the colors, the font and the corners to make your own, then export it to a file to share it. A theme covers all your screens at once, in a light and a dark version. Set the hours for each, or let it follow the sun. It never moves your navigation bar without asking.
 
 <table>
   <tr>
@@ -214,7 +214,7 @@ Twelve themes come with DashHub, and [the store](https://dashhub.alexistb.com/th
 
 <img width="100%" alt="The icons of 27 apps and games that work with DashHub, such as Spotify, Discord, Steam, Home Assistant, Claude Code, Minecraft and YouTube" src="https://github.com/user-attachments/assets/1996135a-3498-4889-8942-f1cebbd574cd" />
 
-Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Write your first extension](docs/extensions/first-extension.md).
+Spotify, Deezer, Apple Music, YouTube Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, Wallpaper Engine, GitHub, GitLab, Forgejo, Gitea, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://getdashhub.app/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Write your first extension](docs/extensions/first-extension.md).
 
 ## Private by default
 
@@ -240,7 +240,7 @@ Only the PC and the screens you allow can connect, each one as view only or with
 
 DashHub is the only one of the four that does all of this for free. Checked in December 2026.
 
-See each one side by side: [DashHub vs Stream Deck](https://dashhub.alexistb.com/compare/stream-deck), [DashHub vs Macro Deck](https://dashhub.alexistb.com/compare/macro-deck) and [DashHub vs PhoneBox](https://dashhub.alexistb.com/compare/phonebox).
+See each one side by side: [DashHub vs Stream Deck](https://getdashhub.app/compare/stream-deck), [DashHub vs Macro Deck](https://getdashhub.app/compare/macro-deck) and [DashHub vs PhoneBox](https://getdashhub.app/compare/phonebox).
 
 ## Minimum versions
 

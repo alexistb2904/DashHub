@@ -6,7 +6,7 @@ order: 140
 
 # Webhooks
 
-Any program that can send an HTTP request can put something on your screens, without writing an extension: a script, Home Assistant, a CI job, a game add-on, a Raspberry Pi in the cupboard. The **Webhooks** extension receives it. Turn it on in **Editor → Extensions** first. The [webhooks guide on the site](https://dashhub.alexistb.com/docs/webhooks) walks through the same steps.
+Any program that can send an HTTP request can put something on your screens, without writing an extension: a script, Home Assistant, a CI job, a game add-on, a Raspberry Pi in the cupboard. The **Webhooks** extension receives it. Turn it on in **Editor → Extensions** first. The [webhooks guide on the site](https://getdashhub.app/docs/webhooks) walks through the same steps.
 
 | You want | Use |
 | --- | --- |
@@ -125,4 +125,4 @@ Then call `rest_command.dashhub_push` from an automation with `key`, `value` and
 
 ## Your own widget in HTML
 
-The **Custom HTML** widget is part of the core, in the library's **Essentials** section, and needs no extension. It can read webhook values like any other variable, as `dashhub.state["push.temperature"]`. The [Custom HTML guide on the site](https://dashhub.alexistb.com/docs/custom-html) covers the large editor, reading values, `dashhub.press()` and the deck's colours.
+The **Custom HTML** widget is part of the core, in the library's **Essentials** section, and needs no extension. It can read webhook values like any other variable, as `dashhub.state["push.temperature"]`. The [Custom HTML guide on the site](https://getdashhub.app/docs/custom-html) covers the large editor, reading values, `dashhub.press()` and the deck's colours.

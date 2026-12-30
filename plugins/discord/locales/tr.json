@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "Uygulama kimliği (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "Beni ses kanalı listesinde gizle",
   "discord.call": "Arama",
-  "discord.create_an_application_at_discord_com": "Oluşturduğun Discord uygulamasının Client ID'sini buraya yapıştır. Tüm adımları içeren rehber: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Oluşturduğun Discord uygulamasının Client ID'sini buraya yapıştır. Tüm adımları içeren rehber: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord mikrofonu",
   "discord.discord_output": "Discord çıkışı",
   "discord.voice_channel": "Ses kanalı",

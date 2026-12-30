@@ -3,6 +3,7 @@ const read = (name: string, fallback = "") => process.env[name]?.trim() || fallb
 export const env = {
 	databaseUrl: read("DATABASE_URL"),
 	publicUrl: read("PUBLIC_URL", "http://localhost:5173").replace(/\/+$/, ""),
+	oldPublicUrl: read("OLD_PUBLIC_URL").replace(/\/+$/, ""),
 	github: { id: read("GITHUB_CLIENT_ID"), secret: read("GITHUB_CLIENT_SECRET") },
 	discord: { id: read("DISCORD_CLIENT_ID"), secret: read("DISCORD_CLIENT_SECRET") },
 	admins: read("ADMINS")

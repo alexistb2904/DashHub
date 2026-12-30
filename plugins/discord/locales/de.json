@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "Anwendungs-ID (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "Mich in der Liste des Sprachkanals ausblenden",
   "discord.call": "Anruf",
-  "discord.create_an_application_at_discord_com": "Füge hier die Client ID der Discord-App ein, die du erstellt hast. Anleitung mit allen Schritten: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Füge hier die Client ID der Discord-App ein, die du erstellt hast. Anleitung mit allen Schritten: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord-Mikro",
   "discord.discord_output": "Discord-Ausgabe",
   "discord.voice_channel": "Sprachkanal",

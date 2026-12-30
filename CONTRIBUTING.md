@@ -7,7 +7,7 @@ Thanks for helping. Bug reports, translations, docs, extensions and code are all
 - **Bugs and ideas** go in [Issues](https://github.com/alexistb2904/DashHub/issues/new/choose). Search first, someone may have asked already.
 - **Security problems** never go in a public issue. Follow [SECURITY.md](SECURITY.md).
 - **A large change** (a new screen, a new extension in this repository, a change to the plugin API) starts with an issue, so we can agree on the approach before you spend time on it.
-- **An extension of your own** doesn't need to live here. Publish it from your own repository and list it on the [marketplace](https://dashhub.alexistb.com/): [Write your first extension](docs/extensions/first-extension.md) explains how.
+- **An extension of your own** doesn't need to live here. Publish it from your own repository and list it on the [marketplace](https://getdashhub.app/): [Write your first extension](docs/extensions/first-extension.md) explains how.
 
 ## The repository
 
@@ -98,7 +98,7 @@ A Python test is a plain script with asserts. It never calls a real service or a
 3. Add its line to [docs/README.md](docs/README.md), the only index.
 4. Link to other pages with relative paths, and to code with its GitHub address. `python tools/checks/test_docs.py` checks all of this.
 
-The website publishes `extensions`, `reference`, `development` and `ai` at [/developers](https://dashhub.alexistb.com/developers). It reads the files when it is built, so there is nothing to do there.
+The website publishes `extensions`, `reference`, `development` and `ai` at [/developers](https://getdashhub.app/developers). It reads the files when it is built, so there is nothing to do there.
 
 ## Conventions
 

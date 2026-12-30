@@ -43,8 +43,8 @@ private const val MAX_FEED_SIZE = 64 * 1024
 private const val CHECK_INTERVAL = 6 * 60 * 60_000L
 private const val RETRY_INTERVAL = 15 * 60_000L
 private const val OFFICIAL_REPO = "alexistb2904/DashHub"
-private const val SITE_FEED = "https://dashhub.alexistb.com/api/v1/latest.json"
-private val releaseHosts = setOf("dashhub.alexistb.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
+private const val SITE_FEED = "https://getdashhub.app/api/v1/latest.json"
+private val releaseHosts = setOf("getdashhub.app", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
 
 // The site only knows the releases of the official repository. GitHub counts each read as a download, so it comes last.
 internal fun releaseFeeds(repo: String) =
@@ -77,6 +77,19 @@ internal fun Activity.offerUpdate(updates: CompanionUpdates, install: () -> Unit
         .setNegativeButton(R.string.update_later, null)
         .setPositiveButton(R.string.update_install) { _, _ -> install() }
         .show()
+}
+
+// The site and GitHub release assets use a Let's Encrypt chain whose ISRG Root X1 Android only trusts from 7.1.1,
+// and github.com a Sectigo chain whose USERTrust ECC root Android 5.0 lacks.
+internal fun legacyTlsFactory(context: Context): SSLSocketFactory? {
+    if (Build.VERSION.SDK_INT > 25) return null
+    val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null) }
+    val system = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
+    for (alias in system.aliases()) store.setCertificateEntry(alias, system.getCertificate(alias))
+    for ((name, raw) in listOf("isrg_root_x1" to R.raw.isrg_root_x1, "usertrust_ecc" to R.raw.usertrust_ecc))
+        context.resources.openRawResource(raw).use { store.setCertificateEntry(name, CertificateFactory.getInstance("X.509").generateCertificate(it)) }
+    val trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }
+    return SSLContext.getInstance("TLS").apply { init(null, trust.trustManagers, null) }.socketFactory
 }
 
 /** Network and APK inspection run on one worker. State and callbacks belong to the UI thread. */
@@ -222,18 +235,7 @@ internal class CompanionUpdates private constructor(private val app: Context) {
         return bytes.copyOf(size)
     }
 
-    // GitHub release assets use a Let's Encrypt chain whose ISRG Root X1 Android only trusts from 7.1.1,
-    // and github.com a Sectigo chain whose USERTrust ECC root Android 5.0 lacks.
-    private val legacyTls: SSLSocketFactory? by lazy {
-        if (Build.VERSION.SDK_INT > 25) return@lazy null
-        val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null) }
-        val system = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
-        for (alias in system.aliases()) store.setCertificateEntry(alias, system.getCertificate(alias))
-        for ((name, raw) in listOf("isrg_root_x1" to R.raw.isrg_root_x1, "usertrust_ecc" to R.raw.usertrust_ecc))
-            app.resources.openRawResource(raw).use { store.setCertificateEntry(name, CertificateFactory.getInstance("X.509").generateCertificate(it)) }
-        val trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }
-        SSLContext.getInstance("TLS").apply { init(null, trust.trustManagers, null) }.socketFactory
-    }
+    private val legacyTls by lazy { legacyTlsFactory(app) }
 
     private fun <T> read(source: URL, consume: (InputStream) -> T): T {
         var url = source

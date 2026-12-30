@@ -4,6 +4,7 @@ import builtin from "./extensions/builtin.json";
 import { db, extensions, migrateDb } from "./db";
 import { pruneFeedback } from "./feedback/feedback-store";
 import { startSync } from "./extensions/sync";
+import { movePictures } from "./old-domain";
 
 async function seedBuiltin() {
 	const publishedAt = new Date();
@@ -59,6 +60,7 @@ let ready: Promise<void> | null = null;
 export function init() {
 	ready ??= (async () => {
 		await migrateDb();
+		await movePictures();
 		await seedBuiltin();
 		const clearExpired = () => {
 			void pruneFeedback().catch(() => console.error("Could not purge expired feedback."));

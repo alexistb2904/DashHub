@@ -64,6 +64,7 @@ docker run -p 3000:3000 --env-file apps/website/.env dashhub-market
 | --- | --- | --- |
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `PUBLIC_URL` | yes | The site's public address, without a trailing slash. Used for canonical links, the sitemap, OAuth callbacks and the API. The Docker build needs it too (as a build variable), or forms are refused behind an HTTPS proxy |
+| `OLD_PUBLIC_URL` | no | The site's previous address, when it moved. See [Moving to another domain](#moving-to-another-domain). The Docker build needs it too |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | one of the two providers | GitHub sign-in |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | one of the two providers | Discord sign-in |
 | `ADMINS` | yes | Accounts that become admin when they sign in, as `provider:id`, comma separated. GitHub uses the numeric user id (`https://api.github.com/users/<name>` shows it), Discord the user id (Developer Mode, Copy User ID) |
@@ -82,6 +83,18 @@ docker run -p 3000:3000 --env-file apps/website/.env dashhub-market
 | `PORT` | no | 3000 in the image |
 
 The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET` setting (`apps/server/dashhub/extensions/market.py`). Its default must match `PUBLIC_URL`.
+
+## Moving to another domain
+
+The site can answer on its old domain and its new one. `https://getdashhub.app` is the main address, and `https://dashhub.alexistb.com` must stay online for good: Desktop up to 0.5.7, Companion up to 0.3.17 and their extension store, updates and feedback have it built in, and refuse redirects.
+
+1. Give the `market` service both domains in Coolify: `https://getdashhub.app:3000,https://dashhub.alexistb.com:3000`. Check that `https://getdashhub.app/api/v1/latest.json` answers.
+2. On Discord, add `https://getdashhub.app/auth/discord/callback` next to the old address.
+3. Set `PUBLIC_URL=https://getdashhub.app` and `OLD_PUBLIC_URL=https://dashhub.alexistb.com`, both available at build time, and deploy.
+4. On GitHub, change the callback of the OAuth app to `https://getdashhub.app/auth/github/callback` as soon as the deploy is live. GitHub sign-in fails between the two.
+5. Run `apps/website/scripts/check-domains.sh`.
+
+Pages of the old domain then answer with a 301 to the same path and parameters. The API, pictures, feeds, sign-in callbacks and `/admin` never do. At startup the site also rewrites the addresses of the pictures it keeps. To go back, swap the two variables, deploy, and restore the GitHub callback.
 
 ## Roles
 

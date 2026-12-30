@@ -6,5 +6,5 @@
   "mcp.only_look": "Só olhar",
   "mcp.look_and_use_the_deck": "Olhar, pressionar seus botões e mostrar mensagens",
   "mcp.use_and_change_the_deck": "Tudo isso, mais alterar o deck e as extensões dele",
-  "mcp.add_this_address_to_your_ai_app": "Adicione este endereço ao seu app de IA como servidor MCP (HTTP) e não o compartilhe: {url} (guia de configuração: dashhub.alexistb.com/docs/mcp)"
+  "mcp.add_this_address_to_your_ai_app": "Adicione este endereço ao seu app de IA como servidor MCP (HTTP) e não o compartilhe: {url} (guia de configuração: getdashhub.app/docs/mcp)"
 }

@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub пытается снова каждые 10 секунд и восстановит связь сам.",
 	"hub.custom_html": "Свой HTML",
 	"hub.html_code": "HTML, CSS и JavaScript",
-	"hub.html_code_help": "Ваш HTML, CSS и JavaScript. В руководстве показано, как читать переменные, запускать действия и добавлять настройки: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "Ваш HTML, CSS и JavaScript. В руководстве показано, как читать переменные, запускать действия и добавлять настройки: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Состояние, доступное странице",
 	"hub.html_paths_help": "Переменные, которые может читать страница, например media.title. Те, что ваш код пишет в кавычках, как dashhub.state[\"media.artist\"], добавляются сами. Нажмите на переменную, чтобы перестать её передавать. Больше страница ничего не видит.",
 	"hub.html_needs": "Нужные расширения",

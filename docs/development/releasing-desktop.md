@@ -46,7 +46,7 @@ To create a new pair: `npx @tauri-apps/cli@2 signer generate -w ~/.tauri/dashhub
 
 ### Where the app looks for releases
 
-The app and Companion first read `https://dashhub.alexistb.com/api/v1/latest.json`. The site looks for a new release on GitHub every 5 minutes at most, and downloads `latest.json` again only when it has changed, so update checks don't add to GitHub's download count. If the site fails or takes too long, they read `https://github.com/<this repository>/releases/latest/download/latest.json`. Builds that use another releases repository only read GitHub.
+The app and Companion first read `https://getdashhub.app/api/v1/latest.json`. The site looks for a new release on GitHub every 5 minutes at most, and downloads `latest.json` again only when it has changed, so update checks don't add to GitHub's download count. If the site fails or takes too long, they read `https://github.com/<this repository>/releases/latest/download/latest.json`. Builds that use another releases repository only read GitHub.
 
 The app sends no token, so the repository that holds the releases must be public. To keep the code private, create a public repository that only holds the releases, then set:
 

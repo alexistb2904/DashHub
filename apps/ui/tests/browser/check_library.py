@@ -111,7 +111,7 @@ def check_required_extensions(page, base):
 
 def check_widget_shop(page, base):
     card = lambda slug, title, **more: {"slug": slug, "kind": "widget", "title": title, "summary": f"About {title}", "author": "ada", "tags": ["home"], "downloads": 3, "rating": None, "ratings": 0,
-                                        "flags": {"html": True, "runs": []}, "preview": {"w": 4, "h": 2}, "url": f"https://dashhub.alexistb.com/widgets/{slug}", **more}
+                                        "flags": {"html": True, "runs": []}, "preview": {"w": 4, "h": 2}, "url": f"https://getdashhub.app/widgets/{slug}", **more}
     metro = card("metro", "Metronome", downloads=41, rating=4.5, ratings=6, tags=["music"])
     lists = {"new": [card("bins", "Bin day"), metro], "popular": [metro, card("bins", "Bin day")]}
     theme = lambda slug, title: {**card(slug, title), "kind": "theme", "preview": {"accent": "#247254", "dark": {"ground": "#07110e", "tile": "#12211c", "text": "#d5e6df"}, "light": {"ground": "#e8efec", "tile": "#ffffff", "text": "#12211c"}}}
@@ -144,7 +144,7 @@ def check_widget_shop(page, base):
     expect(first.get_by_role("img", name="3 downloads")).to_be_visible()
     expect(first.get_by_role("img", name=re.compile("^Rated"))).to_have_count(0)
     expect(second.get_by_role("img", name="Rated 4.5 out of 5 (6)")).to_be_visible()
-    expect(second.get_by_role("link", name="See on the site: Metronome")).to_have_attribute("href", "https://dashhub.alexistb.com/widgets/metro")
+    expect(second.get_by_role("link", name="See on the site: Metronome")).to_have_attribute("href", "https://getdashhub.app/widgets/metro")
     expect(second.locator(".share-tags")).to_have_text("music")
     expect(first.locator(".code-preview iframe")).to_have_count(1, timeout=10000)
     assert all("preview=1" in u for u in asked if "kind=" not in u), "drawing the cards is not a download"

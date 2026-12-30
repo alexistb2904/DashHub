@@ -190,7 +190,7 @@ export function WidgetStore({ query }: { query?: string }) {
 			{query === undefined && <ShelfSearch kind="widget" label={t("editor.widget_shop_search")} value={typed} onChange={setTyped} />}
 			<div class="look-store-bar">
 				<SortBy value={sort} onChange={setSort} />
-				<a class="btn small ghost" href="https://dashhub.alexistb.com/share?kind=widget" target="_blank" rel="noopener noreferrer">
+				<a class="btn small ghost" href="https://getdashhub.app/share?kind=widget" target="_blank" rel="noopener noreferrer">
 					<Icon name="external" size={14} />
 					{t("editor.widget_store_share")}
 				</a>

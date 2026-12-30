@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "应用 ID（Client ID）",
   "discord.hide_me_from_the_voice_channel_list": "在语音频道列表中隐藏我",
   "discord.call": "通话",
-  "discord.create_an_application_at_discord_com": "在此粘贴你创建的 Discord 应用的 Client ID。完整步骤指南：https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "在此粘贴你创建的 Discord 应用的 Client ID。完整步骤指南：https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord 麦克风",
   "discord.discord_output": "Discord 输出",
   "discord.voice_channel": "语音频道",
