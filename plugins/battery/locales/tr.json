@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Piller",
+  "battery.layout": "Düzen",
+  "battery.layout_rings": "Halkalar",
+  "battery.layout_drawings": "Cihaz çizimleri",
+  "battery.layout_lines": "Rakamlar ve ince çizgiler",
   "battery.battery_level_of_wireless_mice_headsets": "Kablosuz fare, kulaklık, telefon ve kumandaların pil düzeyi.",
   "battery.warn_below_this_level": "Bu düzeyin altında uyar (%)",
   "battery.use_0_to_turn_warnings_off": "Uyarıları kapatmak için 0 kullan.",

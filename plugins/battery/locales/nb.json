@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Batterier",
+  "battery.layout": "Layout",
+  "battery.layout_rings": "Ringer",
+  "battery.layout_drawings": "Tegninger av enhetene",
+  "battery.layout_lines": "Tall og tynne linjer",
   "battery.battery_level_of_wireless_mice_headsets": "Batterinivå for trådløse mus, hodesett, telefoner og kontrollere.",
   "battery.warn_below_this_level": "Advarsel under dette nivået (%)",
   "battery.use_0_to_turn_warnings_off": "Bruk 0 for å slå av advarsler.",

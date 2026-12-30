@@ -198,7 +198,7 @@ class Kit:
     def clock(self, x, y, width, height):
         return self.w("clock", x, y, width, height)
 
-    def rings(self, x, y, width, height, *metrics, design="card"):
+    def rings(self, x, y, width, height, *metrics, design="large"):
         return self.w("rings", x, y, width, height, metrics=list(metrics), design=design)
 
     def capture(self, x, y, width, height):
@@ -259,7 +259,7 @@ class Kit:
                        ("discord.voice", when("discord.channel"), {"design": "faces", "names": True}) if self.discord else None,
                        ("spotify.player" if self.spotify else "media.player", playing, {"design": "ambient"}) if self.spotify or self.media else None,
                        ("weather.now", when("weather.icon"), {"textSize": "l"}) if "weather" in self.enabled else None)
-            if self.discord or self.spotify or self.media or "weather" in self.enabled else self.rings(9, 0, 7, room, "cpu", "ram", design="ring"),
+            if self.discord or self.spotify or self.media or "weather" in self.enabled else self.rings(9, 0, 7, room, "cpu", "ram", design="lines"),
             *([dock] if dock else self.shortcuts(6, 4, 4) if self.pc else [self.w("timer", 0, 6, 16, 4, label="core.focus", minutes=25, mode="down")]),
         ]
 
@@ -280,7 +280,7 @@ class Kit:
 
     def calm_controls(self):
         if not self.pc:
-            return [self.rings(0, 0, 16, 10, "cpu", "ram", "disk", design="ring")]
+            return [self.rings(0, 0, 16, 10, "cpu", "ram", "disk", design="lines")]
         return [
             self.volume(0, 0, 8, 10, design="glass", direction="v"),
             self.button(8, 0, 4, 5, "core.mic", "mic", {"do": "windows.mic_mute"}, rules=[state("core.mic_muted", when("windows.mic_muted"), icon="mic-off")]),
@@ -295,7 +295,7 @@ class Kit:
             self.w("calendar.agenda" if planned else "reminders.list", 0, 0, 9, 10, textSize="l", **({} if planned else {"add": False})),
             self.w("reminders.list", 9, 0, 7, 6, add=False) if planned else self.clock(9, 0, 7, 6),
             # Without a wireless device, the tile above takes the room.
-            self.w("battery.list", 9, 6, 7, 4, showWhen=when("battery.list.0"), giveTo="above"),
+            self.w("battery.list", 9, 6, 7, 4, design="drawing", showWhen=when("battery.list.0"), giveTo="above"),
         ]
 
     def calm_agents(self):
@@ -325,15 +325,15 @@ class Kit:
             self.w("weather.now", 0, 4, 6, 2, showWhen=when("weather.icon"), giveTo="above") if weather else None,
             self.stack(6, 0, 10, 4 if self.media else 6,
                        ("weather.hours", {"join": "and", "conds": [*(silent["conds"] if media else ()), when("weather.icon")]}, {}) if weather else None,
-                       ("rings", silent if media else None, {"metrics": ["ram", "disk"], "design": "card"}),
+                       ("rings", silent if media else None, {"metrics": ["ram", "disk"], "design": "large"}),
                        ("spotify.player" if self.spotify else "media.player", None, {"design": "ambient"}) if media else None),
             self.stack(6, 4, 10, 2,
                        ("calendar.next", {"join": "and", "conds": [when("media.playing", "false"), when("calendar.next")]}, {}) if "calendar" in self.enabled else None,
                        ("media.lyrics", when("media.playing"), {"style": "fill"}), giveTo="above") if self.media else None,
             self.stack(0, 6, 5, 4,
                        ("discord.voice", when("discord.channel"), {"design": "list"}) if discord else None,
-                       ("battery.list", when("battery.list.0"), {}) if "battery" in self.enabled else None,
-                       ("rings", None, {"metrics": ["cpu", "gpu"], "design": "ring"})),
+                       ("battery.list", when("battery.list.0"), {"design": "drawing"}) if "battery" in self.enabled else None,
+                       ("rings", None, {"metrics": ["cpu", "gpu"], "design": "lines"})),
             self.volume(5, 6, 3, 4, design="rail", direction="v") if pc else self.rings(5, 6, 3, 4, "ram", "disk"),
             self.button(8, 6, 4, 2, "core.mic", "mic", {"do": "discord.mute"}, **voice) if discord else
             self.button(8, 6, 4, 2, "core.mic", "mic", {"do": "windows.mic_mute"}, rules=[state("core.mic_muted", when("windows.mic_muted"), icon="mic-off")]) if pc else None,
@@ -386,7 +386,7 @@ class Kit:
             self.player(edge, 0, side, 5, self.clock(edge, 0, side, 5), design="classic" if side > 4 else "cover"),
             self.button(edge, 5, side, 3, "core.mic", "mic", {"do": "sonar.mute", "channel": "chatCapture", "mix": "both", "op": "toggle"},
                         rules=[state("core.mic_muted", when("sonar.monitoring.chatCapture.muted"), icon="mic-off")])
-            if "chatCapture" in {c[0] for c in channels} else self.rings(edge, 5, side, 3, "cpu", "ram", design="ring"),
+            if "chatCapture" in {c[0] for c in channels} else self.rings(edge, 5, side, 3, "cpu", "ram", design="lines"),
             self.button(edge, 8, side, 2, "core.headset", "headphones", {"do": "discord.deafen"}, holdSlider={"control": "discord.output", "direction": "h"},
                         rules=[state("core.headset_muted", when("discord.deaf"), icon="headphones-off")]) if self.discord else self.clock(edge, 8, side, 2),
         ]
@@ -396,7 +396,7 @@ class Kit:
         ci = next((kind for kind in ("github.ci", "gitlab.pipelines", "forgejo.ci") if kind.split(".")[0] in self.enabled), None)
         widgets = [
             self.stack(0, 0, 10, 6, ("agents.sessions", when("agents.sessions.0"), {}) if agents else None,
-                       ("rings", None, {"metrics": ["cpu", "ram", "disk"], "design": "card"})),
+                       ("rings", None, {"metrics": ["cpu", "ram", "disk"], "design": "large"})),
             w("agents.usage", 10, 0, 6, 4) if agents else
             w("graph", 10, 0, 6, 4, label="core.cpu", path="system.cpu", max=100, unit="%"),
             w("timer", 10, 4, 6, 2, label="core.focus", minutes=25, mode="down"),
@@ -409,7 +409,7 @@ class Kit:
                 key(5, 6, 5, 2, "core.task_manager_2", "cpu", "windows.task_manager"),
             ])
         else:
-            widgets.append(self.rings(0, 6, 10, 2, "cpu", "ram", "disk", design="ring"))
+            widgets.append(self.rings(0, 6, 10, 2, "cpu", "ram", "disk", design="lines"))
         return widgets
 
     def standby(self, record):
@@ -424,7 +424,7 @@ class Kit:
             self.capture(8, 7, 4, 3) if pc else None,
             key(12, 7, 4, 3, "core.file_explorer", "folder", "windows.explorer") if pc and record else
             key(12, 7, 4, 3, "core.task_manager_2", "cpu", "windows.task_manager") if pc else
-            self.rings(8, 7, 8, 3, "ram", design="ring"),
+            self.rings(8, 7, 8, 3, "ram", design="lines"),
         ]
 
     @staticmethod

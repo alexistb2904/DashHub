@@ -84,6 +84,7 @@ const make: MakeFixture = () => {
 				charging: i % 4 === 3,
 				offline: i % 5 === 4,
 				icon: "battery",
+				kind: ["keyboard", "mouse", "headphones", "gamepad", "earbuds", "watch", "smartphone", "speaker", "tablet", "pen", "computer", "unknown"][i],
 			})),
 		},
 	});

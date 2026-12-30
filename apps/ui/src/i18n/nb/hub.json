@@ -146,6 +146,8 @@
 	"hub.layout": "Layout",
 	"hub.compact_ring": "Kompakt ring",
 	"hub.card_title_large_ring_and_number": "Kort: tittel, stor ring og nummer i midten",
+	"hub.meters_lines": "Tall og tynne linjer",
+	"hub.meters_large": "Store tall",
 	"hub.system_disk": "Systemdisk",
 	"hub.cpu": "CPU",
 	"hub.memory": "Minne",

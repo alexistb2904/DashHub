@@ -65,6 +65,19 @@ function draw(page: Page) {
 			if (room > 20) d.bold += box(left, top, room * 0.72, 16, 8);
 			if (room > 20) d.soft += box(left, top + 32, room * 0.48, 12, 6);
 			if (tall && y + high - top > 130) d.bold += round(cx, top + 100, 24);
+		} else if (kind === "rings" && (w.design === "lines" || w.design === "large")) {
+			const n = Math.min(6, w.metrics?.length || 3);
+			const step = (wide - pad) / n;
+			for (let i = 0; i < n; i++) {
+				const left = x + pad + step * i,
+					room = step - pad;
+				const level = [37, 62, 35, 48, 71, 24][i],
+					size = Math.min(high * 0.36, room * 0.5),
+					full = (room * level) / 100;
+				words.push({ x: left + room / 2, y: cy + size * 0.2, size, text: String(level) });
+				d.bold += box(left, cy + size * 0.5, full, 12, 6);
+				d.track += box(left + full + 4, cy + size * 0.5, room - full - 4, 12, 6);
+			}
 		} else if (kind === "rings" || kind === "gauge" || kind === "stats") {
 			const n = kind === "gauge" ? 1 : Math.min(6, w.metrics?.length || 3);
 			const r = Math.min(high * 0.3, (wide / n) * 0.32);

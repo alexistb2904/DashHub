@@ -146,6 +146,8 @@
 	"hub.layout": "Diseño",
 	"hub.compact_ring": "Anillo compacto",
 	"hub.card_title_large_ring_and_number": "Tarjeta: título, anillo grande y número en el centro",
+	"hub.meters_lines": "Cifras y líneas finas",
+	"hub.meters_large": "Cifras grandes",
 	"hub.system_disk": "Disco del sistema",
 	"hub.cpu": "CPU",
 	"hub.memory": "Memoria",

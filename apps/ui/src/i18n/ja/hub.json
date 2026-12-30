@@ -146,6 +146,8 @@
 	"hub.layout": "レイアウト",
 	"hub.compact_ring": "コンパクトなリング",
 	"hub.card_title_large_ring_and_number": "カード: タイトル、大きなリング、中央に数値",
+	"hub.meters_lines": "数字と細い線",
+	"hub.meters_large": "大きな数字",
 	"hub.system_disk": "システムディスク",
 	"hub.cpu": "CPU",
 	"hub.memory": "メモリ",

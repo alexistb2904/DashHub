@@ -178,7 +178,7 @@
   "editor.slider": "Penggeser",
   "editor.widget": "Widget",
   "editor.essentials": "Dasar",
-  "editor.pc_load_rings": "Beban PC (cincin)",
+  "editor.pc_load": "Beban PC",
   "editor.calendar_heatmap": "Peta panas kalender",
   "editor.add_name_to_the_page": "Tambahkan {name} ke halaman",
   "editor.library": "Pustaka",

@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Batteries",
+  "battery.layout": "Présentation",
+  "battery.layout_rings": "Anneaux",
+  "battery.layout_drawings": "Dessins des appareils",
+  "battery.layout_lines": "Chiffres et lignes fines",
   "battery.battery_level_of_wireless_mice_headsets": "Niveau de batterie des souris, casques, téléphones et manettes sans fil.",
   "battery.warn_below_this_level": "Prévenir sous ce niveau, en %",
   "battery.use_0_to_turn_warnings_off": "Mets 0 pour ne jamais prévenir.",

@@ -22,7 +22,7 @@ One key is a small picture of its own. Text never runs across the gap between tw
 | Ranking, Funnel | The first row | One row per key | None |
 | Calendar heatmap | Seven weeks | The total, then seven weeks per key | None |
 | Goal | A ring | The ring, then the value and the target | None |
-| PC load rings | One ring | One ring per key | None |
+| PC load | One ring | One ring per key | None |
 | Now playing | The cover | Previous, play or pause, next. With more keys: the cover, the title and the artist, and the position from two rows of four keys | Each control key runs its command. On a single key: press to play or pause, press twice for the next track, hold for the previous one |
 | Discord voice controls | The mic | Mic, headphones, leave | Each key runs its command. On a single key: press for the mic, press twice for the headphones, hold to leave |
 | Discord mixer | The first person | One person per key, with a mark on the ones you muted | A press mutes that person for you, a long press opens their volume |

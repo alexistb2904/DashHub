@@ -18,6 +18,7 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 | `label` | Label. A translation key. |
 | `kind` | Type of control, see below. |
 | `default` | Initial value. |
+| `unset` | What a widget saved before this field existed keeps doing, when that is not `default`. A widget added from now on gets `default`. New after 0.5.8. |
 | `choices` | For `select` and `multi`: a list of `[value, label]` pairs. A bare value is used as its own label. In a `select`, `custom=True` also lets the user type a value, and `[value, label, group]` puts the option under a group heading (a translation key). |
 | `help` | Hint under the field. A translation key. |
 | `quick=True` | Settings only: also show the field in the settings of the plugin's widgets, for a setting that is neither required nor in a widget's `needs`. The value stays the plugin's: changing it there changes it in **Extensions** too. |

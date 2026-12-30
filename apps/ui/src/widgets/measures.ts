@@ -7,6 +7,9 @@ export type Measure = {
 	label: string;
 	icon: string;
 	glyph?: string;
+	battery?: boolean;
+	charging?: boolean;
+	kind?: string;
 	level?: number;
 	used?: number;
 	total?: number;
@@ -57,13 +60,15 @@ export function measures(s: State): Measure[] {
 
 function battery(d: any, key = `battery:${d.name}`): Measure {
 	const low = d.level <= LOW && !d.charging && !d.offline;
-	const glyph = d.charging ? "battery-charging" : low ? "battery-low" : "battery";
 	return {
 		key,
 		name: d.name,
 		label: `${t("hub.battery")}, ${d.name}`,
-		icon: d.charging ? "battery-charging" : d.icon || "battery",
-		glyph,
+		icon: d.icon || "battery",
+		glyph: d.charging ? "battery-charging" : low ? "battery-low" : "battery",
+		battery: true,
+		charging: !!d.charging,
+		kind: d.kind || d.icon,
 		level: d.level,
 		high: low,
 		off: !!d.offline,

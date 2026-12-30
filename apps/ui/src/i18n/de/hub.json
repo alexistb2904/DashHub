@@ -146,6 +146,8 @@
 	"hub.layout": "Layout",
 	"hub.compact_ring": "Kompakter Ring",
 	"hub.card_title_large_ring_and_number": "Karte: Titel, großer Ring und Zahl in der Mitte",
+	"hub.meters_lines": "Zahlen und feine Linien",
+	"hub.meters_large": "Große Zahlen",
 	"hub.system_disk": "Systemlaufwerk",
 	"hub.cpu": "CPU",
 	"hub.memory": "Arbeitsspeicher",

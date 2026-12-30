@@ -178,7 +178,7 @@
   "editor.slider": "슬라이더",
   "editor.widget": "위젯",
   "editor.essentials": "기본 항목",
-  "editor.pc_load_rings": "PC 부하(링)",
+  "editor.pc_load": "PC 부하",
   "editor.calendar_heatmap": "캘린더 히트맵",
   "editor.add_name_to_the_page": "페이지에 {name} 추가",
   "editor.library": "라이브러리",

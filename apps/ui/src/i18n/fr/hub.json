@@ -146,6 +146,8 @@
 	"hub.layout": "Présentation",
 	"hub.compact_ring": "Anneau compact",
 	"hub.card_title_large_ring_and_number": "Carte : titre, grand anneau et chiffre au centre",
+	"hub.meters_lines": "Chiffres et lignes fines",
+	"hub.meters_large": "Grands chiffres",
 	"hub.system_disk": "Disque système",
 	"hub.cpu": "Processeur",
 	"hub.memory": "Mémoire",

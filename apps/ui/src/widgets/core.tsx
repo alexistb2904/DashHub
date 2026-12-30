@@ -14,6 +14,7 @@ import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { cpuTemperatureSetup } from "./cpuTemperature";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
+import { Meters } from "./Meters";
 import { colorOf, stepColor, stepsOf } from "./paints";
 import { ringPlan } from "./ringPlan";
 import { useLatest } from "./useLatest";
@@ -1042,7 +1043,8 @@ function RingFill({ path, v }: { path: string; v: number }) {
 
 function Rings({ w, data }: WidgetProps) {
 	const rings = chosen(data ?? state.value, w.metrics?.length ? w.metrics : DEFAULT_METRICS, w.device);
-	const [box, size] = useBox(rings.length > 0);
+	const meters = w.design === "lines" || w.design === "large";
+	const [box, size] = useBox(rings.length > 0 && !meters);
 	if (!rings.length) {
 		return (
 			<Empty
@@ -1052,6 +1054,7 @@ function Rings({ w, data }: WidgetProps) {
 			/>
 		);
 	}
+	if (meters) return <Meters items={rings.map((m, i) => ({ ...m, color: colorOf(w, m.name, i) }))} large={w.design === "large"} />;
 	const card = w.design === "card";
 	const plan = size && ringPlan(size.width, size.height, rings.length, card, size.ts);
 	return (
@@ -1084,7 +1087,7 @@ function Rings({ w, data }: WidgetProps) {
 					return card ? (
 						<div key={r.key} class={`rc${r.high ? " high" : ""}${r.off ? " off" : ""}${own}`} style={paint} role="img" aria-label={label}>
 							<span class="rc-head" aria-hidden="true">
-								<Icon name={r.icon} size={18} />
+								<Icon name={r.charging ? "battery-charging" : r.icon} size={18} />
 								<span class="rc-title">{r.name}</span>
 							</span>
 							<span class="rc-dial" aria-hidden="true">
@@ -1103,7 +1106,7 @@ function Rings({ w, data }: WidgetProps) {
 						<div key={r.key} class={`ring${r.high ? " high" : ""}${r.off ? " off" : ""}${own}`} style={paint} role="img" aria-label={label}>
 							<span class="ring-dial">
 								{arc(RING, "ring-arc")}
-								<Icon name={r.icon} size={20} />
+								<Icon name={r.charging ? "battery-charging" : r.icon} size={20} />
 							</span>
 							<span class="ring-text" aria-hidden="true">
 								<span class="ring-value" data-fit>
@@ -1173,4 +1176,4 @@ export function Feed({ items, empty }: { items?: FeedItem[]; empty: { icon: stri
 	);
 }
 
-Object.assign((window as any).DashHub, { Key, Bar, Empty, Feed });
+Object.assign((window as any).DashHub, { Key, Bar, Meters, Empty, Feed });

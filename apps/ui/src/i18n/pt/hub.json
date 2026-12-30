@@ -146,6 +146,8 @@
 	"hub.layout": "Layout",
 	"hub.compact_ring": "Anel compacto",
 	"hub.card_title_large_ring_and_number": "Cartão: título, anel grande e número no meio",
+	"hub.meters_lines": "Números e linhas finas",
+	"hub.meters_large": "Números grandes",
 	"hub.system_disk": "Disco do sistema",
 	"hub.cpu": "CPU",
 	"hub.memory": "Memória",

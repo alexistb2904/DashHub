@@ -146,6 +146,8 @@
 	"hub.layout": "Tata letak",
 	"hub.compact_ring": "Cincin ringkas",
 	"hub.card_title_large_ring_and_number": "Kartu: judul, cincin besar, dan angka di tengah",
+	"hub.meters_lines": "Angka dan garis tipis",
+	"hub.meters_large": "Angka besar",
 	"hub.system_disk": "Disk sistem",
 	"hub.cpu": "CPU",
 	"hub.memory": "Memori",

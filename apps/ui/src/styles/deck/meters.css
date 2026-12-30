@@ -1,0 +1,257 @@
+.meters {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+	grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+	gap: 14px;
+	padding: 12px 16px;
+	overflow: hidden;
+}
+
+.meters-more {
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	z-index: 1;
+	padding: 1px 7px;
+	border-radius: calc(999px * var(--round));
+	background: var(--raise);
+	color: var(--text-2);
+	font-size: calc(11px * var(--ts, 1));
+	line-height: 1.5;
+}
+
+.meter {
+	--fill: var(--text);
+	--shell-line: color-mix(in srgb, var(--text) 34%, transparent);
+	position: relative;
+	container-type: size;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+	min-height: 0;
+}
+
+.meter.high {
+	--fill: var(--accent-hi);
+}
+
+.meter.own {
+	--fill: var(--c);
+}
+
+.meter.off {
+	opacity: 0.55;
+}
+
+.meter-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	color: var(--text-2);
+	font-size: calc(clamp(12px, 9cqmin, 18px) * var(--ts, 1));
+	line-height: 1.25;
+}
+
+.meter-head .icon {
+	flex: none;
+	width: 1.3em;
+	height: 1.3em;
+}
+
+.meter-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.meter-value {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--text);
+	font-size: calc(clamp(16px, min(32cqw, 30cqh), 60px) * var(--ts, 1));
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+	white-space: nowrap;
+	transition: color 300ms var(--ease);
+}
+
+.meter-value small {
+	margin-left: 0.06em;
+	font-size: 0.55em;
+	font-weight: 400;
+	letter-spacing: 0;
+	opacity: 0.65;
+}
+
+.meters.large .meter-value {
+	font-size: calc(clamp(18px, min(38cqw, 42cqh), 104px) * var(--ts, 1));
+}
+
+.meter.high:not(.own) .meter-value {
+	color: var(--accent-hi);
+}
+
+.meter-track {
+	--h: clamp(4px, 4cqmin, 8px);
+	flex: none;
+	height: var(--h);
+}
+
+.meter-well {
+	display: block;
+	height: 100%;
+	overflow: hidden;
+	border-radius: calc(999px * var(--round));
+	background: var(--raise);
+}
+
+.meter-fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--fill);
+	transition:
+		transform 600ms var(--ease),
+		background 300ms var(--ease);
+}
+
+.meters.is-stack .meter-track {
+	margin-top: clamp(3px, 5cqh, 12px);
+}
+
+.meters.is-stack.batteries .meter:not(.battery) .meter-track {
+	margin-bottom: calc(clamp(14px, 17cqmin, 44px) - var(--h));
+}
+
+/* A battery is drawn as one: a thin shell, its charge and its tip. */
+.meter.battery .meter-track {
+	--h: clamp(14px, 17cqmin, 44px);
+	position: relative;
+	box-sizing: border-box;
+	width: calc(var(--h) * 2.1);
+	padding: max(2px, var(--h) * 0.09);
+	border: max(1px, var(--h) * 0.05) solid var(--shell-line);
+	border-radius: calc(var(--h) * 0.32 * var(--round));
+}
+
+.meter.battery .meter-track::after {
+	position: absolute;
+	top: 30%;
+	left: calc(100% + var(--h) * 0.12);
+	width: calc(var(--h) * 0.09);
+	height: 40%;
+	border-radius: 0 99px 99px 0;
+	background: var(--shell-line);
+	content: "";
+}
+
+.meter-track .icon {
+	position: absolute;
+	top: 50%;
+	left: calc(100% + var(--h) * 0.36);
+	width: calc(var(--h) * 0.8);
+	height: calc(var(--h) * 0.8);
+	color: var(--text);
+	transform: translateY(-50%);
+}
+
+.meter.battery .meter-well {
+	border-radius: calc(var(--h) * 0.2 * var(--round));
+	background: none;
+}
+
+.meter.battery .meter-fill {
+	border-radius: 0;
+}
+
+.meters.is-row .meter {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: center;
+	align-items: center;
+	gap: clamp(3px, 12cqh, 10px) 12px;
+}
+
+.meters.is-row .meter.battery {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.meters.is-row .meter-head {
+	font-size: calc(clamp(12px, 28cqh, 17px) * var(--ts, 1));
+}
+
+.meters.is-row .meter-value {
+	font-size: calc(clamp(13px, 40cqh, 26px) * var(--ts, 1));
+}
+
+.meters.is-row .meter:not(.battery) .meter-track {
+	grid-column: 1 / -1;
+}
+
+.meters.is-row .meter.battery .meter-track {
+	--h: clamp(14px, 44cqh, 26px);
+	margin-right: calc(var(--h) * 0.22);
+}
+
+.meters.is-row.charging .meter.battery .meter-track {
+	margin-right: calc(var(--h) * 1.2);
+}
+
+.meter-art {
+	display: none;
+}
+
+@container (min-width: 100px) {
+	.meter.drawn {
+		--art: min(34cqw, 66cqh, 150px);
+	}
+
+	.meter-art {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		display: block;
+		width: var(--art);
+		height: var(--art);
+		transform: translateY(-50%);
+	}
+
+	.meter.drawn > :is(.meter-head, .meter-value, .meter-track) {
+		margin-left: calc(var(--art) + clamp(8px, 5cqw, 20px));
+	}
+
+	.meter.drawn > .meter-value {
+		font-size: calc(clamp(16px, min(25cqw, 32cqh), 72px) * var(--ts, 1));
+	}
+
+	.meter.drawn .meter-head .icon {
+		display: none;
+	}
+}
+
+.meter-art .body {
+	fill: var(--text);
+	opacity: 0.2;
+}
+
+.meter-art .mark {
+	fill: none;
+	stroke: var(--text);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.6;
+	opacity: 0.8;
+}
+
+@container (max-width: 90px) {
+	.meters.is-stack .meter-head .icon {
+		display: none;
+	}
+}

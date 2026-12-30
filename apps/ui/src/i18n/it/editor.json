@@ -178,7 +178,7 @@
   "editor.slider": "Cursore",
   "editor.widget": "Widget",
   "editor.essentials": "Essenziali",
-  "editor.pc_load_rings": "Carico del PC (anelli)",
+  "editor.pc_load": "Carico del PC",
   "editor.calendar_heatmap": "Mappa di calore per giorno",
   "editor.add_name_to_the_page": "Aggiungi {name} alla pagina",
   "editor.library": "Libreria",

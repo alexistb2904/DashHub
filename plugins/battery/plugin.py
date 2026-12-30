@@ -30,6 +30,7 @@ def _key(guid, pid):
 BATTERY = _key("104EA319-6EE2-4701-BD47-8DDBF425BBE5", 2)
 CONNECTED = _key("83DA6326-97A6-4088-9453-A1923F573B29", 15)
 FRIENDLY = _key("A45C254E-DF1C-4EFD-8020-67D146A850E0", 14)
+BT_CLASS = _key("2BD67D8B-8BEB-48D5-87E0-6CDA3428040A", 10)
 NAME = _key("B725F130-47EF-101A-A5F1-02608C9EEBAC", 10)
 PRESENT = 0x100
 PROFILE = re.compile(r"\s+(Hands-Free.*|Avrcp.*|A2DP.*)$", re.I)
@@ -44,6 +45,8 @@ def _prop(cfg, inst, key):
         return buf.raw[0]
     if kind.value == 17:
         return buf.raw[0] != 0
+    if kind.value == 7:
+        return int.from_bytes(buf.raw[:4], "little")
     return ctypes.wstring_at(buf) if kind.value == 18 else None
 
 
@@ -53,7 +56,7 @@ def bluetooth(offline=False):
     cfg.CM_Get_Device_ID_List_SizeW(ctypes.byref(size), None, PRESENT)
     buf = ctypes.create_unicode_buffer(size.value)
     cfg.CM_Get_Device_ID_ListW(None, buf, size, PRESENT)
-    found = {}
+    found, kinds = {}, {}
     for device_id in buf[:size.value].split("\0"):
         if not device_id.upper().startswith("BTH"):
             continue
@@ -62,13 +65,15 @@ def bluetooth(offline=False):
             continue
         level = _prop(cfg, inst, BATTERY)
         connected = _prop(cfg, inst, CONNECTED) is not False
+        name = PROFILE.sub("", _prop(cfg, inst, FRIENDLY) or _prop(cfg, inst, NAME) or i18n.t("battery.bluetooth_device", LOCALES))
+        if kind := class_kind(_prop(cfg, inst, BT_CLASS) or 0):
+            kinds[name] = kind
         if level is None or not (connected or offline):
             continue
-        name = PROFILE.sub("", _prop(cfg, inst, FRIENDLY) or _prop(cfg, inst, NAME) or i18n.t("battery.bluetooth_device", LOCALES))
         entry = {"name": name, "level": level, "charging": False, "source": "Bluetooth", "offline": not connected}
         if name not in found or (found[name]["offline"] and connected):
             found[name] = entry
-    return list(found.values())
+    return [{**d, "kind": kinds.get(d["name"])} for d in found.values()]
 
 
 
@@ -88,7 +93,7 @@ def xbox():
             continue
         wired = info.type == 1
         out.append({"name": i18n.t("battery.xbox_controller_n", LOCALES, n=slot + 1),"level": 100 if wired else (5, 33, 66, 100)[min(info.level, 3)],
-                    "charging": wired, "source": "Xbox"})
+                    "charging": wired, "source": "Xbox", "kind": "gamepad"})
     return out
 
 
@@ -118,7 +123,7 @@ def dualsense():
                 continue
             level, status = data[offset] & 0x0F, data[offset] >> 4
             out.append({"name": DUALSENSE[info["product_id"]], "level": min(level * 10 + 5, 100) if status != 2 else 100,
-                        "charging": status in (1, 2), "source": "PlayStation"})
+                        "charging": status in (1, 2), "source": "PlayStation", "kind": "gamepad"})
         except (OSError, ValueError):
             continue
         finally:
@@ -128,7 +133,7 @@ def dualsense():
 
 
 UPOWER = "org.freedesktop.UPower"
-UP_TYPES = {5: "mouse", 6: "keyboard", 12: "gamepad", 17: "headphones", 19: "headphones"}
+UP_TYPES = {5: "mouse", 6: "keyboard", 8: "smartphone", 10: "tablet", 12: "gamepad", 13: "pen", 17: "headphones", 18: "speaker", 19: "headphones", 26: "watch"}
 UP_IGNORED = {0, 1, 2, 3, 4}
 
 
@@ -171,13 +176,37 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "device"
 
 
-def kind_of(name, source=""):
+NAMED = (
+    ("headphones", ("airpods max",)),
+    ("earbuds", ("buds", "airpods", "earpods", "wf-")),
+    ("watch", ("watch", "montre")),
+    ("keyboard", ("keyboard", "clavier", "keys", "mx mechanical")),
+    ("mouse", ("mouse", "souris", "mx ", "g502", "g pro", "pop")),
+    ("gamepad", ("manette", "dualsense", "dualshock", "controller", "xbox", "joy-con")),
+    ("headphones", ("casque", "arctis", "headset", "headphone", "wh-")),
+    ("tablet", ("ipad", "galaxy tab")),
+    ("speaker", ("speaker", "enceinte", "soundlink")),
+    ("pen", ("pencil", "stylus", "stylet", "surface pen")),
+    ("computer", ("macbook",)),
+    ("smartphone", ("iphone", "smartphone", "pixel", "galaxy s", "galaxy z")),
+)
+ICONS = {"earbuds": "headphones", "watch": "clock", "pen": "edit"}
+
+
+def kind_of(name, known=None):
     lower = name.lower()
-    for icon, words in (("mouse", ("mouse", "souris", "mx ", "g502", "g pro", "pop")), ("gamepad", ("manette", "dualsense", "controller", "xbox")),
-                        ("headphones", ("buds", "casque", "arctis", "headset", "airpods", "wh-", "wf-")), ("keyboard", ("keyboard", "clavier", "keys"))):
-        if any(w in lower for w in words):
-            return icon
-    return "bluetooth" if source == "Bluetooth" else "battery"
+    named = next((kind for kind, words in NAMED if any(w in lower for w in words)), None)
+    # Earbuds announce themselves as a headset, so only their name tells them apart.
+    return named if named == "earbuds" and known == "headphones" else known or named
+
+
+def class_kind(value):
+    major, minor = value >> 8 & 0x1F, value >> 2 & 0x3F
+    if major == 5:
+        return {1: "keyboard", 2: "mouse", 3: "keyboard"}.get(minor >> 4) or {1: "gamepad", 2: "gamepad", 7: "pen"}.get(minor & 15)
+    if major == 4:
+        return {1: "headphones", 2: "headphones", 5: "speaker", 6: "headphones", 7: "speaker"}.get(minor)
+    return "watch" if major == 7 and minor == 1 else {1: "computer", 2: "smartphone"}.get(major)
 
 
 class Battery(Plugin):
@@ -194,7 +223,9 @@ class Battery(Plugin):
         field("shown", "battery.devices_to_show", kind="list", default=[], source="battery.names", quick=True,
               help="battery.leave_empty_to_show_connected_devices"),
     ]
-    widgets = [dict(type="battery.list", may=[], label="battery.batteries", icon="battery", w=4, h=4, fields=[])]
+    widgets = [dict(type="battery.list", may=[], label="battery.batteries", icon="battery", w=4, h=4, fields=[
+        field("design", "battery.layout", kind="variant", default="drawing", unset="ring", choices=[
+            ["drawing", "battery.layout_drawings"], ["lines", "battery.layout_lines"], ["ring", "battery.layout_rings"]])])]
 
     stream_deck_support = {"battery.list": "simple"}
 
@@ -229,7 +260,8 @@ class Battery(Plugin):
                 state = await ask(f"/battery/{device['id']}/state")
                 if "percentage" in state:
                     name = (device.get("extendedDisplayName") or device.get("displayName") or "Logitech").replace(" Wireless Gaming Mouse", "")
-                    out.append({"name": name, "level": round(state["percentage"]), "charging": bool(state.get("charging")), "source": "Logitech"})
+                    out.append({"name": name, "level": round(state["percentage"]), "charging": bool(state.get("charging")), "source": "Logitech",
+                                "kind": {"MOUSE": "mouse", "KEYBOARD": "keyboard", "HEADSET": "headphones"}.get(device.get("deviceType"))})
         except (asyncio.TimeoutError, TypeError, ValueError, aiohttp.ClientError):
             pass
         finally:
@@ -284,7 +316,8 @@ class Battery(Plugin):
         wanted = set(self.config.get("shown") or [])
         devices = {}
         for d in found:
-            devices.setdefault(slug(d["name"]), {**{k: v for k, v in d.items() if k != "kind"}, "icon": d.get("kind") or kind_of(d["name"], d["source"])})
+            kind = kind_of(d["name"], d.get("kind"))
+            devices.setdefault(slug(d["name"]), {**d, "kind": kind, "icon": ICONS.get(kind) or kind or ("bluetooth" if d["source"] == "Bluetooth" else "battery")})
         shown = sorted((d for d in devices.values() if (d["name"] in wanted if wanted else not d.get("offline"))), key=lambda d: d["level"])
         low = float(self.config.get("low") or 0)
         for d in shown:

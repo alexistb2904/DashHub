@@ -42,7 +42,7 @@ type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/
 - `useShown(ref)` (`widgets/useShown`): false when off-page or when the browser tab is hidden. MUST gate intervals, animations and fetches with it.
 - `editing` signal (`core/store`): true in the editor preview. No side effects (sounds, sends) while editing.
 - Server actions: `send("/api/do/" + w.id, { do, ...params })` (store) only if a builtin plugin handles it (see `apps/server/dashhub/builtin/timers.py`).
-- Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
+- Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Levels in percent: `Meters` in `Meters.tsx`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
 - Errors: `registerWidget` wraps in an error boundary (shows `.missing`). Do not add your own try around render.
 - Tile (`apps/ui/src/hub/PageGrid.tsx`) renders `<div class="tile" data-type={w.type} data-id={w.id}><Comp w data/></div>`. Tile applies background, colours, opacity, corners, text scale. The component fills it.
 

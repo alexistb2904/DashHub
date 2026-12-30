@@ -178,7 +178,7 @@
   "editor.slider": "滑块",
   "editor.widget": "小组件",
   "editor.essentials": "基础",
-  "editor.pc_load_rings": "电脑负载（圆环）",
+  "editor.pc_load": "电脑负载",
   "editor.calendar_heatmap": "日历热力图",
   "editor.add_name_to_the_page": "将 {name} 添加到页面",
   "editor.library": "库",

@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Batterie",
+  "battery.layout": "Layout",
+  "battery.layout_rings": "Anelli",
+  "battery.layout_drawings": "Disegni dei dispositivi",
+  "battery.layout_lines": "Cifre e linee sottili",
   "battery.battery_level_of_wireless_mice_headsets": "Livello della batteria di mouse wireless, cuffie, telefoni e controller.",
   "battery.warn_below_this_level": "Avvisa sotto questo livello (%)",
   "battery.use_0_to_turn_warnings_off": "Usa 0 per disattivare gli avvisi.",

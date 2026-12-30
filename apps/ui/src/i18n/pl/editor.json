@@ -178,7 +178,7 @@
   "editor.slider": "Suwak",
   "editor.widget": "Widżet",
   "editor.essentials": "Podstawy",
-  "editor.pc_load_rings": "Obciążenie komputera (pierścienie)",
+  "editor.pc_load": "Obciążenie komputera",
   "editor.calendar_heatmap": "Mapa aktywności w kalendarzu",
   "editor.add_name_to_the_page": "Dodaj {name} do strony",
   "editor.library": "Biblioteka",

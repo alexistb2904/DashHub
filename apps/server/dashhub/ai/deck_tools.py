@@ -57,7 +57,7 @@ CORE = {
     "table": (6, 4, "label, icon, path (list), columns [{key, title}], max, header, cells fill|bars (empty: coloured text), colors, " + STEPS),
     "timeline": (8, 3, "label, icon, paths [state paths that hold a state: true or false, a name], names, period 1h|6h|24h|7d|30d, " + PAINT),
     "statusgrid": (6, 3, "label, icon, path (list), labelKey, valueKey, max, paint text (empty: the whole cell), format, unit, " + PAINT),
-    "rings": (4, 2, "metrics [cpu, ram, gpu, disk], design ring|card, " + COLORS),
+    "rings": (4, 2, "metrics [cpu, ram, gpu, disk], design lines (figures and thin lines, the usual choice)|large (large figures)|ring|card (large rings), " + COLORS),
     "web": (6, 4, "url, zoom, reload (minutes), interactive"),
     "stack": (4, 4, "mode swipe|rotate|first (first: the first child whose showWhen holds), every (seconds, for rotate), "
                     "children [widgets without x, y, w, h, each with its own looks and showWhen]"),
@@ -102,7 +102,7 @@ Limits: keys pressed without looking (mic, volume, mute) never move and never si
 {"type": "stack", "x": 0, "y": 0, "w": 9, "h": 6, "mode": "first", "children": [
  {"type": "discord.voice", "design": "faces", "showWhen": {"path": "discord.channel", "op": "true"}},
  {"type": "media.player", "design": "ambient", "showWhen": {"path": "media.playing", "op": "true"}},
- {"type": "rings", "metrics": ["cpu", "gpu"], "design": "card", "looks": [{"name": "Hot", "conds": [{"path": "system.gpu_temp", "op": ">=", "value": 85}], "style": {"bg": "#2a1618"}}]}]}
+ {"type": "rings", "metrics": ["cpu", "gpu"], "design": "large", "looks": [{"name": "Hot", "conds": [{"path": "system.gpu_temp", "op": ">=", "value": 85}], "style": {"bg": "#2a1618"}}]}]}
 {"type": "button", "label": "Mic", "icon": "mic", "actions": [{"do": "discord.mute"}], "holdSlider": {"control": "discord.input", "direction": "h"},
  "rules": [{"name": "Muted", "conds": [{"path": "discord.mute", "op": "true"}], "label": "Muted", "icon": "mic-off", "active": true}]}
 

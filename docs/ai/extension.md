@@ -157,7 +157,7 @@ async def devices(self, req):
 - `t(key, values)` MUST be called inside components, never at load.
 - `run(w, "<id>.act", params)`. Skip side effects while `editing.value`.
 - Globals: `html` (htm+Preact), `h`, `hooks`, `state`, `deck`, `editing`, `ambient`, `effect`, `lookup`, `resolve`, `render`, `test`, `locale`, `now`, `openSheet(C, props, w.id?)`/`closeSheet` (classes `sheet-body sheet-title sheet-sub`), `registerOpener`, `openNotification`, `keyboard`, `numpad`, `sound`, `useCoverGrid`, `player`, `studio`.
-- Components: `Key` (`label` required, `onPress onHold onDouble holdMs active background class`, MUST wrap tappables), `Icon`, `Bar`, `Empty`, `Feed`, `TextField`, `Markdown`, `Approval`.
+- Components: `Key` (`label` required, `onPress onHold onDouble holdMs active background class`, MUST wrap tappables), `Icon`, `Bar`, `Meters`, `Empty`, `Feed`, `TextField`, `Markdown`, `Approval`.
 
 ## CSS
 

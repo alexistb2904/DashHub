@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Baterai",
+  "battery.layout": "Tata letak",
+  "battery.layout_rings": "Cincin",
+  "battery.layout_drawings": "Gambar perangkat",
+  "battery.layout_lines": "Angka dan garis tipis",
   "battery.battery_level_of_wireless_mice_headsets": "Level baterai mouse nirkabel, headset, ponsel, dan kontroler.",
   "battery.warn_below_this_level": "Peringatkan di bawah level ini (%)",
   "battery.use_0_to_turn_warnings_off": "Gunakan 0 untuk menonaktifkan peringatan.",

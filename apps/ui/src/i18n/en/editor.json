@@ -178,7 +178,7 @@
 	"editor.slider": "Slider",
 	"editor.widget": "Widget",
 	"editor.essentials": "Essentials",
-	"editor.pc_load_rings": "PC load (rings)",
+	"editor.pc_load": "PC load",
 	"editor.calendar_heatmap": "Calendar heatmap",
 	"editor.add_name_to_the_page": "Add {name} to the page",
 	"editor.library": "Library",

@@ -178,7 +178,7 @@
   "editor.slider": "Ползунок",
   "editor.widget": "Виджет",
   "editor.essentials": "Основное",
-  "editor.pc_load_rings": "Нагрузка ПК (кольца)",
+  "editor.pc_load": "Нагрузка ПК",
   "editor.calendar_heatmap": "Тепловая карта по дням",
   "editor.add_name_to_the_page": "Добавить {name} на страницу",
   "editor.library": "Библиотека",

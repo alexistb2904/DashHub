@@ -20,7 +20,7 @@
 	}
 }
 
-[data-badge-keys] :is(.clock-time, .value-text, .ring-value, .slider-pct) {
+[data-badge-keys] :is(.clock-time, .value-text, .ring-value, .meter-value, .slider-pct) {
 	font-weight: 600;
 }
 

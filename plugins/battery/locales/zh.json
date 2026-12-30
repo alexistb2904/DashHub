@@ -1,5 +1,9 @@
 {
   "battery.batteries": "电池",
+  "battery.layout": "布局",
+  "battery.layout_rings": "圆环",
+  "battery.layout_drawings": "设备图示",
+  "battery.layout_lines": "数字和细线",
   "battery.battery_level_of_wireless_mice_headsets": "无线鼠标、耳机、手机和手柄的电量。",
   "battery.warn_below_this_level": "低于此电量时提醒（%）",
   "battery.use_0_to_turn_warnings_off": "设为 0 关闭提醒。",

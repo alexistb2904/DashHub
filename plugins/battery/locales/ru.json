@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Батареи",
+  "battery.layout": "Вид",
+  "battery.layout_rings": "Кольца",
+  "battery.layout_drawings": "Рисунки устройств",
+  "battery.layout_lines": "Цифры и тонкие линии",
   "battery.battery_level_of_wireless_mice_headsets": "Заряд беспроводных мышей, гарнитур, телефонов и геймпадов.",
   "battery.warn_below_this_level": "Предупреждать ниже этого уровня (%)",
   "battery.use_0_to_turn_warnings_off": "0 — без предупреждений.",

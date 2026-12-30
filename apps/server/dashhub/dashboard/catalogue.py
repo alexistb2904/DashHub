@@ -18,7 +18,7 @@ BUILTIN = {"flow", "windows", "keyboard", "mouse", "sound", "system", "timer", "
 # Swapped in, in this order, for a widget whose extension is not installed. A kind already on the page is skipped.
 FALLBACKS = (
     ("clock", {"date": False}),
-    ("rings", {"metrics": ["cpu", "ram"], "design": "ring"}),
+    ("rings", {"metrics": ["cpu", "ram"], "design": "lines"}),
     ("graph", {"path": "system.cpu", "label": "core.cpu", "max": 100, "unit": "%"}),
     ("timer", {"mode": "down", "minutes": 25}),
     ("value", {"label": "core.uptime", "icon": "clock", "text": "{system.uptime}"}),
@@ -283,7 +283,7 @@ DAY_PAGES = (
         tile("notifications.list", 0, 4, 8, 6),
         stack(8, 4, 8, 6, kid("meetings.controls", IN_CALL), kid("spotify.player", when("spotify.playing"), design="ambient"),
               kid("media.player", when("media.playing"), design="ambient"),
-              kid("rings", metrics=["cpu", "ram", "gpu", "disk"], design="card")),
+              kid("rings", metrics=["cpu", "ram", "gpu", "disk"], design="large")),
     )),
     Template("agenda", "core.tpl_agenda", "core.tpl_agenda_hint", "calendar", (
         tile("calendar.agenda", 0, 0, 9, 10, textSize="l"), tile("calendar.month", 9, 0, 7, 6), tile("reminders.list", 9, 6, 7, 4),
@@ -433,7 +433,7 @@ def lock_key(x, y, w, h):
 
 GAME_PAGES = (
     Template("game_hud", "core.tpl_game_hud", "core.tpl_game_hud_hint", "gamepad", (
-        tile("rings", 0, 0, 8, 4, metrics=["cpu", "gpu", "vram", "ram"], design="card", looks=[HOT_GPU]),
+        tile("rings", 0, 0, 8, 4, metrics=["cpu", "gpu", "vram", "ram"], design="large", looks=[HOT_GPU]),
         in_call(8, 0, 8, 5, kid("gamestate.hud", LIVE_GAME, looks=[LOW_HEALTH]), kid("games.continue")),
         discord_mic(0, 4, 4, 3), discord_deafen(4, 4, 4, 3, other=screenshot(4, 4, 4, 3)), game_clip(0, 7, 4, 3), volume(4, 7, 4, 3, direction="h"), app_mixer(8, 5, 8, 5),
     )),
@@ -481,7 +481,7 @@ GAME_PAGES = (
         opt(tile("obs.events", 8, 4, 8, 6), app_mixer(8, 4, 8, 6)), discord_mic(0, 6, 4, 4), discord_deafen(4, 6, 4, 4),
     )),
     Template("performance", "core.tpl_performance", "core.tpl_performance_hint", "speed", (
-        tile("rings", 0, 0, 12, 4, metrics=["cpu", "gpu", "ram", "vram"], design="card"),
+        tile("rings", 0, 0, 12, 4, metrics=["cpu", "gpu", "ram", "vram"], design="large"),
         stack(12, 0, 4, 2, kid("value", when("system.gpu_temp", ">", 0), text="{system.gpu_temp} °C", label="core.gpu", icon="thermometer",
                                looks=[HOT_GPU]),
               kid("network.loss", **LOSS)),
@@ -502,7 +502,7 @@ GAME_PAGES = (
         tile("games.free", 0, 0, 6, 5), tile("games.random", 6, 0, 5, 5), tile("games.discover", 11, 0, 5, 5), tile("games.steam_store", 0, 5, 16, 5, list="specials"),
     )),
     Template("couch", "core.tpl_couch", "core.tpl_couch_hint", "sofa", (
-        tile("games.continue", 0, 0, 10, 6), volume(10, 0, 3, 6, design="glass", direction="v"), tile("battery.list", 13, 0, 3, 6),
+        tile("games.continue", 0, 0, 10, 6), volume(10, 0, 3, 6, design="glass", direction="v"), tile("battery.list", 13, 0, 3, 6, design="drawing"),
         tile("games.library", 0, 6, 10, 4, layout="shelf"),
         button(10, 6, 3, 4, "Big Picture", "steam", {"do": "windows.open", "target": "steam://open/bigpicture"}, bg=GAME),
         button(13, 6, 3, 4, "core.screen_off", "moon", {"do": "windows.screen_off"}, hold=[{"do": "windows.sleep"}], hint="core.hold_to_sleep", holdTime=1),
@@ -528,7 +528,7 @@ GAME_PAGES = (
         in_call(8, 6, 8, 4, kid("gameservers.status", when("gameservers.total", ">", 0)), MIXER),
     )),
     Template("game_server", "gameservers.name", "core.tpl_game_server_hint", "devices", (
-        tile("gameservers.status", 0, 0, 8, 6), tile("rings", 8, 0, 8, 4, metrics=["cpu", "ram", "disk"], design="card"),
+        tile("gameservers.status", 0, 0, 8, 6), tile("rings", 8, 0, 8, 4, metrics=["cpu", "ram", "disk"], design="large"),
         opt(tile("docker.containers", 8, 4, 8, 6), tile("system.top", 8, 4, 8, 6, sort="ram", rows=5)),
         tile("graph", 0, 6, 5, 4, path="system.net_up", label="network.upload", max=20, unit="Mb/s"),
         key(5, 6, 3, 4, "gameservers.check", "gameservers.check_now", "refresh"),
@@ -553,7 +553,7 @@ GAME_PAGES = (
         pc_mute(12, 0, 4, 4), pc_mic(12, 4, 4, 3), key(12, 7, 4, 3, "windows.settings", "core.sc_sound_settings", "settings", page="sound"),
     )),
     Template("laptop", "core.tpl_laptop", "core.tpl_laptop_hint", "computer", (
-        brightness(0, 0, 3, 10, design="glass", direction="v"), volume(3, 0, 3, 10, design="glass", direction="v"), tile("battery.list", 6, 0, 10, 5),
+        brightness(0, 0, 3, 10, design="glass", direction="v"), volume(3, 0, 3, 10, design="glass", direction="v"), tile("battery.list", 6, 0, 10, 5, design="drawing"),
         button(6, 5, 5, 2, "core.pc_bluetooth", "bluetooth", {"do": "windows.radio", "kind": "bluetooth"}, confirm="tap"),
         key(11, 5, 5, 2, "windows.screen_off", "core.screen_off", "eye-off"),
         pc_mic(6, 7, 5, 3), lock_key(11, 7, 5, 3),
@@ -582,7 +582,7 @@ def idle_music(show=NO_RACE):
 
 
 def idle_pc(show=NO_RACE):
-    return kid("rings", show, metrics=["gpu", "cpu", "vram", "ram"], design="ring")
+    return kid("rings", show, metrics=["gpu", "cpu", "vram", "ram"], design="lines")
 
 
 def idle_sound(show=NO_RACE):
@@ -850,7 +850,7 @@ LIVE_PAGES = (
     ), primary="obs"),
     Template("capture", "core.tpl_capture", "core.tpl_capture_hint", "camera", (
         opt(rec_key(0, 0, 6, 6), bar_record(0, 0, 6, 6)),
-        tile("rings", 6, 0, 10, 3, metrics=["disk", "cpu", "gpu"], design="ring", looks=[look("obs.disk_space", when("obs_stats.low_disk"), bg=RED)]),
+        tile("rings", 6, 0, 10, 3, metrics=["disk", "cpu", "gpu"], design="lines", looks=[look("obs.disk_space", when("obs_stats.low_disk"), bg=RED)]),
         opt(pause_key(6, 3, 5, 3), volume(6, 3, 5, 3)), opt(chapter_key(11, 3, 5, 3), music(11, 3, 5, 3, "minimal")),
         clip_key(0, 6, 4, 4, other=bar_clip(0, 6, 4, 4)), held(screenshot(4, 6, 4, 4), {"do": "windows.explorer"}, hint="core.hold_files"),
         opt(key(8, 6, 4, 4, "obs.split", "obs.split", "scissors"), tile("timer", 8, 6, 4, 4, mode="up", label="core.starter_elapsed")), pc_mic(12, 6, 4, 4),
@@ -905,7 +905,7 @@ def alarm(x, y, w, h, path, label, icon):
 
 
 def pc_rings(x, y, w, h):
-    return tile("rings", x, y, w, h, metrics=["cpu", "ram", "disk"] if w > 4 else ["cpu", "ram"], design="ring")
+    return tile("rings", x, y, w, h, metrics=["cpu", "ram", "disk"] if w > 4 else ["cpu", "ram"], design="lines")
 
 
 def traffic(x, y, w, h, way):
@@ -1220,7 +1220,7 @@ PROGRAM_PAGES = (
         press(8, 0, 4, 2, "core.sc_merge_vertices", "target", "m"), press(12, 0, 4, 2, "core.sc_separate", "branch", "p"),
         press(8, 2, 4, 2, "core.sc_join", "puzzle", "ctrl+j", "ctrl+j"), press(12, 2, 4, 2, "core.sc_fix_normals", "refresh", "shift+n"),
         press(0, 4, 3, 6, "core.sc_hold_to_render", "image", "f12", hold=True),
-        tile("rings", 3, 4, 5, 6, metrics=["gpu", "vram", "cpu", "ram"], design="ring",
+        tile("rings", 3, 4, 5, 6, metrics=["gpu", "vram", "cpu", "ram"], design="lines",
              looks=[look("core.gpu_temperature", when("system.gpu_temp", ">=", 85), bg=RED)]),
         held(press(8, 4, 4, 2, "core.sc_front_back", "window", "numpad1", bg="#ea7600"), hot("ctrl+numpad1", "ctrl+numpad1")),
         held(press(12, 4, 4, 2, "core.sc_right_left", "chevron-right", "numpad3"), hot("ctrl+numpad3", "ctrl+numpad3")),

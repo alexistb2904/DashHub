@@ -178,7 +178,7 @@
   "editor.slider": "Schieberegler",
   "editor.widget": "Widget",
   "editor.essentials": "Grundlagen",
-  "editor.pc_load_rings": "PC-Auslastung (Ringe)",
+  "editor.pc_load": "PC-Auslastung",
   "editor.calendar_heatmap": "Heatmap-Kalender",
   "editor.add_name_to_the_page": "{name} zur Seite hinzufügen",
   "editor.library": "Bibliothek",

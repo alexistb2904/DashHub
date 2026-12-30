@@ -1,5 +1,9 @@
 {
   "battery.batteries": "배터리",
+  "battery.layout": "레이아웃",
+  "battery.layout_rings": "링",
+  "battery.layout_drawings": "기기 그림",
+  "battery.layout_lines": "숫자와 가는 선",
   "battery.battery_level_of_wireless_mice_headsets": "무선 마우스, 헤드셋, 휴대폰, 컨트롤러의 배터리 잔량.",
   "battery.warn_below_this_level": "이 수준 아래에서 경고(%)",
   "battery.use_0_to_turn_warnings_off": "0이면 경고가 꺼져요.",

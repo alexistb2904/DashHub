@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Batteries",
+  "battery.layout": "Layout",
+  "battery.layout_rings": "Rings",
+  "battery.layout_drawings": "Device drawings",
+  "battery.layout_lines": "Figures and thin lines",
   "battery.battery_level_of_wireless_mice_headsets": "Battery level of wireless mice, headsets, phones and controllers.",
   "battery.warn_below_this_level": "Warn below this level (%)",
   "battery.use_0_to_turn_warnings_off": "Use 0 to turn warnings off.",

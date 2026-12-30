@@ -178,7 +178,7 @@
   "editor.slider": "Control deslizante",
   "editor.widget": "Widget",
   "editor.essentials": "Básicos",
-  "editor.pc_load_rings": "Carga del PC (anillos)",
+  "editor.pc_load": "Carga del PC",
   "editor.calendar_heatmap": "Mapa de calor por días",
   "editor.add_name_to_the_page": "Añadir {name} a la página",
   "editor.library": "Biblioteca",

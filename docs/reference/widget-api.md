@@ -83,6 +83,7 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | `Key` | The core touch key. `label` (accessible name, required), `onPress`, `onHold`, `onDouble`, `holdMs` (600 by default, from 200 to 5000), `active`, `background`, `class`, children. |
 | `Icon` | `name`, `size`. |
 | `Bar` | A labelled meter: `label`, `text`, `short` (shorter text for narrow tiles), `ratio` (0 to 1), `alert` (ratio that turns it red, 0.85 by default). |
+| `Meters` | Levels in percent that arrange themselves to fill the tile: `items` (`{key, name, icon, level, high, off, note, color}`, plus `battery` and `charging` to draw a battery, and `kind` for the drawing of the device beside it: mouse, keyboard, gamepad, headphones, earbuds, smartphone, tablet, watch, speaker, pen or computer), `large` for bigger figures, `lowestFirst` to keep the lowest ones when they do not all fit. |
 | `Markdown` | Draws a Markdown text: `text`, and `links` to make its links open. |
 | `Empty` | Placeholder for a widget with nothing to show: `icon`, `title`, `hint`. |
 | `Approval` | The core approval card used by the AI agents plugin. |

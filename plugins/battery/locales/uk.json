@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Батареї",
+  "battery.layout": "Компонування",
+  "battery.layout_rings": "Кільця",
+  "battery.layout_drawings": "Малюнки пристроїв",
+  "battery.layout_lines": "Цифри й тонкі лінії",
   "battery.battery_level_of_wireless_mice_headsets": "Рівень заряду бездротових мишей, гарнітур, телефонів і контролерів.",
   "battery.warn_below_this_level": "Попереджати нижче цього рівня (%)",
   "battery.use_0_to_turn_warnings_off": "Вкажіть 0, щоб вимкнути попередження.",

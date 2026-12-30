@@ -146,6 +146,8 @@
 	"hub.layout": "레이아웃",
 	"hub.compact_ring": "작은 링",
 	"hub.card_title_large_ring_and_number": "카드: 제목, 큰 링, 가운데 숫자",
+	"hub.meters_lines": "숫자와 가는 선",
+	"hub.meters_large": "큰 숫자",
 	"hub.system_disk": "시스템 디스크",
 	"hub.cpu": "CPU",
 	"hub.memory": "메모리",

@@ -1,4 +1,4 @@
-const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, t, Empty } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, t, Empty, Meters } = window.DashHub;
 
 const ARC = "M13.6 71 A42 42 0 1 1 86.4 71";
 const GAP = 8;
@@ -65,7 +65,23 @@ function Device({ d, low }) {
     </li>`;
 }
 
-function Batteries() {
+function Levels({ list, low, drawing }) {
+  const items = list.map((d) => ({
+    key: d.name,
+    name: d.name,
+    icon: !drawing && d.charging ? "battery-charging" : d.icon,
+    level: d.level,
+    battery: drawing,
+    kind: d.kind || d.icon,
+    charging: drawing && d.charging,
+    high: d.level <= low && !d.charging && !d.offline,
+    off: d.offline,
+    note: d.offline ? t("battery.disconnected") : "",
+  }));
+  return html`<${Meters} items=${items} lowestFirst />`;
+}
+
+function Batteries({ w }) {
   const b = state.value.battery ?? {};
   const list = b.list ?? [];
   const low = 20;
@@ -73,6 +89,8 @@ function Batteries() {
   if (!list.length) {
     return html`<${Empty} icon="battery" title=${t("battery.no_wireless_devices")} hint=${t("battery.connected_mice_headsets_and_controllers_show")} />`;
   }
+  // An app from before the other layouts has no Meters.
+  if (Meters && (w.design === "drawing" || w.design === "lines")) return html`<${Levels} list=${list} low=${low} drawing=${w.design === "drawing"} />`;
   const fit = size ? layout(size.width, size.height, list) : { kind: "row", cols: 1, shown: list.length };
   const shown = fit.shown < list.length ? [...list].sort((a, c) => Number(!!a.offline) - Number(!!c.offline) || a.level - c.level).slice(0, fit.shown) : list;
   return html`

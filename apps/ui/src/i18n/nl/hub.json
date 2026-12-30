@@ -146,6 +146,8 @@
 	"hub.layout": "Indeling",
 	"hub.compact_ring": "Compacte ring",
 	"hub.card_title_large_ring_and_number": "Kaart: titel, grote ring en getal in het midden",
+	"hub.meters_lines": "Cijfers en dunne lijnen",
+	"hub.meters_large": "Grote cijfers",
 	"hub.system_disk": "Systeemschijf",
 	"hub.cpu": "CPU",
 	"hub.memory": "Geheugen",

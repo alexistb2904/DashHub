@@ -1,5 +1,9 @@
 {
   "battery.batteries": "バッテリー",
+  "battery.layout": "レイアウト",
+  "battery.layout_rings": "リング",
+  "battery.layout_drawings": "デバイスのイラスト",
+  "battery.layout_lines": "数字と細い線",
   "battery.battery_level_of_wireless_mice_headsets": "ワイヤレスマウス、ヘッドセット、スマートフォン、コントローラーのバッテリー残量。",
   "battery.warn_below_this_level": "この残量を下回ったら警告 (%)",
   "battery.use_0_to_turn_warnings_off": "0 にすると警告をオフにします。",

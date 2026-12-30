@@ -146,6 +146,8 @@
 	"hub.layout": "Düzen",
 	"hub.compact_ring": "Kompakt halka",
 	"hub.card_title_large_ring_and_number": "Kart: başlık, büyük halka ve ortada sayı",
+	"hub.meters_lines": "Rakamlar ve ince çizgiler",
+	"hub.meters_large": "Büyük rakamlar",
 	"hub.system_disk": "Sistem diski",
 	"hub.cpu": "İşlemci",
 	"hub.memory": "Bellek",

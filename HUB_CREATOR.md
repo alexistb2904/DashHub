@@ -138,7 +138,7 @@ y:8 [           ][          ][ btn 4×2 ][ btn 2×2 ][ btn 3×2 ]
 | `table` | 6 × 4 | `label`, `icon`, `path` (a list), `columns` (a list of `key`, `title`), `header`, `max`, `cells` (empty for colored text, fill, bars), `colors`, `steps` |
 | `statusgrid` | 6 × 3 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `max`, `format`, `unit`, `palette`, `colors`, `steps`, `paint` (empty for the whole cell, or text) |
 | `timeline` | 8 × 3 | `label`, `icon`, `paths` (on or off, or a name), `names`, `period` (1h to 30d), `palette`, `colors`, `steps` |
-| `rings` | 4 × 2 | `metrics` (list of cpu, ram, gpu, vram, disk, net, swap), `design` (ring, card) |
+| `rings` | 4 × 2 | `metrics` (list of cpu, ram, gpu, vram, disk, net, swap), `design` (lines, large, ring, card) |
 | `text` | 4 × 2 | `text`, `size` (s, m, l), `align` (left, center) |
 | `web` | 6 × 4 | `url`, `zoom`, `reload` (minutes), `interactive` |
 | `html` | 4 × 4 | `html`, `paths` (the readings it uses), `transparent`. How to write one: [docs/ai/custom-html-widget.md](https://github.com/alexistb2904/DashHub/blob/main/docs/ai/custom-html-widget.md) |
@@ -173,7 +173,7 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `arr.recent` | 8 × 4 | `what` (sonarr, radarr), `layout` (posters, list) |
 | `arr.missing` | 6 × 4 | `what` (sonarr, radarr) |
 | `arr.health` | 4 × 2 |  |
-| `battery.list` | 4 × 4 |  |
+| `battery.list` | 4 × 4 | `design` (drawing, lines, ring) |
 | `bthid.trackpad` | 8 × 6 | `phone`, `speed`, `buttons` |
 | `bthid.keyboard` | 8 × 4 | `phone`, `media` |
 | `calendar.agenda` | 4 × 4 | `calendar`, `location` |
@@ -487,7 +487,7 @@ Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Useful
 **Conditional looks.** `looks` changes the style of any widget while a condition holds. The first one that is true applies. `style` takes `bg`, `textColor`, `iconColor`, `opacity` and `corners`:
 
 ```json
-{ "type": "rings", "x": 0, "y": 0, "w": 8, "h": 3, "metrics": ["cpu", "gpu"], "design": "card",
+{ "type": "rings", "x": 0, "y": 0, "w": 8, "h": 3, "metrics": ["cpu", "gpu"], "design": "large",
   "looks": [{ "name": "Hot", "join": "and", "conds": [{ "path": "system.gpu_temp", "op": ">=", "value": 80 }], "style": { "bg": "#2a1618" } }] }
 ```
 
@@ -497,7 +497,7 @@ Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Useful
 { "type": "stack", "x": 0, "y": 0, "w": 9, "h": 6, "mode": "first", "children": [
   { "id": "s1", "type": "agents.sessions", "showWhen": { "path": "agents.attention", "op": ">", "value": 0 } },
   { "id": "s2", "type": "discord.voice", "design": "faces", "names": true, "showWhen": { "path": "discord.channel", "op": "true" } },
-  { "id": "s3", "type": "rings", "metrics": ["cpu", "gpu", "ram"], "design": "ring" }
+  { "id": "s3", "type": "rings", "metrics": ["cpu", "gpu", "ram"], "design": "lines" }
 ] }
 ```
 
@@ -569,7 +569,7 @@ A home page for someone who listens to music, talks on Discord and codes:
         { "id": "shot", "type": "button", "x": 14, "y": 4, "w": 2, "h": 2, "label": "Capture", "icon": "screenshot", "actions": [{ "do": "windows.screenshot" }] },
         { "id": "call", "type": "stack", "x": 0, "y": 6, "w": 6, "h": 4, "mode": "first", "children": [
           { "id": "voice", "type": "discord.voice", "design": "faces", "names": true, "showWhen": { "path": "discord.channel", "op": "true" } },
-          { "id": "rings", "type": "rings", "metrics": ["cpu", "ram", "gpu"], "design": "card" }
+          { "id": "rings", "type": "rings", "metrics": ["cpu", "ram", "gpu"], "design": "large" }
         ] },
         { "id": "vol", "type": "slider", "x": 6, "y": 6, "w": 2, "h": 4, "control": "windows.volume", "label": "PC", "icon": "volume", "design": "rail", "direction": "v" },
         { "id": "mic", "type": "button", "x": 8, "y": 6, "w": 4, "h": 2, "label": "Mic", "icon": "mic", "actions": [{ "do": "discord.mute" }],

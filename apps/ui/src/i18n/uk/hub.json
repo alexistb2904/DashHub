@@ -146,6 +146,8 @@
 	"hub.layout": "Компонування",
 	"hub.compact_ring": "Компактне кільце",
 	"hub.card_title_large_ring_and_number": "Картка: заголовок, велике кільце й число посередині",
+	"hub.meters_lines": "Цифри й тонкі лінії",
+	"hub.meters_large": "Великі цифри",
 	"hub.system_disk": "Системний диск",
 	"hub.cpu": "Процесор",
 	"hub.memory": "Пам'ять",

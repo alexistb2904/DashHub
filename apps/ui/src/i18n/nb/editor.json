@@ -178,7 +178,7 @@
   "editor.slider": "Glidebryter",
   "editor.widget": "Widget",
   "editor.essentials": "Essentials",
-  "editor.pc_load_rings": "PC-belastning (ringer)",
+  "editor.pc_load": "PC-belastning",
   "editor.calendar_heatmap": "Kalender varmekart",
   "editor.add_name_to_the_page": "Legg til {name} på siden",
   "editor.library": "Bibliotek",

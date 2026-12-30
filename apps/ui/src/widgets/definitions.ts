@@ -917,22 +917,27 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 	},
 	{
 		type: "rings",
-		label: "editor.pc_load_rings",
+		label: "editor.pc_load",
 		section: "hub.section_values",
 		icon: "cpu",
 		w: 4,
 		h: 2,
 		fields: [
 			{ key: "metrics", label: "hub.metrics_shown", kind: "multi", default: DEFAULT_METRICS, choicesFrom: choices, help: "hub.each_graphics_card_each_disk_and" },
-			variant(
-				"design",
-				"hub.layout",
-				[
-					["ring", "hub.compact_ring"],
-					["card", "hub.card_title_large_ring_and_number"],
-				],
-				"ring"
-			),
+			{
+				...variant(
+					"design",
+					"hub.layout",
+					[
+						["lines", "hub.meters_lines"],
+						["large", "hub.meters_large"],
+						["ring", "hub.compact_ring"],
+						["card", "hub.card_title_large_ring_and_number"],
+					],
+					"lines"
+				),
+				unset: "ring",
+			},
 			PALETTE,
 			COLORS,
 		],

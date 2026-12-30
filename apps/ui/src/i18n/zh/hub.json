@@ -146,6 +146,8 @@
 	"hub.layout": "布局",
 	"hub.compact_ring": "紧凑圆环",
 	"hub.card_title_large_ring_and_number": "卡片：标题、大圆环和居中数字",
+	"hub.meters_lines": "数字和细线",
+	"hub.meters_large": "大号数字",
 	"hub.system_disk": "系统盘",
 	"hub.cpu": "CPU",
 	"hub.memory": "内存",

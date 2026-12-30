@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Batterijen",
+  "battery.layout": "Indeling",
+  "battery.layout_rings": "Ringen",
+  "battery.layout_drawings": "Tekeningen van de apparaten",
+  "battery.layout_lines": "Cijfers en dunne lijnen",
   "battery.battery_level_of_wireless_mice_headsets": "Batterijniveau van draadloze muizen, headsets, telefoons en controllers.",
   "battery.warn_below_this_level": "Waarschuwen onder dit niveau (%)",
   "battery.use_0_to_turn_warnings_off": "Gebruik 0 om waarschuwingen uit te zetten.",

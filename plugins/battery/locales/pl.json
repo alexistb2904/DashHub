@@ -1,5 +1,9 @@
 {
   "battery.batteries": "Baterie",
+  "battery.layout": "Układ",
+  "battery.layout_rings": "Pierścienie",
+  "battery.layout_drawings": "Rysunki urządzeń",
+  "battery.layout_lines": "Liczby i cienkie linie",
   "battery.battery_level_of_wireless_mice_headsets": "Poziom baterii bezprzewodowych myszy, słuchawek, telefonów i kontrolerów.",
   "battery.warn_below_this_level": "Ostrzegaj poniżej tego poziomu (%)",
   "battery.use_0_to_turn_warnings_off": "Wpisz 0, aby wyłączyć ostrzeżenia.",

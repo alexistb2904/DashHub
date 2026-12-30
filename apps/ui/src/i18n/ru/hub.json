@@ -146,6 +146,8 @@
 	"hub.layout": "Вид",
 	"hub.compact_ring": "Компактное кольцо",
 	"hub.card_title_large_ring_and_number": "Карточка: заголовок, большое кольцо и число в центре",
+	"hub.meters_lines": "Цифры и тонкие линии",
+	"hub.meters_large": "Крупные цифры",
 	"hub.system_disk": "Системный диск",
 	"hub.cpu": "Процессор",
 	"hub.memory": "Память",

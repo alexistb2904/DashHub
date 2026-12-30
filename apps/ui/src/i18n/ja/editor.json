@@ -178,7 +178,7 @@
   "editor.slider": "スライダー",
   "editor.widget": "ウィジェット",
   "editor.essentials": "基本",
-  "editor.pc_load_rings": "PC の負荷 (リング)",
+  "editor.pc_load": "PC の負荷",
   "editor.calendar_heatmap": "カレンダーヒートマップ",
   "editor.add_name_to_the_page": "{name} をページに追加",
   "editor.library": "ライブラリ",
