@@ -131,7 +131,9 @@ def check_widget_shop(page, base):
     page.wait_for_function("window.DashHub?.plugins.value.length")
     left = page.locator(".ed-left")
     left.get_by_label("Search the library").fill("metronom")
-    left.get_by_role("button", name='Look for "metronom" in the widget store').click()
+    look = left.get_by_role("button", name='Look for "metronom" in the widget store')
+    assert look.evaluate("(b) => b.querySelector('span').offsetHeight <= b.clientHeight"), "its text runs out of the button"
+    look.click()
     titles = left.locator(".widget-card .look-name")
     expect(titles).to_have_text(["Metronome"])
     box = left.get_by_label("Search the widget store")

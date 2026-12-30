@@ -244,9 +244,10 @@
 .lib-to-shop {
 	max-width: calc(100% - 12px);
 	height: auto;
-	min-height: 32px;
+	min-height: 40px;
 	margin: 10px 6px;
-	padding-block: 6px;
+	padding: 8px 12px;
+	line-height: 1.35;
 	text-align: start;
 	white-space: normal;
 	overflow-wrap: anywhere;

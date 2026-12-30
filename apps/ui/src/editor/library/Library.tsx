@@ -642,7 +642,7 @@ export function Library() {
 							</section>
 						)}
 						{q && !keys && (
-							<button type="button" class="btn small lib-to-shop" onClick={() => setShop(true)}>
+							<button type="button" class="btn lib-to-shop" onClick={() => setShop(true)}>
 								<Icon name="store" size={14} />
 								<span>{t("editor.widget_shop_find", { q: query.trim() })}</span>
 							</button>
