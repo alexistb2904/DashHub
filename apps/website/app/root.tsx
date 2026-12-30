@@ -27,6 +27,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		version: info.versions[0] ?? null,
 		user: user && { id: user.id, username: user.username, avatarUrl: user.avatarUrl, role: user.role },
 		origin: env.publicUrl,
+		oldOrigin: env.oldPublicUrl,
 		rybbit: env.rybbitHost && env.rybbitSiteId ? { host: env.rybbitHost, site: env.rybbitSiteId } : null,
 	};
 }
@@ -100,13 +101,16 @@ const STUCK_MS = 4000;
 
 /* Clicking a link again restarts its request, so someone who insists on a slow page never gets it. The wait counts from the first click, then the browser loads the page itself. */
 function Loading() {
+	const oldOrigin = useRoot()?.oldOrigin;
 	const { state, location: to, formMethod } = useNavigation();
 	const href = state === "loading" && (!formMethod || formMethod === "GET") ? to.pathname + to.search + to.hash : null;
 	useEffect(() => {
 		if (!href) return;
+		// The server only redirects whole pages, so a tab left on the old domain loads one instead of staying there.
+		if (location.origin === oldOrigin) return location.assign(href);
 		const id = setTimeout(() => location.assign(href), STUCK_MS);
 		return () => clearTimeout(id);
-	}, [href]);
+	}, [href, oldOrigin]);
 	return state === "idle" ? null : <div className="loading-bar" aria-hidden="true" />;
 }
 
