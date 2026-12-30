@@ -120,7 +120,7 @@
           "vram",
           "disk"
         ],
-        "design": "card"
+        "design": "large"
       },
       {
         "id": "sen-12",

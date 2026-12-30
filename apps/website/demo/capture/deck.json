@@ -46,6 +46,7 @@
     {
      "id": "aa495f7d",
      "type": "battery.list",
+     "design": "drawing",
      "x": 4,
      "y": 5,
      "w": 2,
@@ -375,6 +376,7 @@
     {
      "id": "3447e820",
      "type": "battery.list",
+     "design": "drawing",
      "x": 11,
      "y": 8,
      "w": 2,
@@ -606,6 +608,7 @@
     {
      "id": "6de8711e",
      "type": "rings",
+     "design": "lines",
      "x": 12,
      "y": 4,
      "w": 4,
@@ -1115,6 +1118,7 @@
     {
      "id": "c4e48257",
      "type": "rings",
+     "design": "lines",
      "x": 10,
      "y": 2,
      "w": 6,
@@ -1148,6 +1152,7 @@
     {
      "id": "92ec6a71",
      "type": "battery.list",
+     "design": "drawing",
      "x": 10,
      "y": 8,
      "w": 6,

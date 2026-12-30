@@ -9,6 +9,7 @@
       {
         "id": "w1",
         "type": "battery.list",
+        "design": "drawing",
         "x": 0,
         "y": 0,
         "w": 10,
@@ -83,7 +84,8 @@
           "level": 83,
           "charging": false,
           "source": "Bluetooth",
-          "icon": "gamepad"
+          "icon": "tablet",
+          "kind": "tablet"
         },
         "d3": {
           "name": "Headset",
@@ -97,7 +99,8 @@
           "level": 54,
           "charging": false,
           "source": "Bluetooth",
-          "icon": "headphones"
+          "icon": "headphones",
+          "kind": "earbuds"
         },
         "d5": {
           "name": "Speaker",
@@ -107,11 +110,12 @@
           "icon": "speaker"
         },
         "d6": {
-          "name": "Remote",
+          "name": "Watch",
           "level": 36,
           "charging": false,
           "source": "Bluetooth",
-          "icon": "gamepad"
+          "icon": "clock",
+          "kind": "watch"
         },
         "d7": {
           "name": "Controller",
@@ -141,7 +145,8 @@
           "level": 83,
           "charging": false,
           "source": "Bluetooth",
-          "icon": "gamepad"
+          "icon": "tablet",
+          "kind": "tablet"
         },
         {
           "name": "Headset",
@@ -155,7 +160,8 @@
           "level": 54,
           "charging": false,
           "source": "Bluetooth",
-          "icon": "headphones"
+          "icon": "headphones",
+          "kind": "earbuds"
         },
         {
           "name": "Speaker",
@@ -165,11 +171,12 @@
           "icon": "speaker"
         },
         {
-          "name": "Remote",
+          "name": "Watch",
           "level": 36,
           "charging": false,
           "source": "Bluetooth",
-          "icon": "gamepad"
+          "icon": "clock",
+          "kind": "watch"
         },
         {
           "name": "Controller",
@@ -186,7 +193,7 @@
         "Headset",
         "Earbuds",
         "Speaker",
-        "Remote",
+        "Watch",
         "Controller"
       ],
       "lowest": 14,

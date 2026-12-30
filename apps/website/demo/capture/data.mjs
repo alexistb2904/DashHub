@@ -122,7 +122,7 @@ export function initialState() {
 		battery: (() => {
 			const list = [
 				{ name: "Wireless mouse", level: 78, charging: false, source: "Bluetooth", icon: "mouse" },
-				{ name: "Earbuds", level: 54, charging: false, source: "Bluetooth", icon: "headphones" },
+				{ name: "Earbuds", level: 54, charging: false, source: "Bluetooth", icon: "headphones", kind: "earbuds" },
 				{ name: "Controller", level: 22, charging: true, source: "Bluetooth", icon: "gamepad" },
 			];
 			return { devices: Object.fromEntries(list.map((d, i) => [`d${i}`, d])), list, names: list.map((d) => d.name), lowest: 22 };

@@ -42,7 +42,7 @@ export const STAGE_PAGES = [
 	page("apps", words.apps, "apps", [
 		...APPS.map((a, i) => app(`p-${i}`, a, (i % 4) * 2, i < 4 ? 0 : 3)),
 		sound("p-volume", 6),
-		tile("p-load", "rings", 0, 8, 8, 4, { metrics: ["cpu", "ram", "gpu", "disk"] }),
+		tile("p-load", "rings", 0, 8, 8, 4, { metrics: ["cpu", "ram", "gpu", "disk"], design: "lines" }),
 		key("p-lock", 0, 12, 4, words.lock, "lock", { do: "windows.lock" }),
 		key("p-sleep", 4, 12, 4, words.sleep, "moon", { do: "windows.sleep" }),
 	]),
@@ -112,7 +112,7 @@ export const WIDE_PAGES = [
 		pcSound("p-volume", 0, 6, 8, 2),
 		key("p-lock", 0, 8, 4, words.lock, "lock", { do: "windows.lock" }),
 		key("p-sleep", 4, 8, 4, words.sleep, "moon", { do: "windows.sleep" }),
-		tile("p-load", "rings", 8, 0, 8, 6, { metrics: ["cpu", "ram", "gpu", "disk"] }),
+		tile("p-load", "rings", 8, 0, 8, 6, { metrics: ["cpu", "ram", "gpu", "disk"], design: "lines" }),
 		player("p-player", 8, 6, 8, 4),
 	]),
 	wide("home", words.home, "lightbulb", [

@@ -27,6 +27,7 @@
       {
         "id": "w3",
         "type": "rings",
+        "design": "lines",
         "x": 9,
         "y": 5,
         "w": 7,
