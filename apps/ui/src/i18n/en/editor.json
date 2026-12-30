@@ -149,6 +149,8 @@
 	"editor.no_icon": "No icon",
 	"editor.choose_an_icon": "Choose an icon",
 	"editor.import_an_image": "Import an image",
+	"editor.icon_follows_theme": "Follow the theme colors",
+	"editor.icon_follows_theme_hint": "The image is drawn in one color, like the DashHub icons. It needs a transparent background.",
 	"editor.use_a_program_icon": "Use a program icon",
 	"editor.app_icon_unavailable": "This program's icon is unavailable. Choose another program.",
 	"editor.search_icons_for_example_mic_play": "Search icons (for example mic, play, lock)",

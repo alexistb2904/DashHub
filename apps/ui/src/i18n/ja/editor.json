@@ -149,6 +149,8 @@
   "editor.no_icon": "アイコンなし",
   "editor.choose_an_icon": "アイコンを選択",
   "editor.import_an_image": "画像をインポート",
+  "editor.icon_follows_theme": "テーマの色に合わせる",
+  "editor.icon_follows_theme_hint": "画像は DashHub のアイコンと同じように 1 色で表示されます。背景が透明な画像が必要です。",
   "editor.use_a_program_icon": "プログラムのアイコンを使用",
   "editor.app_icon_unavailable": "このプログラムのアイコンは使用できません。別のプログラムを選んでください。",
   "editor.search_icons_for_example_mic_play": "アイコンを検索",

@@ -149,6 +149,8 @@
   "editor.no_icon": "Без значка",
   "editor.choose_an_icon": "Выберите значок",
   "editor.import_an_image": "Импортировать изображение",
+  "editor.icon_follows_theme": "Использовать цвета темы",
+  "editor.icon_follows_theme_hint": "Изображение рисуется одним цветом, как значки DashHub. Нужен прозрачный фон.",
   "editor.use_a_program_icon": "Использовать значок программы",
   "editor.app_icon_unavailable": "Значок этой программы недоступен. Выберите другую программу.",
   "editor.search_icons_for_example_mic_play": "Поиск значков",

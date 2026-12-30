@@ -1,10 +1,10 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
-import { Icon, ICONS } from "../../core/icons";
+import { Icon, ICONS, ownIcon, themeIcon } from "../../core/icons";
 import { api, say } from "../../core/store";
 import { fuzzy } from "../search";
-import { Modal } from "../ui";
+import { Modal, Switch } from "../ui";
 import { appIconUrl, AppPicker, type App } from "./AppField";
 
 const userIcons = signal<string[] | null>(null);
@@ -76,6 +76,16 @@ export function IconField({ value, set, bare }: { value: string; set: (v: string
 			}
 		}
 	};
+	const own = ownIcon(value);
+	const theme = own && (
+		<>
+			<div class="field inline">
+				<span class="label">{t("editor.icon_follows_theme")}</span>
+				<Switch checked={own.themed} onChange={(on) => set(themeIcon(own.file, on))} label={t("editor.icon_follows_theme")} />
+			</div>
+			<span class="hint">{t("editor.icon_follows_theme_hint")}</span>
+		</>
+	);
 	const q = query.trim();
 	const names = q
 		? Object.keys(ICONS)
@@ -97,11 +107,12 @@ export function IconField({ value, set, bare }: { value: string; set: (v: string
 				<button type="button" class="picker" onClick={() => setPicker("icons")}>
 					<span class="app-badge">{value ? <Icon name={value} size={18} /> : null}</span>
 					<span class="picker-text">
-						<span>{value ? (value.startsWith("img:") ? value.slice(4) : iconName(value)) : t("editor.no_icon")}</span>
+						<span>{value ? (own?.file ?? iconName(value)) : t("editor.no_icon")}</span>
 					</span>
 					<Icon name="chevron-right" size={14} />
 				</button>
 			)}
+			{!bare && theme}
 			{picker === "apps" && (
 				<AppPicker
 					initialTab="installed"
@@ -155,12 +166,13 @@ export function IconField({ value, set, bare }: { value: string; set: (v: string
 					{(userIcons.value?.length ?? 0) > 0 && !query && (
 						<>
 							<h3 class="modal-sub">{t("editor.your_images")}</h3>
+							{bare && theme}
 							<div class="icongrid">
 								{userIcons.value!.map((name) => (
 									<button
 										type="button"
 										key={name}
-										class={`icon-opt${value === `img:${name}` ? " on" : ""}`}
+										class={`icon-opt${own?.file === name ? " on" : ""}`}
 										title={name}
 										aria-label={name}
 										onClick={() => pick(`img:${name}`)}>

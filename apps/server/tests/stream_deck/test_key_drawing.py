@@ -75,6 +75,27 @@ assert keyart._timer(idle, nye, 1, 1)["faces"][0]["text"] in ("01:34", "01:35")
 nye["until"] = 1000
 assert keyart._timer(idle, nye, 1, 1)["on"] and keyart._timer(idle, {**nye, "until": None}, 1, 1)["on"] is False
 
+def imported_icons():
+    host = SimpleNamespace(state={}, deck={"theme": {}}, actions={}, controls={}, plugins={}, widget_meta=lambda t: None)
+    keyart.ICONS.mkdir(parents=True, exist_ok=True)
+    logo = keyart.Image.new("RGBA", (60, 60))
+    logo.paste((200, 30, 30, 255), (20, 0, 40, 60))
+    logo.save(keyart.ICONS / "test_logo.png")
+
+    def key(icon, text, size):
+        host.deck["theme"] = {"look": {"dark": {"ground": "#000000", "tile": "#203040", "text": text}, "exact": True}}
+        return keyart.draw(keyart.signature(host, {"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2, "icon": icon, "iconSize": size}), 1, 1, 72)
+
+    for size in ("m", "fill"):
+        red, green, blue = key("img:test_logo.png", "#ffffff", size).getpixel((36, 36))
+        assert red > 180 and green < 50 and blue < 50, "an image keeps its colors"
+        for text in ("#ffffff", "#ffee00"):
+            own, drawn = key("img:test_logo.png#theme", text, size), key("stop", text, "m")
+            assert all(abs(a - b) < 5 for a, b in zip(own.getpixel((36, 36)), drawn.getpixel((36, 36)))), "a themed one has the color of the other icons"
+            assert own.getpixel((12, 36)) == (32, 48, 64), "and keeps its shape"
+
+
 themes_on_keys()
 songs_let_go()
+imported_icons()
 print("key drawing: ok")

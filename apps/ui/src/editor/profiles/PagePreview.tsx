@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { accentOf, backdrop, light, paint, shownLook } from "../../core/appearance";
 import { t } from "../../core/i18n";
-import { Icon, ICONS } from "../../core/icons";
+import { Icon, ICONS, ownIcon } from "../../core/icons";
 import { testAll, type State } from "../../core/logic";
 import { dotsSide, navOf } from "../../core/profiles";
 import { borrowWidgets, deck, lent, sample, setIn, state, type Page, type Widget } from "../../core/store";
@@ -118,6 +118,7 @@ function draw(page: Page) {
 export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 	const dark = !light.value;
 	const d = useMemo(() => draw(asGrid(page)), [page, dark]);
+	const images = icons ? d.icons.map((i) => ownIcon(i.name)) : [];
 	return (
 		<svg
 			class="page-preview deck-tint"
@@ -125,6 +126,12 @@ export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 			style={{ "--accent-raw": accentOf(deck.value?.theme) }}
 			viewBox={`-12 -12 ${W + 24} ${H + 24}`}
 			aria-hidden="true">
+			{images.some((x) => x?.themed) && (
+				<filter id="pp-themed">
+					<feFlood style={{ floodColor: "var(--text)" }} />
+					<feComposite in2="SourceGraphic" operator="in" />
+				</filter>
+			)}
 			<path class="pp-tile" d={d.tile} />
 			{d.painted.map((p) => (
 				<path key={p.d} style={{ fill: p.fill }} d={p.d} />
@@ -140,11 +147,12 @@ export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 				</text>
 			))}
 			{icons ? (
-				d.icons.map((i) =>
-					i.name.startsWith("img:") ? (
+				d.icons.map((i, n) =>
+					images[n] ? (
 						<image
 							key={`${i.x} ${i.y}`}
-							href={`/icons/${encodeURIComponent(i.name.slice(4))}`}
+							href={images[n]!.url}
+							filter={images[n]!.themed ? "url(#pp-themed)" : undefined}
 							x={i.x - i.size / 2}
 							y={i.y - i.size / 2}
 							width={i.size}

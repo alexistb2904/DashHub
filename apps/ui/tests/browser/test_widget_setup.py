@@ -1,9 +1,11 @@
+import io
 import json
 import os
 import re
 import tempfile
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 from check_library import check_catalog, check_extension_menu, check_required_extensions, check_widget_shop
@@ -67,6 +69,44 @@ def check_casts(page, base):
     modal.get_by_role("button", name="Close", exact=True).click()
 
 
+def check_imported_icon(page, base):
+    """An imported image keeps its colors, or takes the ones of the theme once told to."""
+    logo, png = Image.new("RGBA", (60, 60)), io.BytesIO()
+    logo.paste((200, 30, 30, 255), (15, 0, 45, 60))
+    logo.save(png, "PNG")
+    assert page.request.post(f"{base}/api/admin/icon?name=logo-730184.png", data=png.getvalue()).ok
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    key = {"type": "button", "y": 0, "w": 2, "h": 2, "icon": "img:logo-730184.png", "label": ""}
+    fixture = {**before, "profiles": [], "pages": [{"id": "logos", "name": "Logos", "icon": "grid", "cols": 4, "rows": 2, "widgets": [
+        {**key, "id": "small", "x": 0}, {**key, "id": "full", "x": 2, "iconSize": "fill"}]}]}
+    assert page.request.put(f"{base}/api/admin/deck", data=fixture).ok
+
+    def red(tile):
+        shot = Image.open(io.BytesIO(page.locator(f"[data-id={tile}]").screenshot(animations="disabled"))).convert("RGB")
+        r, g, b = shot.getpixel((shot.width // 2, shot.height // 2))
+        assert shot.getpixel((shot.width // 2, shot.height // 2)) != shot.getpixel((shot.width // 8, shot.height // 2)), f"{tile}: the image is not drawn"
+        return r - g > 100 and r - b > 100
+
+    page.goto(f"{base}/")
+    expect(page.locator("[data-id=small] .icon-img")).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    assert red("small") and red("full")
+    page.goto(f"{base}/edit")
+    for n in range(2):
+        page.locator(".ed-tile").nth(n).click()
+        page.locator(".switch", has=page.get_by_role("checkbox", name="Follow the theme colors", exact=True)).click()
+        page.wait_for_function("n => window.DashHub.deck.value.pages[0].widgets[n].icon === 'img:logo-730184.png#theme'", arg=n)
+        expect(page.locator(".save.saved")).to_be_visible()
+    page.goto(f"{base}/")
+    expect(page.locator("[data-id=small] svg.icon image")).to_have_count(1)
+    page.wait_for_load_state("networkidle")
+    assert not red("small") and not red("full"), "the image still has its own colors"
+    assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+    page.goto(f"{base}/edit")
+    page.wait_for_selector(".ed-grid")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="dashhub-widget-setup-", ignore_cleanup_errors=True) as directory, sync_playwright() as pw:
         port = free_port()
@@ -94,6 +134,7 @@ def main():
             modal.get_by_role("button", name="Close", exact=True).click()
             check_extension_menu(page, base)
             check_casts(page, base)
+            check_imported_icon(page, base)
             page.locator(".lib-cat").get_by_text("Computer", exact=True).click()
             expect(page.locator(".lib-add").filter(has_text="Screen brightness")).to_have_count(1)
             search = page.get_by_role("searchbox", name="Search the library")

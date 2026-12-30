@@ -149,6 +149,8 @@
   "editor.no_icon": "Simge yok",
   "editor.choose_an_icon": "Simge seç",
   "editor.import_an_image": "Görsel içe aktar",
+  "editor.icon_follows_theme": "Tema renklerini kullan",
+  "editor.icon_follows_theme_hint": "Görsel, DashHub simgeleri gibi tek renkle çizilir. Arka planı saydam olmalıdır.",
   "editor.use_a_program_icon": "Program simgesi kullan",
   "editor.app_icon_unavailable": "Bu programın simgesi kullanılamıyor. Başka bir program seç.",
   "editor.search_icons_for_example_mic_play": "Simge ara",

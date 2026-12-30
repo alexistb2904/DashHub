@@ -149,6 +149,8 @@
   "editor.no_icon": "Tanpa ikon",
   "editor.choose_an_icon": "Pilih ikon",
   "editor.import_an_image": "Impor gambar",
+  "editor.icon_follows_theme": "Ikuti warna tema",
+  "editor.icon_follows_theme_hint": "Gambar ditampilkan dalam satu warna, seperti ikon DashHub. Latar belakangnya harus transparan.",
   "editor.use_a_program_icon": "Gunakan ikon program",
   "editor.app_icon_unavailable": "Ikon program ini tidak tersedia. Pilih program lain.",
   "editor.search_icons_for_example_mic_play": "Cari ikon",

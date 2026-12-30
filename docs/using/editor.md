@@ -16,6 +16,12 @@ order: 10
 
 Widgets go anywhere on a free grid in half-button steps, from 0.5 × 2 up to 4 × 2 and beyond. On the screen, pages slide with a swipe.
 
+## Your own icons
+
+Buttons, pages and profiles take an icon of DashHub, or an image of yours: open the icon and click **Import an image**.
+
+An imported image keeps its colors. Turn on **Follow the theme colors** to draw it in one color, like the icons of DashHub: it then changes with the theme and with the icon color of its button. Use an image with a transparent background, because only its shape is kept.
+
 ## Ready-made pages and profiles
 
 The **Catalogue** has more than a hundred ready-made pages, and profiles that group them. Open it with **+** after the page tabs, then **Add pages from the catalogue**, or with **New profile from the catalogue** in **Profiles**.

@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ink, legible, textInk } from "../core/appearance";
 import { hourMinute, lang, locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
+import { Icon, ownIcon, ThemedImage } from "../core/icons";
 import { lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { calm } from "../core/motion";
 import { askConfirm, numpad } from "../core/numpad";
@@ -205,6 +205,7 @@ function Button({ w, data }: WidgetProps) {
 					if ((!hasHold || (await run("hold", w.holdConfirm))) && slider) setShowSlider(true);
 				}
 			: undefined;
+	const own = ownIcon(icon);
 	const button = (
 		<Key
 			class="tile-key"
@@ -222,8 +223,10 @@ function Button({ w, data }: WidgetProps) {
 			onOpenSlider={slider ? () => setShowSlider(true) : undefined}
 			onDouble={w.doubleActions?.length ? () => void run("double", w.doubleConfirm) : undefined}>
 			{icon &&
-				(w.iconSize === "fill" && icon.startsWith("img:") ? (
-					<img class="key-fill" style={w.iconFit === "contain" ? { objectFit: "contain" } : undefined} src={`/icons/${encodeURIComponent(icon.slice(4))}`} alt="" />
+				(w.iconSize === "fill" && own?.themed ? (
+					<ThemedImage url={own.url} class="key-fill" cover={w.iconFit !== "contain"} />
+				) : w.iconSize === "fill" && own ? (
+					<img class="key-fill" style={w.iconFit === "contain" ? { objectFit: "contain" } : undefined} src={own.url} alt="" />
 				) : (
 					<Icon name={icon} size={size} />
 				))}

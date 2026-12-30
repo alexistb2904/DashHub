@@ -149,6 +149,8 @@
   "editor.no_icon": "Kein Symbol",
   "editor.choose_an_icon": "Symbol auswählen",
   "editor.import_an_image": "Bild importieren",
+  "editor.icon_follows_theme": "Farben des Designs übernehmen",
+  "editor.icon_follows_theme_hint": "Das Bild wird einfarbig gezeichnet, wie die Symbole von DashHub. Es braucht einen transparenten Hintergrund.",
   "editor.use_a_program_icon": "Programmsymbol verwenden",
   "editor.app_icon_unavailable": "Das Symbol dieses Programms ist nicht verfügbar. Wähle ein anderes Programm.",
   "editor.search_icons_for_example_mic_play": "Symbole suchen",

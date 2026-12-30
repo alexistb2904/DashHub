@@ -149,6 +149,8 @@
   "editor.no_icon": "아이콘 없음",
   "editor.choose_an_icon": "아이콘 선택",
   "editor.import_an_image": "이미지 가져오기",
+  "editor.icon_follows_theme": "테마 색상 따르기",
+  "editor.icon_follows_theme_hint": "이미지가 DashHub 아이콘처럼 한 가지 색으로 표시됩니다. 배경이 투명해야 합니다.",
   "editor.use_a_program_icon": "프로그램 아이콘 사용",
   "editor.app_icon_unavailable": "이 프로그램의 아이콘을 사용할 수 없어요. 다른 프로그램을 선택하세요.",
   "editor.search_icons_for_example_mic_play": "아이콘 검색",

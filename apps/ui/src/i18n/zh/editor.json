@@ -149,6 +149,8 @@
   "editor.no_icon": "无图标",
   "editor.choose_an_icon": "选择图标",
   "editor.import_an_image": "导入图片",
+  "editor.icon_follows_theme": "跟随主题颜色",
+  "editor.icon_follows_theme_hint": "图片会像 DashHub 图标一样以单一颜色显示，背景需要透明。",
   "editor.use_a_program_icon": "使用程序图标",
   "editor.app_icon_unavailable": "无法获取此程序的图标。请选择其他程序。",
   "editor.search_icons_for_example_mic_play": "搜索图标",

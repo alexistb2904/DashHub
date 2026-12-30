@@ -149,6 +149,8 @@
   "editor.no_icon": "Geen pictogram",
   "editor.choose_an_icon": "Kies een pictogram",
   "editor.import_an_image": "Afbeelding importeren",
+  "editor.icon_follows_theme": "Kleuren van het thema volgen",
+  "editor.icon_follows_theme_hint": "De afbeelding wordt in één kleur getekend, zoals de pictogrammen van DashHub. De achtergrond moet doorzichtig zijn.",
   "editor.use_a_program_icon": "Pictogram van een programma gebruiken",
   "editor.app_icon_unavailable": "Het pictogram van dit programma is niet beschikbaar. Kies een ander programma.",
   "editor.search_icons_for_example_mic_play": "Pictogrammen zoeken",

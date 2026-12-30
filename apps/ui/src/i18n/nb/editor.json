@@ -149,6 +149,8 @@
   "editor.no_icon": "Ingen ikon",
   "editor.choose_an_icon": "Velg et ikon",
   "editor.import_an_image": "Importer et bilde",
+  "editor.icon_follows_theme": "Følg fargene i temaet",
+  "editor.icon_follows_theme_hint": "Bildet tegnes i én farge, som ikonene i DashHub. Det må ha gjennomsiktig bakgrunn.",
   "editor.use_a_program_icon": "Bruk et programikon",
   "editor.app_icon_unavailable": "Dette programmets ikon er utilgjengelig. Velg et annet program.",
   "editor.search_icons_for_example_mic_play": "Søkeikoner (for eksempel mikrofon, spill, lås)",

@@ -149,6 +149,8 @@
   "editor.no_icon": "Sin icono",
   "editor.choose_an_icon": "Elegir un icono",
   "editor.import_an_image": "Importar una imagen",
+  "editor.icon_follows_theme": "Seguir los colores del tema",
+  "editor.icon_follows_theme_hint": "La imagen se dibuja en un solo color, como los iconos de DashHub. Necesita un fondo transparente.",
   "editor.use_a_program_icon": "Usar el icono de un programa",
   "editor.app_icon_unavailable": "El icono de este programa no está disponible. Elige otro programa.",
   "editor.search_icons_for_example_mic_play": "Buscar iconos",

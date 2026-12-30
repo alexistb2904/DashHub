@@ -167,9 +167,18 @@ def picture(name, mtime):
         return None
 
 
+THEMED = "#theme"
+
+
+def _themed(icon):
+    """An imported image that takes the colors of the theme: only its shape is kept."""
+    return str(icon).startswith("img:") and str(icon).endswith(THEMED)
+
+
 def _picture(icon):
+    name = icon[4:].removesuffix(THEMED)
     try:
-        return picture(icon[4:], (ICONS / Path(icon[4:]).name).stat().st_mtime)
+        return picture(name, (ICONS / Path(name).name).stat().st_mtime)
     except OSError:
         return None
 
@@ -258,6 +267,9 @@ def _icon(canvas, icon, box, fill, cover=False):
         img = _picture(icon)
         if img is None:
             return False
+        if _themed(icon):
+            shape, img = img.getchannel("A"), Image.new("RGBA", img.size, fill)
+            img.putalpha(shape)
         if cover:
             img = ImageOps.fit(img, canvas.size, Image.LANCZOS) if cover != "contain" else ImageOps.contain(img, canvas.size, Image.LANCZOS)
             canvas.paste(img, ((canvas.width - img.width) // 2, (canvas.height - img.height) // 2), img)
@@ -1641,7 +1653,7 @@ def _draw_keys(P, v):
 
 def _draw_button(P, v):
     labels, icon = v["labels"], v.get("icon")
-    if icon and v["size"] == "fill" and str(icon).startswith("img:") and _icon(P.canvas, icon, (0, 0, P.canvas.width), None, cover=v.get("fit") or "cover"):
+    if icon and v["size"] == "fill" and str(icon).startswith("img:") and _icon(P.canvas, icon, (0, 0, P.canvas.width), P.tint or P.ink, cover=v.get("fit") or "cover"):
         icon = None
     middle = ((P.wide - 1) // 2, (P.high - 1) // 2)
     low = any(l["pos"] in ("auto", "bottom") for l in labels)
@@ -1649,7 +1661,7 @@ def _draw_button(P, v):
     icon_at, text_at = (((0, middle[1]), (1, middle[1])) if P.wide > 1 else ((0, 0), (0, 1))) if split else (middle, middle)
     if icon:
         size = ICON_SIZES.get(v["size"], ICON_SIZES["m"]) * (1.2 if split else 1)
-        spot, drawn = (0.5, 0.5 - (0.13 if low and not split else 0)), not str(icon).startswith("img:")
+        spot, drawn = (0.5, 0.5 - (0.13 if low and not split else 0)), _themed(icon) or not str(icon).startswith("img:")
         if P.badge and drawn:
             _chip(P, *icon_at, size * 0.68 * P.k, P.accent if v["on"] else P.mix(P.tint or P.ink, 0.16), spot)
             size *= 0.78
