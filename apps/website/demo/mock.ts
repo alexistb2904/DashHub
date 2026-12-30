@@ -821,6 +821,7 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
 	if (p === "/p/discord/guilds") return [{ value: "g1", label: "Night Owls" }];
 	if (p === "/p/discord/channels") return url.searchParams.get("kind") === "voice" ? [{ value: "v1", label: "Squad voice" }] : [{ value: "c1", label: "squad" }];
 	if (p === "/p/sonar/settings") return [];
+	if (p === "/p/pet/sync") return body.now;
 	if (p === "/p/media/lyrics") return lyricsOf(SONGS[song]);
 	if (p === "/api/admin/automations/activity") return { runs: [], running: [] };
 	if (p === "/api/admin/push/calls") return [];

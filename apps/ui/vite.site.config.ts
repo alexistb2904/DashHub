@@ -19,6 +19,16 @@ export default defineConfig({
 				return this.resolve(id, resolve(import.meta.dirname, "index.html"), { ...opts, skipSelf: true });
 			},
 		},
+		// ?url alone copies widget.js without the files it imports.
+		{
+			name: "extension-scripts",
+			apply: "build",
+			enforce: "pre",
+			load(id) {
+				if (!/\/plugins\/[^/]+\/widget\.js\?url$/.test(id)) return null;
+				return `export default import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: "chunk", id: id.slice(0, -4) })}`;
+			},
+		},
 	],
 	css: app.css,
 	build: {
