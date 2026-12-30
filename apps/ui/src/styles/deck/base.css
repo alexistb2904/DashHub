@@ -36,6 +36,11 @@ body {
 	scrollbar-width: thin;
 }
 
+/* The invisible layer of Google's Cast SDK takes every touch meant for the page. */
+touch-controls {
+	display: none !important;
+}
+
 ::selection {
 	background: var(--accent);
 	color: var(--on-accent);

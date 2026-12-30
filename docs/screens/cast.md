@@ -37,8 +37,9 @@ A Cast screen paired to a PC can always press buttons.
 
 ## When the cast stops
 
-- **When the PC is off, DashHub doesn't end the cast.** The page stays on the device with [what you chose for that moment](overview.md#when-the-pc-is-off), and your pages come back when the PC does. The device can still leave the page by itself, and nothing can put it back until the PC is on.
-- **A dropped cast comes back by itself.** A Nest Hub sometimes drops a cast after a while. DashHub notices and puts the page back, waiting a little longer after each failure (up to two minutes).
+- **When the PC is off, DashHub doesn't end the cast.** The page stays on the device with [what you chose for that moment](overview.md#when-the-pc-is-off), and your pages come back when the PC does.
+- **The page asks the device to keep it.** A Nest Hub leaves a page that plays nothing after about 10 minutes. DashHub shows it an invisible picture every 9 minutes, like Home Assistant does, so phones and the Google Home app can list **DashHub** as playing. The device downloads Google's Cast library for this, so it needs internet access when the page opens.
+- **A dropped cast comes back by itself.** If the device still leaves the page, DashHub notices and puts it back, waiting a little longer after each failure (up to two minutes). Nothing can put it back while the PC is off.
 - **A page that no longer answers is started again.** The screen goes back to its own home for a few seconds while DashHub does it.
 - **A new address is found again.** If your router gives the device a new address, DashHub recognizes it by its Cast identifier and keeps its settings. This can take a minute or two, and DashHub then searches again every ten minutes. A fixed address for the device in your router avoids the wait.
 - **Another device never gets the cast by mistake.** If one took the old address, DashHub doesn't cast to it, unless you choose **Show DashHub** and the first device is nowhere on the network.

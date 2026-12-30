@@ -355,6 +355,46 @@ def check_live_stream(browser, base):
     print("live stream: a silent one is opened again, an error page of a proxy is never loaded, and the page outlives a PC that comes and goes")
 
 
+CAST_SDK = """window.cast = { framework: (() => {
+  const make = () => class {}, started = [], pictures = [];
+  window.castSeen = { started, pictures };
+  const receiver = { addEventListener: (_, ready) => { receiver.ready = ready; }, getPlayerManager: () => ({ load: (r) => { pictures.push(r.media); return Promise.resolve(); } }),
+    start: (options) => { started.push(options);
+      const layer = document.createElement("touch-controls"); layer.style.cssText = "display:block;position:fixed;inset:0;z-index:99999"; document.body.append(layer);
+      receiver.ready(); } };
+  return { CastReceiverContext: { getInstance: () => receiver }, CastReceiverOptions: make(), system: { EventType: { READY: "ready" } },
+    messages: { LoadRequestData: make(), MediaInformation: make(), GenericMediaMetadata: make(), StreamType: { NONE: "NONE" } } }; })() };"""
+
+
+def check_cast_receiver(browser, base):
+    asked = []
+
+    def opened(**options):
+        page = browser.new_page(service_workers="block", viewport={"width": 1024, "height": 600}, **options)
+        page.route("https://www.gstatic.com/cast/**", lambda route: (asked.append(route.request.url), route.fulfill(content_type="text/javascript", body=CAST_SDK)))
+        page.clock.install()
+        page.goto(base)
+        page.wait_for_selector("nav.rail")
+        return page
+
+    page = opened()
+    page.wait_for_timeout(500)
+    assert not asked, "a browser that is no Cast screen loads Google's receiver"
+    page.close()
+
+    page = opened(user_agent="Mozilla/5.0 (Fuchsia) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 CrKey/1.56.500000")
+    try:
+        page.wait_for_function("window.castSeen?.pictures.length === 1")
+        assert page.evaluate("castSeen.started.length === 1 && castSeen.started[0].disableIdleTimeout")
+        assert page.evaluate("castSeen.pictures[0].contentId.startsWith('data:')"), "the picture must not need the PC"
+        assert page.evaluate("document.elementFromPoint(512, 300).tagName") != "TOUCH-CONTROLS", "Google's layer takes the touches"
+        page.clock.fast_forward(9 * 60_000 + 1000)
+        page.wait_for_function("castSeen.pictures.length === 2")
+    finally:
+        page.close()
+    print("cast screen: shows Google's receiver a picture every 9 minutes, and keeps the touches")
+
+
 def check_pinned_profile(browser, base):
     context = browser.new_context(viewport={"width": 1024, "height": 600})
     page = context.new_page()
