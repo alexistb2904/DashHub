@@ -287,7 +287,10 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
     let seen = true;
     const page = document.documentElement,
       layer = box.current.closest(".track > .page, .sheet"),
-      under = () => layer?.matches("[inert], [aria-hidden=true]") || ("lost" in page.dataset && !box.current.closest(".lost")) || (page.dataset.covered && !box.current.closest(".saver, .lost"));
+      under = () =>
+        layer?.matches("[inert], [aria-hidden=true]") ||
+        ("lost" in page.dataset && !box.current.closest(".lost")) ||
+        (page.dataset.covered && !box.current.closest(".saver, .lost"));
     let on = false;
     const go = () => {
       const was = on;

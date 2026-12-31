@@ -14,7 +14,15 @@ const card = (app: string, type: string, i: number): Item => {
 	const s = SONGS[i];
 	const name = { track: s.title, album: ALBUMS[i], artist: s.artist, playlist: PLAYLISTS[i] }[type];
 	const sub = type === "artist" ? "" : type === "playlist" ? "Nova" : s.artist;
-	return { uri: uri(app, type, i), type, name, sub, art: s.art, ...(type === "track" && { dur: s.dur, album: uri(app, "album", i), artist: uri(app, "artist", i) }), ...(type === "playlist" && { count: 5, owner: "me" }) };
+	return {
+		uri: uri(app, type, i),
+		type,
+		name,
+		sub,
+		art: s.art,
+		...(type === "track" && { dur: s.dur, album: uri(app, "album", i), artist: uri(app, "artist", i) }),
+		...(type === "playlist" && { count: 5, owner: "me" }),
+	};
 };
 const cards = (app: string, type: string) => SONGS.map((_, i) => card(app, type, i));
 
@@ -42,12 +50,29 @@ const wall = (id: string, title: string) => ({
 	screens: [{ monitor: "m1", name: "Main monitor", wallpaper: id, title, v: id }],
 });
 
-const TV_KEYS = "power up down left right ok back home menu volume_up volume_down mute channel_up channel_down play_pause rewind forward red green yellow blue 0 1 2 3 4 5 6 7 8 9".split(" ");
+const TV_KEYS =
+	"power up down left right ok back home menu volume_up volume_down mute channel_up channel_down play_pause rewind forward red green yellow blue 0 1 2 3 4 5 6 7 8 9".split(" ");
 const TV_LISTS = {
 	sources: ["HDMI 1", "HDMI 2", "Live TV"].map((name, i) => ({ id: `s${i}`, name })),
 	apps: ["Netflix", "YouTube", "Plex", "Spotify", "Disney+"].map((name) => ({ id: name.toLowerCase().replace(/\W/g, ""), name })),
 };
-const tv = { name: "Living room TV", kind: "webos", icon: "tv", problem: null, online: true, power: true, volume: 0.24, muted: false, source: null, app: "netflix", playing: true, title: null, keys: TV_KEYS, can: ["volume", "sources", "apps", "text", "off"], on: { netflix: true } };
+const tv = {
+	name: "Living room TV",
+	kind: "webos",
+	icon: "tv",
+	problem: null,
+	online: true,
+	power: true,
+	volume: 0.24,
+	muted: false,
+	source: null,
+	app: "netflix",
+	playing: true,
+	title: null,
+	keys: TV_KEYS,
+	can: ["volume", "sources", "apps", "text", "off"],
+	on: { netflix: true },
+};
 const phone = { name: "Phone", ready: true, why: "", connected: true, host: "Living room TV", on: { tv: true } };
 const synth = { name: "Desk synth", online: true, input: true, notes: {}, cc: {}, pitch: {}, program: {}, on: {} };
 
@@ -61,7 +86,14 @@ const RUNNING: [string, string, string, number, number, number][] = [
 ];
 const audible = RUNNING.filter((x) => x[5]);
 const processes = RUNNING.map(([name, , , cpu, ram_mb], i) => ({ name, cpu, ram_mb, count: [1, 34, 12, 6, 4, 9][i] }));
-const SOUNDS = [["🎺", "Air horn"], ["👏", "Applause"], ["🥁", "Drum roll"], ["🦆", "Quack"], ["🎉", "Party"], ["🦗", "Crickets"]];
+const SOUNDS = [
+	["🎺", "Air horn"],
+	["👏", "Applause"],
+	["🥁", "Drum roll"],
+	["🦆", "Quack"],
+	["🎉", "Party"],
+	["🦗", "Crickets"],
+];
 
 export const extraState = (now: number): State => ({
 	windows: {
@@ -70,7 +102,15 @@ export const extraState = (now: number): State => ({
 		mixer: audible.map(([app, name, , , , volume]) => ({ app, name, volume, muted: false })),
 	},
 	windows_open: { list: RUNNING.map(([app, name, title], i) => ({ id: `${1000 + i}`, app, name, title, min: i === 5, active: i === 2 })) },
-	system: { cpu_temp: 58, gpu_temp: 63, fan_rpm: 780, vram: 37, top_cpu: processes, top_ram: [...processes].sort((a, b) => b.ram_mb - a.ram_mb), cores_load: [12, 64, 8, 41, 33, 5, 47, 22, 18, 56, 9, 3, 35, 14, 29, 40] },
+	system: {
+		cpu_temp: 58,
+		gpu_temp: 63,
+		fan_rpm: 780,
+		vram: 37,
+		top_cpu: processes,
+		top_ram: [...processes].sort((a, b) => b.ram_mb - a.ram_mb),
+		cores_load: [12, 64, 8, 41, 33, 5, 47, 22, 18, 56, 9, 3, 35, 14, 29, 40],
+	},
 	discord_dms: AVATARS.slice(1).map(({ id, name }) => ({ id: `dm-${id}`, name, last: id })),
 	discord_lobby: {
 		g1: [
@@ -134,7 +174,17 @@ export const extraPatch = (now: number): State => ({
 	discord_chat: Object.fromEntries(
 		AVATARS.slice(1).map(({ id, name }, i) => [
 			`dm-${id}`,
-			{ name, messages: [{ id: `${i + 1}`, author: name, time: new Date((now - 600 * (i + 1)) * 1000).toISOString(), text: ["are we still on for tonight?", "sent you the clip, look at the end", "thanks for the help earlier!"][i] }] },
+			{
+				name,
+				messages: [
+					{
+						id: `${i + 1}`,
+						author: name,
+						time: new Date((now - 600 * (i + 1)) * 1000).toISOString(),
+						text: ["are we still on for tonight?", "sent you the clip, look at the end", "thanks for the help earlier!"][i],
+					},
+				],
+			},
 		])
 	),
 	weather: {
@@ -167,7 +217,10 @@ type Answer = (url: URLSearchParams, state: State) => unknown;
 const music = (app: string): Record<string, Answer> => ({
 	[`/p/${app}/browse`]: (q) => browse(app, q.get("view") ?? ""),
 	[`/p/${app}/search`]: (q) => search(app, q.get("q") ?? ""),
-	[`/p/${app}/find`]: (q) => cards(app, (q.get("kinds") ?? "track").split(",")[0]).filter(heard(q.get("q") ?? "")).map((x) => ({ value: x.uri, label: x.name, sub: x.sub })),
+	[`/p/${app}/find`]: (q) =>
+		cards(app, (q.get("kinds") ?? "track").split(",")[0])
+			.filter(heard(q.get("q") ?? ""))
+			.map((x) => ({ value: x.uri, label: x.name, sub: x.sub })),
 	[`/p/${app}/item`]: (q) => {
 		const at = songOf(q.get("uri"));
 		const type = q.get("uri")?.split(":").at(-2) ?? "playlist";
@@ -209,7 +262,17 @@ export const extraRoutes: Record<string, Answer> = {
 	"/p/spotify/about": (_, s) => {
 		const at = songOf(s.spotify.uri);
 		return {
-			track: { ...card("spotify", "track", at), explicit: false, lossless: true, year: [2017, 2008, 2018, 2013, 2022][at], bpm: [96, 138, 90, 116, 174][at], key: 1, mode: "minor", camelot: "12A", plays: 4_200_000_000 },
+			track: {
+				...card("spotify", "track", at),
+				explicit: false,
+				lossless: true,
+				year: [2017, 2008, 2018, 2013, 2022][at],
+				bpm: [96, 138, 90, 116, 174][at],
+				key: 1,
+				mode: "minor",
+				camelot: "12A",
+				plays: 4_200_000_000,
+			},
 			artist: { ...card("spotify", "artist", at), verified: true, listeners: 92_000_000, genres: ["pop"], bio: "" },
 		};
 	},
@@ -224,7 +287,8 @@ export const extraRoutes: Record<string, Answer> = {
 	"/p/remotes/sources": () => TV_LISTS.sources.map((x) => ({ value: x.id, label: x.name })),
 	"/p/midi/devices": () => pick({ default: "First instrument", synth: "Desk synth" }, "piano"),
 	"/p/midi/inputs": () => pick({ synth: "Desk synth" }, "piano"),
-	"/p/midi/notes": () => Array.from({ length: 49 }, (_, i) => ({ value: 36 + i, label: `${["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][i % 12]}${Math.floor(i / 12) + 2}` })),
+	"/p/midi/notes": () =>
+		Array.from({ length: 49 }, (_, i) => ({ value: 36 + i, label: `${["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][i % 12]}${Math.floor(i / 12) + 2}` })),
 	"/p/bthid/phones": () => pick({ auto: "Any connected phone", phone: "Phone" }, "phone"),
 	"/p/bthid/hosts": () => pick({ tv: "Living room TV" }, "tv"),
 	"/p/clips/screens": () => pick({ m1: "Main monitor" }, "monitor"),
@@ -234,10 +298,19 @@ export const extraRoutes: Record<string, Answer> = {
 	"/p/games": (_, s) => s.games_library.map((x: Item) => ({ value: x.id, label: x.name, icon: "gamepad" })),
 	"/p/games/free": (_, s) =>
 		s.games_library.slice(-3).map((g: Item, i: number) => ({ title: g.name, when: i < 2 ? "now" : "next", start: day(i < 2 ? -2 : 4), end: day(i < 2 ? 5 : 11) })),
-	"/p/games/steam_list": (_, s) => s.games_library.slice(1, 9).map((g: Item, i: number) => ({ id: g.id, name: g.name, owned: false, currency: "EUR", was: 3999, discount: 25 + i * 5, price: Math.round(3999 * (0.75 - i * 0.05)) })),
+	"/p/games/steam_list": (_, s) =>
+		s.games_library
+			.slice(1, 9)
+			.map((g: Item, i: number) => ({ id: g.id, name: g.name, owned: false, currency: "EUR", was: 3999, discount: 25 + i * 5, price: Math.round(3999 * (0.75 - i * 0.05)) })),
 	"/p/games/discover": (q, s) => {
 		const from = Math.floor(Math.random() * s.games_library.length);
-		return Array.from({ length: Number(q.get("count")) || 3 }, (_, i) => s.games_library[(from + i * 5) % s.games_library.length]).map((g: Item) => ({ id: g.id, name: g.name, score: 90, price: 1999, currency: "EUR" }));
+		return Array.from({ length: Number(q.get("count")) || 3 }, (_, i) => s.games_library[(from + i * 5) % s.games_library.length]).map((g: Item) => ({
+			id: g.id,
+			name: g.name,
+			score: 90,
+			price: 1999,
+			currency: "EUR",
+		}));
 	},
 	"/p/homeassistant/entities": (q, s) => {
 		const kinds = (q.get("d") ?? "").split(",").filter(Boolean);
@@ -303,7 +376,9 @@ function reminders(items: Item[]) {
 	return { reminders: { items, count: open.length, next: open[0] ?? {}, due_count: due.length } };
 }
 function noted(s: State, list: unknown, change: (x: Item) => Item) {
-	const key = String(list || "").toLowerCase().replace(/\W+/g, "_");
+	const key = String(list || "")
+		.toLowerCase()
+		.replace(/\W+/g, "_");
 	const id = key in s.notes.lists ? key : Object.keys(s.notes.lists)[0];
 	const next = change(s.notes.lists[id]);
 	return { notes: { lists: { [id]: { ...next, left: next.items.filter((x: Item) => !x.done).length } } } };
@@ -312,7 +387,8 @@ const finish = (s: State, id: unknown, done: boolean) => ({
 	todoist: { done_today: s.todoist.done_today + (done ? 1 : -1) },
 	todoist_views: Object.fromEntries(Object.entries(s.todoist_views).map(([key, view]) => [key, { rows: swap((view as Item).rows, id, (x) => ({ ...x, done })) }])),
 });
-const playing = (command: string, was: boolean) => (command === "play_pause" || command === "toggle" ? !was : command === "play" ? true : command === "pause" || command === "stop" ? false : was);
+const playing = (command: string, was: boolean) =>
+	command === "play_pause" || command === "toggle" ? !was : command === "play" ? true : command === "pause" || command === "stop" ? false : was;
 const played = (x: Item, now: number, on: boolean) => ({ pos: x.playing ? Math.min(x.dur, x.pos + now - x.at) : x.pos, at: now, playing: on });
 
 /** What a press changes, by action. An action that is not here falls back to what its switch or its slider shows. */
@@ -323,7 +399,8 @@ export const ACTS: Record<string, (s: State, a: Item, now: number) => State> = {
 	"remotes.key": (s, a) => {
 		const d = s.remotes.devices.default;
 		if (a.key === "mute") return remote({ muted: !d.muted });
-		if (a.key === "volume_up" || a.key === "volume_down") return remote({ volume: Math.min(1, Math.max(0, Math.round(d.volume * 100 + (a.key === "volume_up" ? 1 : -1)) / 100)), muted: false });
+		if (a.key === "volume_up" || a.key === "volume_down")
+			return remote({ volume: Math.min(1, Math.max(0, Math.round(d.volume * 100 + (a.key === "volume_up" ? 1 : -1)) / 100)), muted: false });
 		if (a.key === "power") return remote({ power: !d.power });
 		return a.key === "play_pause" ? remote({ playing: !d.playing }) : {};
 	},
@@ -341,25 +418,44 @@ export const ACTS: Record<string, (s: State, a: Item, now: number) => State> = {
 	"notes.set_note": (s, a) => noted(s, a.list, (x) => ({ ...x, note: a.text })),
 	"reminders.add": (s, a, now) => {
 		const when = a.at ? new Date(String(a.at).replace(" ", "T")).getTime() / 1000 : now + (Number(a.minutes) || 10) * 60;
-		const item = { id: `new${++added}`, text: a.text || "Reminder", when, offset: s.reminders.offset, snoozed: false, repeat: a.repeat ?? "none", done: false, overdue: false, from_list: false };
+		const item = {
+			id: `new${++added}`,
+			text: a.text || "Reminder",
+			when,
+			offset: s.reminders.offset,
+			snoozed: false,
+			repeat: a.repeat ?? "none",
+			done: false,
+			overdue: false,
+			from_list: false,
+		};
 		return reminders([...s.reminders.items, item].sort((x, y) => x.when - y.when));
 	},
 	"reminders.done": (s, a) => reminders(swap(s.reminders.items, a.id, (x) => ({ ...x, done: !x.done }))),
 	"reminders.done_next": (s) => reminders(swap(s.reminders.items, s.reminders.next.id, (x) => ({ ...x, done: true }))),
 	"reminders.snooze": (s, a, now) => reminders(swap(s.reminders.items, a.id, (x) => ({ ...x, when: now + (a.minutes || 10) * 60, snoozed: true, overdue: false }))),
-	"reminders.snooze_next": (s, a, now) => reminders(swap(s.reminders.items, s.reminders.next.id, (x) => ({ ...x, when: now + (a.minutes || 10) * 60, snoozed: true, overdue: false }))),
+	"reminders.snooze_next": (s, a, now) =>
+		reminders(swap(s.reminders.items, s.reminders.next.id, (x) => ({ ...x, when: now + (a.minutes || 10) * 60, snoozed: true, overdue: false }))),
 	"reminders.clear_done": (s) => reminders(s.reminders.items.filter((x: Item) => !x.done)),
 	"todoist.complete": (s, a) => finish(s, a.id, true),
 	"todoist.undo": (s, a) => finish(s, a.id, false),
-	"homeassistant.todo_check": (s, a) => ({ homeassistant_todo: { [a.entity]: s.homeassistant_todo[a.entity].map((x: Item) => (x.uid === a.uid ? { ...x, done: a.done ?? !x.done } : x)) } }),
+	"homeassistant.todo_check": (s, a) => ({
+		homeassistant_todo: { [a.entity]: s.homeassistant_todo[a.entity].map((x: Item) => (x.uid === a.uid ? { ...x, done: a.done ?? !x.done } : x)) },
+	}),
 	"homeassistant.todo_add": (s, a) => ({ homeassistant_todo: { [a.entity]: [...s.homeassistant_todo[a.entity], { uid: `new${++added}`, summary: a.item, done: false }] } }),
 	"radio.play": (s, a) => {
 		const station = s.radio.favorites.find((x: Item) => x.id === a.station) ?? s.radio.station;
 		return { radio: { playing: true, station, title: station.name, on: { ...off(s.radio.on), [station.id]: true } } };
 	},
 	"radio.stop": (s) => ({ radio: { playing: false, on: off(s.radio.on) } }),
-	"docker.power": (s, a) => ({ docker: { containers: s.docker.containers.map((x: Item) => (x.name === a.container || x.id === a.container ? { ...x, state: a.what === "stop" ? "exited" : "running" } : x)) } }),
-	"proxmox.power": (s, a) => ({ proxmox: { guests: swap(s.proxmox.guests, String(a.guest).split("/").at(-1), (x) => ({ ...x, status: /stop|shutdown/.test(a.what) ? "stopped" : "running" })) } }),
+	"docker.power": (s, a) => ({
+		docker: {
+			containers: s.docker.containers.map((x: Item) => (x.name === a.container || x.id === a.container ? { ...x, state: a.what === "stop" ? "exited" : "running" } : x)),
+		},
+	}),
+	"proxmox.power": (s, a) => ({
+		proxmox: { guests: swap(s.proxmox.guests, String(a.guest).split("/").at(-1), (x) => ({ ...x, status: /stop|shutdown/.test(a.what) ? "stopped" : "running" })) },
+	}),
 	"plex.command": (s, a, now) => {
 		const id = a.player in s.plex_players ? a.player : Object.keys(s.plex_players)[0];
 		return { plex_players: { [id]: played(s.plex_players[id], now, playing(a.command, s.plex_players[id].playing)) } };
@@ -373,7 +469,10 @@ export const ACTS: Record<string, (s: State, a: Item, now: number) => State> = {
 		const members = Object.entries(s.sonos_rooms).filter(([, x]) => (x as Item).group === group);
 		return { sonos_groups: { [group]: played(s.sonos_groups[group], now, on) }, sonos_rooms: Object.fromEntries(members.map(([id]) => [id, { playing: on }])) };
 	},
-	"googlehome.media": (s, a, now) => (s.googlehome_casts[a.device]?.has ? { googlehome_casts: { [a.device]: played(s.googlehome_casts[a.device], now, playing(a.command, s.googlehome_casts[a.device].playing)) } } : {}),
+	"googlehome.media": (s, a, now) =>
+		s.googlehome_casts[a.device]?.has
+			? { googlehome_casts: { [a.device]: played(s.googlehome_casts[a.device], now, playing(a.command, s.googlehome_casts[a.device].playing)) } }
+			: {},
 	"hue.scene": () => ({ hue: { on: { "room-1": true, "light-1": true, "light-2": true }, brightness: { "room-1": 0.4, "light-1": 0.4, "light-2": 0.6 } } }),
 	"hue.color": (s, a) => lampOn(s, "hue", a.light),
 	"hue.white": (s, a) => lampOn(s, "hue", a.light),
@@ -383,9 +482,18 @@ export const ACTS: Record<string, (s: State, a: Item, now: number) => State> = {
 		const on = a.mode === "on" || (a.mode !== "off" && !s.lights.on[a.light]);
 		return { lights: { on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, on])) } };
 	},
-	"lights.set_brightness": (s, a) => ({ lights: { brightness: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, a.percent / 100])), on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, a.percent > 0])) } }),
-	"lights.color": (s, a) => ({ lights: { on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, true])), looks: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, [a.color]])) } }),
-	"lights.white": (s, a) => ({ lights: { on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, true])), looks: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, ["#ffd9a8"]])) } }),
+	"lights.set_brightness": (s, a) => ({
+		lights: {
+			brightness: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, a.percent / 100])),
+			on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, a.percent > 0])),
+		},
+	}),
+	"lights.color": (s, a) => ({
+		lights: { on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, true])), looks: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, [a.color]])) },
+	}),
+	"lights.white": (s, a) => ({
+		lights: { on: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, true])), looks: Object.fromEntries(lampsOf(s, a.light).map((id) => [id, ["#ffd9a8"]])) },
+	}),
 	"lights.openrgb_profile": (_, a) => ({ lights: { profile: a.profile } }),
 	"todoist.complete_next": (s) => {
 		const next = s.todoist_views.today.rows.find((x: Item) => !x.done);
@@ -394,17 +502,38 @@ export const ACTS: Record<string, (s: State, a: Item, now: number) => State> = {
 	"todoist.add": (s, a) => {
 		const key = `project:${a.project}` in s.todoist_views ? `project:${a.project}` : "today";
 		const view = s.todoist_views[key];
-		return { todoist_views: { [key]: { n: view.n + 1, rows: [...view.rows, { id: `new${++added}`, text: a.text, p: Number(a.priority) || 4, done: false, ...(key === "today" && { group: "today", day: s.todoist.day }) }] } } };
+		return {
+			todoist_views: {
+				[key]: {
+					n: view.n + 1,
+					rows: [
+						...view.rows,
+						{ id: `new${++added}`, text: a.text, p: Number(a.priority) || 4, done: false, ...(key === "today" && { group: "today", day: s.todoist.day }) },
+					],
+				},
+			},
+		};
 	},
 	"spotify.device": (_, a) => {
-		const at = Math.max(0, SPEAKERS.findIndex((name, i) => a.device === `d${i}` || a.device === name));
+		const at = Math.max(
+			0,
+			SPEAKERS.findIndex((name, i) => a.device === `d${i}` || a.device === name)
+		);
 		return { spotify: { device: SPEAKERS[at], device_id: `d${at}` } };
 	},
-	...Object.fromEntries(MUSIC_APPS.map((app) => [`${app}.repeat`, (s: State, a: Item) => ({ [app]: { repeat: a.state && a.state !== "next" ? a.state : { off: "all", all: "one", one: "off" }[s[app].repeat as string] } })])),
+	...Object.fromEntries(
+		MUSIC_APPS.map((app) => [
+			`${app}.repeat`,
+			(s: State, a: Item) => ({ [app]: { repeat: a.state && a.state !== "next" ? a.state : { off: "all", all: "one", one: "off" }[s[app].repeat as string] } }),
+		])
+	),
 	"sonos.join": (s, a) => {
 		const to = s.sonos_rooms[a.to]?.group ?? s.sonos_rooms.living.group;
 		const rooms = a.room in s.sonos_rooms ? [a.room] : Object.keys(s.sonos_rooms);
-		return { sonos_rooms: Object.fromEntries(rooms.map((id) => [id, { group: to, playing: s.sonos_groups[to].playing, coordinator: id === to }])), sonos_groups: { [to]: { members: [...new Set([...s.sonos_groups[to].members, ...rooms])] } } };
+		return {
+			sonos_rooms: Object.fromEntries(rooms.map((id) => [id, { group: to, playing: s.sonos_groups[to].playing, coordinator: id === to }])),
+			sonos_groups: { [to]: { members: [...new Set([...s.sonos_groups[to].members, ...rooms])] } },
+		};
 	},
 	"streamlabs.scene": (s, a) => ({ streamlabs: { previous: s.streamlabs.scene, scene: a.scene, current: { ...off(s.streamlabs.current), [a.scene]: true } } }),
 };

@@ -203,7 +203,18 @@ assert.equal(activeProfile(chat, follow(chat, { ...front, started: [] }, sent, f
 const left = follow(chat, { ...front, started: [] }, switchProfile(from, "chat", false, "chat", front), false);
 assert.equal(activeProfile(chat, left, "code"), "code", "nor does it bring back the profile just turned off");
 assert.equal(profileWith(chat, "c", "code"), "chat");
-assert.equal(profileWith([{ id: "a", pages: ["x"] }, { id: "b", pages: ["x"] }], "x", "b"), "b", "the usual profile goes first");
+assert.equal(
+	profileWith(
+		[
+			{ id: "a", pages: ["x"] },
+			{ id: "b", pages: ["x"] },
+		],
+		"x",
+		"b"
+	),
+	"b",
+	"the usual profile goes first"
+);
 assert.equal(profileWith(chat, "nowhere"), null);
 const pinnedOn = { ...turned, locked: true };
 assert.equal(switchProfile(pinnedOn, "stream", true, "code"), pinnedOn, "a locked screen ignores automations");

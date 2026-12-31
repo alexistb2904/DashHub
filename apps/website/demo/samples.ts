@@ -10,7 +10,23 @@ const samples = Object.fromEntries(Object.entries(files).map(([path, sample]) =>
 // The samples were written at two moments: most of them on December 4 at 22:54 in Paris, these on the evening before.
 const WRITTEN = 1796421240;
 const DAY_BEFORE = 1796330040;
-const FROM_DAY_BEFORE = new Set(["adblock", "network", "agents", "discord", "media", "push", "reminders", "rss", "slack", "streamerbot", "streamlabs", "tailscale", "trello", "uptimekuma", "websites"]);
+const FROM_DAY_BEFORE = new Set([
+	"adblock",
+	"network",
+	"agents",
+	"discord",
+	"media",
+	"push",
+	"reminders",
+	"rss",
+	"slack",
+	"streamerbot",
+	"streamlabs",
+	"tailscale",
+	"trello",
+	"uptimekuma",
+	"websites",
+]);
 
 export const START = new Date("2026-12-04T22:54:00").getTime() / 1000;
 

@@ -348,7 +348,9 @@ function setEntity(id: string, patch: Record<string, any>) {
 
 export const setPath = (parts: string[], value: unknown) =>
 	// Its entities are held in a list, which a path would replace.
-	parts[0] === "homeassistant_entities" ? setEntity(parts[2], parts[3] === "level" ? { level: value, on: Number(value) > 0 } : { [parts[3]]: value }) : setState(setIn({}, parts, value));
+	parts[0] === "homeassistant_entities"
+		? setEntity(parts[2], parts[3] === "level" ? { level: value, on: Number(value) > 0 } : { [parts[3]]: value })
+		: setState(setIn({}, parts, value));
 
 const media = (patch: Record<string, any>) => {
 	setState({ media: { ...patch, at: now() } });
@@ -879,7 +881,7 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
 		dismissed.add(body.id);
 		return (setState({ agents: { sessions: state.agents.sessions.filter((x: any) => x.id !== body.id) } }), {});
 	}
-	if (p === "/api/audio") return (tuned = body.spectrum ?? []), {};
+	if (p === "/api/audio") return ((tuned = body.spectrum ?? []), {});
 	const extra = samples?.extraRoutes[p];
 	if (extra) return extra(url.searchParams, state);
 	const sampled = Object.entries(samples?.routes ?? {}).find(([key]) => key.split("?")[0] === p && url.search.includes(key.split("?")[1] ?? ""));
