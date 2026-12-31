@@ -538,5 +538,8 @@
 	"store.card_extensions": "Get this extension",
 	"store.card_profiles": "Get this profile",
 	"store.card_themes": "Get this theme",
-	"store.card_widgets": "Get this widget"
+	"store.card_widgets": "Get this widget",
+	"store.install_from_your_pc": "Install it from your PC",
+	"store.open_this_page_on_your_pc": "{0} goes into DashHub, which runs on your PC. Open this page there and press Install.",
+	"store.no_dashhub_on_your_pc_yet": "No DashHub on your PC yet? <0>Get it first</0>."
 }

@@ -240,10 +240,10 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 				</div>
 				<div className="ext-actions">
 					{ext.builtin ? (
-						<a className="button primary" href="https://github.com/alexistb2904/DashHub/releases/latest">
+						<Link className="button primary" to="/download">
 							<Icon name="download" />
 							{t("store.comes_with_dashhub")}
-						</a>
+						</Link>
 					) : (
 						<InstallButton slug={ext.slug} title={ext.title} releases={d.releases} version={version} breaks={d.breaks} blocked={ext.blocked} />
 					)}

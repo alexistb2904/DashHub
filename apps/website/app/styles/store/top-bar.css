@@ -481,6 +481,18 @@ html {
 	}
 }
 
+.dl-send .send-link,
+dialog .send-link {
+	display: inline-flex;
+}
+
+/* A tablet held sideways is as wide as a small computer. */
+@media (hover: none) and (pointer: coarse) {
+	.send-link {
+		display: inline-flex;
+	}
+}
+
 /* "Se connecter" no longer fits beside the logo. */
 @media (max-width: 400px) {
 	.top-account .sign-in {

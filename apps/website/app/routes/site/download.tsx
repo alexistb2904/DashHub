@@ -4,20 +4,24 @@ import { androidDownload } from "../../../server/releases/android-download";
 import { env } from "../../../server/env";
 import { Icon, type IconName } from "../../components/ui/Icon";
 import { SendLink } from "../../components/site/SendLink";
+import { deviceOs, inAndroidApp, isPhone, type Os, osOf } from "../../device";
 import { NEST_GUIDE, PHONE_GUIDE } from "../../content/discover";
 import { crumbs, DISCORD, seo, webPage } from "../../seo";
 import type { Route } from "./+types/download";
-import { rich, t, demoUrl } from "../../i18n";
+import { localPath, rich, t, demoUrl } from "../../i18n";
 import { Link } from "../../link";
+import { track } from "../../track";
 
 type Desktop = "windows" | "mac" | "linux";
-type Os = Desktop | "android";
 type Chip = "arm" | "intel";
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+	const ua = request.headers.get("user-agent") ?? "";
 	const { versions, assets } = await dashhub();
 	const find = (re: RegExp) => assets.find((a) => re.test(a.name)) ?? null;
 	return {
+		os: osOf(ua),
+		inApp: inAndroidApp(ua),
 		version: versions[0] ?? null,
 		android: androidDownload(assets),
 		windows: find(/_x64-setup\.exe$/),
@@ -59,17 +63,6 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 	});
 }
 
-function detect(): Os | null {
-	const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-	const p = `${nav.userAgentData?.platform ?? ""} ${navigator.userAgent}`.toLowerCase();
-	if (p.includes("android")) return "android";
-	if (/iphone|ipad/.test(p)) return null;
-	if (p.includes("win")) return "windows";
-	if (p.includes("mac")) return "mac";
-	if (p.includes("linux") || p.includes("x11")) return "linux";
-	return null;
-}
-
 // Only Chromium tells the chip. Safari and Firefox say Intel on every Mac.
 async function macChip(): Promise<Chip | null> {
 	const { userAgentData } = navigator as Navigator & {
@@ -89,13 +82,16 @@ const SCREENS: { id: Screen; name: string; sub: string; icon: IconName }[] = [
 	{ id: "cast", name: "download.cast_display", sub: "download.nest_hub_chromecast_tv_with_chromecast", icon: "broadcast" },
 ];
 
+const BROWSER = { to: "/docs/browser", label: "download.browser_setup_guide" };
+const APPLE = { to: "/docs/iphone-ipad", label: "docs.popular_ipad" };
+
 export default function Download({ loaderData: d }: Route.ComponentProps) {
-	const [mine, setMine] = useState<Os | null>(null);
+	const [mine, setMine] = useState<Os | null>(d.os);
 	const [picked, setPicked] = useState<Os | null>(null);
 	const [chip, setChip] = useState<Chip | null>(null);
 	const [askMac, setAskMac] = useState(false);
 	useEffect(() => {
-		setMine(detect());
+		setMine(deviceOs());
 		macChip().then(setChip);
 	}, []);
 	useEffect(() => {
@@ -112,17 +108,172 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 		{ os: "mac", name: "macOS", icon: "apple", file: mac, note: macNote },
 		{ os: "linux", name: t("download.linux"), icon: "linux", file: d.appimage ?? d.deb, note: t("download.appimage_deb_or_rpm") },
 	];
-	const phone = mine === "android";
-	const [screen, setScreen] = useState<Screen>("android");
+	const phone = isPhone(mine);
+	const own: Screen = mine === "ios" ? "browser" : "android";
+	const [chosen, setScreen] = useState<Screen | null>(null);
+	const screen = chosen ?? own;
 	const tabs = useRef<HTMLDivElement>(null);
-	const [litAndroid, setLitAndroid] = useState(false);
-	// The screen tabs sit below the fold on a phone, so the Android tab switches on when it scrolls into view.
+	const [litOwn, setLitOwn] = useState(false);
+	// The screen tabs sit below the fold on a phone, so its own tab switches on when it scrolls into view.
 	useEffect(() => {
 		if (!phone || !tabs.current) return;
-		const io = new IntersectionObserver(([e]) => e.isIntersecting && (setLitAndroid(true), io.disconnect()), { threshold: 0.6 });
+		const io = new IntersectionObserver(([e]) => e.isIntersecting && (setLitOwn(true), io.disconnect()), { threshold: 0.6 });
 		io.observe(tabs.current);
 		return () => io.disconnect();
 	}, [phone]);
+
+	const installers = (
+		<>
+			<div className="os-grid">
+				{tiles.map((tile, i) => {
+					const linux = tile.os === "linux";
+					const ask = tile.os === "mac" && bothMacs && !chip;
+					const open = linux ? picked === "linux" : askMac;
+					const body = (
+						<>
+							{mine === tile.os && <span className="os-badge">{t("download.your_computer")}</span>}
+							<span className="os-glyph">
+								<Icon name={tile.icon} size={40} />
+							</span>
+							<strong>{tile.name}</strong>
+							<span className="os-note">{tile.note}</span>
+							<span className="os-cta">
+								<Icon name={linux ? "terminal" : "download"} size={18} />
+								{linux
+									? t("download.see_the_options")
+									: ask
+										? t("download.choose_your_mac")
+										: tile.file
+											? t("download.download_size", mb(tile.file))
+											: t("download.open_the_releases")}
+							</span>
+						</>
+					);
+					const cls = `os-tile${mine === tile.os ? " mine" : ""}${picked === tile.os ? " picked" : ""}`;
+					const style = { "--i": i } as React.CSSProperties;
+					return (
+						<div key={tile.os} className="os-cell">
+							{linux || ask ? (
+								<button
+									type="button"
+									className={cls}
+									style={style}
+									aria-expanded={open}
+									aria-controls={linux ? "linux-steps" : "mac-chips"}
+									onClick={() => {
+										setAskMac(!linux && !open);
+										setPicked(linux && !open ? "linux" : null);
+									}}>
+									{body}
+								</button>
+							) : (
+								<a
+									className={cls}
+									style={style}
+									href={tile.file?.url ?? d.releases}
+									onClick={() => {
+										setAskMac(false);
+										setPicked(tile.os);
+									}}
+									data-track={tile.file ? "download_click" : undefined}
+									data-track-os={tile.os}
+									data-track-file={tile.os === "mac" ? (mac === d.mac ? "arm" : "intel") : undefined}>
+									{body}
+								</a>
+							)}
+							{ask && d.mac && d.macIntel && (
+								<noscript>
+									<p className="os-alt">{rich("download.apple_silicon_or_intel_2", [<a key={0} href={d.mac.url} />, <a key={1} href={d.macIntel.url} />])}</p>
+								</noscript>
+							)}
+							{tile.os === "mac" && bothMacs && chip && (
+								<p className="os-alt">
+									{rich("download.for_another_mac_choose_the_version", [
+										<button key={0} type="button" aria-expanded={askMac} aria-controls="mac-chips" onClick={() => setAskMac(!askMac)} />,
+									])}
+								</p>
+							)}
+							{tile.os === "mac" && <p className="os-alt">{rich("download.the_mac_version_is_new_and", [<a key={0} href={d.issues} />])}.</p>}
+						</div>
+					);
+				})}
+			</div>
+
+			{askMac && d.mac && d.macIntel && (
+				<section className="linux" id="mac-chips" aria-labelledby="mac-title">
+					<h3 id="mac-title">{t("download.which_mac_do_you_have")}</h3>
+					<div className="linux-grid two">
+						{[
+							{ name: t("download.apple_silicon"), hint: t("download.m1_and_later"), file: d.mac },
+							{ name: t("download.intel"), hint: t("download.most_macs_from_before_late_2020"), file: d.macIntel },
+						].map((m) => (
+							<a
+								key={m.name}
+								className="pkg"
+								href={m.file.url}
+								onClick={() => {
+									setAskMac(false);
+									setPicked("mac");
+								}}
+								data-track="download_click"
+								data-track-os="mac"
+								data-track-file={m.file === d.mac ? "arm" : "intel"}>
+								<strong>{m.name}</strong>
+								<span className="os-note">{m.hint}</span>
+								<span className="btn">
+									<Icon name="download" size={18} />
+									{`.dmg · ${mb(m.file)}`}
+								</span>
+							</a>
+						))}
+					</div>
+					<p className="os-note">{rich("download.not_sure_open_the_apple_menu", [<b key={0} />])}</p>
+				</section>
+			)}
+
+			{picked === "windows" && <Thanks>{rich("download.open_the_installer_once_its_downloaded", [<b key={0} />, <b key={1} />])}.</Thanks>}
+			{picked === "mac" && <Thanks>{rich("download.open_the_dmg_drag_dashhub_into", [<b key={0} />, <b key={1} />, <b key={2} />])}</Thanks>}
+
+			{picked === "linux" && (
+				<section className="linux" id="linux-steps" aria-labelledby="linux-title">
+					<h3 id="linux-title">{t("download.pick_the_package_for_your_system")}</h3>
+					<div className="linux-grid">
+						<Pkg title={t("download.debian_ubuntu_mint_pop_os")} file={d.deb} cmd={d.deb && `sudo apt install ./${d.deb.name}`} />
+						<Pkg title={t("download.fedora_opensuse")} file={d.rpm} cmd={d.rpm && `sudo dnf install ./${d.rpm.name}`} />
+						<Pkg title={t("download.arch_manjaro_and_the_rest")} file={d.appimage} cmd={d.appimage && `chmod +x ${d.appimage.name}\n./${d.appimage.name}`} />
+					</div>
+					<div className="linux-note">
+						<Icon name="info" />
+						<p>{rich("download.the_deb_and_rpm_set_up", [<a key={0} href={d.rules} />])}</p>
+					</div>
+					<Cmd text={"sudo install -m 644 70-dashhub.rules /etc/udev/rules.d/\nsudo udevadm control --reload-rules && sudo udevadm trigger"} />
+					<JoinDiscord />
+				</section>
+			)}
+
+			<section className="linux" aria-labelledby="command-title">
+				<h3 id="command-title">{t("download.or_install_it_with_one_command")}</h3>
+				<div className="linux-grid two">
+					<div className="pkg">
+						<strong>{t("download.windows_in_powershell")}</strong>
+						<Cmd text={`irm ${d.installPs1} | iex`} installs="windows" />
+					</div>
+					<div className="pkg">
+						<strong>{t("download.linux_or_macos_in_a_terminal")}</strong>
+						<Cmd text={`curl -fsSL ${d.installSh} | bash`} installs="linux_or_mac" />
+					</div>
+				</div>
+				<p className="os-note">{rich("download.the_command_picks_the_right_version", [<a key={0} href={d.installPs1} />, <a key={1} href={d.installSh} />])}</p>
+			</section>
+
+			<p className="os-alt dl-server-hint">{rich("download.want_dashhub_on_all_the_time", [<a key={0} href="#server" />])}.</p>
+
+			<div className="dl-av">
+				<Icon name="info" />
+				<p>{rich("download.about_antivirus_warnings_a_few_antivirus", [<strong key={0} />, <a key={1} href={d.source} />])}</p>
+			</div>
+		</>
+	);
 
 	return (
 		<main id="main" className="download-page">
@@ -132,27 +283,9 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 				<h1>{t("download.get_dashhub")}</h1>
 				<p className="lede">
 					{t("download.free_and_open_source_with_no")}
-					{d.version && <span className="ver">{t("download.version", d.version)}</span>}
+					{d.version && !phone && <span className="ver">{t("download.version", d.version)}</span>}
 				</p>
-				{phone &&
-					(d.android ? (
-						<a className="button primary dl-jump" href={d.android.url} data-track="download_click" data-track-os="android">
-							<Icon name="download" size={18} />
-							{t("download.get_the_android_app", mb(d.android))}
-						</a>
-					) : (
-						<a
-							className="button primary dl-jump"
-							href="#android-companion"
-							onClick={(e) => {
-								e.preventDefault();
-								document.getElementById("android-companion")?.scrollIntoView({ behavior: smooth() });
-							}}>
-							<Icon name="phone" size={18} />
-							{t("download.set_up_your_phone")}
-						</a>
-					))}
-				<SendLink />
+				<p className="dl-have">{rich("download.already_have_it", [<Link key={0} to="/docs/connect" />, <Link key={1} to="/extensions" />, <Link key={2} to="/docs" />])}</p>
 			</section>
 
 			<section className="dl-step" aria-labelledby="step-pc">
@@ -161,157 +294,25 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 						1
 					</span>
 					<div>
-						<h2 id="step-pc">{t("download.install_it_on_your_computer")}</h2>
-						<p>{t("download.dashhub_runs_in_the_tray_and")}</p>
+						<h2 id="step-pc">{t(phone ? "download.first_your_pc" : "download.install_it_on_your_computer")}</h2>
+						{!phone && <p>{t("download.dashhub_runs_in_the_tray_and")}</p>}
 					</div>
 				</header>
 
-				<div className="os-grid">
-					{tiles.map((tile, i) => {
-						const linux = tile.os === "linux";
-						const ask = tile.os === "mac" && bothMacs && !chip;
-						const open = linux ? picked === "linux" : askMac;
-						const body = (
-							<>
-								{mine === tile.os && <span className="os-badge">{t("download.your_computer")}</span>}
-								<span className="os-glyph">
-									<Icon name={tile.icon} size={40} />
-								</span>
-								<strong>{tile.name}</strong>
-								<span className="os-note">{tile.note}</span>
-								<span className="os-cta">
-									<Icon name={linux ? "terminal" : "download"} size={18} />
-									{linux
-										? t("download.see_the_options")
-										: ask
-											? t("download.choose_your_mac")
-											: tile.file
-												? t("download.download_size", mb(tile.file))
-												: t("download.open_the_releases")}
-								</span>
-							</>
-						);
-						const cls = `os-tile${mine === tile.os ? " mine" : ""}${picked === tile.os ? " picked" : ""}`;
-						const style = { "--i": i } as React.CSSProperties;
-						return (
-							<div key={tile.os} className="os-cell">
-								{linux || ask ? (
-									<button
-										type="button"
-										className={cls}
-										style={style}
-										aria-expanded={open}
-										aria-controls={linux ? "linux-steps" : "mac-chips"}
-										onClick={() => {
-											setAskMac(!linux && !open);
-											setPicked(linux && !open ? "linux" : null);
-										}}>
-										{body}
-									</button>
-								) : (
-									<a
-										className={cls}
-										style={style}
-										href={tile.file?.url ?? d.releases}
-										onClick={() => {
-											setAskMac(false);
-											setPicked(tile.os);
-										}}
-										data-track="download_click"
-										data-track-os={tile.os}>
-										{body}
-									</a>
-								)}
-								{ask && d.mac && d.macIntel && (
-									<noscript>
-										<p className="os-alt">{rich("download.apple_silicon_or_intel_2", [<a key={0} href={d.mac.url} />, <a key={1} href={d.macIntel.url} />])}</p>
-									</noscript>
-								)}
-								{tile.os === "mac" && bothMacs && chip && (
-									<p className="os-alt">
-										{rich("download.for_another_mac_choose_the_version", [
-											<button key={0} type="button" aria-expanded={askMac} aria-controls="mac-chips" onClick={() => setAskMac(!askMac)} />,
-										])}
-									</p>
-								)}
-								{tile.os === "mac" && <p className="os-alt">{rich("download.the_mac_version_is_new_and", [<a key={0} href={d.issues} />])}.</p>}
-							</div>
-						);
-					})}
-				</div>
-
-				{askMac && d.mac && d.macIntel && (
-					<section className="linux" id="mac-chips" aria-labelledby="mac-title">
-						<h3 id="mac-title">{t("download.which_mac_do_you_have")}</h3>
-						<div className="linux-grid two">
-							{[
-								{ name: t("download.apple_silicon"), hint: t("download.m1_and_later"), file: d.mac },
-								{ name: t("download.intel"), hint: t("download.most_macs_from_before_late_2020"), file: d.macIntel },
-							].map((m) => (
-								<a
-									key={m.name}
-									className="pkg"
-									href={m.file.url}
-									onClick={() => {
-										setAskMac(false);
-										setPicked("mac");
-									}}
-									data-track="download_click"
-									data-track-os="mac">
-									<strong>{m.name}</strong>
-									<span className="os-note">{m.hint}</span>
-									<span className="btn">
-										<Icon name="download" size={18} />
-										{`.dmg · ${mb(m.file)}`}
-									</span>
-								</a>
-							))}
+				{phone ? (
+					<>
+						<div className="dl-send">
+							<p>{rich("download.open_this_on_your_pc", [<strong key={0} />], `${new URL(d.origin).host}${localPath("/download")}`)}</p>
+							<SendLink primary />
 						</div>
-						<p className="os-note">{rich("download.not_sure_open_the_apple_menu", [<b key={0} />])}</p>
-					</section>
+						<details className="dl-files">
+							<summary>{t("download.see_the_installers")}</summary>
+							{installers}
+						</details>
+					</>
+				) : (
+					installers
 				)}
-
-				{picked === "windows" && <Thanks>{rich("download.open_the_installer_once_its_downloaded", [<b key={0} />, <b key={1} />])}.</Thanks>}
-				{picked === "mac" && <Thanks>{rich("download.open_the_dmg_drag_dashhub_into", [<b key={0} />, <b key={1} />, <b key={2} />])}</Thanks>}
-
-				{picked === "linux" && (
-					<section className="linux" id="linux-steps" aria-labelledby="linux-title">
-						<h3 id="linux-title">{t("download.pick_the_package_for_your_system")}</h3>
-						<div className="linux-grid">
-							<Pkg title={t("download.debian_ubuntu_mint_pop_os")} file={d.deb} cmd={d.deb && `sudo apt install ./${d.deb.name}`} />
-							<Pkg title={t("download.fedora_opensuse")} file={d.rpm} cmd={d.rpm && `sudo dnf install ./${d.rpm.name}`} />
-							<Pkg title={t("download.arch_manjaro_and_the_rest")} file={d.appimage} cmd={d.appimage && `chmod +x ${d.appimage.name}\n./${d.appimage.name}`} />
-						</div>
-						<div className="linux-note">
-							<Icon name="info" />
-							<p>{rich("download.the_deb_and_rpm_set_up", [<a key={0} href={d.rules} />])}</p>
-						</div>
-						<Cmd text={"sudo install -m 644 70-dashhub.rules /etc/udev/rules.d/\nsudo udevadm control --reload-rules && sudo udevadm trigger"} />
-						<JoinDiscord />
-					</section>
-				)}
-
-				<section className="linux" aria-labelledby="command-title">
-					<h3 id="command-title">{t("download.or_install_it_with_one_command")}</h3>
-					<div className="linux-grid two">
-						<div className="pkg">
-							<strong>{t("download.windows_in_powershell")}</strong>
-							<Cmd text={`irm ${d.installPs1} | iex`} />
-						</div>
-						<div className="pkg">
-							<strong>{t("download.linux_or_macos_in_a_terminal")}</strong>
-							<Cmd text={`curl -fsSL ${d.installSh} | bash`} />
-						</div>
-					</div>
-					<p className="os-note">{rich("download.the_command_picks_the_right_version", [<a key={0} href={d.installPs1} />, <a key={1} href={d.installSh} />])}</p>
-				</section>
-
-				<p className="os-alt dl-server-hint">{rich("download.want_dashhub_on_all_the_time", [<a key={0} href="#server" />])}.</p>
-
-				<div className="dl-av">
-					<Icon name="info" />
-					<p>{rich("download.about_antivirus_warnings_a_few_antivirus", [<strong key={0} />, <a key={1} href={d.source} />])}</p>
-				</div>
 			</section>
 
 			<section className="dl-step" id="android-companion" aria-labelledby="step-screen">
@@ -320,14 +321,14 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 						2
 					</span>
 					<div>
-						<h2 id="step-screen">{t("download.pick_a_screen")}</h2>
+						<h2 id="step-screen">{t(phone ? "download.then_this_device" : "download.pick_a_screen")}</h2>
 						<p>{t("download.an_old_phone_or_tablet_is")}</p>
 					</div>
 				</header>
 
 				<div className="screen-tabs" role="tablist" aria-label={t("download.screen_types")} ref={tabs}>
 					{SCREENS.map((tile, i) => {
-						const lit = tile.id === "android" && litAndroid;
+						const lit = tile.id === own && litOwn;
 						return (
 							<button
 								key={tile.id}
@@ -388,6 +389,7 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 								<h3>{t("download.android_companion")}</h3>
 								<p>{t("download.the_app_turns_a_phone_or")}</p>
 								{phone && <p className="screen-tip">{t("download.dashhub_itself_runs_on_your_computer")}</p>}
+								{d.inApp && d.android && <p className="screen-tip">{t("download.open_in_your_browser")}</p>}
 								{!d.android && <p className="screen-tip">{t("download.this_release_has_no_apk_yet")}</p>}
 								<div className="screen-actions">
 									{d.android && (
@@ -422,16 +424,15 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 					{screen === "browser" && (
 						<>
 							<div className="screen-copy">
-								<h3>{t("download.any_web_browser")}</h3>
-								<p>{t("download.a_tablet_an_ipad_an_old")}</p>
+								<h3>{t(mine === "ios" ? "download.on_your_iphone_or_ipad" : "download.any_web_browser")}</h3>
+								<p>{t(mine === "ios" ? "download.no_app_to_install_on_ios" : "download.a_tablet_an_ipad_an_old")}</p>
 								<div className="screen-actions">
-									<Link className="button primary" to="/docs/browser">
-										{t("download.browser_setup_guide")}
-										<Icon name="arrow" size={18} />
-									</Link>
-									<Link className="button" to="/docs/iphone-ipad">
-										{t("docs.popular_ipad")}
-									</Link>
+									{(mine === "ios" ? [APPLE, BROWSER] : [BROWSER, APPLE]).map((g, i) => (
+										<Link key={g.to} className={i ? "button" : "button primary"} to={g.to}>
+											{t(g.label)}
+											{!i && <Icon name="arrow" size={18} />}
+										</Link>
+									))}
 									<a className="button" href={demoUrl()}>
 										{t("download.try_the_dashboard")}
 									</a>
@@ -471,7 +472,7 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 				<div className="screen-copy">
 					<h2 id="server-title">{t("download.or_run_it_on_a_server")}</h2>
 					<p>{t("download.dashhub_server_runs_with_docker_on")}</p>
-					<Cmd text={`mkdir dashhub && cd dashhub\ncurl -O ${d.compose}\ndocker compose up -d`} />
+					<Cmd text={`mkdir dashhub && cd dashhub\ncurl -O ${d.compose}\ndocker compose up -d`} installs="server" />
 					<div className="screen-actions">
 						<Link className="button primary" to="/docs/server">
 							{t("download.server_setup_guide")}
@@ -551,7 +552,7 @@ function Pkg({ title, file, cmd }: { title: string; file: Asset | null; cmd: str
 	return (
 		<div className="pkg">
 			<strong>{title}</strong>
-			<a className="btn" href={file.url}>
+			<a className="btn" href={file.url} data-track="download_click" data-track-os="linux" data-track-file={file.name.split(".").pop()!.toLowerCase()}>
 				<Icon name="download" size={18} />.{file.name.split(".").pop()} · {mb(file)}
 			</a>
 			<Cmd text={cmd} />
@@ -559,7 +560,7 @@ function Pkg({ title, file, cmd }: { title: string; file: Asset | null; cmd: str
 	);
 }
 
-function Cmd({ text }: { text: string }) {
+function Cmd({ text, installs }: { text: string; installs?: string }) {
 	const [copied, setCopied] = useState(false);
 	return (
 		<div className="cmd">
@@ -570,9 +571,11 @@ function Cmd({ text }: { text: string }) {
 				type="button"
 				className="round"
 				aria-label={copied ? t("common.copied") : t("download.copy_the_command")}
+				data-rybbit-event={installs && ""}
 				onClick={() =>
 					navigator.clipboard.writeText(text).then(() => {
 						setCopied(true);
+						if (installs) track("install_command", { os: installs });
 						setTimeout(() => setCopied(false), 1600);
 					})
 				}>

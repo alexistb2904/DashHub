@@ -144,5 +144,6 @@
 	"home.music_reel": "Skip a song without leaving your game.",
 	"home.home_reel": "Turn off the light from your chair.",
 	"home.agents_reel": "Answer Claude Code from the couch.",
-	"home.discord_reel": "Mute your mic on Discord."
+	"home.discord_reel": "Mute your mic on Discord.",
+	"home.ios": "On an iPhone or iPad, it opens in Safari. <0>No app to install</0>."
 }

@@ -538,5 +538,8 @@
 	"store.card_extensions": "Obtenir l'extension",
 	"store.card_profiles": "Obtenir le profil",
 	"store.card_themes": "Obtenir le thème",
-	"store.card_widgets": "Obtenir le widget"
+	"store.card_widgets": "Obtenir le widget",
+	"store.install_from_your_pc": "Installe-la depuis ton PC",
+	"store.open_this_page_on_your_pc": "{0} s'ajoute à DashHub, qui tourne sur ton PC. Ouvre cette page là-bas et clique sur Installer.",
+	"store.no_dashhub_on_your_pc_yet": "Pas encore DashHub sur ton PC ? <0>Commence par l'installer</0>."
 }

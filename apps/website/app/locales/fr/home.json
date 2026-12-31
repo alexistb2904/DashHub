@@ -144,5 +144,6 @@
 	"home.music_reel": "Change de morceau en pleine partie.",
 	"home.home_reel": "Éteins la lumière sans te lever.",
 	"home.agents_reel": "Réponds à Claude Code du canapé.",
-	"home.discord_reel": "Coupe ton micro sur Discord."
+	"home.discord_reel": "Coupe ton micro sur Discord.",
+	"home.ios": "Sur iPhone ou iPad, il s'ouvre dans Safari. <0>Aucune appli à installer</0>."
 }

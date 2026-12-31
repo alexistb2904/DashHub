@@ -1,4 +1,4 @@
-import { t, demoUrl } from "../../i18n";
+import { rich, t, demoUrl } from "../../i18n";
 import { Link } from "../../link";
 import { Apps } from "./Apps";
 import { Features } from "./Features";
@@ -60,6 +60,7 @@ export function LandingBody() {
 						{t("home.full_screen")}
 					</a>
 					<p className="fine">{t("home.free")}</p>
+					<p className="fine ios-only">{rich("home.ios", [<Link key={0} to="/docs/iphone-ipad" />])}</p>
 				</div>
 			</Stage>
 

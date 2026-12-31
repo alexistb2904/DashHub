@@ -16,8 +16,6 @@
 	"download.get_dashhub": "Consigue DashHub",
 	"download.free_and_open_source_with_no": "Gratis y de código abierto, sin cuenta. Instálalo en tu ordenador y elige la pantalla donde se verá tu panel.",
 	"download.version": "Versión {0}",
-	"download.get_the_android_app": "Descargar la app de Android · {0}",
-	"download.set_up_your_phone": "Configura tu móvil",
 	"download.install_it_on_your_computer": "Instálalo en tu ordenador",
 	"download.dashhub_runs_in_the_tray_and": "DashHub se ejecuta en la bandeja del sistema y sirve tus páginas a cada pantalla que conectes.",
 	"download.your_computer": "Tu ordenador",
@@ -97,5 +95,13 @@
 	"download.join_the_discord": "Unirse al Discord",
 	"download.copy_the_command": "Copiar el comando",
 	"download.download_size": "Descargar · {0}",
-	"download.m1_and_later": "M1 y posteriores"
+	"download.m1_and_later": "M1 y posteriores",
+	"download.already_have_it": "¿Ya tienes DashHub? <0>Conecta un dispositivo</0>, <1>busca extensiones</1> o <2>lee la documentación</2>.",
+	"download.first_your_pc": "Primero, en tu PC",
+	"download.then_this_device": "Después, en este móvil o tablet",
+	"download.open_this_on_your_pc": "En tu PC, abre <0>{0}</0>. ¿No lo tienes a mano? Envíate el enlace para más tarde.",
+	"download.see_the_installers": "Ver los instaladores y los comandos",
+	"download.open_in_your_browser": "Si no se descarga nada, abre esta página en tu navegador. Algunas apps bloquean las descargas en las páginas que abren.",
+	"download.on_your_iphone_or_ipad": "En tu iPhone o iPad",
+	"download.no_app_to_install_on_ios": "DashHub se abre en Safari, así que no hay ninguna app que instalar. Cuando funcione en tu PC, escanea con la Cámara el código que muestra, en la misma red Wi-Fi. Después puedes añadirlo a la pantalla de inicio."
 }

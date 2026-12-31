@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type Break, advise } from "../../../server/extensions/compat";
 import { date } from "../../seo";
+import { deviceOs, isPhone } from "../../device";
+import { Link } from "../../link";
+import { SendLink } from "../site/SendLink";
 import { Icon } from "../ui/Icon";
 import { rich, t } from "../../i18n";
 
@@ -111,6 +114,7 @@ export function InstallButton({
 	blocked?: boolean;
 }) {
 	const box = useRef<HTMLDialogElement>(null);
+	const [phone, setPhone] = useState(false);
 	const a = useAdvice(releases, version, breaks);
 	const pick = a.recommended ?? a.latest;
 	if (!pick) return null;
@@ -122,31 +126,47 @@ export function InstallButton({
 			</button>
 		);
 	const open = () => {
+		const away = isPhone(deviceOs());
+		setPhone(away);
 		box.current?.showModal();
-		window.location.href = `dashhub://install/${slug}`;
+		// Only the PC knows this link. A phone answers it with an error page.
+		if (!away) window.location.href = `dashhub://install/${slug}`;
 	};
 	return (
 		<>
-			<button type="button" className="button primary" onClick={open} data-track="install_click" data-track-extension={slug}>
+			<button type="button" className="button primary" onClick={open} data-track="install_click" data-track-extension={slug} data-rybbit-event="">
 				<Icon name="download" />
 				{t("store.install")}
 			</button>
 			<dialog ref={box} aria-labelledby="install-title">
-				<h2 id="install-title">{t("store.opening_dashhub")}</h2>
-				<p>{t("store.dashhub_should_come_to_the_front", title, pick.version)}</p>
-				{!a.compatible && a.latest && <Warning advice={a} version={version} />}
-				<p>{t("store.nothing_happened")}</p>
-				<ol className="steps-list">
-					<li>{t("store.make_sure_dashhub_0_2_4")}</li>
-					<li>{rich("store.in_the_editor_open_extensions_then", [<strong key={0} />, <strong key={1} />, <code key={2}>{slug}</code>])}.</li>
-					<li>{rich("store.or_download_the_files_and_unzip", [<code key={0} />])}</li>
-				</ol>
+				<h2 id="install-title">{t(phone ? "store.install_from_your_pc" : "store.opening_dashhub")}</h2>
+				{phone ? (
+					<>
+						<p>{t("store.open_this_page_on_your_pc", title)}</p>
+						<p>{rich("store.no_dashhub_on_your_pc_yet", [<Link key={0} to="/download" />])}</p>
+					</>
+				) : (
+					<>
+						<p>{t("store.dashhub_should_come_to_the_front", title, pick.version)}</p>
+						{!a.compatible && a.latest && <Warning advice={a} version={version} />}
+						<p>{t("store.nothing_happened")}</p>
+						<ol className="steps-list">
+							<li>{t("store.make_sure_dashhub_0_2_4")}</li>
+							<li>{rich("store.in_the_editor_open_extensions_then", [<strong key={0} />, <strong key={1} />, <code key={2}>{slug}</code>])}.</li>
+							<li>{rich("store.or_download_the_files_and_unzip", [<code key={0} />])}</li>
+						</ol>
+					</>
+				)}
 				<div className="actions">
-					<a className="btn" href={downloadUrl(slug, pick.tag)} data-track="download_zip" data-track-extension={slug}>
-						{t("store.download_zip", pick.version)}
-					</a>
+					{phone ? (
+						<SendLink path={`/extensions/${slug}`} primary />
+					) : (
+						<a className="btn" href={downloadUrl(slug, pick.tag)} data-track="download_zip" data-track-extension={slug}>
+							{t("store.download_zip", pick.version)}
+						</a>
+					)}
 					<form method="dialog">
-						<button className="btn primary">{t("store.done")}</button>
+						<button className={phone ? "btn" : "btn primary"}>{t("store.done")}</button>
 					</form>
 				</div>
 			</dialog>

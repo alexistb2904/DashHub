@@ -10,6 +10,7 @@ import { env } from "../server/env";
 import { init } from "../server/init";
 import { movedPage } from "../server/old-domain";
 import { AGENT_LINKS, markdownFor } from "../server/seo/seo";
+import { bare } from "./i18n";
 import { NonceContext } from "./nonce";
 
 export const streamTimeout = 5_000;
@@ -74,7 +75,8 @@ export default async function handleRequest(request: Request, status: number, he
 	securityHeaders(headers, nonce);
 	headers.set("Link", AGENT_LINKS);
 	if (request.method.toUpperCase() === "HEAD") return new Response(null, { status, headers });
-	headers.append("Vary", new URL(request.url).pathname === "/" ? "Accept, Accept-Language, Cookie" : "Accept");
+	const { pathname } = new URL(request.url);
+	headers.append("Vary", pathname === "/" ? "Accept, Accept-Language, Cookie" : bare(pathname) === "/download" ? "Accept, User-Agent" : "Accept");
 	const md = status === 200 && (await markdownFor(request));
 	if (md) return md;
 

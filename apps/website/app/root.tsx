@@ -314,6 +314,7 @@ function Footer() {
 					<h2>{t("common.help")}</h2>
 					<Link to="/docs">{t("common.docs")}</Link>
 					<Link to="/docs/faq">{t("common.faq")}</Link>
+					<Link to="/docs/connect">{t("common.connect_a_device")}</Link>
 					<Link to="/guides/old-phone-tablet-stream-deck">{t("common.old_phone_or_tablet_setup")}</Link>
 					<Link to="/guides/google-nest-hub-dashboard">{t("common.google_nest_hub_setup")}</Link>
 					<Link to="/compare/stream-deck">{t("common.stream_deck_comparison")}</Link>

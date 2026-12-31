@@ -115,8 +115,29 @@
 }
 
 .reel-text,
+.ios-only,
 .hero-actions .button.full {
 	display: none;
+}
+
+/* Only Safari on an iPhone or an iPad knows this property. */
+@supports (-webkit-touch-callout: none) {
+	.ios-only {
+		display: block;
+		order: -1;
+	}
+
+	/* Nothing to download on them: the link for the PC comes first. */
+	.hero-actions .send-link {
+		order: -2;
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+
+	.hero-actions .button.primary {
+		background: var(--raise);
+		color: var(--text);
+	}
 }
 
 .tabs-row {

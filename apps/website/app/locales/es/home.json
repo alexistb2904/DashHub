@@ -144,5 +144,6 @@
 	"home.music_reel": "Cambia de canción en plena partida.",
 	"home.home_reel": "Apaga la luz sin levantarte.",
 	"home.agents_reel": "Responde a Claude Code desde el sofá.",
-	"home.discord_reel": "Silencia tu micro en Discord."
+	"home.discord_reel": "Silencia tu micro en Discord.",
+	"home.ios": "En un iPhone o iPad se abre en Safari. <0>Sin instalar ninguna app</0>."
 }

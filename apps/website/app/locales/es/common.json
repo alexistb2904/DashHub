@@ -88,5 +88,9 @@
 	"common.developers": "Desarrolladores",
 	"common.documentation": "Documentación",
 	"common.search_developer_docs": "Buscar en la documentación para desarrolladores",
-	"common.search_everywhere": "Buscar en todo el sitio"
+	"common.search_everywhere": "Buscar en todo el sitio",
+	"common.link_shared": "Enlace compartido. Ábrelo en tu PC.",
+	"common.open_on_pc": "En tu PC, abre {0}",
+	"common.to_open_on_my_pc": "DashHub, para abrir en mi PC",
+	"common.connect_a_device": "Conectar un dispositivo"
 }

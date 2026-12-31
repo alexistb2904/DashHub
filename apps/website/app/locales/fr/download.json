@@ -16,8 +16,6 @@
 	"download.get_dashhub": "Obtenir DashHub",
 	"download.free_and_open_source_with_no": "Gratuit, open source et sans compte. Installe-le sur ton ordinateur, puis choisis l'écran qui affichera ton deck.",
 	"download.version": "Version {0}",
-	"download.get_the_android_app": "Obtenir l'appli Android · {0}",
-	"download.set_up_your_phone": "Installer sur ton téléphone",
 	"download.install_it_on_your_computer": "Installe-le sur ton ordinateur",
 	"download.dashhub_runs_in_the_tray_and": "DashHub tourne dans la barre système et envoie tes pages à chaque écran connecté.",
 	"download.your_computer": "Ton ordinateur",
@@ -97,5 +95,13 @@
 	"download.join_the_discord": "Rejoindre le Discord",
 	"download.copy_the_command": "Copier la commande",
 	"download.download_size": "Télécharger · {0}",
-	"download.m1_and_later": "M1 et plus récents"
+	"download.m1_and_later": "M1 et plus récents",
+	"download.already_have_it": "Tu as déjà DashHub ? <0>Connecte un appareil</0>, <1>trouve des extensions</1> ou <2>lis la doc</2>.",
+	"download.first_your_pc": "D'abord, sur ton PC",
+	"download.then_this_device": "Ensuite, sur ce téléphone ou cette tablette",
+	"download.open_this_on_your_pc": "Sur ton PC, ouvre <0>{0}</0>. Tu ne l'as pas sous la main ? Envoie-toi le lien pour plus tard.",
+	"download.see_the_installers": "Voir les installateurs et les commandes",
+	"download.open_in_your_browser": "Si rien ne se télécharge, ouvre cette page dans ton navigateur. Certaines applis bloquent les téléchargements dans les pages qu'elles ouvrent.",
+	"download.on_your_iphone_or_ipad": "Sur ton iPhone ou iPad",
+	"download.no_app_to_install_on_ios": "DashHub s'ouvre dans Safari, sans appli à installer. Une fois qu'il tourne sur ton PC, scanne le code affiché avec l'Appareil photo, sur le même Wi-Fi. Tu peux ensuite l'ajouter à l'écran d'accueil."
 }

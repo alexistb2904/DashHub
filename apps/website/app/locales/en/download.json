@@ -16,8 +16,6 @@
 	"download.get_dashhub": "Get DashHub",
 	"download.free_and_open_source_with_no": "Free and open source, with no account needed. Install it on your computer, then choose the screen that shows your deck.",
 	"download.version": "Version {0}",
-	"download.get_the_android_app": "Get the Android app · {0}",
-	"download.set_up_your_phone": "Set up your phone",
 	"download.install_it_on_your_computer": "Install it on your computer",
 	"download.dashhub_runs_in_the_tray_and": "DashHub runs in the tray and serves your pages to every screen you connect.",
 	"download.your_computer": "Your computer",
@@ -97,5 +95,13 @@
 	"download.join_the_discord": "Join the Discord",
 	"download.copy_the_command": "Copy the command",
 	"download.download_size": "Download · {0}",
-	"download.m1_and_later": "M1 and later"
+	"download.m1_and_later": "M1 and later",
+	"download.already_have_it": "Already have DashHub? <0>Connect a device</0>, <1>find extensions</1> or <2>read the docs</2>.",
+	"download.first_your_pc": "First, on your PC",
+	"download.then_this_device": "Then, on this phone or tablet",
+	"download.open_this_on_your_pc": "On your PC, open <0>{0}</0>. Not near it right now? Send yourself the link for later.",
+	"download.see_the_installers": "See the installers and commands",
+	"download.open_in_your_browser": "If nothing downloads, open this page in your browser. Some apps block downloads on the pages they open.",
+	"download.on_your_iphone_or_ipad": "On your iPhone or iPad",
+	"download.no_app_to_install_on_ios": "DashHub opens in Safari, so there is no app to install. Once it runs on your PC, scan the code it shows with the Camera, on the same Wi-Fi. You can then add it to the Home Screen."
 }

@@ -1,7 +1,7 @@
 .download-page {
 	max-width: calc(1080px + 2 * var(--pad));
 	margin: 0 auto;
-	padding: 56px var(--pad) 32px;
+	padding: 42px var(--pad) 32px;
 	font-size: 16px;
 }
 
@@ -18,7 +18,7 @@
 	top: -80px;
 	left: 50%;
 	z-index: -1;
-	width: min(520px, 100%);
+	width: min(520px, 86%);
 	height: 360px;
 	translate: -50% 0;
 	border-radius: 50%;
@@ -60,9 +60,55 @@
 	animation: rise 700ms var(--arrive) 160ms both;
 }
 
-.dl-jump {
-	margin-top: 6px;
+.dl-hero + .dl-step {
+	margin-top: 40px;
+}
+
+.dl-have {
+	max-width: 70ch;
+	color: var(--text-2);
+	font-size: 15px;
 	animation: rise 700ms var(--arrive) 240ms both;
+}
+
+.dl-have a {
+	color: var(--text);
+}
+
+.dl-send {
+	display: grid;
+	justify-items: start;
+	gap: 16px;
+	margin-top: 24px;
+	padding: 24px;
+	border-radius: 28px;
+	background: var(--tile);
+}
+
+.dl-send p {
+	color: var(--text-2);
+}
+
+.dl-send strong {
+	color: var(--text);
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.dl-send .button {
+	width: 100%;
+	max-width: 420px;
+}
+
+.dl-files {
+	margin-top: 8px;
+}
+
+.dl-files summary {
+	width: fit-content;
+	padding: 14px 4px;
+	color: var(--text);
+	cursor: pointer;
 }
 
 .dl-step {
@@ -744,6 +790,12 @@ a.pkg:hover {
 
 .dl-foot a {
 	color: var(--text);
+}
+
+@media (max-width: 600px) {
+	.dl-logo {
+		display: none;
+	}
 }
 
 @media (max-width: 820px) {
