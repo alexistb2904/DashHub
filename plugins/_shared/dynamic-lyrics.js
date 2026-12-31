@@ -1411,8 +1411,9 @@ function mount(stage, plan, latest) {
     height = high;
     relayout();
   });
-  const intersection = new IntersectionObserver(([entry]) => {
-    intersecting = entry.isIntersecting;
+  const intersection = new IntersectionObserver((entries) => {
+    // A slow screen reports several changes at once, the last one is the current one.
+    intersecting = entries.at(-1).isIntersecting;
     // A page dragged into view is still inert: its phrase is laid out now, not on the frame of the release.
     if (intersecting && sliding() && !visible() && width > 0 && height > 0) draw();
     refresh();
