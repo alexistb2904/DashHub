@@ -79,6 +79,9 @@ export function parseFeedback(body: unknown): Feedback | null {
 	};
 }
 
+/** Every app names its version or its system. One of them can be missing: a server may not know its version, and a system may not be in the list. */
+export const fromApp = (f: Feedback) => f.version !== "?" || f.os !== "?";
+
 const DETAILS = ["system", "package", "arch", "desktop", "web"];
 
 /** Keeps letters, digits and plain punctuation, so a detail can't turn into a link, a mention or formatting. */
