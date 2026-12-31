@@ -171,8 +171,11 @@ def _share_action(action, fields):
     known = fields.get(action.get("do"))
     todo = []
     action.pop("review", None)
-    if action.get("do") == "flow.notify":
-        action.pop("screens", None)  # The addresses of the screens of this network.
+    if str(action.get("do")).startswith("flow.") and "screens" in action:
+        # The others are addresses of this network.
+        everyone = [s for s in action.pop("screens") or [] if isinstance(s, dict) and s.get("value") == "all"]
+        if everyone:
+            action["screens"] = [{"value": "all", "label": str(everyone[0].get("label") or "")[:80]}]
     for key in [k for k in action if k not in ("do", "off", "todo")]:
         kind = known.get(key) if known is not None else None
         if key in NESTED or (kind is not None and kind not in FREE_TEXT and kind != "json"):

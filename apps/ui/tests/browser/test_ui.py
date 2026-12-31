@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from check_html_widgets import check_html_colours, check_html_cover, check_html_early_state, check_html_pace, check_html_sound, check_html_widget, check_shared_webrtc, check_widget_code
-from check_hub import check_agent_conversation, check_cast_receiver, check_guess, check_hold_slider, check_live_stream, check_lost_screen, check_page_swipe, check_pet_saver, check_pet_sheet, check_pinned_profile, check_printer_countdown, check_readouts, check_waiting_requests
+from check_hub import check_agent_conversation, check_cast_receiver, check_guess, check_hold_slider, check_live_stream, check_lost_screen, check_page_swipe, check_pet_saver, check_pet_sheet, check_pinned_profile, check_printer_countdown, check_readouts, check_sent_screen, check_waiting_requests
 from check_themes import CONTRAST, check_light_mode, check_themes
 from harness import free_port, start
 
@@ -184,6 +184,8 @@ def main():
                 check_live_stream(page.context.browser, base)
                 check_cast_receiver(page.context.browser, base)
                 check_pinned_profile(page.context.browser, base)
+                page.goto("about:blank")  # A second open screen would take what is sent to the locked one.
+                check_sent_screen(page.context.browser, base)
                 check_lost_screen(page.context.browser, base)
                 check_pet_saver(page.context.browser, base)
                 check_pet_sheet(page.context.browser, base)

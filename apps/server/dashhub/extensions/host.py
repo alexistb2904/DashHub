@@ -375,9 +375,27 @@ class Host:
     def seen(self):
         return any(not getattr(c, "idle", False) and not getattr(c, "hidden", False) for c in self.clients)
 
-    def page_hidden(self, tab, ip, hidden):
+    def screens_open(self):
+        """The screens that show pages now. An open editor and the widgets of the desktop are none."""
+        return [q for q in self.clients if getattr(q, "screen", None)]
+
+    def order(self, item, screens=None):
+        """Asks these open screens, or all of them, for a page or a profile. Returns the ones that were asked."""
+        if screens and self.known:
+            listed = {c["ip"] for c in (*self.settings["clients"], *self.settings["casts"]) if isinstance(c, dict) and c.get("ip")}
+            screens = {self.known.address(s, listed) for s in screens}
+        # A Stream Deck has pages of its own and no profile.
+        reached = [q for q in self.screens_open() if (screens is None or q.screen in screens) and (q.screen != "streamdeck" or item["do"] == "flow.page")]
+        for queue in reached:
+            queue.put_nowait(("client", [item]))
+        return reached
+
+    def page_hidden(self, tab, ip, hidden, locked=False):
         for queue in self.clients:
-            if tab and getattr(queue, "tab", None) == tab and queue.ip == ip and queue.hidden != hidden:
+            if not tab or getattr(queue, "tab", None) != tab or queue.ip != ip:
+                continue
+            queue.locked = locked
+            if queue.hidden != hidden:
                 queue.hidden = hidden
                 if not hidden:
                     self.kick()

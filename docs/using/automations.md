@@ -28,6 +28,12 @@ An automation runs actions without a button. This example turns the lights off a
 
 An automation can also start when a condition is met, when a value changes, on a timer, when a timer ends, when an app comes to the front, when DashHub starts, with a key or a mouse button, or when a part of your screen changes (**Screen reading (Vision)**). The **Templates** tab has ready-made ones.
 
+**Go to page**, **Next page**, **Previous page**, **Switch profile** and **Turn off a profile** have a **Screens** field. Choose one or more screens, or **Every connected screen**. Left empty, they act on the screen you press, or on every connected screen when an automation runs them. A screen that shows its screen saver wakes up to show the change. A page outside the current profile opens with a profile that has it.
+
+A screen set to **Keep this profile** stays on it. The list marks it, and the automation reports it when no screen could switch.
+
+To show a profile while Windows is locked, make one automation that starts when **Locked** is true and runs **Switch profile**, and another that starts when it is false and runs **Turn off a profile**.
+
 Automations work with no screen connected. DashHub keeps reading the values they use, even from online services, until you turn the automation off.
 
 ## Keyboard and mouse shortcuts

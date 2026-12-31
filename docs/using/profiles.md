@@ -35,7 +35,9 @@ An app that picks a profile comes first. **Only if**, under **More options**, ad
 The profile button in the side bar lists the profiles, and **All pages** shows everything.
 
 - **Switch profiles automatically** is on by default. Turn it off, and this screen changes only when you choose.
-- **Keep this profile** locks the current one on this screen.
+- **Keep this profile** locks the current one on this screen. Apps, buttons and automations can't change it.
+
+**Switch profile**, from a button or an automation, puts a profile on until another app comes to the front or another profile's conditions are met. It can act on [the screens you choose](automations.md).
 
 To take the button away from one screen, open that screen in **Settings → Devices** and turn off **Profile button**. The screen still switches by itself when your profiles say so.
 

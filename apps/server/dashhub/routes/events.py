@@ -95,7 +95,9 @@ async def events(req):
     queue = ScreenQueue()
     queue.ip, queue.tab, queue.hidden = req.remote, req.query.get("tab"), False
     queue.token = req.cookies.get(devices.screen_cookie(settings))
-    queue.editing = urlsplit(req.headers.get("Referer", "")).path.startswith(EDITORS)
+    path = urlsplit(req.headers.get("Referer", "")).path
+    queue.editing, queue.locked = path.startswith(EDITORS), False
+    queue.screen = None if queue.editing or path == "/desktop" else "pc" if req.remote in LOCAL else req.remote
     device = _device(req)
     mirror, hub = host.mirror, getattr(host, "hub", None)
     wants_server = req.query.get("deck") == "server" and req["role"] == "admin" and host.mirror is not None

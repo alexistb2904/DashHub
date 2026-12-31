@@ -91,7 +91,7 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
     | `windows.mute` | none |
     | `windows.app` | `path` |
     | `keyboard.hotkey` | `keys` (`ctrl+shift+m`) |
-    | `flow.page` | `page` (page id) |
+    | `flow.page` | `page` (page id), `screens` (optional: `["all"]` for every connected screen, else the one pressed) |
     | `flow.set` | `name`, `op` (`set` `toggle` `add`), `value` |
     | `flow.append` | `name`, `by` (`time` `day` `name`), `label`, `value`, `keep` |
     | `flow.call` | `sequence` (sequence id) |

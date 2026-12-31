@@ -10,6 +10,7 @@ import {
 	landingPage,
 	navOf,
 	pagesOf,
+	profileWith,
 	pick,
 	restoreChoice,
 	START,
@@ -189,6 +190,21 @@ assert.equal(activeProfile(profiles, turned, "stream"), "code", "an automation t
 assert.equal(switchProfile(turned, "stream", false, "code"), turned, "turning off a profile not shown changes nothing");
 assert.equal(activeProfile(profiles, switchProfile(turned, "code", false, "code"), "stream"), "stream", "turned off, the default profile comes back");
 assert.equal(switchProfile(turned, "code", false, "code").follow, true);
+const front = { app: "Discord.exe", fullscreen: false };
+const chat = [{ id: "chat", name: "Chat", pages: ["c"], apps: ["discord.exe"] }, ...profiles];
+const from = follow(chat, { ...front, started: [] }, START, false);
+assert.equal(activeProfile(chat, from), "chat");
+let sent = switchProfile(from, "code", true, "chat", front);
+sent = follow(chat, { ...front, started: [] }, sent, false);
+assert.equal(activeProfile(chat, sent), "code", "the app already in front does not take the screen back");
+sent = follow(chat, { app: "notepad.exe", started: [] }, sent, false);
+assert.equal(activeProfile(chat, sent), "code");
+assert.equal(activeProfile(chat, follow(chat, { ...front, started: [] }, sent, false)), "chat", "it does once it comes back");
+const left = follow(chat, { ...front, started: [] }, switchProfile(from, "chat", false, "chat", front), false);
+assert.equal(activeProfile(chat, left, "code"), "code", "nor does it bring back the profile just turned off");
+assert.equal(profileWith(chat, "c", "code"), "chat");
+assert.equal(profileWith([{ id: "a", pages: ["x"] }, { id: "b", pages: ["x"] }], "x", "b"), "b", "the usual profile goes first");
+assert.equal(profileWith(chat, "nowhere"), null);
 const pinnedOn = { ...turned, locked: true };
 assert.equal(switchProfile(pinnedOn, "stream", true, "code"), pinnedOn, "a locked screen ignores automations");
 const auto = apply("obs64");

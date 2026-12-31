@@ -75,6 +75,8 @@ export function summarize(a: Action): string {
 					.join(" / ");
 			if (f.kind === "bool") return v ? f.label : "";
 			if (f.kind === "select" || f.kind === "variant") return f.choices?.find(([k]) => String(k) === String(v))?.[1] ?? show(v);
+			const named = f.url === "/api/admin/profiles" ? deck.value?.profiles : f.kind === "page" ? deck.value?.pages : undefined;
+			if (named?.some((p) => p.id === v)) return named.find((p) => p.id === v)!.name;
 			if (f.kind === "keys") return keysText(String(v));
 			if (f.kind === "spot") return `${v.x}, ${v.y}`;
 			if (f.key === "hold" && f.kind === "number") return v ? `${Number(v).toLocaleString(locale())} s` : "";

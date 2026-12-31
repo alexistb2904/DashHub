@@ -7,7 +7,7 @@ import { borrowStrings, setLanguage, t, timeFormat } from "./i18n";
 import { keyboardLayout, type Layout } from "./keyboard";
 import { askPin } from "./numpad";
 import type { Cond, State } from "./logic";
-import { activeProfile, landingPage, pagesOf, restoreChoice, START, switchProfile, type Choice, type Profile } from "./profiles";
+import { activeProfile, landingPage, pagesOf, pick, profileWith, restoreChoice, START, switchProfile, type Choice, type Profile } from "./profiles";
 import { flatten, RELATIVE } from "./oklch";
 import { loopFrom } from "./sound";
 import { type Bar, type Look, type Side, type Theme } from "./theme";
@@ -665,12 +665,34 @@ export function guess(path: string[], value: unknown, done?: Promise<unknown>) {
 	void done?.then((ok) => ok === false && drop());
 }
 
+export const autoMachine = () => deck.peek()?.machine?.auto ?? deck.peek()?.machine?.me ?? "";
+export const frontOf = (system?: Record<string, any>) => ({ app: String(system?.focus ?? ""), fullscreen: system?.fullscreen as boolean | undefined });
+export const foreground = () => frontOf(systemOf(profileChoice.peek().by ?? autoMachine()));
+
+/** Goes up when an action changes what this screen shows: the screen saver would hide it. */
+export const called = signal(0);
+
 function obey(items: Action[] | undefined) {
+	const before = shownPages.value[pageIndex.value]?.id;
+	carryOut(items);
+	if (shownPages.value[pageIndex.value]?.id !== before) called.value++;
+}
+
+/** A page outside the profile on screen brings its own profile, unless this screen is held to what it shows. */
+function openPage(target: string) {
+	const d = deck.value;
+	const known = d?.pages.some((p) => p.id === target && !p.target) && !shownPages.value.some((p) => p.id === target);
+	if (known && !editing.value && !desktopPage && !pinnedProfile.value && !heldPages.value.length && !profileChoice.value.locked)
+		profileChoice.value = pick(profileChoice.value, profileWith(d!.profiles ?? [], target, d!.defaultProfile), foreground());
+	goToPage(target);
+}
+
+function carryOut(items: Action[] | undefined) {
 	for (const a of items ?? []) {
-		if (a?.do === "flow.page") goToPage(a.page);
+		if (a?.do === "flow.page") openPage(a.page);
 		else if (a?.do === "flow.open" && !editing.value) void import("./registry").then((r) => r.openWith(a.plugin, a.params));
 		else if (a?.do === "flow.profile" && !pinnedProfile.value && deck.value?.profiles?.some((p) => p.id === a.profile)) {
-			const next = switchProfile(profileChoice.value, a.profile, a.on === true, effectiveProfile.value);
+			const next = switchProfile(profileChoice.value, a.profile, a.on === true, effectiveProfile.value, foreground());
 			if (next === profileChoice.value) continue;
 			profileChoice.value = next;
 			profileSwitched();
@@ -1133,6 +1155,7 @@ function tellScreen() {
 			asleep: asleep.value,
 			hidden: hidden.value,
 			unseen: unseen.value,
+			locked: profileChoice.value.locked || !!pinnedProfile.value || undefined,
 			tab: TAB,
 			front: desktopFront || undefined,
 			size: self === top ? [...viewport.value, devicePixelRatio] : undefined,

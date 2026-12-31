@@ -22,6 +22,46 @@ assert flow.prev_page() == {"client": [{"do": "flow.page", "page": "prev"}]}
 assert flow.profile_on("game") == {"client": [{"do": "flow.profile", "profile": "game", "on": True}]}
 assert flow.profile_off("game") == {"client": [{"do": "flow.profile", "profile": "game", "on": False}]}
 
+
+
+def check_orders():
+    def screen(name, locked=False, **more):
+        got = []
+        return SimpleNamespace(screen=name, locked=locked, put_nowait=got.append, got=got, **more)
+
+    kitchen, desk, held, editor, keys = screen("10.0.0.5"), screen("pc"), screen("10.0.0.7", locked=True), screen(None), screen("streamdeck")
+    everyone = [kitchen, desk, held, editor, keys]
+    flow.host = SimpleNamespace(clients=everyone, known=SimpleNamespace(address=lambda ip, _: {"10.0.0.4": "10.0.0.5"}.get(ip, ip)), settings={"clients": [], "casts": []})
+    flow.host.screens_open = lambda: RealHost.screens_open(flow.host)
+    flow.host.order = lambda *a: RealHost.order(flow.host, *a)
+
+    def sent(call, *args, **more):
+        for s in everyone:
+            s.got.clear()
+        try:
+            answer = call(*args, **more)
+        except RuntimeError:
+            answer = "refused"
+        return answer, [s.screen for s in everyone if s.got]
+
+    assert sent(flow.page, "p1") == ({"client": [{"do": "flow.page", "page": "p1"}]}, []), "a press answers the screen that made it"
+    assert sent(flow.page, "p1", [{"value": "10.0.0.5", "label": "Kitchen"}]) == (None, ["10.0.0.5"])
+    assert kitchen.got == [("client", [{"do": "flow.page", "page": "p1"}])]
+    assert sent(flow.next_page, ["10.0.0.4"]) == (None, ["10.0.0.5"]), "a screen whose address changed is still found"
+    assert sent(flow.prev_page, [{"value": "all"}]) == (None, ["10.0.0.5", "pc", "10.0.0.7", "streamdeck"]), "an open editor is no screen"
+    assert sent(flow.profile_on, "game", ["all"]) == (None, ["10.0.0.5", "pc", "10.0.0.7"]), "a Stream Deck has no profile"
+    assert sent(flow.page, "p1", ["10.0.0.9"]) == ("refused", []), "a screen that is off says so"
+    assert sent(flow.profile_off, "game", ["10.0.0.7"]) == ("refused", ["10.0.0.7"]), "so does one that keeps its profile"
+    assert sent(flow.page, "p1", ["10.0.0.7"])[0] is None
+    token = devices.unattended.set(True)
+    try:
+        assert sent(flow.profile_on, "game") == (None, ["10.0.0.5", "pc", "10.0.0.7"]), "an automation reaches every screen"
+    finally:
+        devices.unattended.reset(token)
+
+
+check_orders()
+
 from dashhub.dashboard import themes  # noqa: E402
 
 assert len(themes.BUILTIN) >= 4 and all(t["dashhub_theme"] == 1 and t["dark"] and t["light"] for t in themes.BUILTIN)
@@ -133,6 +173,7 @@ async def check_hidden():
 
     await report(True)
     assert mine.hidden and not other.hidden and host.seen() and not host.woken, "only the page that said so"
+    assert mine.locked is False and not hasattr(other, "locked")
     await report(True, tab="b2", ip="10.0.0.9")
     assert host.seen(), "a page speaks for itself, not for another device"
     await report(True, tab="b2")

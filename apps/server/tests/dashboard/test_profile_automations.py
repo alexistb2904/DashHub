@@ -24,7 +24,8 @@ packed = deck.clean({"pages": [{"id": "p1", "name": "Desk", "widgets": [
         {"id": "quiet", "name": "Quiet", "trigger": {"kind": "timer", "timer": "w1", "password": "DHCANARY_KEY"},
          "also": [{"kind": "when", "conds": [{"path": "timer.w1.ends", "op": "true"}, {"path": "system.focus", "op": "==", "value": "192.168.1.9"}]}],
          "tell": {"screens": True, "ips": [{"value": "192.168.1.20", "label": "Kitchen"}], "text": "DHCANARY_TEXT on 192.168.1.22"},
-         "actions": [{"do": "flow.call", "sequence": "deep"}, {"do": "flow.profile_on", "profile": "pr"}, {"do": "flow.notify", "screens": ["192.168.1.21"]},
+         "actions": [{"do": "flow.call", "sequence": "deep"}, {"do": "flow.profile_on", "profile": "pr", "screens": [{"value": "192.168.1.21", "label": "Kitchen"}]},
+                     {"do": "flow.notify", "screens": ["192.168.1.21"]}, {"do": "flow.next_page", "screens": [{"value": "all", "label": "Every one"}, {"value": "192.168.1.21"}]},
                      {"do": "flow.stop_automation", "automation": "elsewhere"}]},
         {"id": "risky", "name": "Risky", "trigger": {"kind": "start"}, "actions": [{"do": "windows.lock"}]},
         {"id": "eyes", "name": "Eyes", "trigger": {"kind": "vision"}, "actions": []},
@@ -35,6 +36,7 @@ assert packed["profiles"][0]["automations"] == ["quiet", "risky", "eyes"] and "a
 out = profiles.export(packed, host, "pr")
 blob = json.dumps(out)
 assert [a["name"] for a in out["automations"]] == ["Quiet", "Risky"] and {s["name"] for s in out["sequences"]} == {"Deep", "Kept"}
+assert '{"do": "flow.next_page", "screens": [{"value": "all", "label": "Every one"}]}' in blob, "every screen means the same elsewhere"
 assert "DHCANARY" not in blob and "192.168" not in blob and out["profile"]["automations"] == ["quiet", "risky"]
 started = copy.deepcopy(packed)
 started["profiles"][0]["automations"], started["automations"][0]["enabled"] = [], False
@@ -67,7 +69,7 @@ for on in (False, True):
     timer, button = page["widgets"]
     assert quiet["trigger"]["timer"] == timer["id"] != "w1" and quiet["also"][0]["conds"][0]["path"] == f"timer.{timer['id']}.ends"
     assert [a.get("page") or a.get("automation") for a in button["actions"]] == [page["id"], quiet["id"]]
-    call, switch, _, stop = quiet["actions"]
+    call, switch, _, _, stop = quiet["actions"]
     assert call["sequence"] in new["sequences"] and switch["profile"] == pid and stop["automation"] == "-"
 hidden = {**out, "automations": [{"name": "Sly", "trigger": {"kind": "start"}, "actions": [{"do": "flow.call", "sequence": "bad"}]}],
           "sequences": [{"id": "bad", "name": "Bad", "actions": [{"do": "windows.lock"}]}]}

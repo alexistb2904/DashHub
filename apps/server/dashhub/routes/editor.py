@@ -141,8 +141,17 @@ async def screens(req):
     app = req.app
     configured = {c["ip"] for c in (*app["settings"]["casts"], *app["settings"]["clients"]) if isinstance(c, dict) and c.get("ip")}
     names = known_names(app, configured | app["viewers"].keys())
-    return web.json_response([{"value": ip, "label": address_label(ip, names), "icon": "tv"}
-                              for ip in sorted((configured | names.keys() | app["viewers"].keys()) - LOCAL)])
+    listed = [{"value": ip, "label": address_label(ip, names), "icon": "tv"} for ip in sorted((configured | names.keys() | app["viewers"].keys()) - LOCAL)]
+    if not req.query.get("all"):
+        return web.json_response(listed)
+    # The ones a page or a profile can be sent to, the connected ones first.
+    held = {}
+    for queue in _host(req).screens_open():
+        held[queue.screen] = held.get(queue.screen, True) and queue.locked
+    own = [{"value": key, "label": i18n.t(f"core.screen_{key}"), "icon": icon} for key, icon in (("pc", "computer"), ("streamdeck", "grid")) if key in held]
+    rows = [{**s, **({"hint": i18n.t(hint)} if (hint := "core.not_connected" if s["value"] not in held else "core.keeps_its_profile" if held[s["value"]] else "") else {})}
+            for s in sorted([*listed, *own], key=lambda s: s["value"] not in held)]
+    return web.json_response([{"value": "all", "label": i18n.t("core.every_connected_screen"), "icon": "monitor"}, *rows])
 
 
 @routes.get("/api/admin/canvases")
@@ -305,7 +314,16 @@ async def widget_code_actions(req):
 
 @routes.post("/api/admin/run")
 async def admin_run(req):
-    return web.json_response(await _host(req).run((await req.json()).get("actions", [])))
+    host, actions = _host(req), (await req.json()).get("actions", [])
+    # The editor is no screen: what it tries shows on the real ones, as when an automation runs it.
+    token = devices.unattended.set(True)
+    try:
+        out = await host.run(actions)
+    finally:
+        devices.unattended.reset(token)
+    if out["client"]:
+        host.publish("client", out["client"])
+    return web.json_response(out)
 
 
 @routes.get("/api/admin/automation-choices")

@@ -123,11 +123,18 @@ export function pick(now: Choice, id: string | null, front?: Foreground): Choice
 	return { ...now, active: id, automatic: undefined, dismissed: front?.app ? context(front) : undefined, manual: true, by: undefined };
 }
 
-export function switchProfile(now: Choice, id: string, on: boolean, shown: string | null): Choice {
+/** `front` is the app in front now: it does not take the profile back until another one comes. */
+export function switchProfile(now: Choice, id: string, on: boolean, shown: string | null, front?: Foreground): Choice {
 	if (now.locked) return now;
-	if (on) return pick(now, id);
-	return shown === id ? { ...now, active: null, manual: false, automatic: undefined, dismissed: undefined, by: undefined } : now;
+	if (on) return pick(now, id, front);
+	return shown === id ? { ...pick(now, null, front), manual: false } : now;
 }
+
+/** The profile to open for a page that the one on screen does not have: the usual one when it has the page, else the first that does. */
+export const profileWith = (profiles: Profile[], page: string, usual?: string) => {
+	const found = profiles.filter((p) => p.pages.includes(page));
+	return (found.find((p) => p.id === usual) ?? found[0])?.id ?? null;
+};
 
 export function activeProfile(profiles: Profile[], choice: Choice, fallback?: string) {
 	if (choice.automatic && profiles.some((p) => p.id === choice.automatic)) return choice.automatic;

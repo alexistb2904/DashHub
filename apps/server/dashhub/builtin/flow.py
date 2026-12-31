@@ -17,6 +17,7 @@ OP_LABELS = [["true", "core.is_true"], ["false", "core.is_false"], ["==", "core.
 LONGEST = 3600
 # What the last rounds of a Repeat ask of the screen that started it.
 MOST_ANSWERS = 100
+ON_SCREENS = field("screens", "core.which_screens", kind="remote", url="/api/admin/screens?all=1", multi=True, help="core.empty_means_the_screen_pressed")
 
 
 class Flow(Plugin):
@@ -28,6 +29,7 @@ class Flow(Plugin):
         button("core.next_page", "chevron-right", "flow.page", page="next"),
         button("core.previous_page", "chevron-left", "flow.page", page="prev"),
         button("core.go_to_page", "layers", "flow.page", page=""),
+        button("core.switch_profile", "layers", "flow.profile_on", profile=""),
         button("core.run_a_sequence", "play", "flow.call", sequence=""),
     ]
 
@@ -217,29 +219,41 @@ class Flow(Plugin):
         if not self.host.desktop.move(widget, op, layer, x, y):
             raise ValueError(i18n.t("core.desktop_widget_gone"))
 
-    @action("page", "core.go_to_page", icon="layers", fields=[field("page", "core.page", kind="page")])
-    def page(self, page=None):
-        return {"client": [{"do": "flow.page", "page": page}]}
+    def _on_screens(self, order, screens):
+        """Without a choice, the screen that was pressed obeys the answer. An automation has none, so every screen gets it."""
+        chosen = {str(s.get("value") if isinstance(s, dict) else s) for s in screens or []}
+        everyone = "all" in chosen or not chosen and devices.unattended.get()
+        if not chosen and not everyone:
+            return {"client": [order]}
+        reached = self.host.order(order, None if everyone else chosen)
+        if chosen and not reached:
+            raise RuntimeError(i18n.t("core.screen_not_connected"))
+        if order["do"] == "flow.profile" and reached and all(q.locked for q in reached):
+            raise RuntimeError(i18n.t("core.screen_keeps_its_profile"))
 
-    @action("next_page", "core.next_page", icon="chevron-right")
-    def next_page(self):
-        return self.page("next")
+    @action("page", "core.go_to_page", icon="layers", fields=[field("page", "core.page", kind="page"), ON_SCREENS])
+    def page(self, page=None, screens=None):
+        return self._on_screens({"do": "flow.page", "page": page}, screens)
 
-    @action("prev_page", "core.previous_page", icon="chevron-left")
-    def prev_page(self):
-        return self.page("prev")
+    @action("next_page", "core.next_page", icon="chevron-right", fields=[ON_SCREENS])
+    def next_page(self, screens=None):
+        return self.page("next", screens)
 
-    @action("profile_on", "core.turn_on_a_profile", icon="layers", fields=[
-        field("profile", "core.profile", kind="remote", url="/api/admin/profiles"),
+    @action("prev_page", "core.previous_page", icon="chevron-left", fields=[ON_SCREENS])
+    def prev_page(self, screens=None):
+        return self.page("prev", screens)
+
+    @action("profile_on", "core.switch_profile", icon="layers", keywords=["turn on", "activate"], fields=[
+        field("profile", "core.profile", kind="remote", url="/api/admin/profiles"), ON_SCREENS,
     ])
-    def profile_on(self, profile=""):
-        return {"client": [{"do": "flow.profile", "profile": profile, "on": True}]}
+    def profile_on(self, profile="", screens=None):
+        return self._on_screens({"do": "flow.profile", "profile": profile, "on": True}, screens)
 
     @action("profile_off", "core.turn_off_a_profile", icon="layers", fields=[
-        field("profile", "core.profile", kind="remote", url="/api/admin/profiles"),
+        field("profile", "core.profile", kind="remote", url="/api/admin/profiles", help="core.turn_off_a_profile_help"), ON_SCREENS,
     ])
-    def profile_off(self, profile=""):
-        return {"client": [{"do": "flow.profile", "profile": profile, "on": False}]}
+    def profile_off(self, profile="", screens=None):
+        return self._on_screens({"do": "flow.profile", "profile": profile, "on": False}, screens)
 
     # Kept in the state, not sent once: a screen that reconnects during a game still wears the game's theme.
     @action("theme", "core.switch_theme", icon="palette", fields=[

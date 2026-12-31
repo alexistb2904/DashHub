@@ -136,7 +136,7 @@ async def screen_report(req):
     name = known_names(req.app, [req.remote]).get(req.remote) if device else "this_pc"
     screens.report(host, req.app["screens_seen"], device or "pc", name or device, entry)
     req.app["sizes"].learn(devices.layout_name(req.app, req.remote), body.get("size"))
-    host.page_hidden(body.get("tab"), req.remote, body.get("unseen") is True)
+    host.page_hidden(body.get("tab"), req.remote, body.get("unseen") is True, body.get("locked") is True)
     return web.json_response({"ok": True})
 
 

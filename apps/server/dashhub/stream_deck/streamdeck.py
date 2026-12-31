@@ -34,7 +34,7 @@ SCAN_EVERY, ASKED_FOR = 2, 15
 
 class Wake:
     # Stands among the host's screens: the extensions keep polling for it, and any change of state or deck wakes the painter.
-    ip, editing = "127.0.0.1", False
+    ip, editing, locked, screen = "127.0.0.1", False, False, "streamdeck"
 
     def __init__(self, on_client):
         self.event, self.on_client = asyncio.Event(), on_client

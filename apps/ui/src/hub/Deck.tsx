@@ -11,13 +11,17 @@ import { activeProfile, dotsSide, eligible, followAll, navOf, lingering, pick, w
 import { faceFor, openNotification } from "../core/registry";
 import {
 	access,
+	autoMachine,
 	banner,
+	called,
 	closeSheet,
 	deck,
 	dimmed,
 	editing,
 	covered,
 	effectiveProfile,
+	foreground,
+	frontOf,
 	goToPage,
 	hosting,
 	link,
@@ -112,7 +116,16 @@ function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
 			setDim(false);
 		};
 		window.addEventListener("pointerdown", touch, true);
+		let calls = called.peek();
+		const stop = called.subscribe((n) => {
+			if (n === calls) return;
+			calls = n;
+			clearTimeout(timer);
+			timer = window.setTimeout(() => setDim(true), seconds * 1000);
+			setDim(false);
+		});
 		return () => {
+			stop();
 			clearTimeout(timer);
 			window.removeEventListener("pointerdown", touch, true);
 		};
@@ -123,10 +136,10 @@ function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
 function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
 	const now = useClock(on, 30000);
 	const mode = saverAt(d.idle, now, d.screen?.saver);
-	const woke = useRef(false);
+	const calls = useRef<number | null>(null);
 	useEffect(() => {
-		if (on) woke.current = true;
-		else if (woke.current && d.idle.wake === "home") openProfile();
+		if (on) calls.current = called.peek();
+		else if (calls.current === called.peek() && d.idle.wake === "home") openProfile();
 	}, [on]);
 	const dims = on && mode === "dim";
 	const saver = on && !dims ? mode : "";
@@ -241,9 +254,6 @@ function Banner() {
 	);
 }
 
-const autoMachine = () => deck.peek()?.machine?.auto ?? deck.peek()?.machine?.me ?? "";
-const frontOf = (system?: Record<string, any>) => ({ app: String(system?.focus ?? ""), fullscreen: system?.fullscreen as boolean | undefined });
-const foreground = () => frontOf(systemOf(profileChoice.peek().by ?? autoMachine()));
 // A machine that drops off keeps its profile this long, so a short network hiccup does not flip the screen.
 const GONE_MS = 15000;
 

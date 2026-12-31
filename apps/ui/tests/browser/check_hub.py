@@ -453,6 +453,85 @@ def check_pinned_profile(browser, base):
     print("pinned profile: the screen keeps its pages without the profile button, and is free again once unpinned")
 
 
+def check_sent_screen(browser, base):
+    context = browser.new_context(viewport={"width": 1024, "height": 600})
+    page = context.new_page()
+    # The app in front of the PC that runs the suite must not take the place of the ones made up here.
+    page.add_init_script("""const Real = EventSource; window.EventSource = class extends Real {
+      constructor(...a) { super(...a); window.hubEvents = this; }
+      addEventListener(type, run, ...rest) {
+        super.addEventListener(type, type !== "state" ? run : (e) => {
+          const data = JSON.parse(e.data);
+          if (window.hubFront && data.system) data.system.focus = window.hubFront;
+          run(new MessageEvent("state", { data: JSON.stringify(data) }));
+        }, ...rest);
+      } };""")
+    page.goto(base)
+    page.wait_for_function("window.DashHub?.deck.value")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    pages = [{"id": i, "name": i, "icon": "home", "cols": 4, "rows": 2, "widgets": []} for i in ("home1", "home2", "race1", "chat1", "alone1")]
+    profiles = [{"id": "me", "name": "Me", "icon": "home", "pages": ["home1", "home2"], "apps": [], "trigger": "manual"},
+                {"id": "race", "name": "Race", "icon": "home", "pages": ["race1"], "apps": []},
+                {"id": "chat", "name": "Chat", "icon": "home", "pages": ["chat1", "race1"], "apps": ["zz-chat.exe"]}]
+    idle = {**before["idle"], "seconds": 2, "mode": "black", "wake": "home"}
+    away = {"id": "away", "name": "Away", "enabled": True, "actions": [{"do": "flow.profile_on", "profile": "race"}],
+            "trigger": {"kind": "when", "conds": [{"path": "vars.away", "op": "true"}], "join": "and"}}
+    assert page.request.put(f"{base}/api/admin/deck", data={**before, "pages": pages, "profiles": profiles, "defaultProfile": "me", "idle": idle, "automations": [away]}).ok
+    shown = "document.querySelector('.rail > .rail-btn.on:not(.rail-profile)')?.ariaLabel"
+    covered = "document.documentElement.dataset.covered"
+
+    def ask(do, **more):
+        return page.request.post(f"{base}/api/admin/run", data={"actions": [{"do": do, **more}]}).json()["errors"]
+
+    def front(app):
+        page.evaluate("""(focus) => { window.hubFront = focus; const system = { ...window.DashHub.state.value.system, focus };
+          window.hubEvents.dispatchEvent(new MessageEvent("state", { data: JSON.stringify({ system }) })); }""", app)
+
+    try:
+        page.reload()
+        page.wait_for_function(f"{shown} === 'home1'")
+        listed = page.request.get(f"{base}/api/admin/screens?all=1").json()
+        assert [s["value"] for s in listed[:2]] == ["all", "pc"] and "hint" not in listed[1], listed
+        page.wait_for_function(f"{covered} === 'black'", timeout=8000)
+        assert ask("flow.next_page", screens=[{"value": "pc"}]) == []
+        page.wait_for_function(f"{shown} === 'home2' && !{covered}", timeout=3000)
+        page.wait_for_function(f"{covered} === 'black'", timeout=8000)
+        assert ask("flow.page", page="race1", screens=[{"value": "all"}]) == []
+        page.wait_for_function(f"{shown} === 'race1' && !{covered}", timeout=3000)
+        assert ask("flow.page", page="alone1") == [], "what the editor tries reaches the screens"
+        page.wait_for_function(f"{shown} === 'alone1'", timeout=3000)
+        assert ask("flow.page", page="home1", screens=[{"value": "192.0.2.9"}]), "a screen that is not there"
+
+        assert ask("flow.profile_off", profile="race") == [] and ask("flow.profile_on", profile="me") == []
+        page.wait_for_function(f"{shown} === 'home1'", timeout=3000)
+        front("zz-other.exe")
+        page.wait_for_timeout(1000)
+        front("zz-chat.exe")
+        page.wait_for_function(f"{shown} === 'chat1'", timeout=8000)
+        assert ask("flow.profile_on", profile="me") == []
+        page.wait_for_function(f"{shown} === 'home1'", timeout=3000)
+        front("zz-chat.exe")
+        page.wait_for_timeout(2000)
+        assert page.evaluate(shown) == "home1", "the app in front takes the screen back at once"
+
+        assert ask("flow.set", name="away", value="true") == []
+        page.wait_for_function(f"{shown} === 'race1'", timeout=8000)
+
+        page.evaluate("localStorage.setItem('dashhub.profile', JSON.stringify({ version: 2, active: 'me', manual: true, locked: true, follow: true }))")
+        page.goto("about:blank")
+        page.goto(base)
+        page.wait_for_function(f"{shown} === 'home1'")
+        page.wait_for_timeout(1000)
+        assert ask("flow.profile_on", profile="race"), "a screen that keeps its profile says why nothing moved"
+        assert page.request.get(f"{base}/api/admin/screens?all=1").json()[1].get("hint")
+        assert page.evaluate(shown) == "home1"
+    finally:
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+    context.close()
+    print("pages and profiles sent from elsewhere: they wake the screen, reach any page, and stay")
+
+
 def check_lost_screen(browser, base):
     context = browser.new_context(viewport={"width": 1024, "height": 600}, has_touch=True)
     page = context.new_page()
