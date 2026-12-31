@@ -1,5 +1,5 @@
 import { limited, tooMany } from "../../../server/cache";
-import { feedbackMessage, fromApp, parseFeedback } from "../../../server/announcements/discord-message";
+import { FEEDBACK_ROLE, feedbackMessage, fromApp, parseFeedback } from "../../../server/announcements/discord-message";
 import { getHooks, post } from "../../../server/announcements/webhooks";
 import { boundedJson, replyBody } from "../../../server/feedback/feedback-content";
 import { createFeedback } from "../../../server/feedback/feedback-store";
@@ -39,7 +39,7 @@ export async function action({ request }: Route.ActionArgs) {
 	const message = feedbackMessage(feedback);
 	message.links.push({ label: "Reply in DashHub", url: `${env.publicUrl}/admin/feedback?id=${ticket.id}` });
 	void getHooks()
-		.then((hooks) => (hooks.feedback ? post(hooks.feedback, message) : undefined))
+		.then((hooks) => (hooks.feedback ? post(hooks.feedback, message, [FEEDBACK_ROLE]) : undefined))
 		.catch(() => console.error("Could not notify Discord about a DashHub feedback ticket."));
 	return replyBody(200, { ok: true, ticket });
 }

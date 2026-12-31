@@ -97,16 +97,18 @@ const tame = (v: unknown) =>
 /** What people write sits in a code block, so nothing in it renders as a link, a mention or formatting. */
 const quoted = (message: string) => "```\n" + message.replace(/`{3}/g, "'''") + "\n```";
 
+export const FEEDBACK_ROLE = "1588235313472475196";
+
 export const feedbackMessage = (f: Feedback): Message => ({
 	components: box([
-		text("### Suggestion\n" + quoted(f.text)),
+		text(`<@&${FEEDBACK_ROLE}>\n### Suggestion\n` + quoted(f.text)),
 		text(`-# ${f.os === "Android" ? "DashHub Companion" : "DashHub"} ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : "")),
 	]),
 	links: [],
 });
 
 export const feedbackReplyMessage = (site: string, id: number, message: string): Message => ({
-	components: box([text(`### New message on feedback #${id}\n${quoted(message)}`)]),
+	components: box([text(`<@&${FEEDBACK_ROLE}>\n### New message on feedback #${id}\n${quoted(message)}`)]),
 	links: [{ label: "Reply in DashHub", url: `${site}/admin/feedback?id=${id}` }],
 });
 

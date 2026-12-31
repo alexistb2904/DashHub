@@ -7,7 +7,9 @@ import {
 	productOf,
 	NOTIFY_ROLE,
 	extensionMessage,
+	FEEDBACK_ROLE,
 	feedbackMessage,
+	feedbackReplyMessage,
 	fits,
 	fromApp,
 	MAX_FEEDBACK,
@@ -39,6 +41,11 @@ test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.ok(fits(sent));
 	assert.equal(body.split("```").length, 3);
 	assert.ok(body.includes("DashHub 0.3.4 · Linux · en"));
+	const longest = "x".repeat(MAX_FEEDBACK);
+	for (const message of [feedbackMessage({ ...feedback, text: longest }), feedbackReplyMessage("https://dashhub.example", 1, longest)]) {
+		assert.ok(fits(withButtons(message)));
+		assert.ok(JSON.stringify(message).includes(`<@&${FEEDBACK_ROLE}>`));
+	}
 });
 
 test("a suggestion that names neither a version nor a system does not come from an app", () => {

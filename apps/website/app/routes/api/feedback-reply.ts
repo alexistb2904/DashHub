@@ -1,5 +1,5 @@
 import { limited } from "../../../server/cache";
-import { feedbackReplyMessage, MAX_FEEDBACK } from "../../../server/announcements/discord-message";
+import { FEEDBACK_ROLE, feedbackReplyMessage, MAX_FEEDBACK } from "../../../server/announcements/discord-message";
 import { env } from "../../../server/env";
 import { boundedJson, receiptHash, replyBody } from "../../../server/feedback/feedback-content";
 import { answerFeedback } from "../../../server/feedback/feedback-store";
@@ -16,6 +16,6 @@ export async function action({ request }: Route.ActionArgs) {
 	if (!hash || !text || text.length > MAX_FEEDBACK) return replyBody(400, { error: "invalid" });
 	const id = await answerFeedback(hash, text);
 	if (!id) return replyBody(409, { error: "closed" });
-	later(getHooks().then(({ feedback }) => (feedback ? post(feedback, feedbackReplyMessage(env.publicUrl, id, text)) : undefined)));
+	later(getHooks().then(({ feedback }) => (feedback ? post(feedback, feedbackReplyMessage(env.publicUrl, id, text), [FEEDBACK_ROLE]) : undefined)));
 	return replyBody(200, { ok: true });
 }
