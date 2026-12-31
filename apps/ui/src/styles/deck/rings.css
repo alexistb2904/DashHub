@@ -58,9 +58,7 @@
 
 .ring-fill {
 	stroke: var(--text-2);
-	transition:
-		stroke-dasharray var(--glide, 600ms) var(--ease),
-		stroke 300ms var(--ease);
+	transition: stroke 300ms var(--ease);
 }
 
 .ring.high .ring-fill {

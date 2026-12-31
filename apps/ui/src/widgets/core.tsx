@@ -1029,18 +1029,6 @@ function useBox(on: boolean) {
 	return [ref, size] as const;
 }
 
-// Every frame of an arc's glide draws the page again, so its length follows the distance. One still running keeps the time it has left.
-function RingFill({ path, v }: { path: string; v: number }) {
-	const last = useRef({ v, ms: 0, end: 0 }).current;
-	if (v !== last.v) {
-		const now = performance.now();
-		last.ms = Math.round(Math.max(Math.min(600, Math.abs(v - last.v) * 50), last.end - now));
-		last.end = now + last.ms;
-		last.v = v;
-	}
-	return <path class="ring-fill" d={path} pathLength="100" stroke-dasharray={`${v} 100`} style={{ "--glide": `${last.ms}ms` }} />;
-}
-
 function Rings({ w, data }: WidgetProps) {
 	const rings = chosen(data ?? state.value, w.metrics?.length ? w.metrics : DEFAULT_METRICS, w.device);
 	const meters = w.design === "lines" || w.design === "large";
@@ -1081,7 +1069,7 @@ function Rings({ w, data }: WidgetProps) {
 					const arc = (path: string, cls: string) => (
 						<svg class={cls} viewBox={card ? "0 0 100 100" : "0 0 100 94"} aria-hidden="true">
 							<path d={path} pathLength="100" />
-							{!!v && <RingFill path={path} v={v} />}
+							{!!v && <path class="ring-fill" d={path} pathLength="100" stroke-dasharray={`${v} 100`} />}
 						</svg>
 					);
 					return card ? (
