@@ -9,6 +9,7 @@ import {
 	extensionMessage,
 	feedbackMessage,
 	fits,
+	fromApp,
 	MAX_FEEDBACK,
 	packMessage,
 	parseFeedback,
@@ -38,6 +39,15 @@ test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.ok(fits(sent));
 	assert.equal(body.split("```").length, 3);
 	assert.ok(body.includes("DashHub 0.3.4 · Linux · en"));
+});
+
+test("a suggestion that names neither a version nor a system does not come from an app", () => {
+	const from = (fields: object) => fromApp(parseFeedback({ text: "x", ...fields })!);
+	assert.equal(from({}), false);
+	assert.equal(from({ version: "@everyone", os: "constructor", lang: "fr" }), false);
+	assert.equal(from({ version: "0.3.5", os: "win32" }), true);
+	assert.equal(from({ version: "", os: "linux" }), true);
+	assert.equal(from({ version: "0.5.8", os: "freebsd14" }), true);
 });
 
 test("a suggestion carries the setup it was sent from, in plain characters only", () => {

@@ -1,5 +1,5 @@
 import { limited, tooMany } from "../../../server/cache";
-import { feedbackMessage, parseFeedback } from "../../../server/announcements/discord-message";
+import { feedbackMessage, fromApp, parseFeedback } from "../../../server/announcements/discord-message";
 import { getHooks, post } from "../../../server/announcements/webhooks";
 import { boundedJson, replyBody } from "../../../server/feedback/feedback-content";
 import { createFeedback } from "../../../server/feedback/feedback-store";
@@ -11,7 +11,7 @@ const HOUR = 3_600_000;
 const PER_ADDRESS = 5;
 const EVERYONE = 200;
 
-const reply = (status: number, error?: string) => Response.json(error ? { error } : { ok: true }, { status, headers: { "cache-control": "no-store" } });
+const reply = (status: number, error: string) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
 // shortcut: the cap for everyone lives in memory, so a restart resets it. Move it to the database if the site runs on more than one instance.
 const today = { at: 0, n: 0 };
@@ -22,29 +22,24 @@ export async function action({ request }: Route.ActionArgs) {
 	if (request.headers.get("origin")) return reply(403, "forbidden");
 	if (Number(request.headers.get("content-length") ?? 0) > 16 * 1024) return reply(413, "too_large");
 	if (limited(request, "feedback", PER_ADDRESS, HOUR)) return tooMany();
-	const input = await boundedJson(request, 16 * 1024);
-	const feedback = parseFeedback(input);
+	const feedback = parseFeedback(await boundedJson(request, 16 * 1024));
 	if (!feedback) return reply(400, "invalid");
+	if (!fromApp(feedback)) return reply(422, "unknown_app");
 	const now = Date.now();
 	if (now - today.at > DAY) Object.assign(today, { at: now, n: 0 });
 	if (++today.n > EVERYONE) return tooMany();
-	const url = (await getHooks()).feedback;
-	if (input?.receipt === true) {
-		const ticket = await createFeedback(feedback);
-		if (url) {
-			const message = feedbackMessage(feedback);
-			message.links.push({ label: "Reply in DashHub", url: `${env.publicUrl}/admin/feedback?id=${ticket.id}` });
-			// The ticket is already saved. Discord is a notification, not the source of truth.
-			void post(url, message).catch(() => console.error("Could not notify Discord about a DashHub feedback ticket."));
-		}
-		return replyBody(200, { ok: true, ticket });
-	}
-	if (!url) return reply(503, "closed");
+	let ticket;
 	try {
-		await post(url, feedbackMessage(feedback));
+		ticket = await createFeedback(feedback);
 	} catch {
-		console.error("Feedback webhook failed.");
-		return reply(502, "not_sent");
+		console.error("Could not save a DashHub feedback ticket.");
+		return reply(503, "not_saved");
 	}
-	return reply(200);
+	// The ticket is already saved. Discord is a notification, not the source of truth.
+	const message = feedbackMessage(feedback);
+	message.links.push({ label: "Reply in DashHub", url: `${env.publicUrl}/admin/feedback?id=${ticket.id}` });
+	void getHooks()
+		.then((hooks) => (hooks.feedback ? post(hooks.feedback, message) : undefined))
+		.catch(() => console.error("Could not notify Discord about a DashHub feedback ticket."));
+	return replyBody(200, { ok: true, ticket });
 }
