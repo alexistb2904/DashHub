@@ -99,6 +99,13 @@
       "when": 1798239344608,
       "tag": "0013_feedback_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798733191065,
+      "tag": "0014_extension_search",
+      "breakpoints": true
     }
   ]
 }

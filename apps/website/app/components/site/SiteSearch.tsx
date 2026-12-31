@@ -34,11 +34,15 @@ export function SiteSearch({ id, className, q = "", placeholder = "common.search
 	const [open, setOpen] = useState(false);
 	const box = useRef<HTMLDivElement>(null);
 	const { load, data } = useFetcher<typeof loader>();
-	const words = value.trim();
+	const words = value.trim().replace(/\s+/g, " ");
+	const asked = useRef("");
 
 	useEffect(() => {
-		if (!open || words.length < 2) return;
-		const wait = setTimeout(() => load(localPath(`/search?q=${encodeURIComponent(words)}${within ? `&in=${within}` : ""}`)), 180);
+		if (!open || words.length < 2 || words === asked.current) return;
+		const wait = setTimeout(() => {
+			asked.current = words;
+			load(localPath(`/search?q=${encodeURIComponent(words)}${within ? `&in=${within}` : ""}`));
+		}, 300);
 		return () => clearTimeout(wait);
 	}, [open, words, load, within]);
 	useEffect(() => {

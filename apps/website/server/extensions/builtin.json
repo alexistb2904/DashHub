@@ -8,7 +8,10 @@
    "obs",
    "streaming",
    "recording",
-   "scenes"
+   "scenes",
+   "replay buffer",
+   "audio mixer",
+   "live monitor"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/obs",
   "since": "0.2.0",
@@ -25,7 +28,11 @@
   "tags": [
    "streamlabs",
    "streaming",
-   "alerts"
+   "alerts",
+   "scenes",
+   "replay buffer",
+   "audio mixer",
+   "recording"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/streamlabs",
   "since": "0.2.0",
@@ -43,7 +50,11 @@
    "twitch",
    "streaming",
    "chat",
-   "alerts"
+   "alerts",
+   "polls",
+   "raids",
+   "clips",
+   "followers"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/twitch",
   "since": "0.2.0",
@@ -60,7 +71,10 @@
   "tags": [
    "youtube",
    "streaming",
-   "chat"
+   "chat",
+   "live chat",
+   "viewers",
+   "subscribers"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/youtube",
   "since": "0.2.0",
@@ -76,7 +90,11 @@
   "category": "music",
   "tags": [
    "spotify",
-   "music"
+   "music",
+   "lyrics",
+   "playlists",
+   "queue",
+   "player"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/spotify",
   "since": "0.2.0",
@@ -93,7 +111,10 @@
   "tags": [
    "deezer",
    "music",
-   "flow"
+   "flow",
+   "lyrics",
+   "playlists",
+   "player"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/deezer",
   "since": "0.5.2",
@@ -108,7 +129,10 @@
   "tags": [
    "apple music",
    "cider",
-   "music"
+   "music",
+   "lyrics",
+   "playlists",
+   "player"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/applemusic",
   "since": "0.5.2",
@@ -123,7 +147,11 @@
   "tags": [
    "youtube music",
    "pear desktop",
-   "music"
+   "music",
+   "lyrics",
+   "playlists",
+   "queue",
+   "player"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/youtubemusic",
   "since": "0.5.6",
@@ -139,7 +167,9 @@
    "visualizer",
    "equalizer",
    "lyrics",
-   "music"
+   "music",
+   "spectrum",
+   "audio"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/visualizer",
   "since": "0.5.8",
@@ -154,7 +184,12 @@
   "tags": [
    "home assistant",
    "smart home",
-   "lights"
+   "lights",
+   "sensors",
+   "cameras",
+   "thermostat",
+   "automations",
+   "to-do list"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/homeassistant",
   "since": "0.2.0",
@@ -171,7 +206,10 @@
   "tags": [
    "hue",
    "lights",
-   "smart home"
+   "smart home",
+   "philips",
+   "bulbs",
+   "scenes"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/hue",
   "since": "0.2.0",
@@ -188,7 +226,10 @@
   "tags": [
    "elgato",
    "lights",
-   "streaming"
+   "streaming",
+   "key light",
+   "ring light",
+   "light strip"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/elgato",
   "since": "0.2.0",
@@ -207,7 +248,9 @@
    "ping",
    "wake-on-lan",
    "wol",
-   "monitoring"
+   "monitoring",
+   "speed test",
+   "router"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/network",
   "since": "0.2.1",
@@ -224,7 +267,8 @@
   "tags": [
    "clipboard",
    "copy",
-   "paste"
+   "paste",
+   "canned replies"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/clipboard",
   "since": "0.2.1",
@@ -242,7 +286,11 @@
    "ai",
    "claude",
    "codex",
-   "agents"
+   "agents",
+   "claude code",
+   "copilot",
+   "gemini",
+   "opencode"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/agents",
   "images": [
@@ -258,7 +306,11 @@
   "tags": [
    "discord",
    "voice",
-   "chat"
+   "chat",
+   "mute",
+   "push to talk",
+   "soundboard",
+   "direct messages"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/discord",
   "images": [
@@ -274,7 +326,10 @@
   "tags": [
    "music",
    "lyrics",
-   "media"
+   "media",
+   "now playing",
+   "player",
+   "media keys"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/media",
   "images": [
@@ -290,7 +345,11 @@
   "tags": [
    "steelseries",
    "audio",
-   "mixer"
+   "mixer",
+   "sonar",
+   "volume",
+   "mute",
+   "headset"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/sonar",
   "images": [
@@ -305,7 +364,9 @@
   "category": "system",
   "tags": [
    "notifications",
-   "windows"
+   "windows",
+   "macos",
+   "banners"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/notifications",
   "images": [
@@ -321,7 +382,12 @@
   "tags": [
    "battery",
    "bluetooth",
-   "controller"
+   "controller",
+   "headset",
+   "mouse",
+   "logitech",
+   "xbox",
+   "ps5"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/battery",
   "images": [
@@ -335,7 +401,11 @@
   "summary": "Temperature and conditions for your city.",
   "category": "productivity",
   "tags": [
-   "weather"
+   "weather",
+   "forecast",
+   "rain",
+   "temperature",
+   "air quality"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/weather",
   "images": [
@@ -352,7 +422,9 @@
    "api",
    "http",
    "webhook",
-   "charts"
+   "charts",
+   "rest api",
+   "json"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/blob/main/apps/server/dashhub/builtin/feeds.py",
   "images": [
@@ -368,7 +440,9 @@
   "tags": [
    "habits",
    "streaks",
-   "routine"
+   "routine",
+   "habit tracker",
+   "goals"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/habits",
   "since": "0.2.5",
@@ -387,7 +461,10 @@
    "screen time",
    "time tracking",
    "coding time",
-   "gaming"
+   "gaming",
+   "focus session",
+   "app usage",
+   "goals"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/activity",
   "since": "0.3.5",
@@ -425,7 +502,9 @@
    "agenda",
    "google calendar",
    "outlook",
-   "icloud"
+   "icloud",
+   "events",
+   "countdown"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/calendar",
   "since": "0.3.7",
@@ -442,7 +521,8 @@
   "tags": [
    "docker",
    "containers",
-   "home lab"
+   "home lab",
+   "server"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/docker",
   "since": "0.4.3",
@@ -480,7 +560,9 @@
    "game server",
    "counter-strike",
    "rust",
-   "valheim"
+   "valheim",
+   "garry's mod",
+   "players"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/gameservers",
   "since": "0.4.3",
@@ -498,7 +580,10 @@
    "counter-strike 2",
    "dota 2",
    "league of legends",
-   "game stats"
+   "game stats",
+   "cs2",
+   "lol",
+   "second screen"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/gamestate",
   "since": "0.4.3",
@@ -516,7 +601,8 @@
    "virtual pet",
    "tamagotchi",
    "screensaver",
-   "mini game"
+   "mini game",
+   "dashy"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/pet",
   "since": "0.5.8",
@@ -534,7 +620,11 @@
    "github",
    "pull requests",
    "ci",
-   "developer"
+   "developer",
+   "issues",
+   "code review",
+   "workflows",
+   "notifications"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/github",
   "since": "0.3.7",
@@ -553,7 +643,10 @@
    "nest",
    "chromecast",
    "smart home",
-   "lights"
+   "lights",
+   "thermostat",
+   "blinds",
+   "tv"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/googlehome",
   "since": "0.2.9",
@@ -572,7 +665,9 @@
    "dashboard",
    "monitoring",
    "alerts",
-   "home lab"
+   "home lab",
+   "charts",
+   "server"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/grafana",
   "since": "0.4.7",
@@ -608,7 +703,9 @@
    "jellyfin",
    "movies",
    "tv shows",
-   "media server"
+   "media server",
+   "home server",
+   "posters"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/jellyfin",
   "since": "0.3.7",
@@ -626,7 +723,9 @@
    "kick",
    "streaming",
    "chat",
-   "alerts"
+   "alerts",
+   "viewers",
+   "followers"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/kick",
   "since": "0.4.3",
@@ -685,7 +784,11 @@
    "email",
    "gmail",
    "icloud",
-   "unread"
+   "unread",
+   "yahoo",
+   "fastmail",
+   "imap",
+   "inbox"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mail",
   "since": "0.3.7",
@@ -703,7 +806,9 @@
    "crypto",
    "bitcoin",
    "stocks",
-   "prices"
+   "prices",
+   "finance",
+   "charts"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/markets",
   "since": "0.4.3",
@@ -721,7 +826,8 @@
    "mcp",
    "claude",
    "cursor",
-   "ai"
+   "ai",
+   "ai assistant"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mcp",
   "since": "0.3.7",
@@ -738,7 +844,9 @@
    "zoom",
    "google meet",
    "video calls",
-   "mute"
+   "mute",
+   "camera",
+   "raise hand"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/meetings",
   "since": "0.4.3",
@@ -757,7 +865,9 @@
    "zigbee2mqtt",
    "tasmota",
    "esphome",
-   "smart home"
+   "smart home",
+   "iot",
+   "sensors"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mqtt",
   "since": "0.4.7",
@@ -775,7 +885,8 @@
    "notes",
    "checklist",
    "to-do list",
-   "shopping list"
+   "shopping list",
+   "tasks"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/notes",
   "since": "0.4.3",
@@ -793,7 +904,8 @@
    "plex",
    "movies",
    "tv shows",
-   "media server"
+   "media server",
+   "home server"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/plex",
   "since": "0.4.3",
@@ -812,7 +924,9 @@
    "keynote",
    "google slides",
    "slides",
-   "remote"
+   "remote",
+   "speaker notes",
+   "timer"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/presentation",
   "since": "0.4.3",
@@ -830,7 +944,9 @@
    "3d printer",
    "klipper",
    "octoprint",
-   "bambu lab"
+   "bambu lab",
+   "3d printing",
+   "print progress"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/printers",
   "since": "0.3.7",
@@ -848,7 +964,9 @@
    "proxmox",
    "virtual machines",
    "containers",
-   "home lab"
+   "home lab",
+   "vm",
+   "server"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/proxmox",
   "since": "0.4.3",
@@ -866,7 +984,9 @@
    "webhook",
    "http",
    "automation",
-   "scripts"
+   "scripts",
+   "raspberry pi",
+   "curl"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/push",
   "since": "0.3.7",
@@ -900,7 +1020,9 @@
   "tags": [
    "reminders",
    "alarm",
-   "to-do"
+   "to-do",
+   "timer",
+   "snooze"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/reminders",
   "since": "0.3.7",
@@ -918,7 +1040,9 @@
    "rss",
    "news",
    "headlines",
-   "atom"
+   "atom",
+   "feeds",
+   "articles"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/rss",
   "since": "0.4.3",
@@ -937,7 +1061,9 @@
    "fan speed",
    "cpu",
    "gpu",
-   "monitoring"
+   "monitoring",
+   "hardware",
+   "graphics card"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/sensors",
   "since": "0.4.6",
@@ -954,7 +1080,9 @@
   "tags": [
    "slack",
    "messages",
-   "mentions"
+   "mentions",
+   "direct messages",
+   "unread"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/slack",
   "since": "0.3.7",
@@ -972,7 +1100,8 @@
    "sonos",
    "speakers",
    "multiroom",
-   "music"
+   "music",
+   "volume"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/sonos",
   "since": "0.4.3",
@@ -990,7 +1119,9 @@
    "soundboard",
    "sound effects",
    "discord",
-   "streaming"
+   "streaming",
+   "jingles",
+   "audio"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/soundboard",
   "since": "0.3.7",
@@ -1007,7 +1138,8 @@
   "tags": [
    "stream deck",
    "elgato",
-   "macro keys"
+   "macro keys",
+   "dials"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/streamdeck",
   "since": "0.4.1",
@@ -1025,7 +1157,10 @@
    "streamer.bot",
    "streaming",
    "alerts",
-   "ko-fi"
+   "ko-fi",
+   "twitch",
+   "patreon",
+   "tips"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/streamerbot",
   "since": "0.3.7",
@@ -1060,7 +1195,10 @@
   "tags": [
    "trello",
    "kanban",
-   "tasks"
+   "tasks",
+   "to-do list",
+   "boards",
+   "due dates"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/trello",
   "since": "0.3.7",
@@ -1078,7 +1216,9 @@
    "uptime kuma",
    "monitoring",
    "uptime",
-   "home lab"
+   "home lab",
+   "status page",
+   "server"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/uptimekuma",
   "since": "0.4.3",
@@ -1095,7 +1235,10 @@
   "tags": [
    "voicemeeter",
    "audio",
-   "mixer"
+   "mixer",
+   "volume",
+   "routing",
+   "microphone"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/voicemeeter",
   "since": "0.3.7",
@@ -1113,7 +1256,9 @@
    "website",
    "uptime",
    "monitoring",
-   "certificate"
+   "certificate",
+   "ssl",
+   "downtime"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/websites",
   "since": "0.3.7",
@@ -1132,7 +1277,9 @@
    "led strip",
    "leds",
    "lights",
-   "effects"
+   "effects",
+   "presets",
+   "night light"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/wled",
   "images": [
@@ -1169,7 +1316,9 @@
   "tags": [
    "todoist",
    "tasks",
-   "to-do list"
+   "to-do list",
+   "due dates",
+   "projects"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/todoist",
   "images": [
@@ -1187,7 +1336,9 @@
    "merge requests",
    "ci",
    "pipelines",
-   "developer"
+   "developer",
+   "code review",
+   "issues"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/gitlab",
   "images": [
@@ -1205,7 +1356,10 @@
    "gitea",
    "codeberg",
    "ci",
-   "developer"
+   "developer",
+   "pull requests",
+   "issues",
+   "code review"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/forgejo",
   "since": "0.5.6",
@@ -1223,7 +1377,8 @@
    "jira",
    "issues",
    "sprint",
-   "atlassian"
+   "atlassian",
+   "tickets"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/jira",
   "images": [
@@ -1240,7 +1395,9 @@
    "linear",
    "issues",
    "cycles",
-   "developer"
+   "developer",
+   "project management",
+   "inbox"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/linear",
   "images": [
@@ -1257,7 +1414,9 @@
    "qbittorrent",
    "transmission",
    "torrents",
-   "downloads"
+   "downloads",
+   "magnet links",
+   "speed limit"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/torrents",
   "images": [
@@ -1275,7 +1434,9 @@
    "radarr",
    "series",
    "movies",
-   "home server"
+   "home server",
+   "tv shows",
+   "calendar"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/arr",
   "images": [
@@ -1293,7 +1454,9 @@
    "truenas",
    "unraid",
    "nas",
-   "disks"
+   "disks",
+   "storage",
+   "server"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/nas",
   "images": [
@@ -1310,7 +1473,10 @@
    "clips",
    "replay",
    "recording",
-   "gaming"
+   "gaming",
+   "instant replay",
+   "screen recorder",
+   "gameplay"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/clips",
   "since": "0.4.8",
@@ -1327,7 +1493,10 @@
    "tv",
    "android tv",
    "apple tv",
-   "infrared"
+   "infrared",
+   "lg",
+   "samsung",
+   "roku"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/remotes",
   "since": "0.5.1",
@@ -1345,7 +1514,10 @@
    "midi",
    "daw",
    "synth",
-   "controller"
+   "controller",
+   "mixer",
+   "piano",
+   "faders"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/midi",
   "since": "0.5.1",
@@ -1365,7 +1537,9 @@
    "vrchat",
    "resolume",
    "qlab",
-   "reaper"
+   "reaper",
+   "faders",
+   "touchdesigner"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/osc",
   "since": "0.5.1",
@@ -1402,7 +1576,9 @@
    "wallpaper",
    "wallpaper engine",
    "steam",
-   "desktop"
+   "desktop",
+   "animated wallpaper",
+   "playlist"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/wallpaperengine",
   "since": "0.5.5",

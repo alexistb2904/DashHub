@@ -32,7 +32,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const q = sp.get("q")?.trim().slice(0, 80) || "";
 	const category = CATEGORIES.some((c) => c.id === sp.get("category")) ? sp.get("category")! : "";
 	const source = (["builtin", "community"] as const).find((s) => s === sp.get("source")) ?? "";
-	const sort = (Object.keys(SORTS) as Sort[]).find((s) => s === sp.get("sort")) ?? "downloads";
+	const sort = (Object.keys(SORTS) as Sort[]).find((s) => s === sp.get("sort") && (q || s !== "relevance")) ?? (q ? "relevance" : "downloads");
 	const page = Math.max(1, Math.min(500, Number(sp.get("page")) || 1));
 	if (q && limited(request, "search", 60)) throw new Response("Too many searches. Try again in a minute.", { status: 429, headers: { "retry-after": "60" } });
 	const filtered = !!(q || category || source || page > 1 || sp.has("sort"));
@@ -94,7 +94,7 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 	const nav = useNavigation();
 	const href = (change: Record<string, string | number>) => {
 		const p = new URLSearchParams();
-		const next = { q: d.q, category: d.category, source: d.source, sort: d.sort === "downloads" && !d.filtered ? "" : d.sort, page: "", ...change };
+		const next = { q: d.q, category: d.category, source: d.source, sort: d.sort === "relevance" || (d.sort === "downloads" && !d.filtered) ? "" : d.sort, page: "", ...change };
 		for (const [k, v] of Object.entries(next)) if (v && !(k === "page" && String(v) === "1")) p.set(k, String(v));
 		const s = p.toString();
 		return `/extensions${s ? `?${s}` : ""}`;
@@ -118,6 +118,7 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 						)}
 						{d.q ? t("store.results_for", d.q) : d.category ? categoryName(d.category) : t(SORTS[d.sort])}
 					</h1>
+					{d.all.corrected && <p>{t("common.corrected", d.q, d.all.corrected)}</p>}
 					<Form method="get" action="/extensions" role="search" className="search" data-track="search" data-track-field="q">
 						<Icon name="search" />
 						<label className="sr" htmlFor="q">
@@ -183,11 +184,13 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 							))}
 						</nav>
 						<nav className="segmented" aria-label={t("store.sort_by")}>
-							{(Object.entries(SORTS) as [Sort, string][]).map(([s, label]) => (
-								<Link key={s} to={href({ sort: s })} aria-current={d.sort === s} preventScrollReset>
-									{t(label)}
-								</Link>
-							))}
+							{(Object.entries(SORTS) as [Sort, string][])
+								.filter(([s]) => d.q || s !== "relevance")
+								.map(([s, label]) => (
+									<Link key={s} to={href({ sort: s === "relevance" ? "" : s })} aria-current={d.sort === s} preventScrollReset>
+										{t(label)}
+									</Link>
+								))}
 						</nav>
 					</div>
 				</div>

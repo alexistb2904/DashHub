@@ -13,6 +13,7 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 - **Updates.** The app records the tag it installed. At startup, then every 15 minutes, it asks `/api/v1/updates?dashhub=<version>&have=<name>@<tag>,...` which extensions have a newer release that fits its DashHub version, then offers them in the editor and on the cast screens.
 - **DashHub updates.** The desktop app and Companion read `/api/v1/latest.json`, a cached copy of the latest release's updater manifest. The site looks for a new release every 5 minutes at most.
 - **Built-in extensions** (`server/extensions/builtin.json`) are listed so people can find them, and are marked as included with DashHub. The site copies that file into the database when it starts. To add one, give it a `description` in Markdown and a picture in `public/shots` if there is one.
+- **Extension search.** PostgreSQL keeps a `search` column up to date for each extension and ranks a match in the title or the name first, then the tags, the summary and the description. The words that mean the same thing, in the three languages of the site, are in `server/extensions/search-terms.ts`. The other names of an extension go in its tags.
 
 ## Where things are
 
@@ -33,7 +34,7 @@ The tests run on Node without a build step, so a module they reach needs the `.t
 
 ## Deploy on Coolify
 
-1. Create a PostgreSQL database (Coolify's own, or any other) and keep its connection string.
+1. Create a PostgreSQL database, version 13 or later (Coolify's own, or any other) and keep its connection string.
 2. Create the two OAuth apps:
     - GitHub: Settings, Developer settings, OAuth Apps. Callback URL: `https://<your domain>/auth/github/callback`.
     - Discord: Developer Portal, your application, OAuth2. Redirect: `https://<your domain>/auth/discord/callback`. The site only asks for the `identify` scope.
@@ -127,6 +128,8 @@ pnpm install
 pnpm demo        # builds the live Hub and editor for the landing page into public/demo and public/assets
 pnpm dev
 ```
+
+`SEARCH_TEST_DATABASE_URL` set to an empty database makes `pnpm test` also check what the extension search finds. It fills that database, then empties it.
 
 Other scripts: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm db:generate` (a new migration after a schema change).
 

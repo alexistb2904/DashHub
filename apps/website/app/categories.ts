@@ -14,5 +14,5 @@ export const CATEGORIES = [
 
 export const categoryName = (id: string) => t(CATEGORIES.find((c) => c.id === id)?.name ?? "store.other");
 
-export const SORTS = { downloads: "store.most_downloaded", likes: "store.most_liked", updated: "store.recently_updated", new: "store.newest" } as const;
+export const SORTS = { relevance: "store.most_relevant", downloads: "store.most_downloaded", likes: "store.most_liked", updated: "store.recently_updated", new: "store.newest" } as const;
 export type Sort = keyof typeof SORTS;

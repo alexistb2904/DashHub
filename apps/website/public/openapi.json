@@ -12,7 +12,7 @@
 			"get": {
 				"operationId": "listExtensions",
 				"summary": "List or search the extensions",
-				"parameters": [{ "name": "q", "in": "query", "description": "Text to find in the title, summary, name or tags", "schema": { "type": "string", "maxLength": 80 } }],
+				"parameters": [{ "name": "q", "in": "query", "description": "Words to find in the title, name, tags, summary or description. The best matches come first. A search with no result is tried again with its typos fixed.", "schema": { "type": "string", "maxLength": 80 } }],
 				"responses": {
 					"200": {
 						"description": "Up to 500 extensions",

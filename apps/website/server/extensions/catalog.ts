@@ -1,9 +1,11 @@
 import type { Dependency } from "../../app/dependencies";
-import { cached } from "../cache";
-import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
-import { comments, containing, db, extensions, likes, releases, users } from "../db";
+import { cached } from "../cache.ts";
+import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { correct } from "../../app/search.ts";
+import { comments, db, extensions, likes, releases, users } from "../db/index.ts";
+import { SYNONYM_WORDS, searchWords, tsquery } from "./search-terms.ts";
 
-export { CATEGORIES, SORTS, categoryName, type Sort } from "../../app/categories";
+export { CATEGORIES, SORTS, categoryName, type Sort } from "../../app/categories.ts";
 import type { Sort } from "../../app/categories";
 
 const likeCount = sql<number>`(select count(*)::int from likes l where l.extension_id = "extensions"."id")`;
@@ -30,38 +32,74 @@ export const card = {
 };
 export type Card = Awaited<ReturnType<typeof listCards>>["items"][number];
 
-const ORDER: Record<Sort, SQL[]> = {
+const ORDER: Record<Exclude<Sort, "relevance">, SQL[]> = {
 	downloads: [desc(extensions.downloads), desc(likeCount)],
 	likes: [desc(likeCount), desc(extensions.downloads)],
 	updated: [sql`coalesce(${extensions.releasedAt}, ${extensions.publishedAt}) desc nulls last`],
 	new: [sql`${extensions.publishedAt} desc nulls last`],
 };
 
-type CardQuery = { q?: string; category?: string; source?: "builtin" | "community"; sort?: Sort; page?: number; size?: number; author?: number };
+type Filters = { category?: string; source?: "builtin" | "community"; author?: number; sort?: Sort; page?: number; size?: number };
+type CardQuery = Filters & { q?: string; typos?: boolean };
 
-export const listCards = (opts: CardQuery) => cached(`cards:${JSON.stringify(opts)}`, 30_000, () => queryCards(opts));
+/** One page of cards. A search that finds nothing is tried again with its typos fixed, unless `typos` is false, then with any of its words. `corrected` is the search that was used instead. */
+export function listCards({ q = "", category, source, author, sort, page = 1, size = 24, typos = true }: CardQuery) {
+	const words = q.trim() ? searchWords(q) : null;
+	const by = words ? (sort ?? "relevance") : !sort || sort === "relevance" ? "downloads" : sort;
+	const filters = { category: category || undefined, source: source || undefined, author, sort: by, page: Math.max(1, page), size };
+	return cached(`cards:${JSON.stringify([words, words && typos, filters])}`, 30_000, () => (words ? searchCards(words, typos, filters) : queryCards(filters)));
+}
 
-async function queryCards(opts: CardQuery) {
-	const size = opts.size ?? 24;
-	const page = Math.max(1, opts.page ?? 1);
-	const filters = [eq(extensions.status, "published")];
-	if (opts.q) {
-		const like = containing(opts.q);
-		filters.push(
-			or(ilike(extensions.title, like), ilike(extensions.summary, like), ilike(extensions.slug, like), sql`array_to_string(${extensions.tags}, ' ') ilike ${like}`)!
-		);
+async function searchCards(words: string[], typos: boolean, filters: Filters): ReturnType<typeof queryCards> {
+	const none = { items: [], total: 0, page: 1, pages: 1, corrected: null };
+	if (!words.length) return none;
+	const exact = await queryCards(filters, words);
+	if (exact.total) return exact;
+	const fixed = typos ? searchWords(correct(words.join(" "), await knownWords())) : words;
+	const corrected = fixed.join(" ") === words.join(" ") ? null : fixed.join(" ");
+	if (corrected) {
+		const found = await queryCards(filters, fixed);
+		if (found.total) return { ...found, corrected };
 	}
-	if (opts.category) filters.push(eq(extensions.category, opts.category));
-	if (opts.source) filters.push(eq(extensions.builtin, opts.source === "builtin"));
-	if (opts.author) filters.push(eq(extensions.authorId, opts.author));
-	const where = and(...filters);
+	const some = fixed.length > 1 ? await queryCards(filters, fixed, true) : none;
+	return some.total ? { ...some, corrected } : none;
+}
+
+// shortcut: every known word is compared in memory, only after a search with no result. Past 10,000 different words, use a pg_trgm index.
+const knownWords = () =>
+	cached("extension-words", 600_000, async () => {
+		const rows = await db.select({ title: extensions.title, slug: extensions.slug, tags: extensions.tags }).from(extensions).where(eq(extensions.status, "published"));
+		return new Set([...SYNONYM_WORDS, ...rows.flatMap((e) => searchWords([e.title, e.slug, ...e.tags].join(" ")))]);
+	});
+
+function matching(words: string[], any: boolean) {
+	const document = sql`"extensions"."search"`;
+	const query = sql`to_tsquery('english', ${tsquery(words, any)})`;
+	const rank = (q: SQL) => sql`ts_rank('{0.05, 0.2, 0.6, 1}', ${document}, ${q})`;
+	return {
+		where: sql`${document} @@ ${query}`,
+		// What was typed counts more than its synonyms, and a whole name more than anything.
+		order: sql`${rank(query)} + ${rank(sql`to_tsquery('english', ${words.join(" | ")})`)} + (translate(${extensions.slug}, '-_', '') = ${words.join("")})::int desc`,
+	};
+}
+
+async function queryCards({ category, source, author, sort = "downloads", page = 1, size = 24 }: Filters, words?: string[], any = false) {
+	const search = words && matching(words, any);
+	const where = and(
+		eq(extensions.status, "published"),
+		search?.where,
+		category ? eq(extensions.category, category) : undefined,
+		source ? eq(extensions.builtin, source === "builtin") : undefined,
+		author ? eq(extensions.authorId, author) : undefined
+	);
+	const order = sort === "relevance" ? [search!.order, desc(extensions.downloads)] : ORDER[sort];
 	const [items, [{ total }]] = await Promise.all([
 		db
 			.select(card)
 			.from(extensions)
 			.leftJoin(users, eq(users.id, extensions.authorId))
 			.where(where)
-			.orderBy(...ORDER[opts.sort ?? "downloads"], extensions.title)
+			.orderBy(...order, extensions.title)
 			.limit(size)
 			.offset((page - 1) * size),
 		db
@@ -69,7 +107,7 @@ async function queryCards(opts: CardQuery) {
 			.from(extensions)
 			.where(where),
 	]);
-	return { items, total, page, pages: Math.max(1, Math.ceil(total / size)) };
+	return { items, total, page, pages: Math.max(1, Math.ceil(total / size)), corrected: null as string | null };
 }
 
 export async function getExtension(slug: string) {

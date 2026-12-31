@@ -14,6 +14,7 @@
 	"store.the_git_host_is_rate_limiting": "El servidor Git está limitando nuestras peticiones. Inténtalo en unos minutos.",
 	"store.the_git_host_answered": "El servidor Git respondió {0}.",
 	"store.this_repository_is_private_make_it": "Este repositorio es privado. Hazlo público para que DashHub pueda descargarlo.",
+	"store.most_relevant": "Más relevantes",
 	"store.most_downloaded": "Más descargados",
 	"store.newest": "Más nuevos",
 	"store.the_note_is_limited_to_characters": "La nota está limitada a {0} caracteres.",

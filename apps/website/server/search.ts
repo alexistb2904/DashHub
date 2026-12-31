@@ -7,7 +7,7 @@ import { type Entry, correct, fold, headingFor, match, wordsOf } from "../app/se
 import { plain } from "../app/seo";
 import { cached } from "./cache";
 import { developerPages } from "./seo/developers";
-import { categoryName, listCards } from "./extensions/catalog";
+import { type Card, categoryName, listCards } from "./extensions/catalog";
 import { listPacks } from "./profiles/packs";
 import { listShares } from "./shares/share-store";
 
@@ -37,12 +37,11 @@ const questions = (): Entry[] =>
 		body: `${t(item.also ?? "")} ${(item.more ?? []).flatMap((part) => (typeof part === "string" ? plain(part) : part.flat().map(plain))).join(" ")}`,
 	}));
 
+const asHit = (e: Card) => ({ to: `/extensions/${e.slug}`, title: e.title, text: e.summary, image: e.logo });
+
 const extensions = async () =>
 	(await listCards({ size: 5000 })).items.map((e) => ({
-		to: `/extensions/${e.slug}`,
-		title: e.title,
-		text: e.summary,
-		image: e.logo,
+		...asHit(e),
 		body: `${e.slug} ${e.tags.join(" ")} ${categoryName(e.category)}`,
 	}));
 
@@ -69,7 +68,7 @@ const group = (id: Results[number]["id"], all: Hit[], most = 8) => ({
 async function find(q: string, within?: "developers"): Promise<Results> {
 	if (within) return [findDeveloper(q), findDeveloper(q, match(q, inFull()))].filter((g) => g.total).slice(0, 1);
 	const [cards, packs, themes, widgets] = await Promise.all([
-		extensions(),
+		listCards({ q, size: 24, typos: false }),
 		cached(`packs:${q.toLowerCase()}`, 30_000, () => listPacks(q, "downloads")),
 		listShares("theme", q, "popular"),
 		listShares("widget", q, "popular"),
@@ -79,7 +78,7 @@ async function find(q: string, within?: "developers"): Promise<Results> {
 	return [
 		group("guides", match(q, guides())),
 		group("questions", match(q, [...fixes(), ...questions()])),
-		group("extensions", match(q, cards), 24),
+		{ ...group("extensions", cards.items.map(asHit), 24), total: cards.total },
 		group("widgets", widgets.map(at("/widgets"))),
 		group("themes", themes.map(at("/themes"))),
 		group("profiles", packs.map(at("/profiles"))),

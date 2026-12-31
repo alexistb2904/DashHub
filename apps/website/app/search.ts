@@ -59,6 +59,10 @@ export function correct(q: string, known: Set<string>) {
 			let [best, least] = [word, word.length < 7 ? 2 : 3];
 			for (const other of known) {
 				if (other.length < 4 || Math.abs(other.length - word.length) >= least) continue;
+				// Each letter the other word lacks is at least one change. This spares most of the slow comparisons.
+				let missing = 0;
+				for (const letter of word) if (!other.includes(letter)) missing++;
+				if (missing >= least) continue;
 				const far = distance(word, other);
 				if (far < least) [best, least] = [other, far];
 			}

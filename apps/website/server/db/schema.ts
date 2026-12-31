@@ -37,6 +37,7 @@ export const sessions = pgTable("sessions", {
 	expiresAt: stamp("expires_at").notNull(),
 });
 
+/** The table also has a generated `search` column, left out of here so that no query loads it. See drizzle/0014_extension_search.sql. */
 export const extensions = pgTable("extensions", {
 	id: serial("id").primaryKey(),
 	slug: text("slug").notNull().unique(),
@@ -97,7 +98,7 @@ export const likes = pgTable(
 			.references(() => extensions.id, { onDelete: "cascade" }),
 		createdAt: stamp("created_at").notNull().defaultNow(),
 	},
-	(t) => [primaryKey({ columns: [t.userId, t.extensionId] })]
+	(t) => [primaryKey({ columns: [t.userId, t.extensionId] }), index().on(t.extensionId)]
 );
 
 export const comments = pgTable("comments", {
