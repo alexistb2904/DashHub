@@ -64,7 +64,7 @@ def check_search(page, base):
     expect(page.locator(".lib-add[data-item='obs:button:Filter']")).to_have_count(1)
     for key, name in named.items():
         expect(page.locator(f"[data-item='{key}']")).to_contain_text(name)
-    page.keyboard.press("Control+k")
+    page.keyboard.press("ControlOrMeta+k")
     for typed in ("filter", "fitler"):
         page.get_by_role("combobox", name="Search everything").fill(typed)
         for key in named:
@@ -95,14 +95,14 @@ def check_search(page, base):
     studio("time")
 
     find = page.get_by_role("combobox", name="Search everything")
-    page.keyboard.press("Control+k")
+    page.keyboard.press("ControlOrMeta+k")
     find.fill("volume of an audio source")
     if shots:
         page.screenshot(path=str(Path(shots) / "search-everything.png"), animations="disabled")
     page.locator(".cmdk-option[id='cmdk-lib-action:obs.set_volume']").click()
     expect(page.locator(".cmdk")).to_have_count(0)
     page.wait_for_function("window.DashHub.deck.value.pages.some((p) => p.widgets.some((w) => w.actions?.[0]?.do === 'obs.set_volume'))")
-    page.keyboard.press("Control+k")
+    page.keyboard.press("ControlOrMeta+k")
     find.fill("a value changes")
     page.locator(".cmdk-option[id='cmdk-lib-trigger:change']").click()
     studio("change")
