@@ -37,7 +37,7 @@ Le journal affiche deux adresses et un code de configuration :
 
 ```
 DashHub server is running.
-  Version:          0.1.18
+  Version:          0.1.19
   Screens and Cast: http://192.168.1.20:8770/
   Editor:           https://192.168.1.20:8771/edit
   Root certificate (DashHub server CA) fingerprint, SHA-256: 5c9f2e…
