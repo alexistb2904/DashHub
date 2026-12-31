@@ -63,10 +63,11 @@ class Backend:
         p = await s.try_get_media_properties_async()
         t = s.get_timeline_properties()
         playing = s.get_playback_info().playback_status == Status.PLAYING
-        pos = t.position.total_seconds()
-        if playing:
+        # Windows gives no timeline at times, for example while the player changes song.
+        pos, dur = (t.position.total_seconds(), t.end_time.total_seconds()) if t else (0, 0)
+        if t and playing:
             pos += (dt.datetime.now(dt.timezone.utc) - t.last_updated_time).total_seconds()
-        return {"title": p.title, "artist": p.artist, "playing": playing, "pos": pos, "dur": t.end_time.total_seconds(),
+        return {"title": p.title, "artist": p.artist, "playing": playing, "pos": pos, "dur": dur,
                 "app": s.source_app_user_model_id.lower()}
 
     async def art(self, prefer):
