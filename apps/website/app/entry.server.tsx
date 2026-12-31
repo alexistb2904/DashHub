@@ -9,7 +9,7 @@ import { isRouteErrorResponse, ServerRouter } from "react-router";
 import { env } from "../server/env";
 import { init } from "../server/init";
 import { movedPage } from "../server/old-domain";
-import { markdownFor } from "../server/seo/seo";
+import { AGENT_LINKS, markdownFor } from "../server/seo/seo";
 import { NonceContext } from "./nonce";
 
 export const streamTimeout = 5_000;
@@ -72,6 +72,7 @@ export default async function handleRequest(request: Request, status: number, he
 	if (moved) return moved;
 	const nonce = randomBytes(16).toString("base64");
 	securityHeaders(headers, nonce);
+	headers.set("Link", AGENT_LINKS);
 	if (request.method.toUpperCase() === "HEAD") return new Response(null, { status, headers });
 	headers.append("Vary", new URL(request.url).pathname === "/" ? "Accept, Accept-Language, Cookie" : "Accept");
 	const md = status === 200 && (await markdownFor(request));

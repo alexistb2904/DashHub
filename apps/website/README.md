@@ -132,7 +132,7 @@ Other scripts: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm db:generate` (
 
 ## For search engines and AI assistants
 
-The site serves `sitemap.xml`, `robots.txt` (AI crawlers allowed outside the private pages), `llms.txt`, `llms-full.txt`, and a Markdown copy of each extension page at `/extensions/<name>/readme.md`. The developer documentation adds its own: `/developers/llms.txt`, `/developers/llms-full.txt`, and each page with `.md` at the end. Pages carry canonical links, Open Graph tags and JSON-LD.
+The site serves `sitemap.xml`, `robots.txt` (AI crawlers allowed outside the private pages, with Content Signals for search, answers and training), `llms.txt`, `llms-full.txt`, and a Markdown copy of each extension page at `/extensions/<name>/readme.md`. The developer documentation adds its own: `/developers/llms.txt`, `/developers/llms-full.txt`, and each page with `.md` at the end. The public store API is described in `public/openapi.json`, listed at `/.well-known/api-catalog`, and every page names both in its `Link` header. Pages carry canonical links, Open Graph tags and JSON-LD.
 
 ### App feedback replies
 
