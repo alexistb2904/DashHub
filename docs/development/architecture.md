@@ -20,7 +20,7 @@ DashHub is several programs in one repository. The server is the center: it read
 | `apps/website/` | The website and the marketplace (React Router, PostgreSQL) |
 | `plugins/` | The built-in extensions, one folder each. `_template/` is a starting point, `_shared/` holds what several of them use |
 | `engines/` | Programs the server runs beside itself: `clip` records the screen (Rust), `ocr` reads text on it (Python, a separate download) |
-| `tools/` | Scripts for this repository: `bundle` packs the server, `checks` runs the tests, `local-install` installs your own build, `release` helps to sign it |
+| `tools/` | Scripts for this repository: `bundle` packs the server, `checks` runs the tests, `local-install` installs your own build, `release` helps to sign it, `flamegraph.py` [shows what is slow](running-from-source.md#find-what-is-slow) |
 | `deploy/` | How DashHub is hosted and packaged: `docker`, `linux` (systemd and udev), `msix` (Microsoft Store) |
 | `examples/` | Small working examples: extensions, themes, profiles, webhooks |
 | `docs/` | These pages |

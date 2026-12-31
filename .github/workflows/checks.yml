@@ -45,7 +45,9 @@ jobs:
                   pnpm install --frozen-lockfile
                   pnpm build
             - name: Server and extension tests
-              run: python tools/checks/test_all.py
+              run: |
+                  python tools/checks/test_all.py
+                  python tools/checks/test_flamegraph.py
             - name: Interface unit tests
               run: node --test "apps/ui/tests/unit/*.test.mjs"
 

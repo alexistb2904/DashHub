@@ -40,6 +40,24 @@ Your data is in `data/` at the root of the repository, created on first launch a
 
 [Architecture](architecture.md) says what each folder holds. [Contributing](https://github.com/alexistb2904/DashHub/blob/main/CONTRIBUTING.md) says how to test a change.
 
+## Find what is slow
+
+A flame graph shows which functions use the processor: the wider a block, the more time spent in it and in what it calls.
+
+**The server.** Install [py-spy](https://github.com/benfred/py-spy) once, then record while you use the part that feels slow:
+
+```sh
+apps/server/.venv/bin/python -m pip install py-spy
+apps/server/.venv/bin/python tools/flamegraph.py               # the running server, for 30 seconds
+apps/server/.venv/bin/python tools/flamegraph.py --start 15    # its startup: starts it, then stops it
+```
+
+Open the SVG file it names in a browser. Click a block to zoom in, Ctrl+F to search. The files stay in `tools/flamegraphs/`, so you can compare before and after a change. Time spent waiting, for the network or a disk, does not show.
+
+macOS always needs `sudo`. Linux needs it to record a server that already runs when `/proc/sys/kernel/yama/ptrace_scope` is not 0, as on Ubuntu. `--start` works without it.
+
+**The Hub and the editor.** Chrome has its own flame graph, and the page of `./start.sh` keeps the names of the functions. Open it, press F12, then in **Performance** set the CPU to a 20x slowdown to get close to a slow screen, and record.
+
 ## The desktop app without rebuilding the server
 
 You also need Rust, see [Build the desktop app](building-desktop.md#requirements). In a development build (`cargo run` or `cargo tauri dev`), the `DASHHUB_SERVER_CMD` variable starts the server from source, in `apps/server/`:
