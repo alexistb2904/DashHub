@@ -325,6 +325,9 @@ function Footer() {
 					<a href={REDDIT} target="_blank" rel="noopener">
 						{t("common.reddit_community")}
 					</a>
+					<a href="https://status.getdashhub.app/" target="_blank" rel="noopener">
+						{t("common.service_status")}
+					</a>
 				</nav>
 				<nav aria-label={t("common.legal")}>
 					<h2>{t("common.legal")}</h2>
