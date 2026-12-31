@@ -34,7 +34,8 @@ async def put_deck(req):
                 raise web.HTTPForbidden(text=i18n.t("core.edit_not_allowed"))
             rev = await host.mirror.save(cfg, base)
         else:
-            if base and base != deck.revision(host.deck):
+            # An editor that did not get the answer sends the same pages again.
+            if base and base != deck.revision(host.deck) and deck.clean(cfg) != host.deck:
                 raise deck.Conflict
             host.set_deck(cfg)
             rev = deck.revision(host.deck)

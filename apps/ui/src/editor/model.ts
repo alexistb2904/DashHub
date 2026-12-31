@@ -168,9 +168,23 @@ function scheduleSave(wait = 350, force = false) {
 		chain = chain.then(() => send(force));
 	}, wait);
 }
+// A browser opens six connections to the PC for all its windows. With all of them taken, a save waits without an error.
+const SAVE_MS = 12_000;
 async function send(force: boolean) {
+	const put = () =>
+		api(
+			"PUT",
+			editingServer ? "/api/admin/deck?deck=server" : "/api/admin/deck",
+			{ ...parted(deck.value!), rev: force ? null : deckRev.value },
+			AbortSignal.timeout(SAVE_MS)
+		).catch((e) => {
+			throw e.name === "TimeoutError" ? Object.assign(new Error(t("hub.the_pc_didnt_answer")), { late: true }) : e;
+		});
 	try {
-		const out = await api("PUT", editingServer ? "/api/admin/deck?deck=server" : "/api/admin/deck", { ...parted(deck.value!), rev: force ? null : deckRev.value });
+		const out = await put().catch((e) => {
+			if (!e.late) throw e;
+			return put();
+		});
 		deckRev.value = out.rev ?? null;
 		if (!waiting && queued === 1) {
 			saving.value = "saved";

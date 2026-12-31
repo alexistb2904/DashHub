@@ -387,6 +387,8 @@ async def relay_checks(device, owner, https, http, pinned, local_pc, cid, source
     assert r.status == 200, await r.text()
     r = await device.put(f"{https}/api/admin/deck", json=base, ssl=pinned)
     assert r.status == 409, "a save from pages someone else changed since is refused"
+    r = await device.put(f"{https}/api/admin/deck", json={**base, "pages": [*base["pages"], aimed_page, auto_page]}, ssl=pinned)
+    assert r.status == 200, "the same save sent again, by an editor that did not get the answer"
     base.pop("rev")
     saved, _ = await live(device, https, ssl=pinned)
     assert "machine" not in saved["pages"][-1] and saved["pages"][-2]["machine"] == f"pc:{cid}", "an unknown machine is dropped"
