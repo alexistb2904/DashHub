@@ -5,6 +5,7 @@ import re
 import shutil
 import signal
 import subprocess
+import time
 from collections import deque
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from .engine import Failed
 TOOL = "gpu-screen-recorder"
 FLATPAK = "com.dec05eba.gpu_screen_recorder"
 CANCELLED = 60
+PATIENCE = 60  # for the owner to share a screen, or for a long video to be closed
 # The lengths the recorder can save besides its whole memory, and the real-time signal of each.
 LENGTHS = {10: 1, 30: 2, 60: 3, 300: 4, 600: 5, 1800: 6}
 AREA = re.compile(r" (\d+)x(\d+)\+(\d+)\+(\d+)")
@@ -82,12 +84,12 @@ def sound(source):
     return f"device:{source['id']}"
 
 
-def arguments(plan, sources, folder, portal):
+def arguments(plan, sources, out, portal, replay=True):
     args = ["-w", *(["portal", "-restore-portal-session", "yes"] if portal else [plan["monitor"] or "screen"])]
     if not plan["native"]:
         args += ["-s", f"{plan['width'] & ~1}x{plan['height'] & ~1}"]
-    args += ["-f", str(plan["fps"]), "-c", "mp4", "-r", str(plan["seconds"]), "-bm", "cbr", "-q", str(plan["bitrate"] // 1000), "-k", "hevc" if plan["hevc"] else "h264",
-             "-ac", "aac", "-cursor", "yes", "-v", "no", "-o", str(folder)]
+    args += ["-f", str(plan["fps"]), "-c", "mp4", *(["-r", str(plan["seconds"])] if replay else []), "-bm", "cbr", "-q", str(plan["bitrate"] // 1000), "-k", "hevc" if plan["hevc"] else "h264",
+             "-ac", "aac", "-cursor", "yes", "-v", "no", "-o", str(out)]
     if not plan["hevc"]:
         args += ["-fallback-cpu-encoding", "yes"]
     heard = [sound(s) for s in sources if s["level"] > 0]
@@ -101,6 +103,7 @@ class Recorder:
         self.reader = None
         self.folder = None
         self.saves = deque()
+        self.films = {}
         self.total = 0
 
     @property
@@ -150,6 +153,7 @@ class Recorder:
         # The recorder names its file after the second, so two screens would write the same one: each has a folder of its own.
         self.folder = Path(plan["folder"]) / f".recording-{re.sub(r'[^A-Za-z0-9-]', '_', plan['monitor'])}"
         await asyncio.to_thread(self.folder.mkdir, parents=True, exist_ok=True)
+        self.plan, self.sources = plan, sources
         self.total = plan["seconds"]
         self.saves.clear()
         self.proc = proc = await asyncio.create_subprocess_exec(
@@ -217,7 +221,56 @@ class Recorder:
         if first == number:
             self._next()
 
+    # shortcut: a video is encoded beside the clips, because the recorder cannot pause one while it keeps them. Share the encoder once it can.
+    async def record(self, number, path, screen=0, since=None):
+        partial, tool = path.with_name(path.name + ".part"), command()
+        if tool is None:
+            raise Failed("no_recorder")
+        proc = await asyncio.create_subprocess_exec(
+            *tool, *arguments(self.plan, self.sources, partial, wayland(), replay=False), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, env=clean_env(), preexec_fn=die_with_parent)
+        self.films[number] = film = {"proc": proc, "paused": False}
+        film["end"] = asyncio.create_task(self._film(number, proc, partial, path))
+        # Until its file is there, the recorder does not listen to signals: one of them would end it.
+        limit = time.monotonic() + PATIENCE
+        while proc.returncode is None and not partial.exists():
+            if time.monotonic() > limit:
+                proc.kill()
+                raise Failed("stopped", "the video did not start")
+            await asyncio.sleep(0.1)
+        await self.levels(self.sources)
+
+    async def _film(self, number, proc, partial, path):
+        code = await proc.wait()
+        del self.films[number]
+        try:
+            if code or not partial.stat().st_size:
+                raise OSError(f"exit {code}")
+            partial.rename(path)
+            self.tell({"event": "recorded", "id": number, "path": str(path)})
+        except OSError as e:
+            partial.unlink(missing_ok=True)
+            self.tell({"event": "failed", "id": number, "code": "permission" if code == CANCELLED else "write", "detail": str(e)})
+
+    async def pause(self, number, on):
+        film = self.films.get(number)
+        # The signal changes the state, whatever it is.
+        if film and film["paused"] != on:
+            film["paused"] = on
+            self._signal(film["proc"], signal.SIGUSR2)
+
+    async def finish(self, number):
+        if film := self.films.get(number):
+            self._signal(film["proc"], signal.SIGINT)
+            asyncio.get_running_loop().call_later(PATIENCE, self._kill, film["proc"])
+
+    @staticmethod
+    def _kill(proc):
+        if proc.returncode is None:
+            proc.kill()
+
     async def levels(self, sources):
+        self.sources = sources
         # The recorder has no volume per source, but the sound server has one for each device it listens to.
         if not which("pactl"):
             return

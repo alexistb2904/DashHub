@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS l'ha terminata senza una richiesta di arresto. Controlla la connessione.",
   "obs.password_refused": "OBS ha rifiutato la password",
   "obs.check_the_password": "Controllala in Estensioni, OBS Studio.",
-  "obs.setup_help": "In OBS, apri Strumenti, Impostazioni del server WebSocket e spunta Abilita il server WebSocket. Quando OBS è in esecuzione su questo PC, DashHub legge la password da solo."
+  "obs.setup_help": "In OBS, apri Strumenti, Impostazioni del server WebSocket e spunta Abilita il server WebSocket. Quando OBS è in esecuzione su questo PC, DashHub legge la password da solo.",
+  "obs.level_of_a_filter": "Livello di un filtro",
+  "obs.set_the_level_of_a_filter": "Imposta il livello di un filtro",
+  "obs.recording_started": "Registrazione avviata",
+  "obs.pause_or_resume": "Metti in pausa o riprendi",
+  "obs.resume": "Riprendi",
+  "obs.pick_a_filter_setting": "Scegli una sorgente, un filtro e un'impostazione."
 }

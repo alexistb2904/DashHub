@@ -5,7 +5,7 @@ mod mp4;
 mod screen;
 
 use encoder::Codec;
-pub use mp4::save;
+pub use mp4::Writer;
 
 use crate::ring::{Packet, SECOND};
 use crate::{complain, fault, spawn, Config, Fault, Kind, Outcome, Shared};

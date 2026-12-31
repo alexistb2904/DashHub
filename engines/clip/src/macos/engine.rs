@@ -252,7 +252,7 @@ pub fn run(config: Config, ring: Shared) {
 			} else if Instant::now() >= engine.screen_at {
 				// macOS tells a program about a new permission only when it starts, so DashHub starts this one again.
 				complain(&fault("permission", ""), None);
-				std::process::exit(REFUSED);
+				crate::quit(REFUSED);
 			}
 			if Instant::now() >= engine.sources_at {
 				engine.sources_at = Instant::now() + SOURCE_CHECK;

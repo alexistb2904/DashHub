@@ -116,6 +116,7 @@ class Obs(Plugin):
                keywords=["direct", "live", "go live", "stream", "streaming", "diffusion", "lancer le direct", "start stream"]),
         button("obs.start_recording", "record", "obs.record", mode="toggle",
                keywords=["enregistrer", "enregistrement", "record", "recording", "rec", "lancer l'enregistrement", "start recording"]),
+        button("obs.pause_recording", "pause", "obs.pause", icon_on="play", mode="toggle"),
         button("obs.save_replay", "download", "obs.save_replay"),
         slider("obs.mic_volume", "mic", "obs.volume", input="Mic/Aux"),
     ]
@@ -129,6 +130,8 @@ class Obs(Plugin):
         self.special = []
         self.items = {}
         self.kinds = {}
+        self.filter_kinds = {}
+        self.announce = False
         self.monitor = {}
         self.transitions = {}
         self.profiles = []
@@ -149,7 +152,7 @@ class Obs(Plugin):
         self.clock = {"stream": None, "record": None}
         self.live = {"scene": "", "previous": "", "scenes": [], "streaming": None, "recording": None, "paused": None, "replay": None,
                      "virtualcam": None, "studio": None, "reconnecting": None, "preview": "", "muted": {}, "volume": {}, "inputs": [],
-                     "visible": {}, "filters": {}, "playing": {}, "profile": "", "collection": "", "transition": "", "transition_ms": None}
+                     "visible": {}, "filters": {}, "filter_levels": {}, "playing": {}, "profile": "", "collection": "", "transition": "", "transition_ms": None}
         self._offline("connecting")
         self.task = asyncio.create_task(studio.stay_connected(self.id, self._session, self._offline))
 
@@ -188,7 +191,6 @@ class Obs(Plugin):
             "scenes": (lambda: live["scenes"], "video"),
             "inputs": (lambda: live["inputs"], "mic"),
             "all": (lambda: list(kinds), "layers"),
-            "filtered": (lambda: list(live["filters"]), "layers"),
             "transitions": (lambda: list(self.transitions), "swap"),
             "profiles": (lambda: self.profiles, "user"),
             "collections": (lambda: self.collections, "folder"),
@@ -198,7 +200,8 @@ class Obs(Plugin):
             "views": (lambda: live["scenes"] + list(kinds), "layers"),
         }
         return [("GET", name, self._lister(*spec)) for name, spec in lists.items()] + [
-            ("GET", "sources", self.sources_route), ("GET", "filters", self.filters_route), ("GET", "hotkeys", self.hotkeys_route),
+            ("GET", "sources", self.sources_route), ("GET", "filtered", self.filtered_route), ("GET", "filters", self.filters_route),
+            ("GET", "filter_settings", self.filter_settings_route), ("GET", "hotkeys", self.hotkeys_route),
             ("GET", "monitors", self.monitors_route), ("GET", "levels", self.levels_route), ("GET", "shot", self.shot_route),
         ]
 
@@ -212,9 +215,17 @@ class Obs(Plugin):
         scene = req.query.get("scene", "")
         return web.json_response([{"value": s, "label": s, "icon": "layers"} for (sc, s) in self.items if sc == scene])
 
+    async def filtered_route(self, req):
+        named = self.live["filter_levels" if req.query.get("levels") else "filters"]
+        return web.json_response([{"value": n, "label": n, "icon": "layers"} for n in named])
+
     async def filters_route(self, req):
-        filters = self.live["filters"].get(req.query.get("source", ""), {})
-        return web.json_response([{"value": f, "label": f, "icon": "sliders"} for f in filters])
+        named = self.live["filter_levels" if req.query.get("levels") else "filters"].get(req.query.get("source", ""), {})
+        return web.json_response([{"value": f, "label": f, "icon": "sliders"} for f in named])
+
+    async def filter_settings_route(self, req):
+        levels = self.live["filter_levels"].get(req.query.get("source", ""), {}).get(req.query.get("filter", ""), {})
+        return web.json_response([{"value": n, "label": self.t(f"shared.filter_{n}"), "icon": "sliders"} for n in levels])
 
     async def hotkeys_route(self, _):
         try:
@@ -364,7 +375,7 @@ class Obs(Plugin):
                 items[(scene, item["sourceName"])] = item["sceneItemId"]
                 visible.setdefault(scene, {})[item["sourceName"]] = bool(item.get("sceneItemEnabled"))
         self.items, live["visible"] = items, visible
-        filters, playing = {}, {}
+        filters, filter_kinds, filter_levels, playing = {}, {}, {}, {}
         for source in [*self.kinds, *live["scenes"]]:
             try:
                 found = (await self.call("GetSourceFilterList", sourceName=source)).get("filters") or []
@@ -372,10 +383,14 @@ class Obs(Plugin):
                 continue
             if found:
                 filters[source] = {f["filterName"]: bool(f.get("filterEnabled")) for f in found}
+                filter_kinds[source] = {f["filterName"]: f.get("filterKind") for f in found}
+                if levels := {f["filterName"]: at for f in found if (at := studio.filter_levels(f.get("filterKind"), f.get("filterSettings")))}:
+                    filter_levels[source] = levels
         for name, kind in self.kinds.items():
             if kind.startswith(MEDIA_KINDS):
                 state = await self._optional("GetMediaInputStatus", inputName=name)
                 playing[name] = (state or {}).get("mediaState") == "OBS_MEDIA_STATE_PLAYING"
+        self.filter_kinds, live["filter_levels"] = filter_kinds, filter_levels
         live["filters"], live["playing"] = filters, playing
         stream, record = await self.call("GetStreamStatus"), await self.call("GetRecordStatus")
         live["streaming"], live["reconnecting"] = stream.get("outputActive"), bool(stream.get("outputReconnecting"))
@@ -456,6 +471,8 @@ class Obs(Plugin):
         elif kind == "SourceFilterEnableStateChanged":
             source = d.get("sourceName")
             live["filters"] = {**live["filters"], source: {**live["filters"].get(source, {}), d.get("filterName"): bool(d.get("filterEnabled"))}}
+        elif kind == "SourceFilterSettingsChanged":
+            self._filter_moved(d.get("sourceName"), d.get("filterName"), d.get("filterSettings"))
         elif kind == "CurrentSceneTransitionDurationChanged":
             live["transition_ms"] = d.get("transitionDuration")
         elif kind == "CurrentProfileChanged":
@@ -512,7 +529,8 @@ class Obs(Plugin):
             elif state == "STOPPED":
                 self.clock["record"] = None
                 if d.get("outputPath"):
-                    self.record("film", self.t("obs.recording_saved"), ntpath.basename(str(d["outputPath"])), banner=False)
+                    self.record("film", self.t("obs.recording_saved"), ntpath.basename(str(d["outputPath"])), banner=self.announce)
+                self.announce = False
             else:
                 self.read_at = 0
                 self.refresh()
@@ -566,6 +584,7 @@ class Obs(Plugin):
             "mixer": (mixer or live["inputs"]) if ready else [],
             "monitored": {n: kind != MONITORING["off"] for n, kind in self.monitor.items()} if ready else {},
             "visible": live["visible"] if ready else {}, "filters": live["filters"] if ready else {},
+            "filter_levels": live["filter_levels"] if ready else {},
             "playing": live["playing"] if ready else {},
             "profile": live["profile"] if ready else "", "profile_on": one(live["profile"]),
             "collection": live["collection"] if ready else "", "collection_on": one(live["collection"]),
@@ -695,9 +714,19 @@ class Obs(Plugin):
 
     @action("record", "obs.recording", icon="record", active="obs.recording", fields=[
         field("mode", "obs.what_to_do", kind="select", default="toggle", choices=MODES),
+        field("notify", "shared.notify_me", kind="bool", default=False),
+        *studio.follow_ups("start", "stop"),
     ])
-    async def record_action(self, mode="toggle"):
+    async def record_action(self, mode="toggle", notify=False, then=None, **rest):
+        on = not self.live["recording"] if mode == "toggle" else mode == "start"
+        self.announce = bool(notify)
         await self.call({"start": "StartRecord", "stop": "StopRecord"}.get(mode, "ToggleRecord"))
+        if on and notify:
+            self.notify(self.t("obs.recording_started"))
+        return await self._follow(then if on else rest.get("else"))
+
+    async def _follow(self, actions):
+        return await self.host.run(actions) if actions else None
 
     @action("stream", "obs.stream", icon="broadcast", active="obs.streaming", fields=[
         field("mode", "obs.what_to_do", kind="select", default="toggle", choices=MODES),
@@ -707,11 +736,19 @@ class Obs(Plugin):
         await self.call({"start": "StartStream", "stop": "StopStream"}.get(mode, "ToggleStream"))
         self.stopping = self.stopping or ending
 
-    @action("pause", "obs.pause_recording", icon="pause", active="obs.paused")
-    async def pause(self):
+    @action("pause", "obs.pause_recording", icon="pause", icon_on="play", active="obs.paused", fields=[
+        field("mode", "obs.what_to_do", kind="select", default="toggle", choices=[
+            ["toggle", "obs.pause_or_resume"], ["pause", "obs.pause"], ["resume", "obs.resume"]]),
+        *studio.follow_ups("pause", "resume"),
+    ])
+    async def pause(self, mode="toggle", then=None, **rest):
         if not self.live["recording"]:
             raise RuntimeError(self.t("obs.not_recording_now"))
-        await self.call("ToggleRecordPause")
+        on = not self.live["paused"] if mode == "toggle" else mode == "pause"
+        if on == bool(self.live["paused"]):
+            return None
+        await self.call("PauseRecord" if on else "ResumeRecord")
+        return await self._follow(then if on else rest.get("else"))
 
     @action("chapter", "obs.add_a_chapter_marker", icon="bookmark", short="obs.chapter", fields=[
         field("name", "obs.chapter_name", help="obs.chapter_help"),
@@ -787,6 +824,34 @@ class Obs(Plugin):
         now = self.live["filters"].get(source, {}).get(filter)
         await self.call("SetSourceFilterEnabled", sourceName=source, filterName=filter,
                         filterEnabled={"on": True, "off": False}.get(mode, not now))
+
+    def _filter_moved(self, source, name, settings):
+        now = self.live["filter_levels"].get(source, {})
+        if name in now:
+            levels = studio.filter_levels(self.filter_kinds[source][name], settings)
+            self.live["filter_levels"] = {**self.live["filter_levels"], source: {**now, name: levels}}
+
+    async def _set_filter(self, source, name, settings):
+        await self.call("SetSourceFilterSettings", sourceName=source, filterName=name, filterSettings=settings)
+        # Before 30.1, OBS does not tell about the change.
+        levels = self.live["filter_levels"].get(source, {})
+        new = studio.filter_levels(self.filter_kinds[source][name], settings)
+        self.live["filter_levels"] = {**self.live["filter_levels"], source: {**levels, name: {**levels.get(name, {}), **{k: new[k] for k in settings}}}}
+        self._publish()
+
+    @control("filter_level", "obs.level_of_a_filter", icon="sliders", value="obs.filter_levels.{source}.{filter}.{setting}",
+             fields=studio.filter_fields("obs"))
+    async def filter_level(self, value=0, source="", filter="", setting=""):
+        kind = self.filter_kinds.get(source, {}).get(filter)
+        if setting not in studio.FILTER_LEVELS.get(kind, {}):
+            raise ValueError(self.t("obs.pick_a_filter_setting"))
+        await self._set_filter(source, filter, {setting: studio.filter_value(kind, setting, value)})
+
+    @action("set_filter_level", "obs.set_the_level_of_a_filter", icon="sliders", fields=[
+        *studio.filter_fields("obs"), field("level", "shared.filter_level", kind="number", default=50, help="shared.filter_level_middle"),
+    ])
+    async def set_filter_level(self, source="", filter="", setting="", level=50):
+        await self.filter_level(value=float(level or 0) / 100, source=source, filter=filter, setting=setting)
 
     @control("volume", "obs.volume_of_a_source", icon="volume", value="obs.volume.{input}", muted="obs.muted.{input}", tap="obs.mute",
              fields=[field("input", "obs.audio_source", kind="remote", url="/p/obs/inputs")])

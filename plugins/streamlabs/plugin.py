@@ -1,5 +1,6 @@
 import asyncio
 import json
+import ntpath
 import sys
 import time
 from collections import deque
@@ -19,10 +20,13 @@ EVENTS = [
     ("ScenesService", "itemAdded"), ("ScenesService", "itemRemoved"), ("ScenesService", "itemUpdated"),
     ("StreamingService", "streamingStatusChange"), ("StreamingService", "recordingStatusChange"),
     ("StreamingService", "replayBufferStatusChange"),
+    ("StreamingService", "latestRecordingPath"),
+    ("SourceFiltersService", "filterAdded"), ("SourceFiltersService", "filterRemoved"), ("SourceFiltersService", "filterUpdated"),
     ("SourcesService", "sourceUpdated"), ("AudioService", "audioSourceUpdated"), ("TransitionsService", "studioModeChanged"),
     ("SceneCollectionsService", "collectionSwitched"),
     ("VirtualWebcamService", "runningChanged"), ("VirtualWebcamService", "installStatusChanged"),
 ]
+MONITORING = {"off": 0, "monitor": 1, "both": 2}
 LOCAL = {"", "127.0.0.1", "localhost", "::1"}
 SOCKET = "wss://sockets.streamlabs.com"
 KINDS = ["follow", "subscription", "gift", "bits", "tip", "raid", "host", "superchat", "member", "warning"]
@@ -104,6 +108,8 @@ class Streamlabs(Plugin):
         self.sources = {}
         self.items = {}
         self.all = {}
+        self.filter_kinds, self.filter_settings = {}, {}
+        self.announce = False
         self.collections = {}
         self.mic = ""
         self.touched = set()
@@ -117,7 +123,8 @@ class Streamlabs(Plugin):
         self.seen = deque(maxlen=50)
         self.shots = shots.Shots(self._grab)
         self.live = {"scene": "", "previous": "", "scenes": [], "streaming": None, "recording": None, "replay": None, "studio": None,
-                     "reconnecting": None, "muted": {}, "volume": {}, "inputs": [], "visible": {}, "collection": "", "virtualcam": None, "camera": ""}
+                     "reconnecting": None, "muted": {}, "volume": {}, "inputs": [], "visible": {}, "filters": {}, "filter_levels": {},
+                     "monitored": {}, "collection": "", "virtualcam": None, "camera": ""}
         self._offline("connecting")
         self.task = asyncio.create_task(studio.stay_connected(self.id, self._session, self._offline))
         self.listener = asyncio.create_task(self._listen())
@@ -157,7 +164,8 @@ class Streamlabs(Plugin):
             "browsers": (lambda: typed("browser_source"), "globe"),
         }
         return [("GET", name, self._lister(*spec)) for name, spec in lists.items()] + [
-            ("GET", "sources", self.sources_route), ("GET", "shot", self.shot_route)]
+            ("GET", "sources", self.sources_route), ("GET", "filtered", self.filtered_route), ("GET", "filters", self.filters_route),
+            ("GET", "filter_settings", self.filter_settings_route), ("GET", "shot", self.shot_route)]
 
     @staticmethod
     def _lister(names, icon):
@@ -168,6 +176,18 @@ class Streamlabs(Plugin):
     async def sources_route(self, req):
         scene = req.query.get("scene", "")
         return web.json_response([{"value": s, "label": s, "icon": "layers"} for (sc, s) in self.items if sc == scene])
+
+    async def filtered_route(self, req):
+        named = self.live["filter_levels" if req.query.get("levels") else "filters"]
+        return web.json_response([{"value": n, "label": n, "icon": "layers"} for n in named])
+
+    async def filters_route(self, req):
+        named = self.live["filter_levels" if req.query.get("levels") else "filters"].get(req.query.get("source", ""), {})
+        return web.json_response([{"value": f, "label": f, "icon": "sliders"} for f in named])
+
+    async def filter_settings_route(self, req):
+        levels = self.live["filter_levels"].get(req.query.get("source", ""), {}).get(req.query.get("filter", ""), {})
+        return web.json_response([{"value": n, "label": self.t(f"shared.filter_{n}"), "icon": "sliders"} for n in levels])
 
     async def shot_route(self, req):
         if self._camera() != "on":
@@ -250,9 +270,9 @@ class Streamlabs(Plugin):
             raise RuntimeError((reply["error"] or {}).get("message") or self.t("streamlabs.refused"))
         return reply.get("result")
 
-    async def _optional(self, method, resource):
+    async def _optional(self, method, resource, *args):
         try:
-            return await self.call(method, resource)
+            return await self.call(method, resource, *args)
         except RuntimeError:
             return None
 
@@ -266,6 +286,7 @@ class Streamlabs(Plugin):
         await self._sync_items()
         await self._sync_audio()
         self.all = {s["name"]: s for s in await self._optional("getSources", "SourcesService") or [] if s.get("name")}
+        await self._sync_filters()
         model = await self.call("getModel", "StreamingService") or {}
         now = (model.get("status") or {}).get("horizontal") or {}
 
@@ -296,6 +317,30 @@ class Streamlabs(Plugin):
                 visible.setdefault(name, {})[item["name"]] = bool(item.get("visible"))
         self.items, self.live["visible"] = items, visible
 
+    async def _sync_filters(self, only=None):
+        names = [n for n, s in self.all.items() if only in (None, s.get("sourceId"))]
+        # Only sources that still exist keep their filters.
+        kept = {key: {} if only is None else {n: v for n, v in now.items() if n not in names} for key, now in (
+            ("filters", self.live["filters"]), ("filter_levels", self.live["filter_levels"]), ("kinds", self.filter_kinds), ("settings", self.filter_settings))}
+        for name in names:
+            found = await self._optional("getFilters", "SourceFiltersService", self.all[name].get("sourceId"))
+            if not isinstance(found, list) or not found:
+                continue
+            kept["filters"][name] = {f["name"]: bool(f.get("visible")) for f in found}
+            kept["kinds"][name] = {f["name"]: f.get("type") for f in found}
+            kept["settings"][name] = {f["name"]: f.get("settings") or {} for f in found}
+            if levels := {f["name"]: at for f in found if (at := studio.filter_levels(f.get("type"), f.get("settings")))}:
+                kept["filter_levels"][name] = levels
+        self.live["filters"], self.live["filter_levels"] = kept["filters"], kept["filter_levels"]
+        self.filter_kinds, self.filter_settings = kept["kinds"], kept["settings"]
+
+    async def _refilter(self, source):
+        try:
+            await self._sync_filters(source)
+            self._publish()
+        except GONE:
+            pass
+
     async def _sync_audio(self):
         self.touched = set()
         audio = await self.call("getSourcesForCurrentScene", "AudioService") or []
@@ -304,6 +349,7 @@ class Streamlabs(Plugin):
         muted.update({n: self.live["muted"][n] for n in self.touched if n in muted and n in self.live["muted"]})
         self.live["muted"] = muted
         self.live["volume"] = {a["name"]: float((a.get("fader") or {}).get("deflection") or 0) for a in audio}
+        self.live["monitored"] = {a["name"]: bool(a.get("monitoringType")) for a in audio}
         self.live["inputs"] = list(self.sources)
         names = [a["name"] for a in audio if "input_capture" in str(a.get("sourceId"))]
         self.mic = "Mic/Aux" if "Mic/Aux" in self.sources else (names[0] if names else "")
@@ -333,6 +379,13 @@ class Streamlabs(Plugin):
         elif kind == "StreamingService.recordingStatusChange":
             live["recording"] = d == "recording"
             self.since["record"] = time.time() if live["recording"] else None
+        elif kind == "StreamingService.latestRecordingPath":
+            self.record("film", self.t("streamlabs.recording_saved"), ntpath.basename(str(d or "")), banner=self.announce)
+            self.announce = False
+            return
+        elif kind.startswith("SourceFiltersService.") and isinstance(d, dict):
+            asyncio.create_task(self._refilter(d.get("sourceId")))
+            return
         elif kind == "StreamingService.replayBufferStatusChange":
             live["replay"] = d in REPLAY_ON
         elif kind == "TransitionsService.studioModeChanged":
@@ -350,6 +403,8 @@ class Streamlabs(Plugin):
                 return
             live["volume"] = {**live["volume"], name: float((d.get("fader") or {}).get("deflection") or 0)}
             live["muted"] = {**live["muted"], name: bool(d.get("muted"))}
+            if "monitoringType" in d:
+                live["monitored"] = {**live["monitored"], name: bool(d["monitoringType"])}
             self.touched.add(name)
         else:
             return
@@ -385,7 +440,8 @@ class Streamlabs(Plugin):
             "replay": live["replay"], "studio": live["studio"], "virtualcam": live["virtualcam"], "camera": self._camera(),
             "muted": live["muted"], "volume": live["volume"], "inputs": live["inputs"] if ready else [],
             "mixer": live["inputs"] if ready else [],
-            "visible": live["visible"] if ready else {},
+            "visible": live["visible"] if ready else {}, "monitored": live["monitored"] if ready else {},
+            "filters": live["filters"] if ready else {}, "filter_levels": live["filter_levels"] if ready else {},
             "collection": live["collection"] if ready else "",
             "collection_on": {live["collection"]: True} if ready and live["collection"] else {},
             "feed_status": self.feed_status,
@@ -641,6 +697,55 @@ class Streamlabs(Plugin):
         now = self.live["visible"].get(scene, {}).get(source)
         await self.call("setVisibility", item, {"show": True, "hide": False}.get(mode, not now))
 
+    @action("filter", "streamlabs.turn_a_filter_on_or_off", icon="sliders", active="streamlabs.filters.{source}.{filter}", fields=[
+        field("source", "streamlabs.source", kind="remote", url="/p/streamlabs/filtered", help="streamlabs.filter_source_help"),
+        field("filter", "streamlabs.filter", kind="remote", url="/p/streamlabs/filters?source={source}"),
+        field("mode", "streamlabs.what_to_do", kind="select", default="toggle",
+              choices=[["toggle", "streamlabs.toggle"], ["on", "streamlabs.turn_on"], ["off", "streamlabs.turn_off"]]),
+    ])
+    async def filter(self, source="", filter="", mode="toggle"):
+        self._connected()
+        now = self.live["filters"].get(source, {}).get(filter)
+        if now is None:
+            raise ValueError(self.t("streamlabs.pick_a_source_and_a_filter"))
+        await self.call("setVisibility", "SourceFiltersService", self._source(source)["sourceId"], filter, {"on": True, "off": False}.get(mode, not now))
+
+    async def _set_filter(self, source, name, settings):
+        # Streamlabs keeps what it is given as all the settings of the filter, and does not tell about the change.
+        settings = {**self.filter_settings[source][name], **settings}
+        await self.call("setSettings", "SourceFiltersService", self._source(source)["sourceId"], name, settings)
+        self.filter_settings[source][name] = settings
+        levels = studio.filter_levels(self.filter_kinds[source][name], settings)
+        self.live["filter_levels"] = {**self.live["filter_levels"], source: {**self.live["filter_levels"].get(source, {}), name: levels}}
+        self._publish()
+
+    @control("filter_level", "streamlabs.level_of_a_filter", icon="sliders", value="streamlabs.filter_levels.{source}.{filter}.{setting}",
+             fields=studio.filter_fields("streamlabs"))
+    async def filter_level(self, value=0, source="", filter="", setting=""):
+        kind = self.filter_kinds.get(source, {}).get(filter)
+        if setting not in studio.FILTER_LEVELS.get(kind, {}):
+            raise ValueError(self.t("streamlabs.pick_a_filter_setting"))
+        await self._set_filter(source, filter, {setting: studio.filter_value(kind, setting, value)})
+
+    @action("set_filter_level", "streamlabs.set_the_level_of_a_filter", icon="sliders", fields=[
+        *studio.filter_fields("streamlabs"), field("level", "shared.filter_level", kind="number", default=50, help="shared.filter_level_middle"),
+    ])
+    async def set_filter_level(self, source="", filter="", setting="", level=50):
+        await self.filter_level(value=float(level or 0) / 100, source=source, filter=filter, setting=setting)
+
+    @action("monitoring", "streamlabs.audio_monitoring", icon="headphones", active="streamlabs.monitored.{input}", fields=[
+        field("input", "streamlabs.audio_source", kind="remote", url="/p/streamlabs/inputs"),
+        field("mode", "streamlabs.what_to_do", kind="select", default="toggle", choices=[
+            ["toggle", "streamlabs.toggle"], ["off", "streamlabs.monitor_off"], ["monitor", "streamlabs.monitor_only"], ["both", "streamlabs.monitor_and_output"]]),
+    ])
+    async def monitoring(self, input="", mode="toggle"):
+        self._connected()
+        if input not in self.sources:
+            raise ValueError(self.t("streamlabs.pick_an_audio_source"))
+        if mode not in MONITORING:
+            mode = "off" if self.live["monitored"].get(input) else "both"
+        await self.call("setSettings", f'AudioSource["{self.sources[input]}"]', {"monitoringType": MONITORING[mode]})
+
     @action("text", "streamlabs.set_the_text_of_a_source", icon="type", fields=[
         field("input", "streamlabs.text_source", kind="remote", url="/p/streamlabs/texts"),
         field("text", "streamlabs.text", kind="textarea"),
@@ -665,14 +770,49 @@ class Streamlabs(Plugin):
     async def _output(self, mode, on, method):
         if self.ws is None or on is None:
             raise RuntimeError(self.t("streamlabs.isnt_connected"))
-        if mode == "toggle" or (mode == "start") != on:
+        change = mode == "toggle" or (mode == "start") != on
+        if change:
             await self.call(method, "StreamingService")
+        return change
 
     @action("record", "streamlabs.recording", icon="record", active="streamlabs.recording", fields=[
         field("mode", "streamlabs.what_to_do", kind="select", default="toggle", choices=MODES),
+        field("notify", "shared.notify_me", kind="bool", default=False),
+        *studio.follow_ups("start", "stop"),
     ])
-    async def record_action(self, mode="toggle"):
-        await self._output(mode, self.live["recording"], "toggleRecording")
+    async def record_action(self, mode="toggle", notify=False, then=None, **rest):
+        on, before = not self.live["recording"], self.announce
+        self.announce = bool(notify)
+        if not await self._output(mode, self.live["recording"], "toggleRecording"):
+            self.announce = before
+            return None
+        if on and notify:
+            self.notify(self.t("streamlabs.recording_started"))
+        actions = then if on else rest.get("else")
+        return await self.host.run(actions) if actions else None
+
+    def _recording(self):
+        self._connected()
+        if not self.live["recording"]:
+            raise RuntimeError(self.t("streamlabs.not_recording_now"))
+
+    @action("split", "streamlabs.split_the_recording_file", icon="scissors", short="streamlabs.split")
+    async def split(self):
+        self._recording()
+        await self.call("splitFile", "StreamingService")
+
+    @action("marker", "streamlabs.add_a_marker", icon="bookmark", short="streamlabs.marker")
+    async def marker(self):
+        self._recording()
+        await self.call("addMarker", "MarkersService", "MARKER_1")
+
+    @action("screenshot", "streamlabs.save_a_screenshot", icon="screenshot", short="streamlabs.screenshot")
+    async def screenshot(self):
+        try:
+            await self.call("takeScreenshot", "ScreenshotService")
+        except RuntimeError:
+            self._connected()
+            raise RuntimeError(self.t("streamlabs.screenshot_needs_newer")) from None
 
     @action("stream", "streamlabs.stream", icon="broadcast", active="streamlabs.streaming", fields=[
         field("mode", "streamlabs.what_to_do", kind="select", default="toggle", choices=MODES),

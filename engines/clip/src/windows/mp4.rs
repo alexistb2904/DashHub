@@ -1,22 +1,16 @@
 use super::encoder::{attributes, media, memory};
-use super::{com, failed, now, Frame};
+use super::{com, failed, Frame};
 use crate::ring::{Cut, BLOCK, RATE, SECOND};
-use crate::{fault, Outcome, Shared};
-use std::time::Duration;
+use crate::{fault, Outcome};
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 use windows::core::{Result, GUID, HSTRING};
 use windows::Win32::Media::MediaFoundation::*;
 
+/// How much of a video waits for the disk in memory. Past that, the ring holds what comes next, and drops it if the disk never catches up.
+const MOST_QUEUED: u32 = 64 << 20;
+const STALL: Duration = Duration::from_secs(30);
 const BLOCK_TIME: i64 = BLOCK as i64 * SECOND / RATE;
-
-pub fn save(path: &str, length: i64, ring: &Shared) -> Outcome<i64> {
-	com();
-	let end = now();
-	// What was on screen when the key was pressed is still in the encoder, and its sound in the sound card.
-	std::thread::sleep(Duration::from_millis(400));
-	let cut = ring.lock().unwrap().cut(end, length).ok_or_else(|| fault("empty", ""))?;
-	unsafe { write(path, &cut) }.map_err(failed("write"))?;
-	Ok(cut.end - cut.start)
-}
 
 unsafe fn sound(subtype: &GUID, bytes: u32) -> Result<IMFMediaType> {
 	let out = MFCreateMediaType()?;
@@ -29,43 +23,82 @@ unsafe fn sound(subtype: &GUID, bytes: u32) -> Result<IMFMediaType> {
 	Ok(out)
 }
 
-unsafe fn write(path: &str, cut: &Cut<Frame>) -> Result<()> {
-	let options = attributes(2)?;
-	options.SetGUID(&MF_TRANSCODE_CONTAINERTYPE, &MFTranscodeContainerType_MPEG4)?;
-	options.SetUINT32(&MF_SINK_WRITER_DISABLE_THROTTLING, 1)?;
-	let file = MFCreateFile(MF_ACCESSMODE_READWRITE, MF_OPENMODE_DELETE_IF_EXIST, MF_FILEFLAGS_NONE, &HSTRING::from(path))?;
-	let writer = MFCreateSinkWriterFromURL(None, &file, &options)?;
+/// A video file that takes one cut after the other.
+pub struct Writer {
+	writer: IMFSinkWriter,
+	picture: u32,
+	track: u32,
+	origin: i64,
+}
 
-	let Frame { bytes, codec } = &cut.video[0].frame;
-	let h26x = media(&codec.subtype(), cut.size, 60)?;
-	h26x.SetBlob(&MF_MT_MPEG_SEQUENCE_HEADER, &codec.headers(bytes))?;
-	let picture = writer.AddStream(&h26x)?;
-	writer.SetInputMediaType(picture, &h26x, None)?;
-	let track = writer.AddStream(&sound(&MFAudioFormat_AAC, 24_000)?)?;
-	let pcm = sound(&MFAudioFormat_PCM, RATE as u32 * 4)?;
-	pcm.SetUINT32(&MF_MT_AUDIO_BLOCK_ALIGNMENT, 4)?;
-	writer.SetInputMediaType(track, &pcm, None)?;
-	writer.BeginWriting()?;
-
-	let mut blocks = cut.blocks().enumerate().peekable();
-	let hear = |(n, block): (usize, Vec<i16>)| -> Result<()> {
-		let sample = memory(std::slice::from_raw_parts(block.as_ptr() as *const u8, block.len() * 2))?;
-		sample.SetSampleTime(n as i64 * BLOCK_TIME)?;
-		sample.SetSampleDuration(block.len() as i64 / 2 * SECOND / RATE)?;
-		writer.WriteSample(track, &sample)
-	};
-	for (i, packet) in cut.video.iter().enumerate() {
-		let at = packet.pts - cut.start;
-		while let Some(block) = blocks.next_if(|(n, _)| *n as i64 * BLOCK_TIME <= at) {
-			hear(block)?;
-		}
-		let until = cut.video.get(i + 1).map_or(cut.end, |p| p.pts) - cut.start;
-		let sample = memory(&packet.frame.bytes)?;
-		sample.SetSampleTime(at)?;
-		sample.SetSampleDuration((until - at).max(1))?;
-		sample.SetUINT32(&MFSampleExtension_CleanPoint, packet.key as u32)?;
-		writer.WriteSample(picture, &sample)?;
+impl Writer {
+	pub fn open(path: &str, first: &Cut<Frame>) -> Outcome<Self> {
+		com();
+		unsafe { Self::create(path, first) }.map_err(failed("write"))
 	}
-	blocks.try_for_each(hear)?;
-	writer.Finalize()
+
+	/// `shift` is the time left out of the file before this cut.
+	pub fn write(&mut self, cut: &Cut<Frame>, shift: i64) -> Outcome<()> {
+		let since = Instant::now();
+		while unsafe { self.queued() }.map_err(failed("write"))? > MOST_QUEUED {
+			if since.elapsed() > STALL {
+				return Err(fault("write", "the disk does not answer"));
+			}
+			sleep(Duration::from_millis(20));
+		}
+		unsafe { self.add(cut, self.origin + shift) }.map_err(failed("write"))
+	}
+
+	unsafe fn queued(&self) -> Result<u32> {
+		let mut found = MF_SINK_WRITER_STATISTICS { cb: size_of::<MF_SINK_WRITER_STATISTICS>() as u32, ..Default::default() };
+		self.writer.GetStatistics(self.picture, &mut found)?;
+		Ok(found.dwByteCountQueued)
+	}
+
+	pub fn finish(self, _end: i64) -> Outcome<()> {
+		unsafe { self.writer.Finalize() }.map_err(failed("write"))
+	}
+
+	unsafe fn create(path: &str, first: &Cut<Frame>) -> Result<Self> {
+		let options = attributes(2)?;
+		options.SetGUID(&MF_TRANSCODE_CONTAINERTYPE, &MFTranscodeContainerType_MPEG4)?;
+		options.SetUINT32(&MF_SINK_WRITER_DISABLE_THROTTLING, 1)?;
+		let file = MFCreateFile(MF_ACCESSMODE_READWRITE, MF_OPENMODE_DELETE_IF_EXIST, MF_FILEFLAGS_NONE, &HSTRING::from(path))?;
+		let writer = MFCreateSinkWriterFromURL(None, &file, &options)?;
+
+		let Frame { bytes, codec } = &first.video[0].frame;
+		let h26x = media(&codec.subtype(), first.size, 60)?;
+		h26x.SetBlob(&MF_MT_MPEG_SEQUENCE_HEADER, &codec.headers(bytes))?;
+		let picture = writer.AddStream(&h26x)?;
+		writer.SetInputMediaType(picture, &h26x, None)?;
+		let track = writer.AddStream(&sound(&MFAudioFormat_AAC, 24_000)?)?;
+		let pcm = sound(&MFAudioFormat_PCM, RATE as u32 * 4)?;
+		pcm.SetUINT32(&MF_MT_AUDIO_BLOCK_ALIGNMENT, 4)?;
+		writer.SetInputMediaType(track, &pcm, None)?;
+		writer.BeginWriting()?;
+		Ok(Writer { writer, picture, track, origin: first.start })
+	}
+
+	unsafe fn add(&self, cut: &Cut<Frame>, zero: i64) -> Result<()> {
+		let mut blocks = cut.blocks().enumerate().map(|(n, block)| (cut.start - zero + n as i64 * BLOCK_TIME, block)).peekable();
+		let hear = |(at, block): (i64, Vec<i16>)| -> Result<()> {
+			let sample = memory(std::slice::from_raw_parts(block.as_ptr() as *const u8, block.len() * 2))?;
+			sample.SetSampleTime(at)?;
+			sample.SetSampleDuration(block.len() as i64 / 2 * SECOND / RATE)?;
+			self.writer.WriteSample(self.track, &sample)
+		};
+		for (i, packet) in cut.video.iter().enumerate() {
+			let at = packet.pts - zero;
+			while let Some(block) = blocks.next_if(|(when, _)| *when <= at) {
+				hear(block)?;
+			}
+			let until = cut.video.get(i + 1).map_or(cut.end, |p| p.pts) - zero;
+			let sample = memory(&packet.frame.bytes)?;
+			sample.SetSampleTime(at)?;
+			sample.SetSampleDuration((until - at).max(1))?;
+			sample.SetUINT32(&MFSampleExtension_CleanPoint, packet.key as u32)?;
+			self.writer.WriteSample(self.picture, &sample)?;
+		}
+		blocks.try_for_each(hear)
+	}
 }

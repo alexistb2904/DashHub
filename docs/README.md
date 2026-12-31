@@ -117,7 +117,7 @@ One page per app, device or family.
 | [Network and Wake-on-LAN](integrations/network.md) | Watch devices on your network, test your speed and wake a PC. |
 | [Bluetooth keyboard and mouse](integrations/bluetooth-keyboard.md) | Use an Android phone as the Bluetooth keyboard and mouse of another device. |
 | [Clipboard](integrations/clipboard.md) | Copy text, an image or files to the PC's clipboard, or read it when you ask. |
-| [Clips](integrations/clips.md) | Save the last moments of your screen as a video when you press a key. |
+| [Clips](integrations/clips.md) | Save the last moments of your screen when you press a key, or record a whole video. |
 | [Wallpaper Engine](integrations/wallpaper-engine.md) | Change the wallpaper of your PC with Wallpaper Engine. |
 | [MIDI](integrations/midi.md) | Send and receive MIDI with your keyboards, controllers, synths and music software. |
 | [OSC](integrations/osc.md) | Talk to VRChat, QLab, Resolume, TouchDesigner, REAPER and other OSC apps. |

@@ -51,6 +51,12 @@ assert not planned(format="h265", machine={"hevc": False})[4]["hevc"], "a card t
 assert planned(seconds="1800", memory=8 * GB)[4]["megabytes"] <= 1100, "the buffer never takes more than an eighth of the memory"
 assert not planned(**plans.PROFILES["medium"])[4]["native"] and planned()[4]["native"]
 
+assert planned(resolution="1080", fps="15", bitrate="40")[4]["bitrate"] == 40_000_000, "a bitrate typed by hand does not follow the frame rate"
+assert [planned(**plans.PROFILES[name])[4]["bitrate"] for name in ("low", "medium", "high")] == [4_000_000, 12_000_000, 30_000_000]
+assert planned(bitrate="9999")[4]["bitrate"] == 100_000_000 and planned(bitrate="80", machine={"hardware": False})[4]["bitrate"] == 8_000_000
+assert planned(bitrate="nonsense")[4]["bitrate"] == planned(bitrate="auto")[4]["bitrate"] == planned()[4]["bitrate"]
+assert planned(bitrate="100", seconds="1800", memory=8 * GB)[4]["megabytes"] <= 1100, "it still fits in the memory"
+
 assert plans.sources([{"value": "output:default", "level": 50}, {"value": "cs2.exe", "level": 999}, {"value": "output:default"}, "x", {}, None]) == [
     {"id": "default", "kind": "output", "level": 0.5, "label": "default"}, {"id": "cs2.exe", "kind": "app", "level": 2.0, "label": "cs2.exe"}]
 assert plans.sources([{"value": "input:default", "on": False}, {"value": "output:default", "on": True}])[0]["kind"] == "output"
@@ -75,6 +81,8 @@ args = linux.arguments({**planned(resolution="1080")[4], "monitor": "DP-1"}, pla
 assert args[:4] == ["-w", "DP-1", "-s", "1920x1080"] and args[-1] == "default_output|app:Firefox", args
 assert linux.arguments(planned()[4], [], "/v", True)[:4] == ["-w", "portal", "-restore-portal-session", "yes"] and "-a" not in linux.arguments(planned()[4], [], "/v", True)
 
+assert "-r" in linux.arguments(planned()[4], [], "/v", False) and "-r" not in linux.arguments(planned()[4], [], "/v.mp4", False, replay=False)
+
 
 class Proc:
     pid = 0
@@ -92,6 +100,29 @@ async def queued():
 
 
 asyncio.run(queued())
+
+
+async def stuck():
+    r, killed = linux.Recorder(None), []
+    r.plan, r.sources = planned()[4], []
+    proc = mock.Mock(returncode=None, kill=lambda: killed.append(True), wait=asyncio.Event().wait)
+    with mock.patch.object(linux, "command", lambda: ["x"]), mock.patch.object(linux, "PATIENCE", 0.1), mock.patch.object(linux, "wayland", lambda: True), \
+            mock.patch.object(linux.asyncio, "create_subprocess_exec", mock.AsyncMock(return_value=proc)), mock.patch.object(linux, "which", lambda _name: None):
+        try:
+            await r.record(1, Path(tempfile.mkdtemp()) / "a.mp4")
+            raise AssertionError("it waits for a screen nobody shares")
+        except linux.Failed:
+            assert killed == [True]
+        r._signal = lambda *_: None
+        await r.finish(1)
+        await asyncio.sleep(0.5)
+        assert killed == [True, True], "a recorder that does not end is ended"
+        await r.levels([{"level": 0.4}])
+        assert r.sources == [{"level": 0.4}], "the next video has the volumes of now"
+    r.films[1]["end"].cancel()
+
+
+asyncio.run(stuck())
 
 with tempfile.TemporaryDirectory() as tmp:
     mine, other = Path(tmp, "Hades II 2026-12-24 15.04.05 (2).mp4.part"), Path(tmp, "film.mp4.part")
@@ -133,6 +164,25 @@ class Engine:
     def forget(self, number):
         pass
 
+    async def record(self, number, path, screen, since=None):
+        self.since = since
+        if self.slow:
+            await asyncio.sleep(60)
+        self.rolls = {**getattr(self, "rolls", {}), number: (path, screen)}
+
+    async def pause(self, number, on):
+        self.sent.append(("pause", on))
+
+    async def finish(self, number):
+        self.cut(number)
+
+    def cut(self, number, **more):
+        if number not in getattr(self, "rolls", {}):
+            return
+        path, screen = self.rolls.pop(number)
+        path.write_bytes(b"x")
+        self.tell({"event": "recorded", "id": number, "path": str(path), "seconds": 5, "screen": screen, **more})
+
     async def levels(self, heard):
         self.sent.append([s["level"] for s in heard])
 
@@ -158,7 +208,7 @@ class Host:
         return True
 
     def notify(self, *args, **more):
-        self.notes.append((*args, more["actions"]))
+        self.notes.append((*args, more.get("actions")))
 
 
 ADMIN = {"role": "admin"}
@@ -322,6 +372,110 @@ async def main(folder):
     for together in (True, False):
         clips.TOGETHER = together
         await screens(folder / f"two {together}", together)
+        await filmed(folder / f"video {together}")
+
+
+async def until(check):
+    for _ in range(400):
+        if check():
+            return
+        await asyncio.sleep(0.02)
+    raise AssertionError("timed out")
+
+
+async def filmed(folder):
+    Engine.sent.clear()
+    Engine.slow = False
+    host = Host()
+    p = clips.Clips(host, HERE)
+    p.config = {"folder": str(folder), "when": "manual"}
+    await p.start()
+    clips.overlay.notify = mock.AsyncMock()
+    begun, ended = [{"do": "a.begin"}], [{"do": "a.end"}]
+
+    def files():
+        return sorted(f.name for f in folder.glob("*.mp4"))
+
+    assert "video" in (await refused(p.video_pause())).lower()
+    await p.video("stop", then=begun, **{"else": ended})
+    assert not host.ran and not Engine.sent, "nothing to stop, nothing follows"
+
+    await p.video(then=begun, **{"else": ended})
+    engine = Engine.made[-1]
+    assert host.state["clips"]["video"] and engine.alive and host.ran == begun, "it starts the recorder that the settings leave off"
+    assert host.notes[-1][1] == "Recording started" and not clips.overlay.notify.await_count, "the video does not show its own banner"
+    await p.video("start", then=begun)
+    assert host.ran == begun and len(engine.rolls) == 1
+
+    opened = len(Engine.opened)
+    p.config["bitrate"] = "50"
+    await p.configure()
+    assert engine.alive and len(Engine.opened) == opened, "a new setting waits for the end of the video"
+
+    await p.video_pause(then=begun, **{"else": ended})
+    length = p.film.length()
+    await asyncio.sleep(0.1)
+    assert host.state["clips"]["video_paused"] and p.film.length() == length and Engine.sent == [("pause", True)]
+    await p.video_pause("pause", then=begun)
+    await p.video_pause("resume", **{"else": ended})
+    assert not host.state["clips"]["video_paused"] and Engine.sent == [("pause", True), ("pause", False)] and host.ran == begun + begun + ended
+
+    await p.video(notify=False, **{"else": ended})
+    assert not host.state["clips"]["video"] and len(files()) == 1 and host.ran[-2:] == ended * 2 and len(host.notes) == 1, host.notes
+    assert host.state["clips"]["last"]["seconds"] == 5 and host.state["clips_time"]["video"] == ""
+    await p.poll()
+    assert not engine.alive, "the recorder goes back to its rule"
+
+    await p.video("start", notify=False)
+    engine = Engine.made[-1]
+    assert Engine.opened[-1][0]["bitrate"] == 50_000_000 and len(host.notes) == 1
+    p.config["when"] = "always"
+    await p.poll()
+    p.config["bitrate"] = "20"
+    engine.cut(next(iter(engine.rolls)), next=1234)
+    await until(lambda: engine.rolls)
+    assert engine.since == 1234, "the next file goes on where this one ended"
+    await p.video("stop")
+    assert len(files()) == 3 and host.notes[-1][1] == "2 videos saved", (files(), host.notes[-1])
+    await p.poll()
+    assert Engine.opened[-1][0]["bitrate"] == 20_000_000, "the setting that waited is used"
+
+    room, notes = clips.room_at, len(host.notes)
+    await p.video("start", notify=False)
+    clips.room_at = lambda _folder: 1000
+    await until(lambda: not host.state["clips"]["video"])
+    clips.room_at = room
+    assert len(files()) == 4 and [n[1] for n in host.notes[notes:]] == ["Video saved", "The video recording stopped"], "a full disk ends the video and says so"
+
+    def unplugged(_folder):
+        raise OSError("no such drive")
+
+    await p.video("start", notify=False)
+    clips.room_at = unplugged
+    await until(lambda: not host.state["clips"]["video"])
+    clips.room_at = room
+    assert "cannot write" in host.notes[-1][2], "a drive that is gone ends the video too"
+
+    await p.video("start", notify=False)
+    engine = Engine.made[-1]
+    engine.cut(next(iter(engine.rolls)), next=None, code="write", detail="full")
+    await until(lambda: not host.state["clips"]["video"])
+    assert host.notes[-1][1] == "The video recording stopped" and len(files()) == 6
+    await p.save()
+    assert p.status()[0] == "ok", "a file that failed does not stop the clips"
+
+    Engine.slow = True
+    start = asyncio.create_task(p.video("start"))
+    await until(lambda: p.films)
+    start.cancel()
+    await asyncio.wait({start})
+    Engine.slow = False
+    assert start.cancelled() and not host.state["clips"]["video"] and not p.films, "an automation stopped as it starts a video leaves nothing"
+
+    made = len(files())
+    await p.video("start", notify=False)
+    await p.stop()
+    assert len(files()) == made + 1 and not p.takes, "closing DashHub finishes the video"
 
 
 async def screens(folder, together):

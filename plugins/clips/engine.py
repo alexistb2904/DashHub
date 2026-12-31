@@ -109,6 +109,15 @@ class Native:
     def forget(self, number):
         pass
 
+    async def record(self, number, path, screen, since=None):
+        self._send({"do": "record", "id": number, "path": str(path), "screen": screen, "since": since})
+
+    async def pause(self, number, on):
+        self._send({"do": "pause", "id": number, "on": on})
+
+    async def finish(self, number):
+        self._send({"do": "finish", "id": number})
+
     async def levels(self, sources):
         self._send({"do": "levels", "levels": [s["level"] for s in sources]})
 

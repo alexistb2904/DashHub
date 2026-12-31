@@ -13,7 +13,8 @@ import psutil
 from aiohttp import web
 
 from dashhub.platform import overlay, xdg
-from dashhub.api import Plugin, action, button, field
+from dashhub.toolkit import studio
+from dashhub.api import Plugin, action, button, field, preset
 
 from .engine import Failed
 from .plan import PROFILES, bounded, chosen, numbers, plan, sources
@@ -29,6 +30,7 @@ TOGETHER = not LINUX  # one program records every screen, where Linux has one fo
 WAITS = (2, 5, 15, 60)
 STEADY = 60  # a recording this long means the trouble before it is over
 SAVE_LIMIT = 90
+START_LIMIT = 20
 LOOK_AGAIN = 60  # between two looks for a chosen screen that is not plugged in
 CLICKABLE = 3600
 SPARE = 500_000_000
@@ -96,6 +98,23 @@ class Take:
         self.since = time.monotonic()
 
 
+class Film:
+    """A video being recorded, with one file for each screen."""
+
+    def __init__(self):
+        self.done, self.takes = [], []
+        self.task = self.code = None
+        self.ending = self.paused = False
+        self.notify = True
+        self.spent, self.since = 0, time.monotonic()
+
+    def length(self):
+        return self.spent + (0 if self.paused else time.monotonic() - self.since)
+
+    def pause(self, on):
+        self.spent, self.since, self.paused = self.length(), time.monotonic(), on
+
+
 class Clips(Plugin):
     id = "clips"
     name = "clips.name"
@@ -127,15 +146,21 @@ class Clips(Plugin):
         field("desktop", "clips.desktop", kind="bool", default=True),
         field("resolution", "clips.resolution", kind="select", default="auto", advanced=True, choices=[
             ["auto", "clips.auto"], ["720", "720p"], ["1080", "1080p"], ["1440", "1440p"], ["2160", "4K"], ["screen", "clips.like_screen"]]),
-        field("fps", "clips.fps", kind="select", default="auto", advanced=True, choices=[
-            ["auto", "clips.auto"], ["30", "30"], ["60", "60"], ["90", "90"], ["120", "120"], ["screen", "clips.like_screen_rate"]]),
-        field("quality", "clips.quality", kind="select", default="auto", advanced=True, help="clips.quality_help", choices=[
+        field("fps", "clips.fps", kind="select", default="auto", custom=True, advanced=True, choices=[
+            ["auto", "clips.auto"], ["15", "15"], ["24", "24"], ["30", "30"], ["60", "60"], ["90", "90"], ["120", "120"], ["screen", "clips.like_screen_rate"]]),
+        field("bitrate", "clips.bitrate", kind="select", default="auto", custom=True, advanced=True, help="clips.bitrate_help", choices=[
+            ["auto", "clips.auto"], *([n, n] for n in ("4", "8", "12", "20", "30", "50", "80", "100"))]),
+        field("quality", "clips.quality", kind="select", default="auto", advanced=True, when="bitrate=auto", help="clips.quality_help", choices=[
             ["auto", "clips.auto"], ["light", "clips.light"], ["balanced", "clips.balanced"], ["high", "clips.high"]]),
         field("format", "clips.format", kind="remote", url="/p/clips/formats", default="h264", advanced=True, help="clips.format_help"),
     ]
     presets = [
         button("clips.short_save", "download", "clips.save", keywords=["clip", "replay", "highlight", "save clip", "sauver le clip", "instant replay"], seconds=""),
         button("clips.short_record", "repeat", "clips.record", icon_on="stop", mode="toggle", keywords=["clip", "replay", "record", "enregistrer"]),
+        button("clips.short_video", "record", "clips.video", icon_on="stop", mode="toggle",
+               keywords=["record", "recording", "rec", "video", "screen recording", "enregistrer", "enregistrement", "start recording"]),
+        button("clips.short_video_pause", "pause", "clips.video_pause", icon_on="play", mode="toggle", keywords=["pause", "record", "enregistrement"]),
+        preset("clips.video_time", "record", "value", w=4, h=2, label="clips.video_time", icon="record", text="{clips_time.video}"),
         button("clips.short_folder", "folder", "clips.folder", keywords=["clip", "video"]),
     ]
 
@@ -154,11 +179,16 @@ class Clips(Plugin):
         self.problem = None
         self.retry_at, self.failures = 0, 0
         self.saves, self.number = {}, 0
+        self.film, self.films, self.filming = None, {}, asyncio.Lock()
         self.last = None
         self.shown = None
         self._publish()
+        self.publish({"video": ""}, part="time")
 
     async def stop(self):
+        if self.film and self.film.task:
+            await self._end(self.film)
+            await asyncio.wait({self.film.task}, timeout=SAVE_LIMIT + 5)
         async with self.lock:
             await self._close()
 
@@ -202,11 +232,14 @@ class Clips(Plugin):
         return (when == "always" or when in GAME and bool(self._state("games").get("playing"))
                 or when in CALL and bool(self._state("discord").get("channel")))
 
-    def _on(self):
+    def _wished(self):
         rule = self._rule()
         if rule != self.rule:
             self.rule, self.asked = rule, None
         return rule if self.asked is None else self.asked
+
+    def _on(self):
+        return self._wished() or self.film is not None
 
     async def _sync(self):
         async with self.lock:
@@ -225,9 +258,12 @@ class Clips(Plugin):
     async def _record(self):
         heard = sources([row for key in ("microphone", "sources") for row in self.config.get(key, self._value(key)) or []])
         volumes = [s["level"] for s in heard]
-        key = json.dumps([{k: self._value(k) for k in ("resolution", "fps", "seconds", "quality", "format", "folder")},
+        key = json.dumps([{k: self._value(k) for k in ("resolution", "fps", "seconds", "bitrate", "quality", "format", "folder")},
                           [(s["kind"], s["id"], LINUX and s["level"] > 0) for s in heard]])
         wanted = self._screens_wanted()
+        # Another setting would cut the video in two, so it waits for its end.
+        if self.films and key != self.key:
+            return
         if key != self.key:
             await self._close()
         elif volumes != self.volumes:
@@ -238,7 +274,7 @@ class Clips(Plugin):
         now = time.monotonic()
         settled = bool(self.takes) and wanted == self.wanted_screens and all(take.engine.alive for take in self.takes.values())
         absent = self.lacking or any(take.problem for take in self.takes.values())
-        if settled and not (absent and now - self.looked > LOOK_AGAIN) or now < self.retry_at:
+        if self.films or settled and not (absent and now - self.looked > LOOK_AGAIN) or now < self.retry_at:
             return
         self.looked = now
         self.machine = await Engine(None).look()
@@ -308,7 +344,8 @@ class Clips(Plugin):
         self._drop(code, takes)
 
     def _drop(self, code, takes):
-        for _, waiting, take in self.saves.values():
+        # On Linux, a video has a recorder of its own.
+        for _, waiting, take in (*self.saves.values(), *(self.films.values() if TOGETHER else ())):
             if take in takes and not waiting.done():
                 waiting.set_exception(Failed(code))
 
@@ -318,10 +355,10 @@ class Clips(Plugin):
             return
         if kind == "ready":
             take.ready, take.problem, self.problem = event, None, None
-        elif kind in ("saved", "failed"):
-            _, waiting, _ = self.saves.get(event.get("id"), (None, None, None))
+        elif kind in ("saved", "recorded", "failed"):
+            _, waiting, _ = self.saves.get(event.get("id")) or self.films.get(event.get("id")) or (None, None, None)
             if waiting and not waiting.done():
-                waiting.set_result(event) if kind == "saved" else waiting.set_exception(Failed(event.get("code"), event.get("detail")))
+                waiting.set_result(event) if kind != "failed" else waiting.set_exception(Failed(event.get("code"), event.get("detail")))
         elif kind == "gone" and event.get("halted"):
             self.asked = False
             for take in takes:
@@ -347,7 +384,8 @@ class Clips(Plugin):
         first = taking[0].ready if taking else {}
         self.publish({"recording": bool(taking), "on": bool(self.rule if self.asked is None else self.asked), "problem": self._text(trouble) if trouble else "",
                       "seconds": taking[0].plan["seconds"] if taking else 0, "saving": len(self.saves), "width": first.get("width", 0), "height": first.get("height", 0),
-                      "fps": first.get("fps", 0), "last": self.last or {}})
+                      "fps": first.get("fps", 0), "last": self.last or {},
+                      "video": self.film is not None, "video_paused": bool(self.film and self.film.paused)})
         status = self.status()
         if status != self.shown:
             self.shown = status
@@ -377,10 +415,10 @@ class Clips(Plugin):
         r, length, megabytes = taking[0].ready, self._length(taking[0].plan["seconds"]), sum(take.plan["megabytes"] for take in taking)
         if len(taking) > 1:
             text = self.t("clips.recording_screens", n=len(taking), length=length, megabytes=megabytes,
-                          screens=", ".join(f"{take.ready['width']} × {take.ready['height']}" for take in taking))
+                          screens=", ".join(f"{take.ready['width']} × {take.ready['height']}, {self._rate(take)}" for take in taking))
         else:
             text = self.t("clips.recording_now", width=r["width"], height=r["height"], fps=r["fps"], length=length,
-                          format="H.265" if r.get("hevc") else "H.264", megabytes=megabytes)
+                          format=f"{'H.265' if r.get('hevc') else 'H.264'}, {self._rate(taking[0])}", megabytes=megabytes)
         for take in self.takes.values():
             if take.problem:
                 return "warn", f"{self.t('clips.screen_n', n=take.number)}: {self._text(take.problem)} {text}", "screens"
@@ -395,6 +433,9 @@ class Clips(Plugin):
     def _name(self, index):
         source = self.heard[index]
         return self.t({"output": "clips.default_output", "input": "clips.default_input"}[source["kind"]]) if source["id"] == "default" else source["label"]
+
+    def _rate(self, take):
+        return self.t("clips.mbps", n=round(take.plan["bitrate"] / 1_000_000))
 
     def _length(self, seconds):
         return self.t("clips.n_minutes", n=seconds // 60) if seconds % 60 == 0 else self.t("clips.n_seconds", n=seconds)
@@ -413,21 +454,14 @@ class Clips(Plugin):
             if await asyncio.to_thread(room_at, folder) < SPARE + sum(take.plan["bitrate"] for take in taking) // 8 * length * 2:
                 raise Failed("full")
             await asyncio.to_thread(folder.mkdir, parents=True, exist_ok=True)
-            game = self._state("games").get("running") if self._state("games").get("playing") else ""
-            stem, paths, orders = file_name(game, datetime.now()), [], []
-            for take in taking:
-                path = free_path(folder, f"{stem} screen {take.number}" if len(taking) > 1 else stem)
-                while path in [p for p, _, _ in self.saves.values()]:
-                    path = path.with_name(f"{path.stem}_.mp4")
-                # Its name is taken before anything waits, so two clips asked for at once never share one.
-                self.number += 1
-                self.saves[self.number] = path, asyncio.get_running_loop().create_future(), take
-                paths.append(path)
-                orders.append(self.number)
+            stem = self._stem()
+            orders = [self._claim(self.saves, folder, stem, take, len(taking) > 1) for take in taking]
+            paths = [self.saves[number][0] for number in orders]
             saved = await asyncio.gather(*(self._save(number, length) for number in orders), return_exceptions=True)
             done = [(path, event) for path, event in zip(paths, saved) if isinstance(event, dict)]
             if done:
-                await self._tell(done)
+                path, seconds = done[0][0], done[0][1]["seconds"]
+                await self._tell(path, seconds, self.t("clips.saved") if len(done) == 1 else self.t("clips.saved_n", n=len(done)), self._length(max(1, round(seconds))))
             for error in saved:
                 if isinstance(error, BaseException):
                     raise error
@@ -437,12 +471,25 @@ class Clips(Plugin):
             print(f"clips: {e}", flush=True)
             raise RuntimeError(self._text("folder")) from None
 
-    async def _tell(self, done):
-        path, seconds = done[0][0], done[0][1]["seconds"]
+    def _stem(self):
+        games = self._state("games")
+        return file_name(games.get("running") if games.get("playing") else "", datetime.now())
+
+    def _claim(self, among, folder, stem, take, several):
+        path = free_path(folder, f"{stem} screen {take.number}" if several else stem)
+        while path in [p for p, _, _ in (*self.saves.values(), *self.films.values())]:
+            path = path.with_name(f"{path.stem}_.mp4")
+        # Its name is taken before anything waits, so two files asked for at once never share one.
+        self.number += 1
+        among[self.number] = path, asyncio.get_running_loop().create_future(), take
+        return self.number
+
+    async def _tell(self, path, seconds, title, length, notify=True):
         self.last = {"name": path.stem, "seconds": round(seconds), "time": int(time.time())}
         self._publish()
-        title = self.t("clips.saved") if len(done) == 1 else self.t("clips.saved_n", n=len(done))
-        body = self.t("clips.saved_body", name=path.name, length=self._length(max(1, round(seconds))))
+        if not notify:
+            return
+        body = self.t("clips.saved_body", name=path.name, length=length)
         show = [{"do": "clips.show", "name": path.name}]
         if self._value("banner"):
             self.notify(title, body, actions=show)
@@ -472,11 +519,150 @@ class Clips(Plugin):
     @action("record", "clips.turn_recording_on_or_off", icon="repeat", active="clips.on", fields=[
         field("mode", "clips.what_to_do", kind="select", default="toggle", choices=[["toggle", "clips.toggle"], ["start", "clips.start"], ["stop", "clips.stop"]])])
     async def record_mode(self, mode="toggle"):
-        now = self._on()
+        now = self._wished()
         on = not now if mode == "toggle" else mode == "start"
         self.asked = None if on == self.rule else on
         self.retry_at = self.failures = 0
         await self._sync()
+
+    @action("video", "clips.record_a_video", icon="record", icon_on="stop", active="clips.video", short="clips.short_video", fields=[
+        field("mode", "clips.what_to_do", kind="select", default="toggle", choices=[
+            ["toggle", "clips.video_toggle"], ["start", "clips.video_start"], ["stop", "clips.video_stop"]]),
+        field("notify", "shared.notify_me", kind="bool", default=True), *studio.follow_ups("start", "stop")],
+        keywords=["record", "recording", "video", "enregistrer", "enregistrement"])
+    async def video(self, mode="toggle", notify=True, then=None, **rest):
+        async with self.filming:
+            on = self.film is None if mode == "toggle" else mode == "start"
+            if on == (self.film is not None):
+                return None
+            await (self._begin if on else self._finish)(bool(notify))
+        return await self.host.run((then if on else rest.get("else")) or [])
+
+    @action("video_pause", "clips.pause_the_video", icon="pause", icon_on="play", active="clips.video_paused", short="clips.short_video_pause", fields=[
+        field("mode", "clips.what_to_do", kind="select", default="toggle", choices=[
+            ["toggle", "clips.pause_toggle"], ["pause", "clips.pause"], ["resume", "clips.resume"]]),
+        *studio.follow_ups("pause", "resume")])
+    async def video_pause(self, mode="toggle", then=None, **rest):
+        async with self.filming:
+            if self.film is None or self.film.ending:
+                raise RuntimeError(self.t("clips.no_video"))
+            on = not self.film.paused if mode == "toggle" else mode == "pause"
+            if on == self.film.paused:
+                return None
+            self.film.pause(on)
+            for number, (_, _, take) in list(self.films.items()):
+                await take.engine.pause(number, on)
+            self._publish()
+        return await self.host.run((then if on else rest.get("else")) or [])
+
+    async def _begin(self, notify):
+        # From here on the recorder runs, even outside the moments of the settings.
+        self.film = film = Film()
+        self.retry_at = self.failures = 0
+        try:
+            await self._sync()
+            limit = time.monotonic() + START_LIMIT
+            while not self.takes or any(not take.ready and not take.problem for take in self.takes.values()):
+                if self.problem or time.monotonic() > limit:
+                    break
+                await asyncio.sleep(0.1)
+            film.takes = self._ready()
+            if not film.takes:
+                raise Failed(self._trouble() or "stopped")
+            folder = Path(film.takes[0].plan["folder"])
+            if await asyncio.to_thread(room_at, folder) < 2 * SPARE:
+                raise Failed("full")
+            await asyncio.to_thread(folder.mkdir, parents=True, exist_ok=True)
+            stem = self._stem()
+            numbers = [await self._roll(film, take, stem) for take in film.takes]
+        # An automation can also be stopped while the recorder starts.
+        except BaseException as e:
+            self.film = None
+            await self._end(film)
+            self.films.clear()
+            self._publish()
+            if not isinstance(e, (Failed, OSError)):
+                raise
+            raise RuntimeError(self._text(getattr(e, "code", "folder"))) from None
+        film.since = time.monotonic()
+        film.task = asyncio.create_task(self._film(film, numbers))
+        self._publish()
+        # Not on the PC, where the video would show it.
+        if notify and self._value("banner"):
+            self.notify(self.t("clips.video_started"))
+
+    async def _roll(self, film, take, stem, since=None):
+        number = self._claim(self.films, Path(take.plan["folder"]), stem, take, len(film.takes) > 1)
+        await take.engine.record(number, self.films[number][0], take.index, since)
+        if film.paused:
+            await take.engine.pause(number, True)
+        if film.ending:
+            await take.engine.finish(number)
+        return number
+
+    async def _reel(self, film, number):
+        while True:
+            path, waiting, take = self.films[number]
+            try:
+                event = await waiting
+            finally:
+                del self.films[number]
+            film.done.append((path, event.get("seconds") or film.length()))
+            if event.get("code"):
+                raise Failed(event["code"], event.get("detail") or "")
+            # A screen that changed its size needs another file.
+            if event.get("next") is None or film.ending:
+                return
+            number = await self._roll(film, take, self._stem(), event["next"])
+
+    async def _film(self, film, numbers):
+        folder = Path(film.takes[0].plan["folder"])
+        reels = asyncio.gather(*(self._reel(film, number) for number in numbers), return_exceptions=True)
+        limit = float("inf")
+        while not (await asyncio.wait({reels}, timeout=1))[0]:
+            self.publish({"video": studio.span(film.length())}, part="time")
+            if film.ending:
+                limit = min(limit, time.monotonic() + SAVE_LIMIT)
+                if time.monotonic() > limit:
+                    break
+                continue
+            try:
+                film.code = "full" if await asyncio.to_thread(room_at, folder) < SPARE else None
+            except OSError:
+                film.code = "folder"
+            if film.code:
+                await self._end(film)
+        asked = film.ending and not film.code
+        failed = next((e for e in reels.result() if isinstance(e, BaseException)), None) if reels.done() else Failed("write", "timeout")
+        reels.cancel()
+        if failed:
+            print(f"clips: {failed!r}", flush=True)
+        film.code = film.code or (getattr(failed, "code", "stopped") if failed else None if film.ending else "stopped")
+        self.film = None
+        self.publish({"video": ""}, part="time")
+        self._publish()
+        if film.done:
+            path, seconds = film.done[0]
+            title = self.t("clips.video_saved") if len(film.done) == 1 else self.t("clips.videos_saved", n=len(film.done))
+            await self._tell(path, seconds, title, studio.span(seconds), film.notify or not asked)
+        if not asked:
+            self.notify(self.t("clips.video_stopped"), self._text(film.code))
+
+    async def _end(self, film):
+        film.ending = True
+        for number, (_, _, take) in list(self.films.items()):
+            try:
+                await take.engine.finish(number)
+            except Failed:
+                pass
+
+    async def _finish(self, notify):
+        film = self.film
+        film.notify = notify
+        await self._end(film)
+        await asyncio.wait({film.task}, timeout=SAVE_LIMIT + 5)
+        if film.code and not film.done:
+            raise RuntimeError(self._text(film.code))
 
     @action("folder", "clips.open_folder", icon="folder")
     async def open_folder(self):

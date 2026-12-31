@@ -42,6 +42,7 @@ class FakeObs:
         self.replay, self.vcam, self.studio, self.preview, self.paused = False, False, False, "Chat", False
         self.saved = self.transitions = self.splits = 0
         self.filters = {"Mic/Aux": {"Noise gate": True}}
+        self.gate = {"open_threshold": -48}
         self.monitor = {"Mic/Aux": "OBS_MONITORING_TYPE_NONE", "Desktop": "OBS_MONITORING_TYPE_NONE"}
         self.playing = False
         self.transition, self.duration = "Fade", 300
@@ -116,11 +117,15 @@ class FakeObs:
         if kind == "GetSceneItemList":
             return {"sceneItems": [{"sceneItemId": i, "sourceName": n, "sceneItemEnabled": on} for n, (i, on) in self.items[data["sceneName"]].items()]}
         if kind == "GetSourceFilterList":
-            return {"filters": [{"filterName": f, "filterEnabled": on} for f, on in self.filters.get(data["sourceName"], {}).items()]}
+            return {"filters": [{"filterName": f, "filterEnabled": on, "filterKind": "noise_gate_filter", "filterSettings": self.gate} for f, on in self.filters.get(data["sourceName"], {}).items()]}
         if kind == "SetSourceFilterEnabled":
             self.filters[data["sourceName"]][data["filterName"]] = data["filterEnabled"]
             await self.event("SourceFilterEnableStateChanged", sourceName=data["sourceName"], filterName=data["filterName"],
                              filterEnabled=data["filterEnabled"])
+        if kind == "SetSourceFilterSettings":
+            self.gate = {**self.gate, **data["filterSettings"]}
+            if self.gate["open_threshold"] != -96:
+                await self.event("SourceFilterSettingsChanged", sourceName=data["sourceName"], filterName=data["filterName"], filterSettings=self.gate)
         if kind == "GetMediaInputStatus":
             return {"mediaState": "OBS_MEDIA_STATE_PLAYING" if self.playing else "OBS_MEDIA_STATE_PAUSED"}
         if kind == "TriggerMediaInputAction":
@@ -212,8 +217,11 @@ class FakeObs:
             await self.event("CurrentPreviewSceneChanged", sceneName=self.preview)
         if kind == "TriggerStudioModeTransition":
             self.transitions += 1
-        if kind == "ToggleRecordPause":
-            self.paused = not self.paused
+        if kind in ("StartRecord", "StopRecord", "ToggleRecord"):
+            on = kind == "StartRecord" or kind == "ToggleRecord" and not self.recording
+            await self.output("Record", "STARTED" if on else "STOPPED", **({} if on else {"outputPath": "C:\\Videos\\take 2.mkv"}))
+        if kind in ("PauseRecord", "ResumeRecord"):
+            self.paused = kind == "PauseRecord"
             await self.output("Record", "PAUSED" if self.paused else "RESUMED")
         if kind == "SetCurrentProgramScene":
             self.scene = data["sceneName"]
@@ -244,7 +252,10 @@ class FakeObs:
 
 class Host:
     def __init__(self):
-        self.state, self.data, self.banners = {}, Path(os.environ["DASHHUB_DATA"]), []
+        self.state, self.data, self.banners, self.ran = {}, Path(os.environ["DASHHUB_DATA"]), [], []
+
+    async def run(self, actions):
+        self.ran += actions
 
     def set_state(self, key, value):
         self.state[key] = value
@@ -374,6 +385,17 @@ async def main():
                 and state()["transition_on"] == {"Cut": True} and state()["transition_ms"] is None)
     assert fake.monitor["Desktop"] == "OBS_MONITORING_TYPE_MONITOR_ONLY" and fake.duration == 500
     await fails(plugin.filter("Mic/Aux", ""), ValueError)
+    assert state()["filter_levels"] == {"Mic/Aux": {"Noise gate": {"open_threshold": 0.5, "close_threshold": 0.6667}}}
+    await plugin.filter_level(0.25, "Mic/Aux", "Noise gate", "open_threshold")
+    await until(lambda: state()["filter_levels"]["Mic/Aux"]["Noise gate"]["open_threshold"] == 0.25)
+    await plugin.set_filter_level("Mic/Aux", "Noise gate", "close_threshold", 100)
+    await until(lambda: state()["filter_levels"]["Mic/Aux"]["Noise gate"]["close_threshold"] == 1)
+    assert fake.gate == {"open_threshold": -72, "close_threshold": 0}
+    await plugin.filter_level(0, "Mic/Aux", "Noise gate", "open_threshold")
+    assert state()["filter_levels"]["Mic/Aux"]["Noise gate"] == {"open_threshold": 0, "close_threshold": 1}, "an older OBS does not tell"
+    await fails(plugin.filter_level(1, "Mic/Aux", "Noise gate", "opacity"), ValueError)
+    assert await listed(plugin, "filter_settings", source="Mic/Aux", filter="Noise gate") == ["open_threshold", "close_threshold"]
+    assert await listed(plugin, "filtered", levels="1") == ["Mic/Aux"] and await listed(plugin, "filters", source="Mic/Aux", levels="1") == ["Noise gate"]
     await fails(plugin.set_transition(), ValueError)
     real, missed = plugin._sync, []
 
@@ -428,6 +450,20 @@ async def main():
     await fails(plugin.collection("Videos"), said="stop")
     await fake.output("Record", "STOPPED", outputPath="C:\\Videos\\take 1.mkv")
     await until(lambda: state()["recording"] is False and "Recording saved" in feed())
+    begun, ended = [{"do": "a.begin"}], [{"do": "a.end"}]
+    banners, saved = len(host.banners), feed().count("Recording saved")
+    await plugin.record_action(notify=True, then=begun, **{"else": ended})
+    await until(lambda: state()["recording"])
+    await plugin.pause(then=begun, **{"else": ended})
+    await until(lambda: state()["paused"])
+    await plugin.pause("pause", then=begun)
+    await plugin.pause("resume", then=begun, **{"else": ended})
+    await until(lambda: not state()["paused"])
+    assert host.ran == begun + begun + ended and host.banners[banners:] == ["Recording started"], "a pause already there starts nothing"
+    await plugin.record_action("stop", notify=True, then=begun, **{"else": ended})
+    await until(lambda: state()["recording"] is False and feed().count("Recording saved") == saved + 1)
+    assert host.ran[3:] == ended and host.banners[banners:] == ["Recording started", "Recording saved"]
+    del host.banners[banners:]
     await fails(plugin.chapter(), said="isn't recording")
     await fails(plugin.split(), said="isn't recording")
     await plugin.replay()

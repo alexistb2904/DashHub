@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS 在没有收到停止请求的情况下结束了推流。请检查网络连接。",
   "obs.password_refused": "OBS 拒绝了密码",
   "obs.check_the_password": "请在“扩展 > OBS Studio”中检查。",
-  "obs.setup_help": "在 OBS 中打开“工具 > WebSocket 服务器设置”，勾选“启用 WebSocket 服务器”。OBS 在这台电脑上运行时，DashHub 会自动读取密码。"
+  "obs.setup_help": "在 OBS 中打开“工具 > WebSocket 服务器设置”，勾选“启用 WebSocket 服务器”。OBS 在这台电脑上运行时，DashHub 会自动读取密码。",
+  "obs.level_of_a_filter": "滤镜级别",
+  "obs.set_the_level_of_a_filter": "设置滤镜级别",
+  "obs.recording_started": "已开始录制",
+  "obs.pause_or_resume": "暂停或继续",
+  "obs.resume": "继续",
+  "obs.pick_a_filter_setting": "请选择来源、滤镜和设置项。"
 }

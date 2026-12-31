@@ -415,6 +415,26 @@ async def test_guarded_rights():
     assert len((await Host.run(host, [{"do": "media.next"}]))["errors"]) == 1 and ran == [], "a right taken back stops the next action"
 
 
+async def test_actions_inside_an_action_of_the_server():
+    """An action that runs others, such as a recording and what goes with it, gives the server no right it lacks."""
+    from dashhub.extensions.host import Host
+
+    ran, host = [], SimpleNamespace(aimed=lambda do: None, mirror=None, hub=None, plugins={}, usage=SimpleNamespace(touch=lambda pid: None), kick=lambda: None)
+
+    async def record(then=None):
+        ran.append("obs.record")
+        return await host.run(then)
+
+    host.run = lambda actions: Host.run(host, actions)
+    host.actions = {"obs.record": ({"label": "record", "fields": [{"key": "then"}]}, record),
+                    **{do: ({"label": do, "fields": []}, lambda do=do: ran.append(do)) for do in ("media.next", "windows.command", "keyboard.hotkey")}}
+    pc = make_client({"control": True})
+    pc.host = host
+    then = [{"do": "media.next"}, {"do": "windows.command"}, {"do": "obs.record", "then": [{"do": "keyboard.hotkey"}]}]
+    out = await pc.handle("obs.record", {"then": then})
+    assert ran == ["obs.record", "media.next", "obs.record"] and len(out["errors"]) == 2, (ran, out)
+
+
 def test_all_keeps_all(folder):
     old_all = {k: True for k in permissions.RIGHTS if k != "pages"}
     for rights, preset in ((old_all, "all"), ({**old_all, "commands": False}, "custom"), ({**old_all, "pages": False}, "custom")):

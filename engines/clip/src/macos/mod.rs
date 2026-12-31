@@ -5,8 +5,9 @@ mod engine;
 mod write;
 
 use crate::ring::SECOND;
-use crate::{fault, spawn, Config, Outcome, Shared};
+use crate::{spawn, Config, Outcome, Shared};
 use capture::Shareable;
+pub use write::Writer;
 use objc2::rc::{autoreleasepool, Retained};
 use objc2_av_foundation::{AVCaptureDevice, AVMediaTypeAudio};
 use objc2_core_foundation::CFRetained;
@@ -16,8 +17,6 @@ use objc2_core_graphics::{
 use objc2_core_media::{kCMVideoCodecType_H264, kCMVideoCodecType_HEVC, CMClock, CMSampleBuffer, CMTime, CMTimeFlags};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
-use std::thread;
-use std::time::Duration;
 
 #[derive(Clone)]
 pub struct Frame(CFRetained<CMSampleBuffer>);
@@ -33,7 +32,7 @@ fn time(ticks: i64) -> CMTime {
 	unsafe { CMTime::new(ticks, SECOND as i32) }
 }
 
-fn now() -> i64 {
+pub fn now() -> i64 {
 	ticks(unsafe { CMClock::host_time_clock().time() }).unwrap_or(0)
 }
 
@@ -114,12 +113,4 @@ pub fn list() -> Outcome<Value> {
 pub fn start(config: &Config, ring: &Shared) {
 	let (config, ring) = (config.clone(), ring.clone());
 	spawn(move || engine::run(config, ring));
-}
-
-pub fn save(path: &str, length: i64, ring: &Shared) -> Outcome<i64> {
-	let end = now();
-	thread::sleep(Duration::from_millis(300));
-	let cut = ring.lock().unwrap().cut(end, length).ok_or_else(|| fault("empty", ""))?;
-	autoreleasepool(|_| write::mp4(path, &cut))?;
-	Ok(cut.end - cut.start)
 }

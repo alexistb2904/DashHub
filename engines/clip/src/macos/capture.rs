@@ -125,7 +125,7 @@ define_class!(
 		#[unsafe(method(stream:didStopWithError:))]
 		fn stopped(&self, _stream: &SCStream, error: &NSError) {
 			if error.code() == STOPPED_BY_OWNER {
-				std::process::exit(super::engine::HALTED);
+				crate::quit(super::engine::HALTED);
 			}
 			*self.ivars().stopped.lock().unwrap() = Some(error.localizedDescription().to_string());
 		}

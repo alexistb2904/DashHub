@@ -87,6 +87,17 @@ def main():
             assert saved["event"] == "saved" and 2.5 <= saved["seconds"] <= 6, saved
             assert tracks(clip.read_bytes()) == 2 and not list(target.parent.glob("*.part"))
             print("clip:", clip)
+        video = target.with_stem("video é")
+        send({"do": "record", "id": 100, "path": str(video), "screen": 0})
+        for on in (True, False):
+            time.sleep(3)
+            send({"do": "pause", "id": 100, "on": on})
+        time.sleep(4)
+        send({"do": "finish", "id": 100})
+        made = wait("recorded", "failed", id=100)
+        assert made["event"] == "recorded" and 4 <= made["seconds"] <= 9.5, made
+        assert tracks(video.read_bytes()) == 2 and not list(target.parent.glob("*.part"))
+        print("video:", video)
     finally:
         engine.stdin.close()
         assert engine.wait(5) in (0, 77)

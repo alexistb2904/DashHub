@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS mengakhirinya tanpa permintaan berhenti. Periksa koneksi Anda.",
   "obs.password_refused": "OBS menolak kata sandi",
   "obs.check_the_password": "Periksa di Ekstensi, OBS Studio.",
-  "obs.setup_help": "Di OBS, buka Tools, WebSocket Server Settings, lalu centang Enable WebSocket server. Jika OBS berjalan di PC ini, DashHub membaca kata sandinya dengan sendirinya."
+  "obs.setup_help": "Di OBS, buka Tools, WebSocket Server Settings, lalu centang Enable WebSocket server. Jika OBS berjalan di PC ini, DashHub membaca kata sandinya dengan sendirinya.",
+  "obs.level_of_a_filter": "Tingkat filter",
+  "obs.set_the_level_of_a_filter": "Atur tingkat filter",
+  "obs.recording_started": "Perekaman dimulai",
+  "obs.pause_or_resume": "Jeda atau lanjutkan",
+  "obs.resume": "Lanjutkan",
+  "obs.pick_a_filter_setting": "Pilih sumber, filter, dan pengaturan."
 }

@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS avsluttet det uten en stoppforespørsel. Sjekk tilkoblingen.",
   "obs.password_refused": "OBS nektet passordet",
   "obs.check_the_password": "Sjekk det i Extensions, OBS Studio.",
-  "obs.setup_help": "I OBS åpner du Verktøy, WebSocket-serverinnstillinger og merker av for Aktiver WebSocket-server. Når OBS kjører på denne PC-en, leser DashHub passordet av seg selv."
+  "obs.setup_help": "I OBS åpner du Verktøy, WebSocket-serverinnstillinger og merker av for Aktiver WebSocket-server. Når OBS kjører på denne PC-en, leser DashHub passordet av seg selv.",
+  "obs.level_of_a_filter": "Nivået til et filter",
+  "obs.set_the_level_of_a_filter": "Angi nivået til et filter",
+  "obs.recording_started": "Opptaket er startet",
+  "obs.pause_or_resume": "Sett på pause eller fortsett",
+  "obs.resume": "Fortsett",
+  "obs.pick_a_filter_setting": "Velg en kilde, et filter og en innstilling."
 }

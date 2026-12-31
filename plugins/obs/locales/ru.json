@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS завершил её без запроса на остановку. Проверьте подключение.",
   "obs.password_refused": "OBS отклонил пароль",
   "obs.check_the_password": "Проверьте его в разделе «Расширения», OBS Studio.",
-  "obs.setup_help": "В OBS откройте «Сервис», «Настройки сервера WebSocket» и отметьте «Включить сервер WebSocket». Если OBS работает на этом ПК, DashHub сам прочитает пароль."
+  "obs.setup_help": "В OBS откройте «Сервис», «Настройки сервера WebSocket» и отметьте «Включить сервер WebSocket». Если OBS работает на этом ПК, DashHub сам прочитает пароль.",
+  "obs.level_of_a_filter": "Уровень фильтра",
+  "obs.set_the_level_of_a_filter": "Задать уровень фильтра",
+  "obs.recording_started": "Запись началась",
+  "obs.pause_or_resume": "Пауза или продолжение",
+  "obs.resume": "Продолжить",
+  "obs.pick_a_filter_setting": "Выберите источник, фильтр и параметр."
 }

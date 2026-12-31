@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS l'a arrêté sans demande d'arrêt. Vérifie ta connexion.",
   "obs.password_refused": "OBS a refusé le mot de passe",
   "obs.check_the_password": "Vérifie-le dans Extensions, OBS Studio.",
-  "obs.setup_help": "Dans OBS, ouvre Outils, Paramètres du serveur WebSocket et coche Activer le serveur WebSocket. Quand OBS tourne sur ce PC, DashHub lit le mot de passe tout seul."
+  "obs.setup_help": "Dans OBS, ouvre Outils, Paramètres du serveur WebSocket et coche Activer le serveur WebSocket. Quand OBS tourne sur ce PC, DashHub lit le mot de passe tout seul.",
+  "obs.level_of_a_filter": "Niveau d'un filtre",
+  "obs.set_the_level_of_a_filter": "Régler le niveau d'un filtre",
+  "obs.recording_started": "Enregistrement démarré",
+  "obs.pause_or_resume": "Mettre en pause ou reprendre",
+  "obs.resume": "Reprendre",
+  "obs.pick_a_filter_setting": "Choisissez une source, un filtre et un réglage."
 }

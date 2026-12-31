@@ -20,7 +20,7 @@
  {
   "slug": "streamlabs",
   "title": "Streamlabs Desktop",
-  "summary": "Scenes, sources, the audio mixer, the replay buffer and scene collections through Remote Control. Follows, subs, tips and raids show as banners on every screen.",
+  "summary": "Scenes, sources, filters, the audio mixer, recording, the replay buffer and scene collections through Remote Control. Follows, subs, tips and raids show as banners on every screen.",
   "category": "streaming",
   "tags": [
    "streamlabs",
@@ -1304,7 +1304,7 @@
  {
   "slug": "clips",
   "title": "Clips",
-  "summary": "Saves the last moments of your screen as a video, with the sounds you choose, when you press a key. Experimental.",
+  "summary": "Saves the last moments of your screen when you press a key, or records a whole video with pauses, with the sounds you choose. Experimental.",
   "category": "games",
   "tags": [
    "clips",

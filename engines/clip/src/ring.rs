@@ -8,6 +8,8 @@ pub const KEYFRAME: i64 = 2 * SECOND;
 /// How many moments of sound are mixed at once while a file is written.
 pub const BLOCK: usize = RATE as usize / 2;
 const JITTER: i64 = RATE / 50;
+/// How much of a recording is written at once: a whole number of seconds keeps its sound exact to the sample.
+const PIECE: i64 = SECOND;
 
 pub fn ticks(seconds: u32) -> i64 {
 	seconds as i64 * SECOND
@@ -27,12 +29,25 @@ pub struct Chunk {
 	pub samples: Arc<Vec<i16>>,
 }
 
+/// The samples counted since the clock of the packets started.
+fn sample(pts: i64) -> i64 {
+	(pts as i128 * RATE as i128).div_euclid(SECOND as i128) as i64
+}
+
+struct Track {
+	/// Each chunk with the sample it starts at.
+	chunks: VecDeque<(i64, Chunk)>,
+	next: i64,
+}
+
 pub struct Ring<F> {
 	pub video: VecDeque<Packet<F>>,
-	audio: Vec<VecDeque<Chunk>>,
+	audio: Vec<Track>,
 	levels: Vec<f32>,
 	keep: i64,
 	pub size: (u32, u32),
+	/// How many times the video started again: a file holds the pictures of a single one.
+	pub takes: u32,
 }
 
 /// What a clip is made of, taken out of the ring so the recording goes on while the file is written.
@@ -41,13 +56,36 @@ pub struct Cut<F> {
 	pub start: i64,
 	pub end: i64,
 	pub size: (u32, u32),
-	audio: Vec<Vec<Chunk>>,
+	audio: Vec<Vec<(i64, Chunk)>>,
 	levels: Vec<f32>,
+}
+
+/// How far a recording has been written.
+pub struct Reel {
+	/// Where the next piece starts.
+	pub from: i64,
+	/// The last picture written, or nothing when the next one has to be a key frame.
+	last: Option<i64>,
+	end: i64,
+	/// The time left out so far: the pauses, and the moments without any picture.
+	pub shift: i64,
+}
+
+impl Reel {
+	/// It begins on the key frame before `now`, so nothing is missed.
+	pub fn new(now: i64) -> Self {
+		Reel { from: now - KEYFRAME, last: None, end: i64::MIN, shift: 0 }
+	}
+
+	/// It goes on with the first key frame after `at`: nothing shown during the pause gets in the file.
+	pub fn resume(&mut self, at: i64) {
+		(self.from, self.last) = (at, None);
+	}
 }
 
 impl<F: Clone> Ring<F> {
 	pub fn new(levels: Vec<f32>, seconds: u32) -> Self {
-		Ring { video: VecDeque::new(), audio: vec![VecDeque::new(); levels.len()], levels, keep: ticks(seconds), size: (0, 0) }
+		Ring { video: VecDeque::new(), audio: levels.iter().map(|_| Track { chunks: VecDeque::new(), next: i64::MIN / 2 }).collect(), levels, keep: ticks(seconds), size: (0, 0), takes: 0 }
 	}
 
 	pub fn set_levels(&mut self, levels: &[f32]) {
@@ -58,6 +96,7 @@ impl<F: Clone> Ring<F> {
 	pub fn restart(&mut self, size: (u32, u32)) {
 		self.video.clear();
 		self.size = size;
+		self.takes += 1;
 	}
 
 	pub fn push_video(&mut self, packet: Packet<F>) {
@@ -81,12 +120,25 @@ impl<F: Clone> Ring<F> {
 
 	pub fn push_audio(&mut self, source: usize, now: i64, chunk: Chunk) {
 		let track = &mut self.audio[source];
+		let mut at = sample(chunk.pts);
+		// The clock of a sound card drifts a little: a chunk that nearly follows the one before does follow it.
+		if (at - track.next).abs() < JITTER {
+			at = track.next;
+		}
+		track.next = at + chunk.samples.len() as i64 / 2;
 		if chunk.samples.iter().any(|s| *s != 0) {
-			track.push_back(chunk);
+			track.chunks.push_back((at, chunk));
 		}
-		while track.front().is_some_and(|c| c.pts < now - self.keep - 2 * KEYFRAME) {
-			track.pop_front();
+		while track.chunks.front().is_some_and(|(_, c)| c.pts < now - self.keep - 2 * KEYFRAME) {
+			track.chunks.pop_front();
 		}
+	}
+
+	fn take(&self, video: Vec<Packet<F>>, start: i64, end: i64) -> Cut<F> {
+		let (first, last) = (sample(start), sample(end));
+		let heard = |(at, c): &&(i64, Chunk)| *at < last && at + c.samples.len() as i64 / 2 > first;
+		let audio = self.audio.iter().map(|t| t.chunks.iter().filter(heard).cloned().collect()).collect();
+		Cut { video, start, end, size: self.size, audio, levels: self.levels.clone() }
 	}
 
 	pub fn cut(&self, end: i64, length: i64) -> Option<Cut<F>> {
@@ -94,28 +146,47 @@ impl<F: Clone> Ring<F> {
 		let from = self.video.iter().rposition(whole).or_else(|| self.video.iter().position(|p| p.key && p.pts > end - length))?;
 		let video: Vec<_> = self.video.iter().skip(from).take_while(|p| p.pts <= end).cloned().collect();
 		let start = video.first()?.pts;
-		let audio = self.audio.iter().map(|t| t.iter().filter(|c| c.pts <= end).cloned().collect()).collect();
-		Some(Cut { video, start, end, size: self.size, audio, levels: self.levels.clone() })
+		Some(self.take(video, start, end))
+	}
+
+	/// The next piece of a recording up to `limit`, as long as a whole one is there, or whatever is left at an edge.
+	pub fn piece(&self, reel: &mut Reel, limit: i64, edge: bool) -> Option<Cut<F>> {
+		loop {
+			if reel.last.is_none() {
+				reel.from = self.video.iter().find(|p| p.key && p.pts >= reel.from)?.pts;
+			}
+			let until = if edge { limit.min(reel.from + PIECE) } else { reel.from + PIECE };
+			if until > limit || until <= reel.from {
+				return None;
+			}
+			// A picture that left the encoder late still follows the one before it.
+			let after = reel.last.unwrap_or(reel.from - 1);
+			let video: Vec<_> = self.video.iter().filter(|p| p.pts > after && p.pts < until).cloned().collect();
+			let start = std::mem::replace(&mut reel.from, until);
+			// Without any picture, the PC is locked or the disk was too slow: that time is left out.
+			reel.last = video.last().map(|p| p.pts);
+			if reel.last.is_some() {
+				if reel.end > i64::MIN && start != reel.end {
+					reel.shift += start - reel.end;
+				}
+				reel.end = until;
+				return Some(self.take(video, start, until));
+			}
+		}
 	}
 }
 
 impl<F> Cut<F> {
 	/// The sound of the clip, mixed one block at a time: a long clip would not fit in memory at once.
 	pub fn blocks(&self) -> impl Iterator<Item = Vec<i16>> + '_ {
-		let mut placed = vec![];
-		for (track, level) in self.audio.iter().zip(&self.levels) {
-			let mut next = i64::MIN / 2;
-			for chunk in track {
-				let mut at = (chunk.pts - self.start) * RATE / SECOND;
-				// The clock of a sound card drifts a little: a chunk that nearly follows the one before does follow it.
-				if (at - next).abs() < JITTER {
-					at = next;
-				}
-				next = at + chunk.samples.len() as i64 / 2;
-				placed.push((at, next, &chunk.samples, *level));
-			}
-		}
-		let total = ((self.end - self.start) * RATE / SECOND) as usize;
+		let origin = sample(self.start);
+		let placed: Vec<_> = self
+			.audio
+			.iter()
+			.zip(&self.levels)
+			.flat_map(|(track, level)| track.iter().map(move |(at, c)| (at - origin, at - origin + c.samples.len() as i64 / 2, &c.samples, *level)))
+			.collect();
+		let total = (sample(self.end) - origin) as usize;
 		(0..total).step_by(BLOCK).map(move |from| {
 			let mut mix = vec![0f32; BLOCK.min(total - from) * 2];
 			let (first, last) = (from as i64, from as i64 + mix.len() as i64 / 2);
@@ -202,5 +273,53 @@ mod tests {
 		ring.push_audio(0, 0, chunk(SECOND / 10 + SECOND / 100, 5, 4800));
 		let sound = ring.cut(2 * SECOND, 2 * SECOND).unwrap().blocks().flatten().collect::<Vec<_>>();
 		assert!(sound[..2 * 9600].iter().all(|s| *s == 5) && sound[2 * 9600..].iter().all(|s| *s == 0));
+	}
+
+	/// Every piece of a recording that is there, as (time in the file, length, pictures).
+	fn pieces(ring: &Ring<i64>, reel: &mut Reel, limit: i64, edge: bool) -> Vec<(i64, i64, usize)> {
+		std::iter::from_fn(|| ring.piece(reel, limit, edge).map(|c| (c.start - reel.shift, c.end - c.start, c.video.len()))).collect()
+	}
+
+	#[test]
+	fn a_recording_is_written_in_pieces_that_follow_each_other() {
+		let (ring, mut reel) = (filled(100, 60), Reel::new(3 * SECOND));
+		let first = pieces(&ring, &mut reel, 5 * SECOND + SECOND / 2, false);
+		assert_eq!(first, [(2 * SECOND, SECOND, 10), (3 * SECOND, SECOND, 10), (4 * SECOND, SECOND, 10)], "it starts on the key frame before");
+		assert_eq!(pieces(&ring, &mut reel, 5 * SECOND + SECOND / 2, true), [(5 * SECOND, SECOND / 2, 5)]);
+		assert!(pieces(&ring, &mut reel, 5 * SECOND + SECOND / 2, true).is_empty());
+	}
+
+	#[test]
+	fn a_pause_leaves_no_picture_and_no_gap_in_the_file() {
+		let (ring, mut reel) = (filled(150, 60), Reel::new(2 * SECOND));
+		pieces(&ring, &mut reel, 4 * SECOND, true);
+		reel.resume(9 * SECOND);
+		let cut = ring.piece(&mut reel, 12 * SECOND, false).unwrap();
+		assert_eq!((cut.start, cut.start - reel.shift, cut.video[0].key), (10 * SECOND, 4 * SECOND, true));
+	}
+
+	#[test]
+	fn a_recording_goes_on_after_a_locked_pc_or_a_slow_disk() {
+		let (mut ring, mut reel) = (filled(50, 10), Reel::new(2 * SECOND));
+		assert_eq!(pieces(&ring, &mut reel, 8 * SECOND, false).len(), 5);
+		(3000..3050).for_each(|i| ring.push_video(Packet { pts: i * SECOND / 10, key: i % 20 == 0, frame: i }));
+		assert_eq!(pieces(&ring, &mut reel, 303 * SECOND, false)[0], (5 * SECOND, SECOND, 10), "the time without pictures is left out");
+		(3050..3300).for_each(|i| ring.push_video(Packet { pts: i * SECOND / 10, key: i % 20 == 0, frame: i }));
+		let cut = ring.piece(&mut reel, 330 * SECOND, false).unwrap();
+		assert!(cut.video[0].key && cut.start - reel.shift == 8 * SECOND, "what left the memory before it was written is left out");
+	}
+
+	#[test]
+	fn the_sound_of_a_recording_has_no_seam_between_two_pieces() {
+		let mut ring = filled(50, 60);
+		for i in 0..500i64 {
+			let wobble = if i % 3 == 0 { 7000 } else { -5000 };
+			let samples = (0..480).flat_map(|n| [(i * 480 + n) as i16 & 0x3fff | 1; 2]).collect();
+			ring.push_audio(0, 0, Chunk { pts: i * SECOND / 100 + if i == 0 { 0 } else { wobble }, samples: Arc::new(samples) });
+		}
+		let mut reel = Reel::new(2 * SECOND);
+		let sound: Vec<i16> = std::iter::from_fn(|| ring.piece(&mut reel, 4 * SECOND, false)).flat_map(|c| c.blocks().flatten().collect::<Vec<_>>()).collect();
+		assert_eq!(sound.len(), 4 * RATE as usize * 2);
+		assert!(sound.iter().step_by(2).enumerate().all(|(n, s)| *s == n as i16 & 0x3fff | 1));
 	}
 }

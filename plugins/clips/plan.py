@@ -2,6 +2,7 @@ import re
 
 MIN_SECONDS, MAX_SECONDS = 5, 1800
 GB = 1 << 30
+MOST_MBPS, MOST_SOFTWARE_MBPS = 100, 8
 DETAIL = {"light": 0.07, "balanced": 0.1, "high": 0.15}
 HEVC_SAVES = 0.65
 SOUND = 192_000  # bytes a second of one source, kept as it is until a clip is saved
@@ -9,13 +10,13 @@ KINDS = ("output", "input", "app")
 SCREEN = {"id": "", "name": "", "width": 1920, "height": 1080, "hz": 60, "primary": True}
 
 # What each profile writes in the settings. Any other mix is "custom".
-AUTO = {"resolution": "auto", "fps": "auto", "seconds": "auto", "quality": "auto"}
+AUTO = {"resolution": "auto", "fps": "auto", "seconds": "auto", "bitrate": "auto", "quality": "auto"}
 PROFILES = {
     "auto": AUTO,
-    "low": {"resolution": "720", "fps": "30", "seconds": "20", "quality": "light"},
-    "medium": {"resolution": "1080", "fps": "60", "seconds": "30", "quality": "balanced"},
-    "high": {"resolution": "1440", "fps": "60", "seconds": "30", "quality": "high"},
-    "ultimate": {"resolution": "screen", "fps": "screen", "seconds": "60", "quality": "high"},
+    "low": {"resolution": "720", "fps": "30", "seconds": "20", "bitrate": "4", "quality": "light"},
+    "medium": {"resolution": "1080", "fps": "60", "seconds": "30", "bitrate": "12", "quality": "balanced"},
+    "high": {"resolution": "1440", "fps": "60", "seconds": "30", "bitrate": "30", "quality": "high"},
+    "ultimate": {"resolution": "screen", "fps": "screen", "seconds": "60", "bitrate": "auto", "quality": "high"},
 }
 
 
@@ -85,10 +86,11 @@ def plan(config, machine, memory, heard=0, screen=None, count=1):
     height = tall * lines // short
     width = wide * lines // short
 
+    asked = bounded(pick("bitrate", 0), 0, 0, MOST_MBPS) * 1_000_000
     # Pictures that follow each other closely differ less, so the ones past 60 a second cost half as much.
-    bitrate = detail * width * height * (min(fps, 60) + max(0, fps - 60) / 2) * (HEVC_SAVES if hevc else 1)
+    bitrate = asked or detail * width * height * (min(fps, 60) + max(0, fps - 60) / 2) * (HEVC_SAVES if hevc else 1)
     sound = SOUND * (seconds + 2) * heard
     room = (max(GB // 4, memory // 8) / count - sound) * 8 / (seconds + 2)
-    bitrate = int(max(1_000_000, min(bitrate, room, 100_000_000)))
+    bitrate = int(max(1_000_000, min(bitrate, room, (MOST_SOFTWARE_MBPS if software else MOST_MBPS) * 1_000_000)))
     return {"monitor": screen["id"], "width": width, "height": height, "native": height == tall, "fps": fps, "bitrate": bitrate, "seconds": seconds, "hevc": hevc,
             "software": software, "megabytes": round((bitrate / 8 * (seconds + 2) + sound) / 1e6)}

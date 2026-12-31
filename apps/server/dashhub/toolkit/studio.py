@@ -3,7 +3,55 @@ import asyncio
 
 import aiohttp
 
+from ..api import field
 from ..stream_deck import keyart
+
+_COLOR = {"brightness": (-1, 1, 0), "saturation": (-1, 5, 0), "gamma": (-3, 3, 0), "hue_shift": (-180, 180, 0)}
+_CHROMA = {"similarity": (1, 1000, 400), "smoothness": (1, 1000, 80)}
+_KEY = {"similarity": (1, 1000, 80), "smoothness": (1, 1000, 50)}
+# The sliders of each kind of OBS filter, as (lowest, highest, default). Streamlabs still makes the first version of each.
+FILTER_LEVELS = {
+    "color_filter": {"opacity": (0, 100, 100), "contrast": (-2, 2, 0), **_COLOR},
+    "color_filter_v2": {"opacity": (0, 1, 1), "contrast": (-4, 4, 0), **_COLOR},
+    "chroma_key_filter": {"opacity": (0, 100, 100), **_CHROMA},
+    "chroma_key_filter_v2": {"opacity": (0, 1, 1), **_CHROMA},
+    "color_key_filter": {"opacity": (0, 100, 100), **_KEY},
+    "color_key_filter_v2": {"opacity": (0, 1, 1), **_KEY},
+    "sharpness_filter": {"sharpness": (0, 1, 0.08)},
+    "sharpness_filter_v2": {"sharpness": (0, 1, 0.08)},
+    "scroll_filter": {"speed_x": (-500, 500, 0), "speed_y": (-500, 500, 0)},
+    "gain_filter": {"db": (-30, 30, 0)},
+    "compressor_filter": {"threshold": (-60, 0, -18), "ratio": (1, 32, 10), "output_gain": (-32, 32, 0)},
+    "limiter_filter": {"threshold": (-60, 0, -6)},
+    "noise_gate_filter": {"open_threshold": (-96, 0, -26), "close_threshold": (-96, 0, -32)},
+}
+
+
+def filter_levels(kind, settings):
+    """Where each slider of a filter stands, from 0 to 1."""
+    out = {}
+    for name, (low, high, default) in FILTER_LEVELS.get(kind, {}).items():
+        value = (settings or {}).get(name, default)
+        out[name] = round(min(1, max(0, ((value if isinstance(value, (int, float)) else default) - low) / (high - low))), 4)
+    return out
+
+
+def filter_value(kind, name, ratio):
+    low, high, _ = FILTER_LEVELS[kind][name]
+    value = low + (high - low) * min(1.0, max(0.0, float(ratio)))
+    return round(value) if high - low >= 99 else round(value, 4)
+
+
+def filter_fields(plugin):
+    return [field("source", f"{plugin}.source", kind="remote", url=f"/p/{plugin}/filtered?levels=1", help="shared.filter_level_help"),
+            field("filter", f"{plugin}.filter", kind="remote", url=f"/p/{plugin}/filters?source={{source}}&levels=1"),
+            field("setting", "shared.filter_setting", kind="remote", url=f"/p/{plugin}/filter_settings?source={{source}}&filter={{filter}}")]
+
+
+def follow_ups(on, off):
+    """The actions that go with a key that starts and stops something, or pauses and resumes it."""
+    return [field("then", f"shared.when_it_{on}s", kind="actions", when=f"mode=toggle|{on}"),
+            field("else", f"shared.when_it_{off}s", kind="actions", when=f"mode=toggle|{off}")]
 
 
 class AuthFailed(Exception):

@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "OBS heeft hem beëindigd zonder stopverzoek. Controleer je verbinding.",
   "obs.password_refused": "OBS heeft het wachtwoord geweigerd",
   "obs.check_the_password": "Controleer het bij Extensies, OBS Studio.",
-  "obs.setup_help": "Open in OBS Hulpmiddelen, WebSocket-serverinstellingen en vink WebSocket-server inschakelen aan. Als OBS op deze pc draait, leest DashHub het wachtwoord vanzelf."
+  "obs.setup_help": "Open in OBS Hulpmiddelen, WebSocket-serverinstellingen en vink WebSocket-server inschakelen aan. Als OBS op deze pc draait, leest DashHub het wachtwoord vanzelf.",
+  "obs.level_of_a_filter": "Niveau van een filter",
+  "obs.set_the_level_of_a_filter": "Het niveau van een filter instellen",
+  "obs.recording_started": "Opname gestart",
+  "obs.pause_or_resume": "Pauzeren of hervatten",
+  "obs.resume": "Hervatten",
+  "obs.pick_a_filter_setting": "Kies een bron, een filter en een instelling."
 }

@@ -26,7 +26,7 @@ MIC = "wasapi_input_capture_1"
 DESK = "wasapi_output_capture_1"
 SUBSCRIPTIONS = ("sceneSwitched", "sceneAdded", "sceneRemoved", "itemAdded", "itemRemoved", "itemUpdated", "streamingStatusChange",
                  "recordingStatusChange", "replayBufferStatusChange", "sourceUpdated", "audioSourceUpdated", "studioModeChanged",
-                 "collectionSwitched", "runningChanged", "installStatusChanged")
+                 "collectionSwitched", "runningChanged", "installStatusChanged", "latestRecordingPath", "filterAdded", "filterRemoved", "filterUpdated")
 now, wall = [1000.0], [1_800_000_000.0]
 sl.time = types.SimpleNamespace(monotonic=lambda: now[0], time=lambda: wall[0])
 
@@ -50,6 +50,9 @@ class FakeStreamlabs:
         self.camera = {"running": False, "outputType": 3, "outputSelection": "", "installStatus": "notPresent"}
         self.stats = {"CPU": 12.34, "bandwidth": None, "frameRate": 30.0, "numberDroppedFrames": 0, "percentageDroppedFrames": 0}
         self.texts, self.refreshed, self.opened = {}, [], []
+        self.monitoring = {MIC: 0, DESK: 0}
+        self.gain = {"name": "Gain", "type": "gain_filter", "visible": True, "settings": {"db": 0, "kept": 1}}
+        self.splits, self.markers, self.shots, self.newer = 0, [], 0, False
 
     async def handler(self, req):
         ws = web.WebSocketResponse()
@@ -66,6 +69,8 @@ class FakeStreamlabs:
                         reply = {"result": True} if authed else {"error": {"code": -32600, "message": "Invalid token"}}
                     elif not authed:
                         reply = {"error": {"code": -32600, "message": "Authorization required"}}
+                    elif method == "takeScreenshot" and not self.newer:
+                        reply = {"error": {"code": -32601, "message": "Method not found"}}
                     else:
                         reply = {"result": await self.answer(method, resource, args)}
                     await ws.send_str(json.dumps({"jsonrpc": "2.0", "id": d["id"], **reply}) + "\n")
@@ -74,8 +79,8 @@ class FakeStreamlabs:
         return ws
 
     def audio(self):
-        return [{"_type": "HELPER", "name": "Mic/Aux", "sourceId": MIC, "muted": self.muted[MIC], "fader": {"deflection": self.volume[MIC]}},
-                {"_type": "HELPER", "name": "Desktop Audio", "sourceId": DESK, "muted": self.muted[DESK], "fader": {"deflection": self.volume[DESK]}}]
+        return [{"_type": "HELPER", "name": "Mic/Aux", "sourceId": MIC, "muted": self.muted[MIC], "monitoringType": self.monitoring[MIC], "fader": {"deflection": self.volume[MIC]}},
+                {"_type": "HELPER", "name": "Desktop Audio", "sourceId": DESK, "muted": self.muted[DESK], "monitoringType": self.monitoring[DESK], "fader": {"deflection": self.volume[DESK]}}]
 
     def item(self):
         return {"resourceId": 'SceneItem["scene_b", "i1", "cam"]', "sceneId": "scene_b", "sceneItemId": "i1", "sourceId": "cam",
@@ -94,6 +99,32 @@ class FakeStreamlabs:
             return SCENES
         if method == "activeSceneId":
             return self.active
+        if resource == "SourceFiltersService" and method == "getFilters":
+            return [self.gain] if args[0] == MIC else []
+        if resource == "SourceFiltersService" and method == "setVisibility":
+            assert args[:2] == [MIC, "Gain"], args
+            self.gain = {**self.gain, "visible": args[2]}
+            await self.event("SourceFiltersService.filterUpdated", {"sourceId": MIC, **self.gain})
+            return True
+        if resource == "SourceFiltersService" and method == "setSettings":
+            assert args[:2] == [MIC, "Gain"], args
+            self.gain = {**self.gain, "settings": args[2]}
+            return None
+        if resource.startswith("AudioSource[") and method == "setSettings":
+            source = resource.split('"')[1]
+            self.monitoring[source] = args[0]["monitoringType"]
+            await self.event("AudioService.audioSourceUpdated", {"sourceId": source, "muted": self.muted[source], "monitoringType": self.monitoring[source],
+                                                                 "fader": {"deflection": self.volume[source]}})
+            return None
+        if method == "splitFile":
+            self.splits += 1
+            return None
+        if method == "addMarker":
+            self.markers.append(args[0])
+            return None
+        if method == "takeScreenshot":
+            self.shots += 1
+            return None
         if method == "getSourcesForCurrentScene":
             return self.audio()
         if method == "getSources":
@@ -166,6 +197,8 @@ class FakeStreamlabs:
         if method == "toggleRecording":
             self.recording = "offline" if self.recording == "recording" else "recording"
             await self.event("StreamingService.recordingStatusChange", self.recording)
+            if self.recording == "offline":
+                await self.event("StreamingService.latestRecordingPath", "C:\\Videos\\take 1.mp4")
             return None
         if method == "toggleStreaming":
             self.toggled_stream += 1
@@ -264,7 +297,10 @@ async def monitor(plugin, fake, state):
 
 class Host:
     def __init__(self):
-        self.state, self.data, self.banners = {}, Path(os.environ["DASHHUB_DATA"]), []
+        self.state, self.data, self.banners, self.ran = {}, Path(os.environ["DASHHUB_DATA"]), [], []
+
+    async def run(self, actions):
+        self.ran += actions
 
     def set_state(self, key, value):
         self.state[key] = value
@@ -293,9 +329,9 @@ async def fails(call, kind=RuntimeError, said=""):
     raise AssertionError("did not fail")
 
 
-async def listed(plugin, name):
+async def listed(plugin, name, **query):
     handler = next(h for _, n, h in plugin.routes() if n == name)
-    return [o["value"] for o in json.loads((await handler(None)).body)]
+    return [o["value"] for o in json.loads((await handler(types.SimpleNamespace(query=query))).body)]
 
 
 async def main():
@@ -394,10 +430,43 @@ async def main():
     assert await listed(plugin, "texts") == ["Title"] and await listed(plugin, "browsers") == ["Alerts"]
     assert await listed(plugin, "collections") == ["Main", "Videos"] and await listed(plugin, "all") == ["Title", "Alerts", "Mic/Aux"]
 
+    assert state()["filters"] == {"Mic/Aux": {"Gain": True}} and state()["filter_levels"] == {"Mic/Aux": {"Gain": {"db": 0.5}}}
+    assert await listed(plugin, "filtered", levels="1") == ["Mic/Aux"] and await listed(plugin, "filters", source="Mic/Aux") == ["Gain"]
+    assert await listed(plugin, "filter_settings", source="Mic/Aux", filter="Gain") == ["db"]
+    await plugin.filter("Mic/Aux", "Gain")
+    await until(lambda: state()["filters"]["Mic/Aux"]["Gain"] is False)
+    await plugin.filter_level(0.75, "Mic/Aux", "Gain", "db")
+    assert fake.gain["settings"] == {"db": 15, "kept": 1} and state()["filter_levels"]["Mic/Aux"]["Gain"]["db"] == 0.75, "the other settings are kept"
+    await plugin.set_filter_level("Mic/Aux", "Gain", "db", 50)
+    assert fake.gain["settings"]["db"] == 0
+    await fails(plugin.filter("Mic/Aux", "Nope"), ValueError)
+    await fails(plugin.filter_level(1, "Mic/Aux", "Gain", "opacity"), ValueError)
+    await plugin.monitoring("Mic/Aux")
+    await until(lambda: state()["monitored"] == {"Mic/Aux": True, "Desktop Audio": False} and fake.monitoring[MIC] == 2)
+    await plugin.monitoring("Mic/Aux", "monitor")
+    await plugin.split()
+    await plugin.marker()
+    assert fake.monitoring[MIC] == 1 and fake.splits == 1 and fake.markers == ["MARKER_1"]
+    await fails(plugin.screenshot(), said="update")
+    fake.newer = True
+    await plugin.screenshot()
+    assert fake.shots == 1
+
     await fails(plugin.collection("Videos"), said="stop")
     await fails(plugin.collection("Nope"), ValueError)
-    await plugin.record_action("stop")
-    await until(lambda: state()["recording"] is False)
+    begun, ended = [{"do": "a.begin"}], [{"do": "a.end"}]
+    await plugin.record_action("start", notify=True, then=begun)
+    assert not host.ran and not host.banners, "it is recording already"
+    await plugin.record_action("stop", then=begun, **{"else": ended})
+    await until(lambda: state()["recording"] is False and feed()[-1] == ("Recording saved", "take 1.mp4"))
+    assert host.ran == ended and not host.banners
+    await fails(plugin.split())
+    await plugin.record_action(notify=True, then=begun)
+    await until(lambda: state()["recording"])
+    await plugin.record_action(notify=True, then=begun)
+    await until(lambda: state()["recording"] is False and len(host.banners) == 2)
+    assert host.ran == ended + begun and host.banners == ["Recording started", "Recording saved"]
+    host.banners.clear()
     await plugin.collection("Videos")
     await until(lambda: state()["collection_on"] == {"Videos": True})
     await plugin.record_action()

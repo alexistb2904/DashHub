@@ -171,5 +171,11 @@
   "obs.the_stream_stopped_by_itself_hint": "停止のリクエストなしに OBS が配信を終了しました。接続を確認してください。",
   "obs.password_refused": "OBS がパスワードを拒否しました",
   "obs.check_the_password": "[拡張機能] の [OBS Studio] で確認してください。",
-  "obs.setup_help": "OBS の [ツール] > [WebSocket サーバー設定] を開き、[WebSocket サーバーを有効にする] にチェックを入れてください。OBS がこの PC で動いている場合、DashHub がパスワードを自動で読み取ります。"
+  "obs.setup_help": "OBS の [ツール] > [WebSocket サーバー設定] を開き、[WebSocket サーバーを有効にする] にチェックを入れてください。OBS がこの PC で動いている場合、DashHub がパスワードを自動で読み取ります。",
+  "obs.level_of_a_filter": "フィルターのレベル",
+  "obs.set_the_level_of_a_filter": "フィルターのレベルを設定",
+  "obs.recording_started": "録画を開始しました",
+  "obs.pause_or_resume": "一時停止または再開",
+  "obs.resume": "再開",
+  "obs.pick_a_filter_setting": "ソース、フィルター、設定項目を選んでください。"
 }

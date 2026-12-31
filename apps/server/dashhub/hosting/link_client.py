@@ -606,6 +606,8 @@ class LinkClient:
         if do not in self.host.actions:
             self._remember(do, "failed")
             return {"errors": [i18n.t("core.action_unavailable_action", action=do)], "client": []}
+        # Some actions run others, which need their own rights.
+        devices.guard.set(self.beyond)
         out = await self.host.run([{**params, "do": do}])
         self._remember(do, "failed" if out["errors"] else "ok")
         return {"errors": out["errors"], "client": permissions.client_effects(out["client"])}
@@ -893,9 +895,17 @@ class LinkClient:
 
     def refusal(self, action):
         """Why an action of this PC's pages does not run for a screen of the server: a right the owner did not give guards it."""
-        do = str(action.get("do") or "")
-        if self.config["permissions"].get(permissions.page_right(do, action)):
+        if self.config["permissions"].get(permissions.page_right(action.get("do"), action)):
             return None
+        return self._refused(str(action.get("do") or ""))
+
+    def beyond(self, action):
+        """Why an action sent by the server does not run on this PC, also when it comes inside another one."""
+        if permissions.allowed(self.config["permissions"], action.get("do"), action):
+            return None
+        return self._refused(str(action.get("do") or ""))
+
+    def _refused(self, do):
         self._remember(do, "refused")
         return i18n.t("core.pc_refused_action", name=self.config.get("name") or "PC", action=do)
 
