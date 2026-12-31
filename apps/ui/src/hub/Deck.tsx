@@ -244,7 +244,8 @@ function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
 	const now = useClock(on, 30000);
 	const mode = saverAt(d.idle, now, d.screen?.saver);
 	const calls = useRef<number | null>(null);
-	useEffect(() => {
+	// Before the paint: an order that comes right as the screen saver shows must not pass for one of before.
+	useLayoutEffect(() => {
 		if (on) calls.current = called.peek();
 		else if (calls.current === called.peek() && d.idle.wake === "home") openProfile();
 	}, [on]);
