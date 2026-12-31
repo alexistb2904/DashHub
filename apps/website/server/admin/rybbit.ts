@@ -92,6 +92,20 @@ export type Insights =
 /** The custom events the site sends, see app/track.ts. */
 export const FUNNELS: { title: string; steps: FunnelStep[] }[] = [
 	{
+		title: "From the download page to a file",
+		steps: [
+			{ name: "Opened the download page", type: "page", value: "**/download" },
+			{ name: "Downloaded an installer or the Android app", type: "event", value: "download_click" },
+		],
+	},
+	{
+		title: "From the download page to the PC",
+		steps: [
+			{ name: "Opened the download page", type: "page", value: "**/download" },
+			{ name: "Sent the link to their PC", type: "event", value: "send_to_pc" },
+		],
+	},
+	{
 		title: "From the catalog to an install",
 		steps: [
 			{ name: "Opened the catalog", type: "page", value: "/extensions" },

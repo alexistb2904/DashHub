@@ -6,6 +6,7 @@ import { GROUPS, HitIcon, SiteSearch } from "../../components/site/SiteSearch";
 import { t } from "../../i18n";
 import { Link } from "../../link";
 import { seo } from "../../seo";
+import { useNoResults } from "../../track";
 import type { Route } from "./+types/search";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -28,6 +29,7 @@ export const meta = ({ loaderData: d }: Route.MetaArgs) =>
 
 export default function Search({ loaderData: d }: Route.ComponentProps) {
 	const found = d.results.length > 0;
+	useNoResults(d.within ?? "search", !found && d.q);
 	const title = !d.q ? t("common.search_dashhub") : found ? t("common.results_for", d.used) : t("common.nothing_found", d.q);
 	return (
 		<main id="main" className="page search-page">

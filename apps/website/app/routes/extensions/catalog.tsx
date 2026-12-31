@@ -12,6 +12,7 @@ import { count, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 import { bare, rich, t } from "../../i18n";
 import { Form, Link } from "../../link";
+import { useNoResults } from "../../track";
 
 type Source = "builtin" | "community";
 
@@ -101,6 +102,7 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 	};
 	const busy = nav.state === "loading" && bare(nav.location.pathname) === "/extensions";
 	const look = d.category ? LOOK[d.category] : null;
+	useNoResults("extensions", !d.all.total && !d.category && !d.source && d.q);
 
 	return (
 		<main id="main" className="store">

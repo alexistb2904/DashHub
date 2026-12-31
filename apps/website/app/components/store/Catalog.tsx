@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { t } from "../../i18n";
 import { Form, Link } from "../../link";
+import { useNoResults } from "../../track";
 import { Icon } from "../ui/Icon";
 import { ThemeThumb, WidgetTile } from "./SharePreview";
 
@@ -53,7 +54,7 @@ export function CatalogToolbar<S extends string>({ title, count, search, q, sort
 				<p className="count">{t(count === 1 ? "store.one_listing" : "store.n_listings", count)}</p>
 			</div>
 			<div className="chips">
-				<Form method="get" role="search" className="pack-search">
+				<Form method="get" role="search" className="pack-search" data-track="search" data-track-field="q">
 					{sort !== usual && <input type="hidden" name="sort" value={sort} />}
 					<label className="sr" htmlFor="cq">
 						{search}
@@ -87,6 +88,7 @@ const LAYOUTS = ["home", "phone", "agents"];
 /** Nothing to list: an invitation to be the first, or the way back from a search that found nothing. */
 export function EmptyShelf({ kind, q }: { kind: CatalogKind; q: string }) {
 	const { path, share } = OF[kind];
+	useNoResults(path.slice(1), q);
 	return (
 		<div className="empty-shelf">
 			<div className="fan" aria-hidden="true">

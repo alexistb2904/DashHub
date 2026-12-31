@@ -25,7 +25,7 @@ export function Gallery({ title, youtubeId, images }: { title: string; youtubeId
 					playing ? (
 						<iframe src={ytEmbed(item.id)} title={t("store.title_video", title)} allow={"autoplay; encrypted-media; picture-in-picture; fullscreen"} allowFullScreen />
 					) : (
-						<button type="button" className="play" onClick={() => setPlaying(true)} data-track="video_play">
+						<button type="button" className="play" onClick={() => setPlaying(true)} data-track="video_play" data-rybbit-event="">
 							<img src={ytThumb(item.id)} alt="" fetchPriority="high" referrerPolicy="no-referrer" />
 							<span>
 								<Icon name="play" />

@@ -14,11 +14,16 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 const EVENTS: Record<string, string> = {
+	download_click: "Downloaded DashHub or the Android app, by os and file",
+	install_command: "Copied an install command",
+	send_to_pc: "Sent the link to their PC from a phone",
+	search_no_results: "Searched and found nothing",
+	discord_click: "Opened the Discord invitation",
 	install_click: "Pressed Install on an extension page",
 	download_zip: "Downloaded a version as a zip",
 	like: "Liked an extension",
 	comment: "Posted a comment",
-	search: "Searched the catalog",
+	search: "Searched the site or a catalog",
 	sign_in_click: "Chose GitHub or Discord to sign in",
 	submit_extension: "Sent an extension for review",
 	video_play: "Played an extension's video",
