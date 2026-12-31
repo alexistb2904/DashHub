@@ -15,7 +15,7 @@ const paint = (colors) => (!colors?.length ? undefined : colors.length === 1 ? c
 const says = (s) => (!s.online ? t("wled.offline") : !s.on ? t("wled.off") : s.source || s.preset || s.effect || t("wled.on"));
 
 const inView = (el) => {
-  if (!el || document.hidden || el.closest("[inert]")) return false;
+  if (!el || document.hidden || el.closest("[inert], [aria-hidden=true]")) return false;
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
 };

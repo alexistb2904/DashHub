@@ -287,7 +287,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
     let seen = true;
     const page = document.documentElement,
       layer = box.current.closest(".track > .page, .sheet"),
-      under = () => layer?.hasAttribute("inert") || ("lost" in page.dataset && !box.current.closest(".lost")) || (page.dataset.covered && !box.current.closest(".saver, .lost"));
+      under = () => layer?.matches("[inert], [aria-hidden=true]") || ("lost" in page.dataset && !box.current.closest(".lost")) || (page.dataset.covered && !box.current.closest(".saver, .lost"));
     let on = false;
     const go = () => {
       const was = on;
@@ -304,7 +304,7 @@ export function Face({ mode = "full", awake = true, weather = state.value.weathe
     document.addEventListener("visibilitychange", go);
     const covers = new MutationObserver(go);
     covers.observe(page, { attributeFilter: ["data-covered", "data-lost"] });
-    if (layer) covers.observe(layer, { attributeFilter: ["inert"] });
+    if (layer) covers.observe(layer, { attributeFilter: ["inert", "aria-hidden"] });
     return () => {
       it.pause();
       if (mode === "lost") showing(false);

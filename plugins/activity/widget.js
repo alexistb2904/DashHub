@@ -7,6 +7,7 @@ const PRIVATE = new Set([401, 403]);
 const MAX_REQUESTS = 3;
 const LIMIT = 80;
 const KEEP = 5 * 60_000;
+const AHEAD = 2_000;
 
 const requests = new Map();
 let busy = 0;
@@ -95,6 +96,17 @@ function useActivity(w, period) {
   useEffect(() => {
     if (!connected || !visible || preview || w.activityPrivate) return;
     return listen(url, (entry) => setResult({ ...entry, url }));
+  }, [connected, visible, preview, url, w.activityPrivate]);
+  // Asked once for a page nobody opened yet, so its numbers are drawn when it opens.
+  useEffect(() => {
+    if (!connected || visible || preview || w.activityPrivate || result?.url === url) return;
+    const wait = setTimeout(() => {
+      const stop = listen(url, (entry) => {
+        setResult({ ...entry, url });
+        queueMicrotask(() => stop());
+      });
+    }, AHEAD);
+    return () => clearTimeout(wait);
   }, [connected, visible, preview, url, w.activityPrivate]);
   return [
     ref,

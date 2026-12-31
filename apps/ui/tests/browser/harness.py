@@ -100,6 +100,8 @@ def open_loaded(page, url):
     # WebKit logs an extension import cut short by the next navigation as an error.
     page.goto(url)
     page.wait_for_function("window.DashHub?.plugins.value.length > 0")
+    # The page is drawn under the opening screen, which takes the clicks.
+    page.wait_for_selector(".boot", state="detached")
 
 
 # WebKit on Windows fires no contextmenu for a right click, so the event is sent as the browser would.

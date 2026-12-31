@@ -31,7 +31,7 @@ A plugin that reads what its widgets ask for (a repository, a calendar, a board)
 
 ## The widget API
 
-`widget.js` is an ES module, served at `/ext/<id>/widget.js` and loaded with the page. `widget.css` is loaded alongside it.
+`widget.js` is an ES module, served at `/ext/<id>/widget.js` and loaded with the page. `widget.css` is loaded alongside it. A screen skips both while no page, automation or sequence uses the extension, and loads them at the first use. From the store, this only concerns an extension with [`on_demand`](plugin-class.md).
 
 ```js
 const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;

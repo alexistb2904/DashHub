@@ -90,6 +90,7 @@ def check_imported_icon(page, base):
 
     page.goto(f"{base}/")
     expect(page.locator("[data-id=small] .icon-img")).to_be_visible()
+    page.wait_for_selector(".boot", state="detached")
     page.wait_for_load_state("networkidle")
     assert red("small") and red("full")
     page.goto(f"{base}/edit")
@@ -100,6 +101,7 @@ def check_imported_icon(page, base):
         expect(page.locator(".save.saved")).to_be_visible()
     page.goto(f"{base}/")
     expect(page.locator("[data-id=small] svg.icon image")).to_have_count(1)
+    page.wait_for_selector(".boot", state="detached")
     page.wait_for_load_state("networkidle")
     assert not red("small") and not red("full"), "the image still has its own colors"
     assert page.request.put(f"{base}/api/admin/deck", data=before).ok

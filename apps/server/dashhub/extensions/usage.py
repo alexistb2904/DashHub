@@ -141,6 +141,11 @@ class Usage:
             kept |= more
         return frozenset(kept)
 
+    def draws(self, plugin):
+        """A page, an automation or an extension in use names it, so a screen needs its code. One from the store that does
+        not say it is `on_demand` may also act by itself."""
+        return plugin.id in self.used or not (bundled(plugin) or plugin.on_demand)
+
     def places(self, pid):
         def uses(node):
             words = WORD.findall(json.dumps(node, ensure_ascii=False))

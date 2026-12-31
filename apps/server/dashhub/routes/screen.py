@@ -45,6 +45,17 @@ def _deck_summary(cfg):
     return {"pages": pages, "profiles": profiles}
 
 
+EDITOR_ONLY = {"settings", "config", "secrets_set", "setup_help", "keywords", "credits", "adds", "description"}
+
+
+def _for_screen(entry):
+    """What a screen needs to draw its pages, about half of what the editor gets."""
+    out = {k: v for k, v in entry.items() if k not in EDITOR_ONLY}
+    if not entry.get("enabled", True):
+        return {**out, "widgets": [], "presets": []}
+    return {**out, "widgets": [{k: v for k, v in w.items() if k != "fields"} for w in entry.get("widgets") or []]}
+
+
 @routes.get("/api/manifest")
 async def manifest(req):
     role = access(req.app["settings"], req.remote)
@@ -66,6 +77,8 @@ async def manifest(req):
     if mirror and mirror.on and (mirror.serves(_device(req)) or (role == "admin" and req.query.get("deck") == "server")):
         # Kept apart from the entries: this PC's own pages must not look for these extensions under another PC's name.
         out["server_machines"] = mirror.offers
+    if req.query.get("screen"):
+        out["plugins"] = [_for_screen(p) for p in out["plugins"]]
     return web.json_response(out)
 
 

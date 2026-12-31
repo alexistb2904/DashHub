@@ -252,8 +252,23 @@ def check_page_swipe(browser, base):
             page.evaluate(SWIPE_WIDGETS)
             page.wait_for_selector(".tile[data-id='swipe-wide'] li")
             page.wait_for_function("() => !document.querySelector('.track.moving')")
-            drawn = page.locator(".track > .page").evaluate_all("pages => pages.map(p => getComputedStyle(p).contentVisibility)")
-            assert drawn == ["visible", "visible", "hidden"], f"only the page beside is ready for the finger: {drawn}"
+            page.wait_for_function("() => document.querySelectorAll('.page.kept').length === 2 && document.querySelector('.page.beside')")
+            drawn = page.locator(".track > .page").evaluate_all("pages => pages.map(p => [getComputedStyle(p).contentVisibility, getComputedStyle(p).opacity])")
+            assert drawn == [["visible", "1"], ["visible", "1"], ["visible", "0"]], f"every page is laid out, only the one beside is painted for the finger: {drawn}"
+            moving = page.evaluate("""async () => {
+              const style = document.head.appendChild(document.createElement("style"));
+              style.textContent = "@keyframes check-spin { to { rotate: 1turn } } .check-spin { animation: check-spin 1s linear infinite }";
+              const rates = [];
+              for (const page of document.querySelectorAll(".track > .page")) {
+                const el = page.appendChild(document.createElement("i"));
+                el.className = "check-spin";
+                await new Promise((done) => setTimeout(done, 150));
+                rates.push(el.getAnimations()[0].playbackRate);
+                el.remove();
+              }
+              style.remove();
+              return rates; }""")
+            assert moving == [1, 0, 0], f"nothing moves on a page nobody sees: {moving}"
             for kind in kinds:
                 assert swipe(kind, dx, dy) == (kind not in stay), f"a swipe along {way} from {kind}"
             assert way == "y" or swipe("short", dx, dy, mouse=True) and page.evaluate("window.taps") == 0, "a drag that turns the page does not press the button under it"

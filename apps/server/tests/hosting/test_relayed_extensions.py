@@ -40,6 +40,7 @@ def test_relayed_extensions():
     hub.piloted = MethodType(LinkHub.piloted, hub)
     host.mirror, host.plugins, host.extension_errors, host.swapped, host.private_state_ids = None, {}, {}, {}, set()
     host.disabled, host.opted, host.actions, host.controls = set(), set(), {}, {}
+    host.usage = SimpleNamespace(draws=lambda p: True)
     host._add(Timers, None)
     old = USER_PLUGINS / "zzold"
     old.mkdir(parents=True, exist_ok=True)
@@ -156,12 +157,13 @@ async def test_server_extensions():
         return {"status": 200, "data": []}
 
     host = SimpleNamespace(mirror=None, hub=None, extension_errors={}, plugins={}, enabled=lambda p: p.id in on, publish=lambda *_: None, wake_automations=lambda: None,
-                           set_enabled=set_enabled, _meta=Host._meta, _presets=Host._presets)
+                           set_enabled=set_enabled, _meta=Host._meta, _presets=Host._presets,
+                           usage=SimpleNamespace(draws=lambda p: True))
     for cls in (Tool, Clock, Remote):
         host.plugins[cls.id] = cls(host, None)
         host.plugins[cls.id].builtin = cls is Clock
     host.plugins["tool"].config = {"token": "s3cret", "count": 1, "key": "pla1n"}
-    for name in ("_status", "manifest", "set_config", "relayed"):
+    for name in ("_status", "manifest", "set_config", "relayed", "asleep"):
         setattr(host, name, MethodType(getattr(Host, name), host))
     hub = SimpleNamespace(clients={"0a1b2c3d": {"name": "Labo"}}, host=host, log=deque())
     hub._note = lambda *a: LinkHub._note(hub, *a)

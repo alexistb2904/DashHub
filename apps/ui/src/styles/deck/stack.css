@@ -19,7 +19,7 @@
 	position: absolute;
 	inset: 0;
 	border-radius: inherit;
-	animation: stack-in 320ms var(--ease) both;
+	animation: stack-in 320ms var(--ease) backwards;
 	transition: transform 240ms var(--ease);
 }
 

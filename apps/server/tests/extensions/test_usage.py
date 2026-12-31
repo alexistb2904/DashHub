@@ -274,6 +274,43 @@ async def check_no_screen():
 asyncio.run(check_no_screen())
 
 
+async def check_asleep():
+    """An extension that is on but used nowhere stays on for the user, and no screen loads its code."""
+    from dashhub.api import Plugin
+    from dashhub.extensions.host import Host
+
+    host, told = Host({}), []
+    host.publish = lambda event, data: told.append(event)
+    for pid, folder, on_demand in (("zzgames", PLUGINS / "game_launcher", True), ("zzsteam", PLUGINS / "game_launcher", True), ("zzmusic", PLUGINS / "media", False),
+                                   ("zzstore", Path("elsewhere") / "zzstore", False)):
+        cls = type(pid, (Plugin,), {"id": pid, "reads": (), "on_demand": on_demand, "builtin": False})
+        host.plugins[pid] = cls(host, folder)
+
+    def asleep():
+        return {p["id"] for p in host.manifest(False)["plugins"] if p.get("asleep")} & {"zzgames", "zzsteam", "zzmusic", "zzstore"}
+
+    def show(cfg):
+        told.clear()
+        host.deck = cfg
+        host.usage.refresh()
+
+    show(deck())
+    assert host.asleep() >= {"zzgames", "zzsteam", "zzmusic"}
+    assert asleep() == {"zzgames", "zzmusic"}, "one entry holds the code of a folder, and one from the store may act by itself"
+    assert all(p["enabled"] for p in host.manifest(False)["plugins"] if p["id"] in ("zzgames", "zzmusic"))
+    show(deck(widget("zzsteam.friends")))
+    assert asleep() == {"zzmusic"} and "manifest" in told, "the first tile wakes the whole folder, and the screens hear of it"
+    show(deck(widget("zzsteam.friends")))
+    assert "manifest" not in told
+    show(deck(automations=[when("vars.x", actions=[{"do": "zzmusic.play"}])]))
+    assert asleep() == {"zzgames"}
+    host.mirror = SimpleNamespace(on=True, server_deck=None, shows=lambda p: False)
+    assert host.asleep() == frozenset(), "the pages of a server may use any of them"
+
+
+asyncio.run(check_asleep())
+
+
 async def check_debounce():
     cfg = deck(widget("media.player"))
     host = host_with(cfg, plugin("system"), plugin("media"), plugin("sonar"))

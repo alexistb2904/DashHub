@@ -662,7 +662,7 @@ function ConversationSheet({ w, id, note }) {
   const [error, setError] = hooks.useState("");
   const box = hooks.useRef(null);
   hooks.useEffect(() => {
-    const peek = () => !box.current?.closest("[inert]") && !document.hidden && act(w, "peek", { channel: id });
+    const peek = () => !box.current?.closest("[inert], [aria-hidden=true]") && !document.hidden && act(w, "peek", { channel: id });
     peek();
     const timer = setInterval(peek, 20000);
     return () => clearInterval(timer);

@@ -108,6 +108,7 @@ class Host:
         self.audio = AudioFeatures(self._audio_track)
         self.vision = VisionService()
         self.usage = Usage(self)
+        self.sleeping = frozenset()
         self.mirror = None  # on a PC linked to a server: the server's pages on this PC's screens
         self.hub = None  # on a DashHub server: its linked PCs
         self.phones = None  # what the paired phones do with their own hardware
@@ -276,7 +277,17 @@ class Host:
         with no screen at all (`always`: webhooks, reminders, alerts) runs as usual."""
         return bool(self.hub) and not plugin.builtin and plugin.scope == "network" and not plugin.always
 
+    def asleep(self):
+        """The extensions that are on for the user but used nowhere: a screen does not load their code. Those of one folder share it."""
+        if self.mirror and self.mirror.on:
+            return frozenset()
+        awake = {p.folder for p in self.plugins.values() if self.usage.draws(p)}
+        return frozenset(p.id for p in self.plugins.values() if p.folder and p.folder not in awake)
+
     def resync(self):
+        before, self.sleeping = self.sleeping, self.asleep()
+        if before - self.sleeping:
+            self.publish("manifest", {})
         if not self.hub:
             return
         try:
@@ -587,7 +598,7 @@ class Host:
 
     def manifest(self, admin):
         out = []
-        served = set()
+        served, asleep = set(), self.asleep()
         mirror = self.mirror if self.mirror and self.mirror.on else None
         offers = self.relayed()
         for p in self.plugins.values():
@@ -617,6 +628,8 @@ class Host:
                     "controls": len(p.declared("control")),
                 },
             }
+            if files and p.id in asleep:
+                entry["asleep"] = True
             if admin:
                 fields = p.settings
                 entry["removable"] = installed

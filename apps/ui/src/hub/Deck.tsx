@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { backdrop, shownLook, useTheme } from "../core/appearance";
+import { fitAhead, followFits } from "../core/fit";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { KeyboardLayer } from "../core/keyboard";
@@ -53,10 +54,11 @@ import { LinkLayer } from "./SleepFace";
 import { SaverFace } from "./Saver";
 import { saverAt, swallow } from "./idle";
 import { pullIn } from "./pull";
+import { holdNew, holdPage, releasePage } from "./still";
 import { laid, viewOf } from "../core/layout/screens";
 
 const companionQuery = new URLSearchParams(location.search);
-const companionScreen = companionQuery.get("companion") === "1";
+export const companionScreen = companionQuery.get("companion") === "1";
 const companionHome = companionScreen && companionQuery.get("home") === "1";
 if (companionScreen) document.documentElement.dataset.companion = "";
 
@@ -100,6 +102,11 @@ const RELEASE_MS = 180;
 const NAV_MS = 6000;
 const PULL_PX = 14;
 const MAX_DOTS = 10;
+const MAX_KEPT = 10;
+const BESIDE_MS = 250;
+const DRAW_MS = 60;
+const REST_MS = 700;
+const WARM_MS = 250;
 export const SLIDE_MS: Record<string, number> = { normal: 320, fast: 150, none: 0 };
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
@@ -131,6 +138,106 @@ function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
 		};
 	}, [seconds, enabled, wakeOnly]);
 	return dim;
+}
+
+const pageEl = (id: string) => document.getElementById(`page-${id}`);
+/** A picture of a hidden page is only asked for once it shows. Those of a page that is laid out come before, without the ones further down a list. */
+function loadAhead(page: HTMLElement) {
+	for (const img of page.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) {
+		const a = img.getBoundingClientRect();
+		const b = img.closest(".tile")?.getBoundingClientRect();
+		if (b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) img.loading = "eager";
+	}
+}
+const leavePages = () => {
+	const el = document.activeElement as HTMLElement | null;
+	if (el?.closest(".pages")) el.blur();
+};
+// Making a page inert restyles all of it, which a slow screen shows. Only a keyboard needs it: a touch cannot reach a hidden page.
+const tabbing = signal(false);
+addEventListener("keydown", (e) => e.key === "Tab" && (tabbing.value = true), true);
+
+/**
+ * Draws the page on screen alone. Once nobody touches the screen, the others are laid out one by one and stay so: a page that is
+ * ready comes at once, while one hidden by the browser is styled anew each time, up to a second on a Nest Hub.
+ */
+function usePages(at: number, pages: Page[], busy: boolean) {
+	const [rest, setRest] = useState(-2);
+	const [, redraw] = useState({});
+	const kept = useRef<string[]>([]);
+	const drawn = useRef(new Set<string>());
+	const here = pages[at]?.id;
+	if (here && kept.current[0] !== here) kept.current = [here, ...kept.current.filter((id) => id !== here)].slice(0, MAX_KEPT);
+	useLayoutEffect(() => {
+		leavePages();
+		const page = here && pageEl(here);
+		if (!page) return;
+		releasePage(page);
+		followFits(page, true);
+	}, [here]);
+	// The tiles of the other pages are made one page at a time: all at once, they would hold back the first picture.
+	useEffect(() => {
+		if (busy) return;
+		drawn.current.forEach((id) => pages.some((p) => p.id === id) || drawn.current.delete(id));
+		let timer = 0;
+		const make = () => {
+			const page = pages.find((p) => !drawn.current.has(p.id));
+			if (!page) return;
+			drawn.current.add(page.id);
+			redraw({});
+			timer = window.setTimeout(make, DRAW_MS);
+		};
+		timer = window.setTimeout(make, DRAW_MS);
+		return () => clearTimeout(timer);
+	}, [pages, busy]);
+	useEffect(() => {
+		if (busy) return;
+		let timer = 0;
+		const next = () => {
+			const [near] = pages
+				.map((p, i) => ({ id: p.id, far: Math.abs(i - at) }))
+				.filter((p) => !kept.current.includes(p.id))
+				.sort((a, b) => a.far - b.far);
+			if (!near || kept.current.length >= MAX_KEPT) return;
+			timer = window.setTimeout(() => {
+				kept.current.push(near.id);
+				redraw({});
+				timer = window.setTimeout(() => {
+					const page = pageEl(near.id);
+					if (page) {
+						fitAhead(page);
+						loadAhead(page);
+						holdPage(page);
+					}
+					next();
+				}, 50);
+			}, WARM_MS);
+		};
+		const wait = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(next, REST_MS);
+		};
+		// The pages beside are drawn for the finger to move them at once. Not with the page itself, which would come after them.
+		const beside = window.setTimeout(() => setRest(at), BESIDE_MS);
+		kept.current = kept.current.filter((id) => pages.some((p) => p.id === id));
+		const still = window.setTimeout(() => {
+			for (const id of kept.current) {
+				const page = id !== here && pageEl(id);
+				if (!page) continue;
+				holdPage(page);
+				followFits(page, false);
+			}
+		}, REST_MS);
+		wait();
+		window.addEventListener("pointerdown", wait, true);
+		return () => {
+			clearTimeout(timer);
+			clearTimeout(beside);
+			clearTimeout(still);
+			window.removeEventListener("pointerdown", wait, true);
+		};
+	}, [at, pages, busy]);
+	return { rest, kept: kept.current, drawn: drawn.current };
 }
 
 function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
@@ -396,6 +503,7 @@ export function SheetLayer() {
 	}, [current]);
 	useLayoutEffect(() => {
 		if (!current) return;
+		leavePages();
 		const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSheet();
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
@@ -509,7 +617,24 @@ function useUpdatesBanner() {
 	}, [list.join("\n"), banner.value]);
 }
 
-export function Deck() {
+/** `ready` once the code of the extensions is there. The first page is drawn under the opening screen. */
+export function Deck({ ready = true }: { ready?: boolean }) {
+	// The Android app has already shown its own opening screen.
+	const [intro, setIntro] = useState(!companionScreen);
+	useEffect(() => {
+		const id = setTimeout(() => setIntro(false), INTRO_MS);
+		return () => clearTimeout(id);
+	}, []);
+	const up = Boolean(deck.value && ready);
+	return (
+		<>
+			<Pages up={up} enter={!intro} />
+			{(!up || intro) && <Boot text={ready ? t("hub.connecting_to_pc") : "\u00a0"} />}
+		</>
+	);
+}
+
+function Pages({ up, enter }: { up: boolean; enter: boolean }) {
 	const d = deck.value;
 	const track = useRef<HTMLDivElement>(null);
 	const swipe = useRef<{ x: number; y: number; on: boolean; warm?: boolean; t?: number } | null>(null);
@@ -521,8 +646,6 @@ export function Deck() {
 	useEffect(() => void (dimmed.value = dim), [dim]);
 	useFollow();
 	useUpdatesBanner();
-	// The Android app has already shown its own opening screen.
-	const [intro, setIntro] = useState(!companionScreen);
 	const [navOpen, setNavOpen] = useState(false);
 	const profileId = effectiveProfile.value;
 	const held = pinnedProfile.value ?? pinnedPages.value.join();
@@ -531,10 +654,6 @@ export function Deck() {
 		if (heldBefore.current !== held) openProfile();
 		heldBefore.current = held;
 	}, [held]);
-	useEffect(() => {
-		const id = setTimeout(() => setIntro(false), INTRO_MS);
-		return () => clearTimeout(id);
-	}, []);
 	const at = Math.min(pageIndex.value, Math.max(0, shownPages.value.length - 1));
 	useEffect(() => setNavOpen(false), [profileId, at]);
 	useEffect(() => {
@@ -577,7 +696,14 @@ export function Deck() {
 		settle();
 	}, [at]);
 	useEffect(() => () => clearTimeout(settling.current), []);
-	const booted = Boolean(d && !intro);
+	useEffect(() => {
+		const el = track.current;
+		for (const type of ["animationstart", "transitionrun"]) el?.addEventListener(type, holdNew);
+		return () => {
+			for (const type of ["animationstart", "transitionrun"]) el?.removeEventListener(type, holdNew);
+		};
+	}, [up]);
+	const { rest, kept, drawn } = usePages(at, shownPages.value, !up || editing.value);
 	useEffect(() => {
 		const bar = rail.current;
 		if (!bar) return;
@@ -598,8 +724,8 @@ export function Deck() {
 		const watch = new ResizeObserver(reveal);
 		watch.observe(bar);
 		return () => watch.disconnect();
-	}, [at, booted]);
-	if (!d || intro) return <Boot text={t("hub.connecting_to_pc")} />;
+	}, [at, up]);
+	if (!d || !up) return null;
 
 	const pages = shownPages.value;
 	const count = pages.length;
@@ -628,7 +754,7 @@ export function Deck() {
 
 	return (
 		<div
-			class={`deck deck-enter${immersive ? " immersive" : ""}${immersive && navOpen ? " nav-open" : ""}${phone.value ? " phone" : ""}${long ? " page-scrolls" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots && !apart ? " dot-nav" : ""}${backdrop(d.theme) ? " photo" : ""}`}
+			class={`deck${enter ? " deck-enter" : ""}${immersive ? " immersive" : ""}${immersive && navOpen ? " nav-open" : ""}${phone.value ? " phone" : ""}${long ? " page-scrolls" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots && !apart ? " dot-nav" : ""}${backdrop(d.theme) ? " photo" : ""}`}
 			data-side={side}
 			data-swipe={nav.swipe ?? "x"}
 			style={{ "--slide": `${slideMs}ms`, "--rail": `${d.screen?.size ?? nav.size}px`, ...backdrop(d.theme) }}>
@@ -804,14 +930,17 @@ export function Deck() {
 				<div class={`track${near ? " moving" : ""}`} ref={track} style={{ transform: `translate${vertical ? "Y" : "X"}(${-index * 100}%)` }}>
 					{pages.map((p, i) => {
 						const live = i === index || (near !== null && i >= near[0] && i <= near[1]);
+						const beside = !near && Math.abs(i - rest) <= 1;
+						if (live || beside || kept.includes(p.id) || editing.value) drawn.add(p.id);
 						return (
 							<section
 								key={p.id}
-								class={`page${live ? "" : near || Math.abs(i - index) > 1 ? " away" : " away beside"}`}
+								id={`page-${p.id}`}
+								class={`page${live ? "" : ` away${kept.includes(p.id) ? " kept" : ""}${beside ? " beside" : ""}`}`}
 								aria-label={p.name}
 								aria-hidden={i !== index}
-								inert={i !== index || Boolean(sheet.value)}>
-								{p.widgets.length ? (
+								inert={i === index ? Boolean(sheet.value) : tabbing.value}>
+								{!drawn.has(p.id) ? null : p.widgets.length ? (
 									<PageGrid page={p} live={live} />
 								) : (
 									<div class="page-empty">

@@ -475,7 +475,7 @@ function useEntity(id) {
 }
 
 const inView = (el) => {
-  if (!el || document.hidden || el.closest("[inert]")) return false;
+  if (!el || document.hidden || el.closest("[inert], [aria-hidden=true]")) return false;
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
 };

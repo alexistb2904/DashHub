@@ -188,7 +188,7 @@ export function Tile({ w, box, machine, at, share }: { w: Widget; box?: Box; mac
 				: String((readings()[`pc-${pin.slice(3)}`] as { name?: string } | undefined)?.name ?? "PC");
 	return (
 		<div
-			class={`tile${shown ? "" : " gone"}${away && away.kind !== "server" ? " away" : ""}`}
+			class={`tile${shown ? "" : " gone"}${away && away.kind !== "server" ? " unreachable" : ""}`}
 			data-type={w.type}
 			data-id={w.id}
 			data-nofit={w.textFit === false ? "" : undefined}
@@ -210,7 +210,7 @@ export function Tile({ w, box, machine, at, share }: { w: Widget; box?: Box; mac
 					<span>{why}</span>
 				</button>
 			)}
-			{Component ? <Component w={w} data={own} /> : !info?.needs_install && <Missing type={w.type} />}
+			{Component ? <Component w={w} data={own} /> : !info?.needs_install && !info?.asleep && <Missing type={w.type} />}
 		</div>
 	);
 }

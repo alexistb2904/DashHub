@@ -232,6 +232,7 @@ class Clipboard(Plugin):
     icon = "copy"
     category = "windows"
     interval = 1
+    on_demand = True
     settings = [
         field("watch", "clipboard.watch", kind="bool", default=False, help="clipboard.watch_help"),
         field("expose", "clipboard.expose", kind="bool", default=False, help="clipboard.expose_help"),

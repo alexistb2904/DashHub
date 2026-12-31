@@ -252,6 +252,17 @@ async def _lifecycle(app):
     power.finished()
 
 
+@web.middleware
+async def squeeze(req, handler):
+    """The code of a screen and its list of extensions are four times smaller compressed. This PC's own windows gain nothing from it."""
+    resp = await handler(req)
+    if req.remote not in LOCAL and req.method == "GET" and (req.path.endswith((".js", ".css")) or req.path == "/api/manifest"):
+        resp.headers["Vary"] = "Accept-Encoding"
+        if "If-None-Match" not in req.headers and "If-Modified-Since" not in req.headers and "Range" not in req.headers:
+            resp.enable_compression()
+    return resp
+
+
 def make_app(settings, managed=False):
     from .ai.assistant import Assistant
     from .screen_vision.packs import OCRInstall
@@ -262,7 +273,7 @@ def make_app(settings, managed=False):
     settings["hub_url"] = f"http://{settings['pc_ip']}:{settings['port']}/"
     if settings.get("_server"):
         settings["_tls_port"] = server_ports(settings)[1]
-    app = web.Application(middlewares=[guard(settings)], client_max_size=2_000_000)
+    app = web.Application(middlewares=[guard(settings), squeeze], client_max_size=2_000_000)
     app["settings"] = settings
     app["android"] = AndroidBridge()
     app["refused"] = {}

@@ -17,6 +17,8 @@ from dashhub.api import Plugin  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.routes import base  # noqa: E402
 from dashhub.routes.base import guard, lens  # noqa: E402
+from dashhub.routes.screen import _for_screen  # noqa: E402
+from dashhub.web import squeeze  # noqa: E402
 
 
 async def screens():
@@ -61,6 +63,29 @@ async def screens():
 
 
 asyncio.run(screens())
+
+whole = {"id": "a", "name": "A", "enabled": True, "asleep": True, "description": "x", "settings": [1], "config": {"k": 1}, "strings": {"a.b": "c"},
+         "actions": [{"id": "a.go"}], "presets": [{"widget": {}}], "widgets": [{"type": "a.b", "offline": True, "fields": [1]}]}
+slim = _for_screen(whole)
+assert slim == {"id": "a", "name": "A", "enabled": True, "asleep": True, "strings": {"a.b": "c"}, "actions": [{"id": "a.go"}], "presets": [{"widget": {}}],
+                "widgets": [{"type": "a.b", "offline": True}]} and whole["widgets"][0]["fields"], slim
+off = _for_screen({**whole, "enabled": False})
+assert off["name"] == "A" and off["widgets"] == off["presets"] == []
+
+
+async def squeezed():
+    async def code(_):
+        return web.Response(text="let a = 1;" * 500, content_type="text/javascript", headers={"ETag": '"1"'})
+
+    async def get(ip, path, **headers):
+        req = mock.Mock(remote=ip, method="GET", path=path, headers=headers)
+        return (await squeeze(req, code)).compression
+    assert await get("192.168.1.30", "/ext/a/widget.js") and await get("192.168.1.30", "/api/manifest")
+    assert not await get("127.0.0.1", "/ext/a/widget.js") and not await get("192.168.1.30", "/ext/a/cover.png")
+    assert not await get("192.168.1.30", "/ext/a/widget.js", **{"If-None-Match": '"1"'}), "a 304 has no body to compress"
+
+
+asyncio.run(squeezed())
 
 lens_settings = {"others": "view", "casts": [{"ip": "192.168.1.20", "name": "", "show": ""}, {"ip": "192.168.1.21", "name": "", "show": "", "commands": False}],
                  "clients": [{"ip": "192.168.1.30", "can": "view"}, {"ip": "192.168.1.31", "can": "control", "commands": True},

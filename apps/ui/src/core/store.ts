@@ -228,6 +228,8 @@ export type PluginInfo = {
 	running?: boolean;
 	used?: { tiles: number; automations: number; sequences: number };
 	needs_install?: "install" | "update" | null;
+	/** On, but used nowhere: a screen does not load its code. */
+	asleep?: boolean;
 };
 export type Notif = {
 	id: string | number;
@@ -754,6 +756,14 @@ export async function borrowWidgets(ids: string[]) {
 	await Promise.all(Object.entries(found).flatMap(([id, x]) => x.files.map((url) => load(url, `Extension ${id}`))));
 }
 
+const loadPlugin = (p: PluginInfo) => Promise.all([load(p.style, `Extension ${p.id}`), load(p.script, `Extension ${p.id}`)]);
+
+/** Loads the code of an extension that no page uses, for a notification that opens it. */
+export function wakePlugin(id: string) {
+	const info = plugins.value.find((p) => p.id === id && p.asleep);
+	return info && loadPlugin(info);
+}
+
 export async function loadPlugins() {
 	const data = await api<{
 		plugins: PluginInfo[];
@@ -768,7 +778,7 @@ export async function loadPlugins() {
 		strings?: Record<string, string>;
 		shared?: string[];
 		server_machines?: Record<string, string[]>;
-	}>("GET", editingServer ? "/api/manifest?deck=server" : "/api/manifest");
+	}>("GET", editingServer ? "/api/manifest?deck=server" : editing.value ? "/api/manifest" : "/api/manifest?screen=1");
 	if (!editing.value) displayFailover.configure(data.display_failover, location.origin);
 	viewOnly = data.access === "view";
 	access.value = (data.access as typeof access.value) ?? "control";
@@ -780,7 +790,7 @@ export async function loadPlugins() {
 	keyboardLayout.value = data.keyboard ?? "auto";
 	timeFormat.value = data.time_format ?? "auto";
 	await Promise.all((data.shared ?? []).map((url) => load(url, "Shared code")));
-	await Promise.all(data.plugins.flatMap((p) => [load(p.style, `Extension ${p.id}`), load(p.script, `Extension ${p.id}`)]));
+	await Promise.all(data.plugins.filter((p) => !p.asleep || editing.value).map(loadPlugin));
 	const shared = data.server_machines;
 	plugins.value = shared ? data.plugins.map((p) => (shared[p.id] ? { ...p, relayed: true, machines: shared[p.id] } : p)) : data.plugins;
 }

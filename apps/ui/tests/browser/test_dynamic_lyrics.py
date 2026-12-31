@@ -31,7 +31,8 @@ SIM_AUDIO = """
     constructor(url) {
       const source = events = new Native(url);
       const listen = source.addEventListener.bind(source);
-      source.addEventListener = (name, ...args) => { if (name !== "state") listen(name, ...args); };
+      // An extension that changes its status reloads the list, which would drop the song made up here.
+      source.addEventListener = (name, run) => { if (name !== "state") listen(name, (e) => name === "manifest" && window.songSet || run(e)); };
       return source;
     }
   };
@@ -105,6 +106,9 @@ def run():
                 response = page.request.put(base + "/api/admin/deck", data=deck)
                 assert response.ok, response.text()
                 page.wait_for_selector('[data-id="words"]')
+                page.wait_for_selector(".boot", state="detached")
+                page.wait_for_function("window.DashHub.plugins.value.some((p) => p.id === 'media' && !p.asleep)")
+                page.evaluate("window.songSet = true")
                 media(page, 2.05)
                 stage = page.locator('[data-id="words"] .dy-stage')
                 stage.wait_for()

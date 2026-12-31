@@ -22,6 +22,26 @@ function flush() {
 		else if (m?.shown) batch.push(el);
 	}
 	dirty.clear();
+	measure(batch);
+}
+
+/** Fits the texts of a page that is laid out but not on screen yet, so that nothing moves when it comes. */
+export const fitAhead = (page: HTMLElement) => measure(fitted(page).filter((el) => memo.get(el)!.stale));
+
+const fitted = (page: HTMLElement) => Array.from(page.querySelectorAll<HTMLElement>(SELECTOR)).filter((el) => memo.has(el));
+
+/** The texts of a hidden page are not followed one by one: the browser would look for each of them at every frame. */
+export function followFits(page: HTMLElement, on: boolean) {
+	for (const el of fitted(page)) {
+		if (on) sights.observe(el);
+		else {
+			sights.unobserve(el);
+			memo.get(el)!.shown = false;
+		}
+	}
+}
+
+function measure(batch: HTMLElement[]) {
 	if (!batch.length) return;
 	for (const el of batch) el.style.fontSize = "";
 	let jobs: { el: HTMLElement; floor: number; size: number }[] = [];
@@ -69,7 +89,7 @@ const resizes = new ResizeObserver((entries) => {
 	}
 });
 
-// Only what is on screen, or one screen away in the deck, is fitted: the other pages catch up when they slide in.
+// Only what is on screen is fitted: the other pages are fitted ahead, and catch up when they come.
 const sights = new IntersectionObserver(
 	(entries) => {
 		for (const e of entries) {
@@ -101,7 +121,7 @@ function adopt(el: HTMLElement) {
 		if (el.closest(OFF)) return;
 		memo.set(el, { box: "", text: "", shown: false, stale: true });
 		resizes.observe(el);
-		sights.observe(el);
+		if (!el.closest(".page.away")) sights.observe(el);
 		texts.observe(el, { childList: true, characterData: true, subtree: true });
 	}
 	request(el);

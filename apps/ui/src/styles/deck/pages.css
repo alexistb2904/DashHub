@@ -51,6 +51,12 @@
 	content-visibility: hidden;
 }
 
+/* Still laid out, but not painted. content-visibility would resolve every container query of the page again when it comes back. */
+.page.away.kept {
+	content-visibility: visible;
+	opacity: 0;
+}
+
 /* A finger can move the page at any time. Drawing the neighbours at that moment is seen on a slow screen, such as a Nest Hub. */
 @media (pointer: coarse) {
 	.page.beside,
@@ -58,17 +64,10 @@
 		will-change: transform;
 	}
 
-	.page.beside {
+	.page.away.beside {
 		content-visibility: visible;
+		opacity: 1;
 	}
-}
-
-/* Animations never finish on a page that is not drawn: the browser would keep each of them, and ask for frames without end. */
-.page.away *,
-.page.away *::before,
-.page.away *::after {
-	transition: none !important;
-	animation-duration: 0s !important;
 }
 
 .grid {
@@ -124,7 +123,8 @@
 		visibility 0s 240ms;
 }
 
-.tile.away > :not(.tile-away) {
+/* Not "away", the name a hidden page has: with this selector, each change of page would restyle all of its content. */
+.tile.unreachable > :not(.tile-away) {
 	visibility: hidden;
 }
 

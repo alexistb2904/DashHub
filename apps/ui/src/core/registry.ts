@@ -30,6 +30,7 @@ import {
 	plugins,
 	send,
 	state,
+	wakePlugin,
 	type Notif,
 	type Widget,
 } from "./store";
@@ -74,6 +75,7 @@ export function registerFace(plugin: string, component: ComponentType<FaceProps>
 
 export function faceFor(plugin: string) {
 	registered.value;
+	if (!faces.has(plugin)) void wakePlugin(plugin);
 	return plugins.value.some((p) => p.id === plugin && p.enabled) ? faces.get(plugin) : undefined;
 }
 
@@ -85,8 +87,10 @@ export function registerOpener(plugin: string, open: (params: any) => void) {
 
 export function openWith(plugin: string, params: any) {
 	const open = openers.get(plugin);
-	open?.(params);
-	return Boolean(open);
+	if (open) open(params);
+	const waking = !open && wakePlugin(plugin);
+	if (waking) void waking.then(() => openers.get(plugin)?.(params));
+	return Boolean(open || waking);
 }
 
 export function openNotification(n: Notif) {
@@ -103,6 +107,7 @@ export function openNotification(n: Notif) {
 export function widgetFor(type: string) {
 	registered.value;
 	const info = plugins.value.find((p) => p.id === String(type).split(".")[0]);
+	if (info?.asleep && !registry.has(type)) void wakePlugin(info.id);
 	return info && !info.enabled && !lent.value.includes(info.id) ? undefined : registry.get(type);
 }
 
