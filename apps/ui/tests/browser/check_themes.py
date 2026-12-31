@@ -4,6 +4,8 @@ import json
 
 from PIL import Image
 
+from harness import open_loaded
+
 CONTRAST = """() => {
   const root = getComputedStyle(document.documentElement);
   const probe = document.body.appendChild(document.createElement("i"));
@@ -49,7 +51,7 @@ def check_light_mode(page, base):
     page.get_by_role("slider", name="Hue", exact=True).press("ArrowRight")
     page.keyboard.press("Escape")
     page.wait_for_selector(".save.saved")
-    page.goto(f"{base}/")
+    open_loaded(page, f"{base}/")
     page.wait_for_selector("html[data-light] nav.rail")
     check_contrast(page, "hub")
     tones = page.evaluate("""async () => {
@@ -170,21 +172,18 @@ def check_themes(page, base):
     page.locator(".look-pop .look-opt", has_text="Paper").click()
     wait_token(page, "--ground", paper["dark"]["ground"], "two clicks put Paper on the editor")
     page.wait_for_selector(".save.saved")
-    page.goto(f"{base}/")
-    page.wait_for_selector("nav.rail")
+    open_loaded(page, f"{base}/")
     wait_token(page, "--ground", paper["dark"]["ground"], "the hub wears Paper")
     assert "Palatino" in page.evaluate("getComputedStyle(document.body).fontFamily"), "the theme's font reaches the hub"
 
     for look in looks:
         page.evaluate(PUT_DECK, {"theme": {"look": look, "accent": look["accent"], "mode": "light"}})
-        page.reload()
-        page.wait_for_selector("nav.rail", state="attached")
+        open_loaded(page, f"{base}/")
         wait_token(page, "--ground", look["light"]["ground"], f"{look['id']} in light mode")
         check_contrast(page, f"theme {look['id']}")
 
     page.evaluate(PUT_DECK, {"theme": {"look": paper, "accent": paper["accent"], "mode": "light"}})
-    page.reload()
-    page.wait_for_selector("nav.rail")
+    open_loaded(page, f"{base}/")
     switch = lambda theme: page.request.post(f"{base}/api/admin/run", data={"actions": [{"do": "flow.theme", "theme": theme}]})
     assert switch("dashhub-ocean").ok
     wait_token(page, "--ground", ocean["light"]["ground"], "an automation switches the screens to another theme")
@@ -200,25 +199,22 @@ def check_themes(page, base):
     assert sent.ok, sent.text()
     photo = sent.json()["name"]
     page.evaluate(PUT_DECK, {"theme": {"image": photo, "auto": "photo"}})
-    page.reload()
-    page.wait_for_selector("nav.rail")
+    open_loaded(page, f"{base}/")
     page.wait_for_function("[\"#1e5adc\", \"rgb(30, 90, 220)\"].includes(getComputedStyle(document.documentElement).getPropertyValue(\"--accent-raw\").trim())", timeout=10000)
     check_contrast(page, "accent from the background photo")
     page.evaluate(PUT_DECK, {"drop": ["auto", "image"]})
 
     page.evaluate(PUT_DECK, {"theme": {"css": "@import url(https://example.invalid/x.css); body { visibility: hidden }"}})
-    page.reload()
+    open_loaded(page, f"{base}/")
     page.wait_for_function("getComputedStyle(document.body).visibility === 'hidden'")
     assert "@import" not in page.evaluate("[...document.querySelectorAll('style')].map((s) => s.textContent).join('')"), "custom CSS never loads anything"
-    page.goto(f"{base}/?safe")
-    page.wait_for_selector("nav.rail")
+    open_loaded(page, f"{base}/?safe")
     assert page.evaluate("getComputedStyle(document.body).visibility") == "visible", "?safe skips the custom CSS"
     page.goto(f"{base}/edit")
     page.wait_for_selector(".ed-grid")
     assert page.evaluate("getComputedStyle(document.body).visibility") == "visible", "the editor never wears the custom CSS"
     page.evaluate(PUT_DECK, {"theme": {"cssOff": True}})
-    page.goto(f"{base}/")
-    page.wait_for_selector("nav.rail")
+    open_loaded(page, f"{base}/")
     assert page.evaluate("getComputedStyle(document.body).visibility") == "visible", "the switch turns the custom CSS off"
     page.evaluate(PUT_DECK, {"drop": ["mode"]})
 
