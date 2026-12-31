@@ -22,6 +22,6 @@ With a ChatGPT subscription, the panel shows how much of your 5-hour and weekly 
 
 The **i** button at the top of the panel shows what the conversation has used so far: the tokens read, the ones that came from the cache, and the ones written. To use fewer, DashHub sends the open page instead of the whole deck, and only what was said in your earlier messages, without the lookups the AI made for them. Start a new conversation when you move on to something else.
 
-The microphone writes what you say. The first time, DashHub asks before it downloads a dictation model (Nemotron 3.5 by default, about 500 MB). In the settings you can change the model, remove it or install it again.
+The microphone writes what you say. The first time, DashHub asks before it downloads a dictation model. It suggests TinyASR by Telegram, about 35 MB, in the language of DashHub. TinyASR understands one language at a time: if you speak another one, pick it in the settings. Nemotron 3.5 (about 500 MB) recognizes the language by itself. The settings also let you remove the model or install it again.
 
 What is sent, and to whom, is in [Privacy](privacy.md#what-leaves-your-pc). To use an AI app outside DashHub instead, turn on the MCP extension.

@@ -20,6 +20,7 @@ for bundled in exe.parent.rglob("*"):
     parts = name.replace("/", ".").split(".")
     assert not (name.endswith(".onnx") or {"cv2", "onnxruntime", "rapidocr_onnxruntime", "numpy"}.intersection(parts)
                 or "opencv" in name or "onnxruntime" in name or "engines/ocr/" in name or "external-plugins/" in name or "dashhub-ocr" in name), f"Unexpected OCR payload: {name}"
+assert (exe.parent / "_internal/dashhub/assets/tinyasr/tinyasr-relaxed.wasm").is_file(), "Missing dictation engine"
 assert (exe.parent / "_internal" / "vision-release.json").is_file(), "Missing bundled OCR trust configuration"
 clip = exe.parent / "_internal/plugins/clips/native" / ("dashhub-clip.exe" if sys.platform == "win32" else "dashhub-clip")
 assert clip.is_file() == (sys.platform in ("win32", "darwin")), f"The clip engine belongs to the Windows and macOS bundles only: {clip}"
@@ -40,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
     }), encoding="utf-8")
     for slug, source in (
         # The remotes, MIDI and Tapo lights load their libraries when they are first used, so a missing part would only show then.
-        ("parser_check", "from html.parser import HTMLParser\nimport androidtvremote2, broadlink, pyatv, rtmidi\nfrom cryptography.hazmat.primitives import padding\nfrom dashhub.api import Plugin\n"
+        ("parser_check", "from html.parser import HTMLParser\nimport androidtvremote2, broadlink, pyatv, rtmidi, wasmtime\nfrom cryptography.hazmat.primitives import padding\nfrom dashhub.api import Plugin\n"
          "class ParserCheck(Plugin):\n    id = 'parser_check'\n"),
         ("broken_check", "raise ImportError('test dependency is unavailable')\n"),
     ):

@@ -306,7 +306,7 @@
   "settings.about_assistant": "AI, która na twoją prośbę tworzy i zmienia strony, automatyzacje i profile. Otwórz ją przyciskiem AI w edytorze.",
   "settings.kw_assistant_provider": "ai si chatgpt openai openrouter ollama lm studio lokalny model llm klucz",
   "settings.kw_assistant_may": "ai si uprawnienia zgoda dostęp bezpieczeństwo",
-  "settings.kw_assistant_dictation": "głos mowa dyktowanie mikrofon nemotron whisper mówić",
+  "settings.kw_assistant_dictation": "głos mowa dyktowanie mikrofon tinyasr telegram nemotron whisper mówić",
   "settings.about_desktop": "Twoje widżety na pulpicie tego komputera, nad tapetą i za oknami.",
   "settings.kw_desktop_on": "tapeta widżety tło rainmeter monitor włącz",
   "settings.kw_desktop_accent": "kolor motyw odcień synchronizacja",

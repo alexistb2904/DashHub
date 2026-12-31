@@ -411,7 +411,7 @@ async def speech(assistant, client):
     files.add_routes([web.get("/{name}", send)])
     async with TestServer(files) as server:
         real = dict(dictation.MODELS)
-        for name, sha in (("nemotron", hashlib.sha256(good).hexdigest()), ("whisper-base", hashlib.sha256(good).hexdigest()), ("whisper-small", "0" * 64)):
+        for name, sha in (("nemotron", hashlib.sha256(good).hexdigest()), ("whisper-base", hashlib.sha256(good).hexdigest()), ("whisper-small", "0" * 64), ("tinyasr-fr", hashlib.sha256(good).hexdigest())):
             dictation.MODELS[name] = {**real[name], "url": str(server.make_url(f"/{name}")), "size": len(good), "sha256": sha}
 
         async def install(name):
@@ -425,9 +425,12 @@ async def speech(assistant, client):
         assert await install("nemotron") == 200 and assistant.dictation.installed() == "nemotron"
         await install("whisper-small")
         assert assistant.dictation.installed() == "nemotron" and assistant.dictation.error, "a wrong file never replaces the model in use"
+        await install("tinyasr-fr")
+        assert [f.name for f in assistant.dictation.folder.iterdir()] == ["tinyasr-fr.tzf.gz"]
+        assert (await client.post("/api/admin/assistant/dictation/text", data=b"\0" * 16)).status == 409 and assistant.dictation.model is None, "a broken model fails and is let go"
         await install("whisper-base")
         assert [f.name for f in assistant.dictation.folder.iterdir()] == ["whisper-base.gguf"]
-        assistant.dictation._transcribe = lambda file, pcm: f"{file.stem} {len(pcm)}"
+        assistant.dictation._transcribe = lambda name, pcm: f"{name} {len(pcm)}"
         assert await (await client.post("/api/admin/assistant/dictation/text", data=b"\0" * 3_000_000)).json() == {"text": "whisper-base 3000000"}
         assert (await client.post("/api/admin/assistant/dictation/text", data=b"\0" * 5)).status == 400
         assert (await client.post("/api/admin/assistant/dictation/text", data=b"\0" * (dictation.MAX_SECONDS * dictation.RATE * 4 + 4))).status == 413

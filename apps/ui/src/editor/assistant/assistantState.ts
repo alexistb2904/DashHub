@@ -8,6 +8,7 @@ const BASE = "/api/admin/assistant";
 export type ProviderId = "chatgpt" | "openai" | "openrouter" | "ollama" | "lmstudio" | "custom";
 export type Access = "manual" | "auto";
 export type Limits = Partial<Record<"five_hour" | "week", { percent: number; resets_at: number }>>;
+export type DictationModel = { id: string; name: string; size: number; language: string | null };
 export type AssistantStatus = {
 	provider: ProviderId | null;
 	providers: Record<ProviderId, { url: string; model: string; effort: string; key: boolean }>;
@@ -20,7 +21,7 @@ export type AssistantStatus = {
 		loading: string | null;
 		downloaded: number;
 		error: string | null;
-		models: { id: string; name: string; size: number }[];
+		models: DictationModel[];
 	};
 };
 

@@ -306,7 +306,7 @@
   "settings.about_assistant": "頼むだけで、ページ、オートメーション、プロファイルを作成、変更する AI です。エディターの AI ボタンから開けます。",
   "settings.kw_assistant_provider": "ai 人工知能 chatgpt openai openrouter ollama lm studio ローカル モデル llm キー local model key",
   "settings.kw_assistant_may": "ai 権限 許可 アクセス 安全 permission access",
-  "settings.kw_assistant_dictation": "音声 声 音声入力 マイク 話す nemotron whisper voice speech microphone",
+  "settings.kw_assistant_dictation": "音声 声 音声入力 マイク 話す tinyasr telegram nemotron whisper voice speech microphone",
   "settings.about_desktop": "このコンピューターのデスクトップで、壁紙の上、ウィンドウの後ろにウィジェットを表示します。",
   "settings.kw_desktop_on": "壁紙 ウィジェット 背景 rainmeter モニター 有効",
   "settings.kw_desktop_accent": "色 カラー テーマ 同期",

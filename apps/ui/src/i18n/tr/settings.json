@@ -306,7 +306,7 @@
   "settings.about_assistant": "İstediğinde sayfalarını, otomasyonlarını ve profillerini oluşturan ve değiştiren bir yapay zekâ. Düzenleyicideki YZ düğmesiyle aç.",
   "settings.kw_assistant_provider": "yz ai yapay zeka yapay zekâ chatgpt openai openrouter ollama lm studio yerel model llm anahtar",
   "settings.kw_assistant_may": "yz ai yapay zeka izin erişim güvenlik",
-  "settings.kw_assistant_dictation": "ses konuşma dikte mikrofon nemotron whisper konuş",
+  "settings.kw_assistant_dictation": "ses konuşma dikte mikrofon tinyasr telegram nemotron whisper konuş",
   "settings.about_desktop": "Widget'ların bu bilgisayarın masaüstünde, duvar kağıdının üstünde ve pencerelerinin arkasında.",
   "settings.kw_desktop_on": "duvar kağıdı widget arka plan rainmeter monitör aç",
   "settings.kw_desktop_accent": "renk tema ton eşitle",

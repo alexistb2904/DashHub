@@ -306,7 +306,7 @@
   "settings.about_assistant": "Een AI die je pagina's, automatiseringen en profielen maakt en wijzigt als je erom vraagt. Open hem met de knop AI in de editor.",
   "settings.kw_assistant_provider": "ai chatgpt openai openrouter ollama lm studio lokaal model llm sleutel",
   "settings.kw_assistant_may": "ai toestemming toegang rechten veiligheid",
-  "settings.kw_assistant_dictation": "stem spraak dicteren microfoon nemotron whisper praten",
+  "settings.kw_assistant_dictation": "stem spraak dicteren microfoon tinyasr telegram nemotron whisper praten",
   "settings.about_desktop": "Je widgets op het bureaublad van deze computer, boven de achtergrond en achter je vensters.",
   "settings.kw_desktop_on": "achtergrond widgets rainmeter monitor inschakelen",
   "settings.kw_desktop_accent": "kleur thema tint synchroniseren",

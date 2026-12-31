@@ -8,12 +8,14 @@ from pathlib import Path
 import aiohttp
 
 from ..core import i18n
+from . import tinyasr
 
 RATE = 16_000
 MAX_SECONDS = 300
 IDLE = 120
 HUB = "https://huggingface.co/handy-computer"
 MODELS = {
+    **tinyasr.MODELS,
     "nemotron": {"name": "Nemotron 3.5 ASR 0.6B", "size": 495_831_520, "sha256": "41c99fa5fb6f3d35f68e79adc3e755eca2232a8d921178bd647b71194792b8fd",
                  "url": f"{HUB}/nemotron-3.5-asr-streaming-0.6b-gguf/resolve/53ce288f69326b415aeef030cfcb02a08a8096dd/nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf"},
     "nemotron-large": {"name": "Nemotron 3.5 ASR 0.6B Q8", "size": 751_094_240, "sha256": "b94545b313b3223fda7b2857a52681da813935c2127643d1e9ff0c23d988089c",
@@ -34,16 +36,16 @@ class Dictation:
         self.lock = asyncio.Lock()
 
     def file(self, name):
-        return self.folder / f"{name}.gguf"
+        return self.folder / f"{name}.{'tzf.gz' if name in tinyasr.MODELS else 'gguf'}"
 
     def installed(self):
         return next((name for name in MODELS if self.file(name).is_file()), None)
 
     def status(self):
         busy = bool(self.task and not self.task.done())
-        return {"supported": importlib.util.find_spec("transcribe_cpp") is not None, "installed": self.installed(),
+        return {"supported": all(importlib.util.find_spec(engine) for engine in ("transcribe_cpp", "wasmtime")), "installed": self.installed(),
                 "loading": self.loading if busy else None, "downloaded": self.downloaded if busy else 0, "error": self.error,
-                "models": [{"id": name, "name": m["name"], "size": m["size"]} for name, m in MODELS.items()]}
+                "models": [{"id": name, "name": m["name"], "size": m["size"], "language": m.get("language")} for name, m in MODELS.items()]}
 
     def begin(self, name):
         if self.task and not self.task.done() or name == self.installed():
@@ -113,18 +115,23 @@ class Dictation:
                 self.unload.cancel()
             try:
                 # No language given: one that doesn't match the voice gives an empty text.
-                return await asyncio.to_thread(self._transcribe, self.file(name), pcm)
+                return await asyncio.to_thread(self._transcribe, name, pcm)
             except Exception as e:
+                self._close()
                 print(f"Dictation: {type(e).__name__}: {e}", flush=True)
                 raise RuntimeError(i18n.t("core.assistant_dictation_failed")) from e
             finally:
                 self.unload = asyncio.get_running_loop().call_later(IDLE, self._close)
 
-    def _transcribe(self, file, pcm):
+    def _transcribe(self, name, pcm):
+        if name in tinyasr.MODELS:
+            if self.model is None:
+                self.model = tinyasr.Model(self.file(name), MODELS[name]["language"])
+            return self.model.text(pcm)
         import transcribe_cpp
 
         if self.model is None:
-            self.model = transcribe_cpp.Model(str(file))
+            self.model = transcribe_cpp.Model(str(self.file(name)))
         with self.model.session() as session:
             return session.run(pcm).text.strip()
 

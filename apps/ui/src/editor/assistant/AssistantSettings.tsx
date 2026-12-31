@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../../core/i18n";
+import { lang, locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { say } from "../../core/store";
 import {
@@ -16,6 +16,7 @@ import {
 	signOut,
 	status,
 	type Access,
+	type DictationModel,
 	type ProviderId,
 } from "./assistantState";
 import { whenText } from "../automations/Triggers";
@@ -54,13 +55,20 @@ export function useFresh() {
 	}, []);
 }
 
+const languageName = (code: string) => {
+	const name = new Intl.DisplayNames([locale()], { type: "language" }).of(code) ?? code;
+	return name.charAt(0).toLocaleUpperCase(locale()) + name.slice(1);
+};
+export const dictationName = (m: DictationModel) => (m.language ? `${m.name} (${languageName(m.language)})` : m.name);
+export const suggestedDictation = (models: DictationModel[]) => models.find((m) => m.language === lang.value) ?? models[0];
+
 export function DictationProgress() {
 	const { dictation } = status.value!;
 	useFollow(!!dictation.loading);
 	const model = dictation.models.find((m) => m.id === dictation.loading);
 	if (!model) return null;
 	const percent = Math.floor((dictation.downloaded / model.size) * 100);
-	const label = t("assistant.downloading", { name: model.name, percent });
+	const label = t("assistant.downloading", { name: dictationName(model), percent });
 	return (
 		<div class="assist-load">
 			<span class="hint">{label}</span>
@@ -251,8 +259,19 @@ function Dictation() {
 	const { dictation } = status.value!;
 	const [pick, setPick] = useState("");
 	useFollow(!!dictation.loading);
-	const chosen = pick || dictation.installed || dictation.models[0].id;
-	const options = dictation.models.map((m) => ({ value: m.id, label: m.name, hint: sizeText(m.size), sub: t(`assistant.dictation_${m.id.replace("-", "_")}`) }));
+	const find = (id: string | null) => dictation.models.find((m) => m.id === id);
+	const suggested = suggestedDictation(dictation.models);
+	const model = find(pick) ?? find(dictation.installed) ?? suggested;
+	const chosen = model.id;
+	const languages = dictation.models.filter((m) => m.language);
+	// TinyASR has one model per language: the list shows it once, and the language is picked below.
+	const tiny = model.language ? model : suggested;
+	const options = [tiny, ...dictation.models.filter((m) => !m.language)].map((m) => ({
+		value: m.id,
+		label: m.name,
+		hint: sizeText(m.size),
+		sub: t(`assistant.dictation_${m.language ? "tinyasr" : m.id.replace("-", "_")}`),
+	}));
 	return (
 		<Group id="assistant-dictation" icon="mic" title={t("assistant.dictation")} hint={t("assistant.dictation_hint")}>
 			{!dictation.supported ? (
@@ -264,10 +283,21 @@ function Dictation() {
 					label={t("assistant.dictation_model")}
 					hint={
 						dictation.installed
-							? t("assistant.dictation_installed", { name: dictation.models.find((m) => m.id === dictation.installed)!.name })
+							? t("assistant.dictation_installed", { name: dictationName(find(dictation.installed)!) })
 							: t("assistant.dictation_none")
 					}>
 					<Select id="assistant-dictation-pick" value={chosen} options={options} onChange={setPick} />
+					{model.language && (
+						<Select
+							label={t("assistant.dictation_language")}
+							title={t("assistant.dictation_language")}
+							value={chosen}
+							options={languages
+								.map((m) => ({ value: m.id, label: languageName(m.language!), hint: sizeText(m.size) }))
+								.sort((a, b) => a.label.localeCompare(b.label, locale()))}
+							onChange={setPick}
+						/>
+					)}
 					{dictation.loading ? (
 						<DictationProgress />
 					) : (
@@ -276,7 +306,7 @@ function Dictation() {
 								<button type="button" class="btn primary" onClick={() => installDictation(chosen).then(() => setPick(""), oops)}>
 									<Icon name="download" size={16} />
 									{t(dictation.installed ? "assistant.dictation_change" : "assistant.dictation_install", {
-										size: sizeText(dictation.models.find((m) => m.id === chosen)!.size),
+										size: sizeText(model.size),
 									})}
 								</button>
 							)}

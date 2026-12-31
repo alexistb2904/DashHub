@@ -4,7 +4,7 @@ import { Icon } from "../../core/icons";
 import { deck, enabledPlugins, plugins, say } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
 import { configure, entries, installDictation, loadStatus, open, restart, running, send, status, stop, tokens, type Access, type Entry, type Step } from "./assistantState";
-import { DictationProgress, ModelPick, PlanLimits, sizeText, USAGE, useFresh } from "./AssistantSettings";
+import { dictationName, DictationProgress, ModelPick, PlanLimits, sizeText, suggestedDictation, USAGE, useFresh } from "./AssistantSettings";
 import { currentPage, findWidget, selected, showPanel, undo } from "../model";
 import { isSaved, Proposal, Saved, widgetName } from "./Proposal";
 import { reopen, settingsJump } from "../settings/Settings";
@@ -119,7 +119,7 @@ function Composer() {
 	const now = status.value!;
 	const { dictation } = now;
 	const picked = !!now.provider && !!now.providers[now.provider].model;
-	const model = dictation.models[0];
+	const model = suggestedDictation(dictation.models);
 	useEffect(() => box.current?.focus(), []);
 	useLayoutEffect(() => {
 		const el = box.current!;
@@ -245,7 +245,7 @@ function Composer() {
 							</button>
 						</>
 					}>
-					<p>{t("assistant.dictation_ask_text", { name: model.name, size: sizeText(model.size) })}</p>
+					<p>{t("assistant.dictation_ask_text", { name: dictationName(model), size: sizeText(model.size) })}</p>
 					<p class="hint">{t("assistant.dictation_ask_hint")}</p>
 				</Modal>
 			)}

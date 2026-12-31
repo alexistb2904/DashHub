@@ -306,7 +306,7 @@
   "settings.about_assistant": "Eine KI, die deine Seiten, Automatisierungen und Profile auf Wunsch erstellt und ändert. Öffne sie mit der Taste „KI“ im Editor.",
   "settings.kw_assistant_provider": "ki ai chatgpt openai openrouter ollama lm studio lokales modell llm schlüssel",
   "settings.kw_assistant_may": "ki ai berechtigung erlaubnis zugriff sicherheit",
-  "settings.kw_assistant_dictation": "stimme sprache spracheingabe diktieren mikrofon nemotron whisper sprechen",
+  "settings.kw_assistant_dictation": "stimme sprache spracheingabe diktieren mikrofon tinyasr telegram nemotron whisper sprechen",
   "settings.about_desktop": "Deine Widgets auf dem Desktop dieses Computers, über dem Hintergrundbild und hinter deinen Fenstern.",
   "settings.kw_desktop_on": "hintergrundbild widgets hintergrund rainmeter monitor aktivieren",
   "settings.kw_desktop_accent": "farbe design ton synchronisieren",

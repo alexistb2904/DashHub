@@ -117,6 +117,9 @@ if is_module("transcribe_cpp_native"):
     datas += [*engine_datas, *copy_metadata("transcribe_cpp"), *copy_metadata("transcribe_cpp_native")]
     binaries += engine_binaries
     hidden = sorted({*hidden, "transcribe_cpp", *engine_modules})
+if is_module("wasmtime"):
+    import wasmtime
+    binaries += [(str(f), f"wasmtime/{f.parent.name}") for f in Path(wasmtime.__file__).parent.glob("*/_*wasmtime.*")]
 
 release_conf = json.loads((ROOT / "apps" / "desktop" / "src-tauri" / "tauri.conf.json").read_text("utf-8"))
 

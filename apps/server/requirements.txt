@@ -34,5 +34,6 @@ pyatv>=0.18,<0.19
 broadlink>=0.19,<0.20
 # Lepro light strips, over Bluetooth
 bleak>=3,<4; sys_platform != "darwin"
-# Dictation in the editor, on this PC. Its engine only comes ready-made for these processors; elsewhere the microphone button stays hidden.
+# Dictation in the editor, on this PC. Its engines (wasmtime runs TinyASR) only come ready-made for these processors; elsewhere the microphone button stays hidden.
 transcribe-cpp>=0.6,<0.7; platform_machine == "AMD64" or platform_machine == "x86_64" or platform_machine == "arm64" or platform_machine == "aarch64"
+wasmtime>=51,<52; platform_machine == "AMD64" or platform_machine == "x86_64" or platform_machine == "arm64" or platform_machine == "aarch64"

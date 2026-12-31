@@ -306,7 +306,7 @@
   "settings.about_assistant": "ШІ, який на ваше прохання створює і змінює сторінки, автоматизації та профілі. Відкрийте його кнопкою «ШІ» в редакторі.",
   "settings.kw_assistant_provider": "ші ai нейромережа chatgpt openai openrouter ollama lm studio локальна модель llm ключ",
   "settings.kw_assistant_may": "ші ai дозвіл доступ безпека",
-  "settings.kw_assistant_dictation": "голос мовлення диктування мікрофон говорити nemotron whisper",
+  "settings.kw_assistant_dictation": "голос мовлення диктування мікрофон говорити tinyasr telegram nemotron whisper",
   "settings.about_desktop": "Ваші віджети на робочому столі цього комп'ютера, поверх шпалер і позаду вікон.",
   "settings.kw_desktop_on": "шпалери віджети тло rainmeter монітор увімкнути",
   "settings.kw_desktop_accent": "колір тема відтінок синхронізація",

@@ -306,7 +306,7 @@
   "settings.about_assistant": "Une IA qui crée et modifie tes pages, tes automatisations et tes profils quand tu le demandes. Ouvre-la avec le bouton IA de l'éditeur.",
   "settings.kw_assistant_provider": "ia chatgpt openai openrouter ollama lm studio modèle local llm clé",
   "settings.kw_assistant_may": "ia permission accès sécurité",
-  "settings.kw_assistant_dictation": "voix vocal parole micro nemotron whisper parler",
+  "settings.kw_assistant_dictation": "voix vocal parole micro tinyasr telegram nemotron whisper parler",
   "settings.about_desktop": "Tes widgets sur le bureau de cet ordinateur, au-dessus du fond d'écran et derrière tes fenêtres.",
   "settings.kw_desktop_on": "fond d'écran widgets arrière-plan rainmeter moniteur activer",
   "settings.kw_desktop_accent": "couleur thème teinte synchroniser",
