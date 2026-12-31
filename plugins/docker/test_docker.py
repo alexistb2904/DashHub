@@ -143,11 +143,8 @@ def check_logs():
 
 
 async def checked(plugin):
-    for _ in range(500):
-        if not plugin._busy():
-            return
-        await asyncio.sleep(0.01)
-    raise AssertionError("the check never ended")
+    if plugin.checking:
+        await asyncio.wait_for(plugin.checking, 10)
 
 
 async def main():

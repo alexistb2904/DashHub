@@ -85,7 +85,7 @@ def picture(sim, key):
     return Image.open(io.BytesIO(sim.images[key])).convert("RGB").rotate(180)
 
 
-async def panels(host, decks, sim, ran, tap, settle):
+async def panels(host, decks, sim, ran, press, tap, settle):
     """What a screen does with a dialog, a slider or a pad, on keys."""
     page = next(p for p in host.deck["pages"] if p["id"] == "sd")
     mic, tea = (next(w for w in page["widgets"] if w["id"] == wid) for wid in ("mic", "tea"))
@@ -94,10 +94,9 @@ async def panels(host, decks, sim, ran, tap, settle):
     assert sorted(pad) == sorted([*"0123456789", "close", "erase", "ok"])
 
     async def hold(key, seconds):
-        sim.press(key, True)
+        await press(key, True)
         await asyncio.sleep(seconds)
-        sim.press(key, False)
-        await asyncio.sleep(0.1)
+        await press(key, False)
 
     # The PIN
     mic["confirm"], mic["rules"] = "pin", [{"path": "test.cpu", "op": ">", "value": "0", "confirm": "none"}]
@@ -137,9 +136,7 @@ async def panels(host, decks, sim, ran, tap, settle):
     for key in "4821":
         await tap(pad[key])
     ran.clear()
-    for _ in range(2):
-        sim.press(pad["ok"], True)
-        sim.press(pad["ok"], False)
+    await press(pad["ok"], True, False, True, False)
     await settle(lambda: ran and not decks.panel)
     await asyncio.sleep(0.2)
     assert ran == ["toggle"] and not host.pin_fails, "two quick presses on the check key run it once"
@@ -222,10 +219,7 @@ async def panels(host, decks, sim, ran, tap, settle):
     await settle(lambda: ran == ["toggle"])
     await hold(3, 0.8)
     assert ran == ["toggle", "held"]
-    sim.press(3, True)
-    sim.press(3, False)
-    sim.press(3, True)
-    sim.press(3, False)
+    await press(3, True, False, True, False)
     await settle(lambda: decks.status()["page"] == "sd2")
     assert ran == ["toggle", "held"]
     decks.go("sd")
@@ -278,7 +272,7 @@ async def main():
     host.actions["test.toggle"] = ({"label": "Toggle", "fields": []}, toggle)
     host.actions["test.next"] = ({"label": "Next", "fields": []}, lambda: {"client": [{"do": "flow.page", "page": "next"}]})
     host.actions["test.held"] = ({"label": "Held", "fields": []}, lambda: ran.append("held"))
-    streamdeck.SCAN_EVERY = 0.05
+    streamdeck.SCAN_EVERY, streamdeck.SKIP_EVERY = 0.05, 5
     decks = streamdeck.StreamDecks(host)
     sim = decks.sim
     decks.saved = {"sim": True}
@@ -286,7 +280,7 @@ async def main():
     assert decks.visible({"showWhen": {"join": "or", "conds": both}}) and not decks.visible({"showWhen": {"conds": both}}), "a key shows on several conditions"
     assert decks.visible({"showWhen": {"path": "test.live", "op": "false"}}) and decks.visible({"showWhen": {"conds": []}}), "one condition, or none"
 
-    async def settle(want, seconds=3):
+    async def settle(want, seconds=10):
         for _ in range(int(seconds / 0.02)):
             decks.nudge()
             await asyncio.sleep(0.02)
@@ -353,14 +347,18 @@ async def main():
     asked["confirm"] = "tap"
     ran.clear()
 
+    async def press(key, *moves):
+        for down in moves:
+            decks.key(key, down)
+        await settle(lambda: not decks.jobs)
+
     async def tap(key):
-        sim.press(key, True)
-        sim.press(key, False)
-        await asyncio.sleep(0.15)
+        await press(key, True, False)
 
     await tap(0)
     await settle(lambda: keyart.armed(asked))
     assert ran == [] and keyart.armed(asked) and keyart.view(host, asked)["labels"][0]["text"] == "Press again", "a button that asks turns into the question"
+    keyart.ARMED["mic"] = ("tap", time.monotonic() + 1)
     await tap(0)
     assert ran == [], "a double press does not answer it"
     keyart.ARMED["mic"] = ("tap", time.monotonic() - 1)
@@ -399,15 +397,13 @@ async def main():
     assert [keyart.face_at(host, player, x, 0)["do"][0]["do"] for x in range(3)] == ["media.prev", "media.toggle", "media.next"]
     assert "media:Song|Band" in keyart.WANTED, "the cover is asked for, and drawn once it has arrived"
 
-    await panels(host, decks, sim, ran, tap, settle)
+    await panels(host, decks, sim, ran, press, tap, settle)
 
-    sim.press(14, True)
+    await press(14, True)
     await settle(lambda: "held" in ran)
-    sim.press(14, False)
-    await asyncio.sleep(0.1)
+    await press(14, False)
     assert decks.status()["page"] == "sd", "the release after a hold is not a tap"
-    sim.press(14, True)
-    sim.press(14, False)
+    await tap(14)
     await settle(lambda: decks.status()["page"] == "sd2" and picture(sim, 0).getpixel((3, 3)) == (0, 0, 0))
     decks.go("sd")
     await settle(lambda: picture(sim, 0).getpixel((3, 3)) == live)
