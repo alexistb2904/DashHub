@@ -4,13 +4,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, desktopOptions, enabledPlugins, pageIndex, practicing, say } from "../core/store";
-import { itemWords, libraryAdd, useCategories } from "./library/Library";
+import { useActionItems, useTriggerItems } from "./library/extras";
+import { itemWords, libraryAdd, useCategories, type Category } from "./library/Library";
 import { addPage, dialog, panels, redo, selected, showPanel, undo } from "./model";
 import { rank } from "./search";
 import { openSetting, reopen, settingEntries } from "./settings/Settings";
 import { openScreens, openStreamDeck } from "./StreamDeck";
 import { variableOptions } from "./fields/variables";
-import { studioStart } from "./automations/AutomationStudio";
+import { automate, studioStart } from "./automations/AutomationStudio";
 
 const mac = /Mac/.test(navigator.platform);
 export const paletteKeys = mac ? "⌘ K" : "Ctrl K";
@@ -19,7 +20,7 @@ const open = signal(false);
 export const openPalette = () => (open.value = true);
 export const closePalette = () => (open.value = false);
 
-export const studioJump = signal<{ tab: "automations" | "sequences" | "profiles"; id: string } | null>(null);
+export const studioJump = signal<{ tab: "automations" | "sequences" | "profiles"; id: string; guided?: { vision: boolean } } | null>(null);
 
 type Result = { key: string; name: string; text: string; icon: string; hint?: string; off?: boolean; run: () => void };
 type Group = { id: string; label: string; items: Result[] };
@@ -131,6 +132,8 @@ function Palette({ onClose }: { onClose: () => void }) {
 	const [query, setQuery] = useState("");
 	const [active, setActive] = useState(0);
 	const categories = useCategories();
+	const buttons = useActionItems();
+	const triggers = useTriggerItems(!!query.trim());
 	const vars = useMemo(() => variableOptions(), []);
 	useLayoutEffect(() => {
 		try {
@@ -152,6 +155,22 @@ function Palette({ onClose }: { onClose: () => void }) {
 		};
 		const labels = vars.map((v) => v.label);
 		const twins = new Set(labels.filter((l, i) => labels.indexOf(l) !== i));
+		const added = (list: Category[]) =>
+			list.flatMap((c) =>
+				c.items.map((i) => ({
+					key: `lib-${i.key}`,
+					name: i.label,
+					text: `${itemWords(i)} ${c.name} ${i.source}`,
+					icon: i.icon,
+					hint: c.off ? `${c.name} · ${t("editor.off_2")}` : c.name,
+					off: c.off,
+					run: () => {
+						leave();
+						if (i.trigger) automate(i.trigger);
+						else libraryAdd.add?.(i);
+					},
+				}))
+			);
 		const all: [string, string, Result[]][] = [
 			[
 				"pages",
@@ -176,26 +195,9 @@ function Palette({ onClose }: { onClose: () => void }) {
 						};
 					}),
 			],
-			[
-				"library",
-				t("editor.cmdk_add"),
-				libraryAdd.add
-					? categories.flatMap((c) =>
-							c.items.map((i) => ({
-								key: `lib-${i.key}`,
-								name: i.label,
-								text: `${itemWords(i)} ${c.name} ${i.source}`,
-								icon: i.icon,
-								hint: c.off ? `${c.name} · ${t("editor.off_2")}` : c.name,
-								off: c.off,
-								run: () => {
-									leave();
-									libraryAdd.add?.(i);
-								},
-							}))
-						)
-					: [],
-			],
+			["library", t("editor.cmdk_add"), libraryAdd.add ? added(categories) : []],
+			["buttons", t("editor.lib_actions"), libraryAdd.add ? added(buttons) : []],
+			["triggers", t("editor.lib_triggers"), added(triggers)],
 			["actions", t("editor.cmdk_actions"), commands()],
 			[
 				"settings",
@@ -276,7 +278,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 			})
 			.filter((g) => g.items.length)
 			.sort((a, b) => b.best - a.best);
-	}, [query, categories, vars]);
+	}, [query, categories, buttons, triggers, vars]);
 
 	const flat = groups.flatMap((g) => g.items);
 	const current = flat[Math.min(active, flat.length - 1)];

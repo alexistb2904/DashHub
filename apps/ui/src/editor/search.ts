@@ -1,20 +1,49 @@
 const lower = (s: string) => s.normalize("NFC").toLowerCase();
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const words = (s: string) =>
+type Word = { raw: string; bare: string };
+const split = (s: string): Word[] =>
 	lower(s)
 		.split(/[^\p{L}\p{N}]+/u)
 		.filter(Boolean)
 		.map((raw) => ({ raw, bare: fold(raw) }));
-type Word = ReturnType<typeof words>[number];
+// The same few thousand texts are read again at each key typed.
+const known = new Map<string, Word[]>();
+function words(s: string) {
+	let found = known.get(s);
+	if (!found) {
+		if (known.size > 10000) known.clear();
+		known.set(s, (found = split(s)));
+	}
+	return found;
+}
 
-function edits(a: string, b: string) {
+// The same words come back in most texts.
+const compared = new Map<string, number>();
+function mistakes(a: string, word: string) {
+	const key = `${a} ${word}`;
+	let n = compared.get(key);
+	if (n === undefined) {
+		if (compared.size > 20000) compared.clear();
+		compared.set(key, (n = edits(a, word)));
+	}
+	return n;
+}
+
+/** The fewest mistakes between a and a start of b about as long. */
+function edits(a: string, word: string) {
+	const b = word.slice(0, a.length + 2);
 	let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	let above: number[] = [];
 	for (let i = 1; i <= a.length; i++) {
 		const next = [i];
-		for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-		row = next;
+		for (let j = 1; j <= b.length; j++) {
+			next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+			// Two letters typed in the wrong order are one mistake.
+			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], above[j - 2] + 1);
+		}
+		[above, row] = [row, next];
 	}
-	return row[b.length];
+	return Math.min(...row.slice(Math.max(0, a.length - 2)));
 }
 
 // 1 letter only finds that very word, 2 letters the start of a word, accents included ("dé" is not "de"), 3 and 4 letters the start of a word, typos from 5 letters.
@@ -26,8 +55,8 @@ function hit(token: Word, word: Word, typos: boolean) {
 	if (w.startsWith(t)) return 3;
 	if (t.length < 5) return 0;
 	if (w.includes(t)) return 2;
-	const slack = typos ? (t.length >= 8 ? 2 : 1) : 0;
-	return slack && [-1, 0, 1].some((d) => edits(t, w.slice(0, t.length + d)) <= slack) ? 1 : 0;
+	const slack = typos ? (t.length >= 7 ? 2 : 1) : 0;
+	return slack && w.length >= t.length - slack && mistakes(t, w) <= slack ? 1 : 0;
 }
 
 export function fuzzy(query: string, text: string, typos = true) {

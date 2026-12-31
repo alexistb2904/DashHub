@@ -19,6 +19,10 @@ assert.equal(fuzzy("son", "Maison"), 0, "four letters or less never match inside
 assert.equal(fuzzy("vile", "Ville"), 0, "no typo under five letters");
 assert.ok(fuzzy("veile", "Écran de veille"), "a typo from five letters");
 assert.equal(fuzzy("veile", "Écran de veille", false), 0);
+for (const q of ["filre", "filtr", "fitlre", "filtte", "filttre"]) assert.ok(fuzzy(q, "Activer ou couper un filtre"), `${q} finds filtre`);
+assert.ok(fuzzy("volmue", "Volume"), "two letters swapped are one typo");
+assert.ok(fuzzy("filtrse", "Filtres") && fuzzy("enrgistremnt", "Enregistrement"), "two typos in a long word");
+assert.ok(fuzzy("activr filtr", "Activer ou couper un filtre"), "a typo in each word");
 const ville = rank("ville", [
 	{ name: "Ville", text: "Ville Météo" },
 	{ name: "Veille", text: "Veille écran" },

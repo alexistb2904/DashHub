@@ -241,6 +241,10 @@
 	white-space: nowrap;
 }
 
+.lib-rest {
+	margin: 0 6px 6px;
+}
+
 .lib-to-shop {
 	max-width: calc(100% - 12px);
 	height: auto;

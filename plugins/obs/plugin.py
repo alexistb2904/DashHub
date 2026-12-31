@@ -118,6 +118,8 @@ class Obs(Plugin):
                keywords=["enregistrer", "enregistrement", "record", "recording", "rec", "lancer l'enregistrement", "start recording"]),
         button("obs.pause_recording", "pause", "obs.pause", icon_on="play", mode="toggle"),
         button("obs.save_replay", "download", "obs.save_replay"),
+        button("obs.filter", "sliders", "obs.filter", mode="toggle",
+               keywords=["filtre", "filter", "censor", "censurer", "blur", "flou", "flouter", "move"]),
         slider("obs.mic_volume", "mic", "obs.volume", input="Mic/Aux"),
     ]
 

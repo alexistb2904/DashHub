@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
-from check_library import check_catalog, check_extension_menu, check_required_extensions, check_widget_shop
+from check_library import check_catalog, check_extension_menu, check_required_extensions, check_search, check_widget_shop
 from check_onboarding import check_ai_pages, check_changed_mind, check_minimal, check_rail, open_profile, past_settings
 from harness import free_port, start
 
@@ -324,6 +324,7 @@ def main():
             check_usage_refresh(page, base)
             check_required_extensions(page, base)
             check_widget_shop(page, base)
+            check_search(page, base)
             assert not errors, errors
             print("widget setup, page catalogue and onboarding: ok")
         finally:

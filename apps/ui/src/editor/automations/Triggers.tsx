@@ -73,6 +73,9 @@ const SESSION: Card[] = ["keys", "click", "app", "vision"];
 const cardName = (c: Card) => t(c === "vision" ? "vision.automation_trigger" : `automate.kind_${c}`);
 const cardHint = (c: Card) => t(c === "vision" ? "vision.pick_trigger_hint" : `automate.kind_${c}_hint${c === "start" && onServer() ? "_server" : ""}`);
 
+const usableCards = (cards: Card[]) => cards.filter((c) => !onServer() || !SESSION.includes(c));
+export const startCards = () => usableCards(GROUPS.flatMap((g) => g.cards)).map((id) => ({ id, name: cardName(id), hint: cardHint(id), icon: ICONS[id] }));
+
 const cardOf = (tr: Trigger): Card =>
 	tr.kind === "when" && !tr.hold && tr.conds?.length === 1 && tr.conds[0].path === "system.focus" && tr.conds[0].op === "==" ? "app" : tr.kind;
 export const triggerIcon = (tr: Trigger) => ICONS[cardOf(tr)] ?? "bolt";
@@ -199,7 +202,7 @@ export function TriggerCards({ value, vision, onPick }: { value?: Trigger; visio
 	return (
 		<div class="starts">
 			{GROUPS.map((g) => {
-				const cards = g.cards.filter((c) => (!onServer() || !SESSION.includes(c)) && (vision || c !== "vision"));
+				const cards = usableCards(g.cards).filter((c) => vision || c !== "vision");
 				return (
 					cards.length > 0 && (
 						<section key={g.id}>

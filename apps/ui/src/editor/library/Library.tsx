@@ -7,7 +7,10 @@ import { widgetFor } from "../../core/registry";
 import { actionMeta, deck, hosting, platformOf, plugins, say, type PluginInfo, type Widget } from "../../core/store";
 import { cpuTemperatureSetup } from "../../widgets/cpuTemperature";
 import { CORE_WIDGETS } from "../../widgets/definitions";
+import { automate } from "../automations/AutomationStudio";
+import type { Trigger } from "../automations/Triggers";
 import { qualifyLabels } from "../catalog";
+import { useActionItems, useTriggerItems, withExtras } from "./extras";
 import { WidgetStore } from "./WidgetStore";
 import { alphabetical, bySection } from "./groups";
 import { units } from "../format";
@@ -32,7 +35,7 @@ import {
 } from "../model";
 import { useExtensionMenu } from "../extensions/ExtensionMenu";
 import { follow } from "../pointer";
-import { fuzzy } from "../search";
+import { fuzzy, rank } from "../search";
 import { ShelfRefresh } from "./Shelf";
 import { useStored } from "./stored";
 import { badgeOf, noteOf, shot } from "../StreamDeck";
@@ -58,8 +61,22 @@ export type Item = {
 	sectionOff?: boolean;
 	/** Other names it is looked up by: its extension's id and the products that extension covers. */
 	lookup?: string;
+	/** Found by a search only: an action as a new button, or a trigger as a new automation. */
+	kind?: "action" | "trigger";
+	trigger?: Trigger;
 };
-type Category = { id: string; name: string; icon: string; items: Item[]; mixed?: boolean; off?: boolean; builtin?: boolean; where?: string; install?: PluginInfo[] };
+export type Category = {
+	id: string;
+	name: string;
+	icon: string;
+	items: Item[];
+	mixed?: boolean;
+	off?: boolean;
+	builtin?: boolean;
+	where?: string;
+	install?: PluginInfo[];
+	best?: number;
+};
 
 function itemsOf(p: PluginInfo, from: string, head: PluginInfo): Item[] {
 	const file = (x: { section?: string }) => (p === head ? { section: x.section } : { section: p.name, sectionOff: !p.enabled });
@@ -251,7 +268,9 @@ export function useCategories(): Category[] {
 }
 
 export const itemWords = (i: Item) =>
-	[i.label, ...(i.aliases ?? []).map((a) => a.label), ...[i, ...(i.aliases ?? [])].flatMap((x) => x.keywords ?? []).map((k) => t(k)), i.section, i.lookup].join(" ");
+	[i.label, ...(i.aliases ?? []).map((a) => a.label), ...[i, ...(i.aliases ?? [])].flatMap((x) => x.keywords ?? []).map((k) => t(k)), i.kind ? "" : i.section, i.lookup].join(
+		" "
+	);
 
 // The command palette adds items through the mounted library, which owns the setup dialog an item may need first.
 export const libraryAdd: { add?: (i: Item) => void } = {};
@@ -291,6 +310,7 @@ function Thumb({ w, h, icon }: { w: number; h: number; icon: string }) {
 const GRID = { w: 940, h: 576, gap: 8 };
 const span = (room: number, cells: number, n: number) => ((room - (cells - 1) * GRID.gap) / cells) * n + (n - 1) * GRID.gap;
 const PEEK = { w: 280, h: 220 };
+const FEW = 6;
 const NO_PEEK = new Set(["web", CODE]);
 
 function KeyPeek({ item, top, left }: { item: Item; top: number; left: number }) {
@@ -349,7 +369,10 @@ function Peek({ item, top, left }: { item: Item; top: number; left: number }) {
 
 export function Library() {
 	const categories = useCategories();
+	const buttons = useActionItems();
 	const [query, setQuery] = useState("");
+	const triggers = useTriggerItems(!!query.trim());
+	const [whole, setWhole] = useState<string[]>([]);
 	const [open, setOpen] = useState("core");
 	const [shop, setShop] = useState(false);
 	const [everything, setEverything] = useState(false);
@@ -364,7 +387,7 @@ export function Library() {
 	const keys = surface.value === "streamdeck" && isKeys(currentPage());
 	const shopping = shop && !keys;
 	const q = query.trim().toLowerCase();
-	const byKey = new Map(categories.flatMap((c) => c.items.flatMap((i) => [i.key, ...(i.aliases ?? []).map((a) => a.key)].map((key) => [key, i] as const))));
+	const byKey = new Map([...categories, ...buttons].flatMap((c) => c.items.flatMap((i) => [i.key, ...(i.aliases ?? []).map((a) => a.key)].map((key) => [key, i] as const))));
 	const pick = (keys: string[]) => [...new Set(keys.map((k) => byKey.get(k)).filter((i): i is Item => !!i))];
 	const mine: Category[] = [
 		{ id: "favorites", name: t("editor.favorites"), icon: "star", items: pick(favorites), mixed: true },
@@ -377,18 +400,29 @@ export function Library() {
 	const all = [...top, ...mine, ...others.filter((c) => everything || !c.off)];
 	const starts = [top.length, top.length + mine.length];
 	const current = all.find((c) => c.id === open) ?? categories[0];
-	const found = q
-		? categories
-				.map((c) => {
-					const scored = c.items
-						.map((i) => ({ i, score: fuzzy(q, `${itemWords(i)} ${c.name} ${i.hint} ${i.source}`) + fuzzy(q, `${i.label} ${i.section ?? ""}`) }))
-						.filter((x) => x.score)
-						.sort((a, b) => b.score - a.score);
-					return { ...c, items: scored.map((x) => x.i), best: (scored[0]?.score ?? 0) + (fuzzy(q, `${c.name} ${c.id}`) ? 5 : 0) - (c.off ? 5.5 : 0) };
-				})
-				.filter((c) => c.items.length)
-				.sort((a, b) => b.best - a.best)
-		: [];
+	const found = useMemo(
+		() =>
+			q
+				? withExtras(
+						[],
+						rank(
+							q,
+							withExtras(categories, [...buttons, ...triggers]).flatMap((c) =>
+								c.items.map((i) => ({
+									c,
+									i,
+									name: `${i.label} ${i.kind ? "" : (i.section ?? "")}`,
+									text: `${itemWords(i)} ${c.name} ${i.kind ? "" : i.hint} ${i.source}`,
+								}))
+							)
+						)
+							.map((x) => ({ ...x, score: x.score + fuzzy(q, x.name) }))
+							.sort((x, y) => y.score - x.score)
+							.map(({ c, i, score }) => ({ ...c, items: [i], best: score + (fuzzy(q, `${c.name} ${c.id}`) ? 5 : 0) - (c.off ? 5.5 : 0) }))
+					).sort((x, y) => y.best! - x.best!)
+				: [],
+		[q, categories, buttons, triggers]
+	);
 
 	const place = (i: Item, at?: Spot) => {
 		addPreset(i.base, at);
@@ -397,6 +431,7 @@ export function Library() {
 		setRecent([i.key, ...recent.filter((k) => byKey.get(k) !== i)].slice(0, 8));
 	};
 	const add = (i: Item, at?: Spot) => {
+		if (i.trigger) return automate(i.trigger);
 		if (i.key === CODE) return void (pasteCode.value = { spot: at });
 		const page = currentPage();
 		const plugin = plugins.value.find((p) => p.id === i.owner);
@@ -417,7 +452,7 @@ export function Library() {
 	const favoriteItems = new Set(pick(favorites));
 	const star = (item: Item) => setFavorites(favoriteItems.has(item) ? favorites.filter((k) => byKey.get(k) !== item) : [...favorites, item.key]);
 	const peekAt = (item: Item | null, el?: HTMLElement) => {
-		if (keys && item?.key === CODE) item = null;
+		if ((keys && item?.key === CODE) || item?.trigger) item = null;
 		clearTimeout(timer.current);
 		const top = el?.getBoundingClientRect().top ?? 0;
 		const left = (aside.current?.getBoundingClientRect().right ?? 0) + 10;
@@ -429,7 +464,7 @@ export function Library() {
 		if (!keys) return "";
 		const counts = new Map<string, number>();
 		for (const i of c.items) {
-			const b = badgeOf(i.base.type);
+			const b = i.kind ? "" : badgeOf(i.base.type);
 			if (b) counts.set(b, (counts.get(b) ?? 0) + 1);
 		}
 		const [badge, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
@@ -481,69 +516,79 @@ export function Library() {
 
 	const cpuPlatform = platformOf(currentPage()?.machine);
 	const rows = (c: Category, shared = sharedBadge(c)) =>
-		(c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q || c.id === "core")).map((part) => (
-			<Fragment key={part.name}>
-				{part.name && (
-					<h4 class="lib-sub">
-						{part.name}
-						{part.off && !c.off && <span class="tag">{t("editor.off_2")}</span>}
-					</h4>
-				)}
-				<ul class="lib-rows">
-					{part.items.map((i) => {
-						const on = favoriteItems.has(i);
-						const own = keys ? badgeOf(i.base.type) : "";
-						const badge = own === shared ? "" : own;
-						const cpuSetup = cpuTemperatureSetup(i.base, cpuPlatform);
-						const label = t(on ? "editor.remove_name_from_favorites" : "editor.add_name_to_favorites", { name: i.label });
-						return (
-							<li key={i.key} class="lib-row">
-								<button
-									type="button"
-									class="lib-add"
-									data-item={i.key}
-									title={t("editor.add_name_to_the_page", { name: i.label })}
-									onPointerDown={(e) => carry(e, i, (at) => add(i, at), dragged)}
-									onClick={(e) => (dragged.current && e.detail ? (dragged.current = false) : add(i))}
-									onPointerEnter={(e) => e.pointerType === "mouse" && peekAt(i, e.currentTarget)}
-									onPointerLeave={() => peekAt(null)}
-									onFocus={(e) => e.currentTarget.matches(":focus-visible") && peekAt(i, e.currentTarget)}
-									onBlur={() => peekAt(null)}>
-									<Thumb w={i.base.w} h={i.base.h} icon={i.icon} />
-									<span class="lib-text">
-										<span>{i.label}</span>
-										<span class={cpuSetup ? "lib-hint lib-cpu-hint" : "lib-hint"}>
-											{cpuSetup ? (
-												<span class="lib-cpu-source" title={cpuSetup.hint}>
-													<Icon name="info" size={12} />
-													{cpuSetup.label}
-												</span>
-											) : i.note && !keys ? (
-												<span class="lib-cpu-source" title={i.note}>
-													<Icon name="info" size={12} />
-													{i.hint}
-												</span>
-											) : badge ? (
-												<span class="sd-badge">{badge}</span>
-											) : c.mixed ? (
-												`${i.from} · ${i.hint}`
-											) : i.where && i.where !== c.where ? (
-												`${i.where} · ${i.hint}`
-											) : (
-												i.hint
-											)}
+		(c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q || c.id === "core")).map((part) => {
+			const more = part.items[0].kind && !c.mixed && !whole.includes(`${q} ${c.id} ${part.name}`) ? part.items.length - FEW : 0;
+			return (
+				<Fragment key={part.name}>
+					{part.name && (
+						<h4 class="lib-sub">
+							{part.name}
+							{part.off && !c.off && <span class="tag">{t("editor.off_2")}</span>}
+						</h4>
+					)}
+					<ul class="lib-rows">
+						{part.items.slice(0, more > 0 ? FEW : undefined).map((i) => {
+							const on = favoriteItems.has(i);
+							const own = keys && !i.kind ? badgeOf(i.base.type) : "";
+							const badge = own === shared ? "" : own;
+							const cpuSetup = cpuTemperatureSetup(i.base, cpuPlatform);
+							const label = t(on ? "editor.remove_name_from_favorites" : "editor.add_name_to_favorites", { name: i.label });
+							return (
+								<li key={i.key} class="lib-row">
+									<button
+										type="button"
+										class="lib-add"
+										data-item={i.key}
+										title={i.trigger ? i.label : t("editor.add_name_to_the_page", { name: i.label })}
+										onPointerDown={(e) => !i.trigger && carry(e, i, (at) => add(i, at), dragged)}
+										onClick={(e) => (dragged.current && e.detail && !i.trigger ? (dragged.current = false) : add(i))}
+										onPointerEnter={(e) => e.pointerType === "mouse" && peekAt(i, e.currentTarget)}
+										onPointerLeave={() => peekAt(null)}
+										onFocus={(e) => e.currentTarget.matches(":focus-visible") && peekAt(i, e.currentTarget)}
+										onBlur={() => peekAt(null)}>
+										<Thumb w={i.base.w} h={i.base.h} icon={i.icon} />
+										<span class="lib-text">
+											<span>{i.label}</span>
+											<span class={cpuSetup ? "lib-hint lib-cpu-hint" : "lib-hint"}>
+												{cpuSetup ? (
+													<span class="lib-cpu-source" title={cpuSetup.hint}>
+														<Icon name="info" size={12} />
+														{cpuSetup.label}
+													</span>
+												) : i.note && !keys ? (
+													<span class="lib-cpu-source" title={i.note}>
+														<Icon name="info" size={12} />
+														{i.hint}
+													</span>
+												) : badge ? (
+													<span class="sd-badge">{badge}</span>
+												) : c.mixed ? (
+													`${i.from} · ${i.hint}`
+												) : i.where && i.where !== c.where ? (
+													`${i.where} · ${i.hint}`
+												) : (
+													i.hint
+												)}
+											</span>
 										</span>
-									</span>
-								</button>
-								<button type="button" class={`lib-star${on ? " on" : ""}`} aria-pressed={on} aria-label={label} title={label} onClick={() => star(i)}>
-									<Icon name="star" size={16} />
-								</button>
-							</li>
-						);
-					})}
-				</ul>
-			</Fragment>
-		));
+									</button>
+									{!i.trigger && (
+										<button type="button" class={`lib-star${on ? " on" : ""}`} aria-pressed={on} aria-label={label} title={label} onClick={() => star(i)}>
+											<Icon name="star" size={16} />
+										</button>
+									)}
+								</li>
+							);
+						})}
+					</ul>
+					{more > 0 && (
+						<button type="button" class="btn small ghost lib-rest" onClick={() => setWhole([...whole, `${q} ${c.id} ${part.name}`])}>
+							{t("editor.lib_show_all_n", { n: more })}
+						</button>
+					)}
+				</Fragment>
+			);
+		});
 
 	return (
 		<aside class="ed-left" ref={aside} aria-label={t("editor.library")}>

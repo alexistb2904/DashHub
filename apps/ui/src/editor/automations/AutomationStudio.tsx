@@ -4,14 +4,15 @@ import { Icon } from "../../core/icons";
 import { api, deck, editingServer, say, type PluginInfo, type Sequence } from "../../core/store";
 import { Apis } from "./Apis";
 import { studioJump } from "../CommandPalette";
+import { reopen } from "../settings/Settings";
 import { ago } from "../fields/time";
 import { onServer } from "../machines";
 import { dialog, mutate, saving, uid } from "../model";
 import { ProfilesBody } from "../profiles/Profiles";
-import { AutomationsTab, Empty, guide, list, save, tplName, type Activity } from "./Automations";
+import { AutomationsTab, begin, Empty, guide, list, save, tplName, type Activity } from "./Automations";
 import { Sequences } from "./Sequences";
 import { blocking, CATEGORIES, TEMPLATES, usesOf, type Category, type Template } from "./templates";
-import type { Automation } from "./Triggers";
+import type { Automation, Trigger } from "./Triggers";
 import { RadioBar, Toast } from "../ui";
 import { usePolling } from "../usePolling";
 import { Webhooks } from "./Webhooks";
@@ -20,6 +21,12 @@ import { WidgetSetup } from "../extensions/WidgetSetup";
 type Tab = "automations" | "sequences" | "apis" | "webhooks" | "profiles" | "templates" | "history";
 
 export const studioStart: { tab: Tab } = { tab: "automations" };
+
+/** Creates an automation with this trigger and opens it in the guide. */
+export function automate(trigger: Trigger) {
+	studioJump.value = { tab: "automations", id: begin(trigger), guided: { vision: trigger.kind === "vision" } };
+	reopen("automations");
+}
 
 function useActivity() {
 	const [activity, setActivity] = useState<Activity>({ runs: [], running: [] });
@@ -229,6 +236,7 @@ export function AutomationStudio({ onClose }: { onClose: () => void }) {
 	const [jump] = useState(() => {
 		const j = studioJump.peek();
 		studioJump.value = null;
+		if (j?.guided) guide.value = { id: j.id, step: 1, ...j.guided };
 		return j;
 	});
 	const [tab, setTab] = useState<Tab>(() => {

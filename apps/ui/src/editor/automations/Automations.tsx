@@ -30,6 +30,7 @@ import {
 	type Card,
 	type Repeat,
 	type Tell,
+	type Trigger,
 } from "./Triggers";
 import { Modal, Select, Switch } from "../ui";
 import { VisionSourceContent } from "../vision/Vision";
@@ -105,6 +106,13 @@ const runError = (error: string) => (VISION_RUN_TEXT[error] ? t(VISION_RUN_TEXT[
 
 export const list = (): Automation[] => (deck.value?.automations as Automation[]) ?? [];
 export const save = (next: Automation[]) => mutate((d) => (d.automations = next));
+
+/** Adds a paused automation that starts with `trigger`, and gives its id. */
+export function begin(trigger: Trigger, actions: Action[] = []) {
+	const a: Automation = { id: uid(), name: "", enabled: false, trigger, actions };
+	save([...list(), { ...a, name: autoName(a) }]);
+	return a.id;
+}
 
 export function Step({ icon, title, hint, children, aside }: { icon: string; title: string; hint?: string; children: ComponentChildren; aside?: ComponentChildren }) {
 	return (
@@ -626,10 +634,9 @@ export function AutomationsTab({
 		setPick(id);
 	};
 	const create = (card: Card) => {
-		const a: Automation = { id: uid(), name: "", enabled: false, trigger: freshTrigger(card), actions: g?.actions ?? [] };
-		save([...items, { ...a, name: autoName(a) }]);
-		setPick(a.id);
-		guide.value = { id: a.id, step: 1, vision: card === "vision" };
+		const id = begin(freshTrigger(card), g?.actions);
+		setPick(id);
+		guide.value = { id, step: 1, vision: card === "vision" };
 	};
 	const copy = (base: Automation) => {
 		if (base.trigger.kind === "vision" || base.only?.conds.some((c) => c.vision)) return say(t("vision.duplicate_reconfigure"));

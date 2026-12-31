@@ -29,7 +29,7 @@ const isPlugin = (p: PluginInfo | { id: string }): p is PluginInfo => "builtin" 
 const lookup = (p: PluginInfo) => [p.id, ...(p.keywords ?? [])];
 const byLabel = (items: PaletteItem[]) => items.sort((a, b) => a.label.localeCompare(b.label, locale()));
 
-function keywordsByAction() {
+export function keywordsByAction() {
 	const out = new Map<string, string[]>();
 	for (const p of plugins.value)
 		for (const x of p.presets)

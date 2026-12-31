@@ -34,6 +34,81 @@ def check_catalog(page):
     print(f"catalog: {len(labels)} distinct widget and preset labels")
 
 
+def check_search(page, base):
+    """A search also finds the actions, which become a button, and the triggers, which start an automation."""
+    shots = os.environ.get("DASHHUB_TEST_SCREENSHOTS")
+    deck = lambda: page.evaluate("window.DashHub.deck.value")
+    actions = lambda: [a["do"] for p in deck()["pages"] for w in p["widgets"] for a in w.get("actions") or []]
+
+    def studio(kind):
+        expect(page.locator(".guide-steps [aria-current=step]")).to_contain_text("When")
+        made = deck()["automations"][-1]
+        assert (made["trigger"]["kind"], made["enabled"], made["actions"]) == (kind, False, []), made
+        if shots:
+            page.screenshot(path=str(Path(shots) / f"search-{kind}.png"), animations="disabled")
+        page.get_by_role("button", name="Back to the editor", exact=True).click()
+
+    page.goto(f"{base}/edit")
+    page.wait_for_function("window.DashHub?.deck.value?.pages && window.DashHub.plugins.value.length")
+    before = deck()
+    before.pop("rev", None)
+    blank = {"id": "blank", "name": "Blank", "icon": "grid", "cols": 8, "rows": 5, "widgets": []}
+    assert page.request.put(f"{base}/api/admin/deck", data={**before, "profiles": [], "pages": [blank]}).ok
+    page.goto(f"{base}/edit")
+    page.wait_for_function("window.DashHub?.deck.value?.pages[0].id === 'blank' && window.DashHub.plugins.value.length")
+    search, rows = page.get_by_label("Search the library"), page.locator(".lib-add")
+    page.locator(".lib-cat[data-cat=obs]").click()
+    expect(rows.filter(has_text="Set the level of a filter")).to_have_count(0)
+    search.fill("filter")
+    named = {"action:obs.filter": "Turn a filter on or off", "action:obs.set_filter_level": "Set the level of a filter"}
+    expect(page.locator(".lib-add[data-item='obs:button:Filter']")).to_have_count(1)
+    for key, name in named.items():
+        expect(page.locator(f"[data-item='{key}']")).to_contain_text(name)
+    page.keyboard.press("Control+k")
+    for typed in ("filter", "fitler"):
+        page.get_by_role("combobox", name="Search everything").fill(typed)
+        for key in named:
+            expect(page.locator(f"[id='cmdk-lib-{key}']")).to_have_count(1)
+    page.keyboard.press("Escape")
+    search.fill("fitler")
+    for key in named:
+        expect(page.locator(f"[data-item='{key}']")).to_have_count(1)
+    if shots:
+        page.screenshot(path=str(Path(shots) / "search-library.png"), animations="disabled")
+    page.locator(".lib-add[data-item='action:obs.set_filter_level']").click()
+    page.wait_for_function("window.DashHub.deck.value.pages.some((p) => p.widgets.some((w) => w.actions?.[0]?.do === 'obs.set_filter_level' && w.actions[0].level === 50))")
+    expect(page.locator(".ed-right")).to_contain_text("Set the level of a filter")
+    search.fill("obs")
+    rest = page.locator("section", has=page.locator("[data-item^='obs']")).get_by_role("button", name=re.compile("^Show all")).first
+    before = rows.count()
+    rest.click()
+    assert rows.count() > before
+    search.fill("")
+    expect(page.locator("[data-item^='action:']")).to_have_count(0)
+    page.evaluate("() => { const { state } = window.DashHub; state.subscribe((v) => { if (!v.probe) state.value = { ...v, probe: { webcam_blur: false } }; }); }")
+    search.fill("blur")
+    page.locator("[data-item='trigger:probe.webcam_blur']").click()
+    studio("when")
+    assert deck()["automations"][-1]["trigger"]["conds"] == [{"path": "probe.webcam_blur", "op": "true"}]
+    search.fill("at a set time")
+    page.locator("[data-item='trigger:time']").click()
+    studio("time")
+
+    find = page.get_by_role("combobox", name="Search everything")
+    page.keyboard.press("Control+k")
+    find.fill("volume of an audio source")
+    if shots:
+        page.screenshot(path=str(Path(shots) / "search-everything.png"), animations="disabled")
+    page.locator(".cmdk-option[id='cmdk-lib-action:obs.set_volume']").click()
+    expect(page.locator(".cmdk")).to_have_count(0)
+    page.wait_for_function("window.DashHub.deck.value.pages.some((p) => p.widgets.some((w) => w.actions?.[0]?.do === 'obs.set_volume'))")
+    page.keyboard.press("Control+k")
+    find.fill("a value changes")
+    page.locator(".cmdk-option[id='cmdk-lib-trigger:change']").click()
+    studio("change")
+    print(f"search: {len(actions())} actions on the page, 3 automations started")
+
+
 def check_required_extensions(page, base):
     plugin = f"{base}/api/admin/plugin/habits"
     assert page.request.put(plugin, data={"enabled": False}).ok
