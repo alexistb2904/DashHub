@@ -1,0 +1,198 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "DashHub store API",
+		"version": "1",
+		"description": "Read the extensions, themes and widgets published on the DashHub store. No key or account is needed. Each address can send 120 requests a minute to each group of endpoints, then gets a 429 with a Retry-After header."
+	},
+	"servers": [{ "url": "/" }],
+	"security": [],
+	"paths": {
+		"/api/v1/extensions": {
+			"get": {
+				"operationId": "listExtensions",
+				"summary": "List or search the extensions",
+				"parameters": [{ "name": "q", "in": "query", "description": "Text to find in the title, summary, name or tags", "schema": { "type": "string", "maxLength": 80 } }],
+				"responses": {
+					"200": {
+						"description": "Up to 500 extensions",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": ["extensions"],
+									"properties": { "extensions": { "type": "array", "items": { "$ref": "#/components/schemas/ExtensionCard" } } }
+								}
+							}
+						}
+					},
+					"429": { "$ref": "#/components/responses/Error" }
+				}
+			}
+		},
+		"/api/v1/extensions/{slug}": {
+			"get": {
+				"operationId": "getExtension",
+				"summary": "Read one extension, its releases and the one to install",
+				"parameters": [
+					{ "$ref": "#/components/parameters/slug" },
+					{
+						"name": "dashhub",
+						"in": "query",
+						"description": "DashHub version the release must work with. The latest one by default.",
+						"schema": { "type": "string" },
+						"example": "0.5.0"
+					}
+				],
+				"responses": {
+					"200": { "description": "The extension", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Extension" } } } },
+					"404": { "$ref": "#/components/responses/Error" },
+					"429": { "$ref": "#/components/responses/Error" }
+				}
+			}
+		},
+		"/api/v1/shares": {
+			"get": {
+				"operationId": "listShares",
+				"summary": "List or search the shared themes or widgets",
+				"parameters": [
+					{ "name": "kind", "in": "query", "required": true, "schema": { "type": "string", "enum": ["theme", "widget"] } },
+					{ "name": "q", "in": "query", "description": "Text to find in the title, summary or author, or an exact tag", "schema": { "type": "string", "maxLength": 80 } },
+					{ "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["popular", "new"], "default": "popular" } },
+					{
+						"name": "page",
+						"in": "query",
+						"description": "Page of 48 items, from 1. Without it, the answer holds the first 120.",
+						"schema": { "type": "integer", "minimum": 1 }
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The themes or widgets",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": ["items", "next"],
+									"properties": {
+										"items": { "type": "array", "items": { "$ref": "#/components/schemas/Share" } },
+										"next": { "type": ["integer", "null"], "description": "Number of the next page" }
+									}
+								}
+							}
+						}
+					},
+					"400": { "$ref": "#/components/responses/Error" },
+					"429": { "$ref": "#/components/responses/Error" }
+				}
+			}
+		},
+		"/api/v1/shares/{slug}": {
+			"get": {
+				"operationId": "getShare",
+				"summary": "Read one theme or widget with its code",
+				"parameters": [{ "$ref": "#/components/parameters/slug" }],
+				"responses": {
+					"200": {
+						"description": "The theme or widget. `data` is the code to import in DashHub.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [{ "$ref": "#/components/schemas/Share" }, { "type": "object", "required": ["data"], "properties": { "data": { "type": "object" } } }]
+								}
+							}
+						}
+					},
+					"404": { "$ref": "#/components/responses/Error" },
+					"429": { "$ref": "#/components/responses/Error" }
+				}
+			}
+		}
+	},
+	"components": {
+		"parameters": {
+			"slug": { "name": "slug", "in": "path", "required": true, "description": "The `slug` of an item in the list", "schema": { "type": "string" } }
+		},
+		"responses": {
+			"Error": {
+				"description": "The request was refused",
+				"content": { "application/json": { "schema": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" } } } } }
+			}
+		},
+		"schemas": {
+			"ExtensionCard": {
+				"type": "object",
+				"properties": {
+					"slug": { "type": "string" },
+					"title": { "type": "string" },
+					"summary": { "type": "string" },
+					"logo": { "type": ["string", "null"] },
+					"author": { "type": "string" },
+					"category": { "type": "string" },
+					"tags": { "type": "array", "items": { "type": "string" } },
+					"builtin": { "type": "boolean", "description": "Included with DashHub, nothing to install" },
+					"version": { "type": ["string", "null"] },
+					"downloads": { "type": "integer" },
+					"likes": { "type": "integer" },
+					"updated_at": { "type": ["string", "null"], "format": "date-time" },
+					"url": { "type": "string", "format": "uri" }
+				}
+			},
+			"Extension": {
+				"type": "object",
+				"properties": {
+					"slug": { "type": "string" },
+					"title": { "type": "string" },
+					"summary": { "type": "string" },
+					"builtin": { "type": "boolean" },
+					"author": { "type": "object", "properties": { "name": { "type": "string" } } },
+					"url": { "type": "string", "format": "uri" },
+					"repo": { "type": "string" },
+					"logo": { "type": ["string", "null"] },
+					"blocked": { "type": ["object", "null"], "description": "Set while the moderators pause its downloads", "properties": { "reason": { "type": "string" } } },
+					"notice": { "type": ["object", "null"], "properties": { "level": { "type": "string" }, "text": { "type": "string" } } },
+					"dependencies": { "type": "array", "items": { "type": "object" } },
+					"dashhub": { "type": "string", "description": "DashHub version the advice below is for" },
+					"latest": { "$ref": "#/components/schemas/Release" },
+					"recommended": { "$ref": "#/components/schemas/Release" },
+					"compatible": { "type": "boolean", "description": "Whether the latest release works with that version" },
+					"needs_update": { "type": "boolean", "description": "Whether the latest release needs a newer DashHub" },
+					"warning": { "type": ["string", "null"] },
+					"releases": { "type": "array", "items": { "$ref": "#/components/schemas/Release" } }
+				}
+			},
+			"Release": {
+				"type": ["object", "null"],
+				"properties": {
+					"tag": { "type": "string" },
+					"version": { "type": "string" },
+					"dashhub": { "type": "string", "description": "DashHub version it was built for" },
+					"published_at": { "type": "string", "format": "date-time" },
+					"notes": { "type": "string" },
+					"download": { "type": ["string", "null"], "format": "uri" }
+				}
+			},
+			"Share": {
+				"type": "object",
+				"properties": {
+					"slug": { "type": "string" },
+					"kind": { "type": "string", "enum": ["theme", "widget"] },
+					"title": { "type": "string" },
+					"summary": { "type": "string" },
+					"tags": { "type": "array", "items": { "type": "string" } },
+					"author": { "type": "string" },
+					"image": { "type": ["string", "null"] },
+					"downloads": { "type": "integer" },
+					"rating": { "type": ["number", "null"], "description": "Average, from 1 to 5" },
+					"ratings": { "type": "integer" },
+					"createdAt": { "type": "string", "format": "date-time" },
+					"revision": { "type": "integer" },
+					"updatedAt": { "type": "string", "format": "date-time" },
+					"flags": { "type": ["object", "null"], "description": "What a widget's code does: HTML, the actions it runs and the addresses it names" },
+					"preview": { "type": "object" },
+					"url": { "type": "string", "format": "uri" }
+				}
+			}
+		}
+	}
+}

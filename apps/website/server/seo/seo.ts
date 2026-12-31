@@ -113,6 +113,7 @@ export const robots = () =>
 			"# AI search and assistants are welcome to read and cite this site.",
 			...AI_ROBOTS.map((name) => `User-agent: ${name}`),
 			"User-agent: *",
+			"Content-Signal: search=yes, ai-input=yes, ai-train=yes",
 			"Allow: /",
 			"Disallow: /admin",
 			"Disallow: /auth/",
@@ -123,6 +124,28 @@ export const robots = () =>
 			`Sitemap: ${env.publicUrl}/sitemap.xml`,
 			"",
 		].join("\n")
+	);
+
+export const AGENT_LINKS =
+	'</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/json", </llms.txt>; rel="describedby"; type="text/plain"';
+
+export const apiCatalog = () =>
+	new Response(
+		JSON.stringify({
+			linkset: ["extensions", "shares"].map((name) => ({
+				anchor: `${env.publicUrl}/api/v1/${name}`,
+				"service-desc": [{ href: `${env.publicUrl}/openapi.json`, type: "application/json" }],
+				"service-doc": [{ href: `${env.publicUrl}/llms.txt`, type: "text/plain" }],
+			})),
+		}),
+		{
+			headers: {
+				"content-type": 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+				"cache-control": "public, max-age=3600",
+				"access-control-allow-origin": "*",
+				link: AGENT_LINKS,
+			},
+		}
 	);
 
 const ABOUT = `DashHub turns an old Android phone, an iPhone, an iPad, another tablet, a second monitor or a Google Nest Hub into a touch control deck for a PC. It has keys, sliders and widgets for apps and games, volume, Spotify with lyrics, Discord, Home Assistant, Philips Hue, OBS, Twitch, and AI coding agents such as Claude Code and Codex. It is a free alternative to a Stream Deck. It is open source, runs on Windows, Linux and macOS, and stays on the local network. Without a shared Wi-Fi, a phone connects through a hotspot, or over Bluetooth on Android. Extensions add new keys, widgets and integrations. Each one is a Python plugin, installed from the DashHub editor in one click.`;
@@ -176,6 +199,7 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [Source code](https://github.com/alexistb2904/DashHub): the app, the plugin API and its documentation`,
 		`- [Extensions API](${o}/api/v1/extensions): JSON list of published extensions`,
 		`- [Themes and widgets API](${o}/api/v1/shares?kind=theme): JSON list of shared themes, or widgets with kind=widget`,
+		`- [API description](${o}/openapi.json): the two APIs above in OpenAPI, with their search, their pages and the detail of each item`,
 		"",
 		"## Extensions",
 		"",

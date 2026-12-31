@@ -117,6 +117,7 @@ export default [
 	route("svg/:file", "routes/api/svg.ts"),
 	route("img/:file", "routes/api/img.ts"),
 	route("sitemap.xml", "routes/seo/sitemap.ts"),
+	route(".well-known/api-catalog", "routes/seo/api-catalog.ts"),
 	route("robots.txt", "routes/seo/robots.ts"),
 	route("llms.txt", "routes/seo/llms.ts"),
 	route("llms-full.txt", "routes/seo/llms-full.ts"),
