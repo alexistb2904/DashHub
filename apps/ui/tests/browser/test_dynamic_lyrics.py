@@ -545,6 +545,7 @@ def run():
                 assert not kept, f"{kept} transitions wait on a page nobody sees"
                 rail.nth(0).click()
                 media(page, 27, True, "Splits")
+                keep_media(page, "[...document.querySelectorAll('[data-id=words] .dy-main:not([hidden]) .dy-label')].some((word) => word.textContent.includes('through'))", 27, True, "Splits")
                 stage.locator(".dy-main:not([hidden]) .dy-label", has_text="through").wait_for()
 
                 lyrics["data"] = WORDS

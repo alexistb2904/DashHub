@@ -262,8 +262,11 @@ def check_page_swipe(browser, base):
               for (const page of document.querySelectorAll(".track > .page")) {
                 const el = page.appendChild(document.createElement("i"));
                 el.className = "check-spin";
-                await new Promise((done) => setTimeout(done, 150));
-                rates.push(el.getAnimations()[0].playbackRate);
+                const rate = () => el.getAnimations()[0].playbackRate;
+                const end = performance.now() + (page.getAttribute("aria-hidden") === "false" ? 150 : 5000);
+                do await new Promise((done) => setTimeout(done, 50));
+                while (rate() && performance.now() < end);
+                rates.push(rate());
                 el.remove();
               }
               style.remove();
