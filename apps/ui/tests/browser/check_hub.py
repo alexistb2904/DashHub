@@ -297,8 +297,8 @@ def check_printer_countdown(browser, base):
         card = page.locator(".printers-card")
         card.wait_for()
         assert "50 min" in card.inner_text(), card.inner_text()
-        page.clock.run_for(65_000)  # less than the silence after which the page opens the stream again
-        assert "49 min" in card.inner_text(), f"a minute later: {card.inner_text()}"
+        page.clock.run_for(45_000)  # less than the silence after which the page opens the stream again
+        assert "49 min" in card.inner_text(), f"45 seconds later: {card.inner_text()}"
     finally:
         page.close()
     print("printer card: counts down without news from the printer")
@@ -343,9 +343,9 @@ def check_live_stream(browser, base):
     gone = lambda route: route.abort()
 
     def pings(n):
-        for _ in range(n):
-            page.clock.run_for(31_000)
-            page.wait_for_timeout(500)
+        for _ in range(8 * n):
+            page.clock.run_for(4_000)
+            page.wait_for_timeout(80)
 
     try:
         page.add_init_script("window.EventSource = class extends EventSource { constructor(...a) { super(...a); window.stream = this; } }")
@@ -357,6 +357,7 @@ def check_live_stream(browser, base):
         page.evaluate("() => { window.stream.close(); window.stream.dispatchEvent(new Event('error')); }")
         pings(2)
         page.locator(".lost .sleep time").wait_for(timeout=5000)
+        assert not page.evaluate("!!window.DashHub.widgetFor('pet.home')"), "no page uses the pet, so its code was not loaded"
         page.route("**/api/ping", lambda route: route.fulfill(status=200, body="ok"))
         pings(1)
         assert page.evaluate("window.kept === true && !!document.querySelector('.lost')"), "a PC that wakes for a moment leaves an empty page behind"
@@ -365,6 +366,7 @@ def check_live_stream(browser, base):
         page.wait_for_function("window.DashHub.online.value", timeout=10000)
         page.locator(".lost").wait_for(state="detached", timeout=5000)
         assert page.evaluate("window.kept") is True
+        page.wait_for_function("!!window.DashHub.widgetFor('pet.home')", timeout=10000)
     finally:
         page.close()
     print("live stream: a silent one is opened again, an error page of a proxy is never loaded, and the page outlives a PC that comes and goes")

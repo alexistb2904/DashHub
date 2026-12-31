@@ -243,6 +243,7 @@ def run():
 
                 # A badge or tabs that an extension adds to the full-screen player leave the lyrics their half.
                 for kind in ("spotify", "deezer", "applemusic"):
+                    page.wait_for_function("kind => window.DashHub.widgetFor(`${kind}.player`) !== undefined", arg=kind)
                     page.evaluate("""kind => {
                         const { state, now, html, openSheet, widgetFor } = window.DashHub;
                         const Player = widgetFor(`${kind}.player`);

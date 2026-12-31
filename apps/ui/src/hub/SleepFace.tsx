@@ -180,8 +180,8 @@ export function LinkLayer({ covered = false }: { covered?: boolean }) {
 	const [top, setTop] = useState(0);
 	const [awake, rest] = useAwake(open, () => void check(true));
 	const now = useClock(open, 15_000);
-	const Pet = faceFor("pet");
 	const lost = instead ?? deck.value?.idle.lost ?? "clock";
+	const Pet = lost === "pet" ? faceFor("pet") : undefined;
 	const face = lost === "pet" && !Pet ? "clock" : lost;
 	const wanted = sleepShows();
 	const weather = useLiveWeather(open && (face === "pet" || (face === "clock" && (wanted.includes("weather") || wanted.includes("hours")))));

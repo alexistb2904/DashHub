@@ -90,9 +90,9 @@ export function SaverFace({
 	edge?: () => number;
 	box?: RefObject<HTMLDivElement | null>;
 }) {
-	const Pet = faceFor("pet");
+	const Pet = mode === "pet" ? faceFor("pet") : undefined;
 	const page = mode === "page" ? deck.value?.pages.find((p) => p.id === idle.page) : undefined;
-	const face = mode === "pet" && Pet ? "pet" : mode === "photos" && idle.photos?.length ? "photos" : mode === "page" && page ? "page" : mode === "black" ? "black" : "clock";
+	const face = Pet ? "pet" : mode === "photos" && idle.photos?.length ? "photos" : mode === "page" && page ? "page" : mode === "black" ? "black" : "clock";
 	const weather = state.value.weather;
 	const overlays = idle.overlays ?? [];
 	return (

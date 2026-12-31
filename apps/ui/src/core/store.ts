@@ -741,6 +741,7 @@ async function load(url: string | null | undefined, from: string) {
 	try {
 		await import(/* @vite-ignore */ url);
 	} catch (e) {
+		loaded.delete(url);
 		console.error(`${from}: ${url} failed to load`, e);
 	}
 }
