@@ -1,5 +1,5 @@
 use super::{ticks, time, Frame};
-use crate::ring::{Packet, SECOND};
+use crate::ring::{Packet, KEYFRAME, SECOND};
 use crate::{fault, Config, Outcome, Shared};
 use objc2::rc::Retained;
 use objc2_core_foundation::{CFArray, CFBoolean, CFDictionary, CFNumber, CFRetained, CFString, CFType};
@@ -108,6 +108,7 @@ pub struct Encoder {
 	pub hevc: bool,
 	pub hardware: bool,
 	last: i64,
+	keyed: i64,
 	picture: Option<CFRetained<CVImageBuffer>>,
 }
 
@@ -151,14 +152,22 @@ impl Encoder {
 		// SAFETY: a Copy function hands over one reference.
 		let used = NonNull::new(used.cast_mut()).filter(|_| asked == 0).map(|v| unsafe { CFRetained::from_raw(v) });
 		let hardware = used.map_or(cfg!(target_arch = "aarch64") && !config.software, |v| v.as_bool());
-		Ok(Encoder { session, output, native, size, hevc, hardware, last: 0, picture: None })
+		Ok(Encoder { session, output, native, size, hevc, hardware, last: 0, keyed: 0, picture: None })
 	}
 
 	pub fn encode(&mut self, picture: CFRetained<CVImageBuffer>, pts: i64) {
 		// A frame captured before the still picture was sent again would go back in time.
 		if pts > self.last {
 			self.last = pts;
-			let status = unsafe { self.session.encode_frame(&picture, time(pts), kCMTimeInvalid, None, null_mut(), null_mut()) };
+			// The software encoder of an Intel Mac lets far more than the asked interval go by when few pictures come.
+			let key = pts - self.keyed >= KEYFRAME;
+			if key {
+				self.keyed = pts;
+			}
+			let status = unsafe {
+				let options = CFDictionary::from_slices(&[kVTEncodeFrameOptionKey_ForceKeyFrame], &[CFBoolean::new(key)]);
+				self.session.encode_frame(&picture, time(pts), kCMTimeInvalid, Some(options.as_opaque()), null_mut(), null_mut())
+			};
 			if status != 0 {
 				self.output.error.store(status, Ordering::Relaxed);
 			}
