@@ -1,0 +1,98 @@
+.settings-head h3 .ext-experimental {
+	display: inline-block;
+	margin: 0 0 0 10px;
+	letter-spacing: 0;
+	vertical-align: middle;
+}
+
+.set-group > .plugin-status {
+	margin: 4px 0 10px;
+	background: var(--field);
+}
+
+.clips-parts {
+	flex-wrap: wrap;
+}
+
+.clips-parts button {
+	padding: 0 12px;
+	white-space: nowrap;
+}
+
+.clips-part {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+/* The row already shows this name, but a screen reader still needs it on the field. */
+.clips-part .set-control > .fields > .field > .label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.clips-part .set-control > .fields > .field {
+	position: relative;
+}
+
+.bank-open {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	min-height: 40px;
+	color: inherit;
+	text-align: start;
+}
+
+.bank-open > .icon {
+	flex: none;
+	color: var(--text-2);
+	transition: transform 200ms var(--ease);
+}
+
+.bank-open[aria-expanded="true"] > .icon {
+	transform: rotate(180deg);
+}
+
+.bank.off .picker-text {
+	opacity: 0.6;
+}
+
+.bank-words {
+	display: grid;
+	flex: 1 0 100%;
+	justify-items: start;
+	gap: 10px;
+	padding-bottom: 4px;
+}
+
+.bank-words .chip,
+.bank-words input {
+	background: var(--raise);
+}
+
+.bank-words .chip:hover {
+	background: var(--line);
+}
+
+.bank-words > .row {
+	width: 100%;
+	flex-wrap: nowrap;
+}
+
+.bank-words input {
+	flex: 1;
+	min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bank-open > .icon {
+		transition: none;
+	}
+}

@@ -43,6 +43,8 @@ cd engines/clip && cargo build --release
 python smoke.py target/release/dashhub-clip    # .exe on Windows: records this screen for a few seconds and checks the file
 ```
 
+Its automatic clips listen with `engines/ear`, a WebAssembly program that is already built in `plugins/clips/ear`. After a change there, run `python engines/ear/build.py`. It needs the `wasm32-unknown-unknown` target of Rust.
+
 Build it from its own folder, where `.cargo/config.toml` links the Visual C++ runtime into the program. Linux has nothing to build: DashHub drives [GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/), which the user installs, as a separate program.
 
 ## Installing on your own PC from the repository

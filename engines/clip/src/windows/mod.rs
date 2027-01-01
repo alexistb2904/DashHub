@@ -23,6 +23,12 @@ pub struct Frame {
 	pub codec: Codec,
 }
 
+impl Frame {
+	pub fn weight(&self) -> usize {
+		self.bytes.len()
+	}
+}
+
 pub type Packed = Packet<Frame>;
 
 pub fn failed(code: &'static str) -> impl Fn(windows::core::Error) -> Fault {

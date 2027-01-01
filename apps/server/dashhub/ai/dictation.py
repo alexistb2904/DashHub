@@ -115,7 +115,13 @@ class Dictation:
                 self.unload.cancel()
             try:
                 # No language given: one that doesn't match the voice gives an empty text.
-                return await asyncio.to_thread(self._transcribe, name, pcm)
+                reading = asyncio.create_task(asyncio.to_thread(self._transcribe, name, pcm))
+                try:
+                    return await asyncio.shield(reading)
+                except asyncio.CancelledError:
+                    # The thread goes on, and two of them in one model would break it.
+                    await asyncio.wait({reading})
+                    raise
             except Exception as e:
                 self._close()
                 print(f"Dictation: {type(e).__name__}: {e}", flush=True)
@@ -137,4 +143,5 @@ class Dictation:
 
     async def close(self):
         await self._cancel()
-        self._close()
+        async with self.lock:
+            self._close()

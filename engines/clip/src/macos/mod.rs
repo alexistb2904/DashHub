@@ -21,6 +21,12 @@ use std::collections::BTreeMap;
 #[derive(Clone)]
 pub struct Frame(CFRetained<CMSampleBuffer>);
 
+impl Frame {
+	pub fn weight(&self) -> usize {
+		unsafe { self.0.total_sample_size() }
+	}
+}
+
 // SAFETY: a compressed sample buffer is never changed once encoded, and Core Media counts its references atomically.
 unsafe impl Send for Frame {}
 

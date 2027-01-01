@@ -63,7 +63,25 @@ def numbers(machine):
     return {name: n for n, (_, name) in enumerate(sorted(enumerate(s["id"] for s in machine.get("monitors") or [SCREEN]), key=order), 1)}
 
 
-def plan(config, machine, memory, heard=0, screen=None, count=1):
+def listening(heard, microphone):
+    """The sources with an ear on the microphone, which is only heard by DashHub when it is not in the clips."""
+    mine = sources([{**row, "on": True} for row in microphone[:1]])
+    out = [{**s, "ear": bool(mine) and (s["kind"], s["id"]) == (mine[0]["kind"], mine[0]["id"])} for s in heard]
+    return out + [{**s, "level": 0, "ear": True} for s in mine if not any(o["ear"] for o in out)]
+
+
+STILL, STIRRED, LOOKED = 0.02, 1.5, 20  # LOOKED: the seconds compared, the last 5 against the ones before
+
+
+def stirred(motion, bitrate):
+    """How the picture moved around a reaction: True when it moved more than before, False when nothing did, None in between."""
+    now, before = sum(motion[-5:]) / 5, sorted(motion[:-5])
+    if now < bitrate / 8 * STILL:
+        return False
+    return True if before and now > STIRRED * before[len(before) // 2] else None
+
+
+def plan(config, machine, memory, heard=0, screen=None, count=1, around=0):
     def pick(key, auto):
         value = config.get(key)
         return auto if value in (None, "", "auto") else value
@@ -74,6 +92,7 @@ def plan(config, machine, memory, heard=0, screen=None, count=1):
     lines = pick("resolution", 720 if software else 1440 if dedicated else 1080)
     fps = pick("fps", 30 if software else 60)
     seconds = bounded(pick("seconds", 20 if software or small else 30), 30, MIN_SECONDS, MAX_SECONDS)
+    kept = min(MAX_SECONDS, max(seconds, around))
     detail = DETAIL.get(pick("quality", "light" if software else "balanced"), DETAIL["balanced"])
     hevc = config.get("format") == "h265" and bool(machine.get("hevc"))
 
@@ -89,8 +108,8 @@ def plan(config, machine, memory, heard=0, screen=None, count=1):
     asked = bounded(pick("bitrate", 0), 0, 0, MOST_MBPS) * 1_000_000
     # Pictures that follow each other closely differ less, so the ones past 60 a second cost half as much.
     bitrate = asked or detail * width * height * (min(fps, 60) + max(0, fps - 60) / 2) * (HEVC_SAVES if hevc else 1)
-    sound = SOUND * (seconds + 2) * heard
-    room = (max(GB // 4, memory // 8) / count - sound) * 8 / (seconds + 2)
+    sound = SOUND * (kept + 2) * heard
+    room = (max(GB // 4, memory // 8) / count - sound) * 8 / (kept + 2)
     bitrate = int(max(1_000_000, min(bitrate, room, (MOST_SOFTWARE_MBPS if software else MOST_MBPS) * 1_000_000)))
-    return {"monitor": screen["id"], "width": width, "height": height, "native": height == tall, "fps": fps, "bitrate": bitrate, "seconds": seconds, "hevc": hevc,
-            "software": software, "megabytes": round((bitrate / 8 * (seconds + 2) + sound) / 1e6)}
+    return {"monitor": screen["id"], "width": width, "height": height, "native": height == tall, "fps": fps, "bitrate": bitrate, "seconds": seconds, "kept": kept, "hevc": hevc,
+            "software": software, "megabytes": round((bitrate / 8 * (kept + 2) + sound) / 1e6)}

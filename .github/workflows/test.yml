@@ -176,7 +176,7 @@ jobs:
               run: |
                   pnpm install --frozen-lockfile
                   pnpm build
-            - run: python tools/checks/test_all.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_visualizer.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_desktop.py
+            - run: python tools/checks/test_all.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_visualizer.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_desktop.py apps/ui/tests/browser/test_clips.py
 
     regression_gate:
         name: all platforms passed

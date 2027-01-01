@@ -191,7 +191,7 @@ class Assistant(DeckTools):
         self.undone = []
         self.cfg = saved if isinstance(saved, dict) else {}
         self.cfg.setdefault("providers", {})
-        self.dictation = Dictation(host.data)
+        self.dictation = host.dictation = Dictation(host.data)
         self._chatgpt = None
         self.thread, self.uncounted, self.failed = uuid.uuid4().hex, None, 0
         self.forget()

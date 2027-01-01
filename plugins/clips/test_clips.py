@@ -1,9 +1,12 @@
 import asyncio
 import importlib.util
 import json
+import math
 import os
 import sys
 import tempfile
+import time
+from array import array
 from datetime import datetime
 from pathlib import Path
 from unittest import mock
@@ -61,6 +64,19 @@ assert plans.sources([{"value": "output:default", "level": 50}, {"value": "cs2.e
     {"id": "default", "kind": "output", "level": 0.5, "label": "default"}, {"id": "cs2.exe", "kind": "app", "level": 2.0, "label": "cs2.exe"}]
 assert plans.sources([{"value": "input:default", "on": False}, {"value": "output:default", "on": True}])[0]["kind"] == "output"
 assert plans.sources(None) == [] and plans.sources([{"value": "output:{0.0}:x"}])[0]["id"] == "{0.0}:x"
+
+only = plans.sources([{"value": "output:default"}])
+assert [(s["id"], s["level"], s["ear"]) for s in plans.listening(only, [{"value": "input:mic", "on": False}])] == [("default", 1.0, False), ("mic", 0, True)], "it is heard without being in the clip"
+both = plans.sources([{"value": "input:mic", "level": 50}, {"value": "output:default"}])
+assert [(s["id"], s["level"], s["ear"]) for s in plans.listening(both, [{"value": "input:mic"}])] == [("mic", 0.5, True), ("default", 1.0, False)], "one microphone is opened once"
+assert not any(s["ear"] for s in plans.listening(both, []))
+wide = plans.plan({"seconds": "20"}, DESK, MEMORY, around=70)
+assert (wide["seconds"], wide["kept"]) == (20, 70) and planned(seconds="60")[4]["kept"] == 60, "a clip made by hand keeps its length"
+assert [plans.stirred(m, 8_000_000) for m in ([0] * 20, [100_000] * 20, [100_000] * 15 + [400_000] * 5)] == [False, None, True]
+
+ear = sys.modules["clips_plugin.ear"]
+words = ["oh my god", "c'est pas possible", "まじで"]
+assert [ear.said(t, words) for t in ("Oh, my GOD!", "Oh mon Dieu, c’est pas possible !", "え、まじで？", "oh my goddess", "")] == ["oh my god", "c'est pas possible", "まじで", None, None]
 
 at = datetime(2026, 12, 24, 15, 4, 5)
 assert clips.file_name("Baldur's Gate 3: Deluxe?", at) == "Baldur's Gate 3 Deluxe 2026-12-24 15.04.05"
@@ -136,7 +152,7 @@ assert planned(seconds="1800")[4]["bitrate"] > plans.plan({"seconds": "1800"}, D
 
 
 class Engine:
-    made, opened, sent, broken, slow, desk = [], [], [], None, False, DESK
+    made, opened, sent, broken, slow, desk, motion = [], [], [], None, False, DESK, [10_000_000] * 20
 
     def __init__(self, tell):
         self.tell, self.alive = tell, False
@@ -182,6 +198,9 @@ class Engine:
         path, screen = self.rolls.pop(number)
         path.write_bytes(b"x")
         self.tell({"event": "recorded", "id": number, "path": str(path), "seconds": 5, "screen": screen, **more})
+
+    async def look_back(self, number, seconds, screen):
+        self.tell({"event": "looked", "id": number, "motion": Engine.motion, "screen": screen})
 
     async def levels(self, heard):
         self.sent.append([s["level"] for s in heard])
@@ -373,6 +392,9 @@ async def main(folder):
         clips.TOGETHER = together
         await screens(folder / f"two {together}", together)
         await filmed(folder / f"video {together}")
+        if not clips.LINUX:
+            await reactions(folder / f"auto {together}")
+    await listened()
 
 
 async def until(check):
@@ -381,6 +403,122 @@ async def until(check):
             return
         await asyncio.sleep(0.02)
     raise AssertionError("timed out")
+
+
+async def reactions(folder):
+    Engine.sent.clear()
+    Engine.slow = False
+    host = Host()
+    p = clips.Clips(host, HERE)
+    p.config = {"folder": str(folder), "auto": True, "before": "30", "after": "1", "seconds": "15"}
+    await p.start()
+    clips.overlay.notify = mock.AsyncMock()
+    await p.configure()
+    engine = Engine.made[-1]
+    plan, heard = Engine.opened[-1]
+    assert (plan["seconds"], plan["kept"]) == (15, 32) and heard[-1]["ear"] and heard[-1]["level"] == 0
+    await p.save()
+    assert Engine.sent[-1][1] == 15
+
+    await p._reacted("laugh", 0.1)
+    await p._reacted("shout", 0.1)
+    assert not p.moment, "too weak"
+    Engine.motion = [0] * 20
+    await p._reacted("laugh", 0.3)
+    assert not p.moment, "nobody laughs that softly at a still desktop"
+    Engine.motion = [1000] * 15 + [10_000_000] * 5
+    await p._reacted("laugh", 0.15)
+    assert p.moment and len(Engine.sent) == 1, "a softer laugh counts when the picture starts to move, and the clip waits for what follows"
+    await asyncio.sleep(0.6)
+    host.dictation = mock.Mock(**{"installed.return_value": "x"}, text=mock.AsyncMock(side_effect=["We should wait.", "Oh my God!"]))
+    await p._spoke(b"")
+    assert len(p.moment.why) == 1
+    await p._spoke(b"")
+    await until(lambda: len(Engine.sent) == 2)
+    assert not p.moment and Engine.sent[-1][1] in (31, 32), Engine.sent[-1]
+    await until(lambda: not p.moments)
+    assert Engine.sent[-1][0].startswith("Laugh, oh my god ") and host.state["clips"]["last"]["why"] == "Laugh, oh my god" and "Laugh" in host.notes[-1][1]
+
+    await p._reacted("laugh", 1)
+    assert not p.moment, "the end of the same laugh is not another clip"
+    p.rested = 0
+    p.config.update(after="0")
+    for _ in range(5):
+        await p._reacted("shout", 1)
+        await asyncio.sleep(0.02)
+    await until(lambda: not p.moments)
+    assert len(Engine.sent) == 3, "without any time after, one shout is still one clip"
+    p.rested = 0
+
+    heard = p._phrases()
+    assert "no way" in heard and "clip that" in heard and "headshot" not in heard, "great plays and scares wait for the owner"
+    p.config["banks"] = {"surprise": {"on": False}, "win": {"words": ["easy"]}, "kills": {}, "own": {"words": ["pineapple"]}}
+    changed = p._phrases()
+    assert "no way" not in changed and "headshot" in changed and {"easy", "pineapple"} <= set(changed) and "victory" not in changed, changed
+    del p.config["banks"]
+
+    p.config["reactions"] = ["words"]
+    await p._reacted("shout", 1)
+    assert not p.moment, "a reaction the owner left out"
+    p.config.update(reactions=["shout"], after="60")
+    await p._reacted("shout", 1)
+    begun = asyncio.get_running_loop().time()
+    await p.record_mode("stop")
+    assert len(Engine.sent) == 4 and Engine.sent[-1][1] == 30 and not engine.alive and asyncio.get_running_loop().time() - begun < 5, "the game that closes does not lose the moment"
+    await p.stop()
+    p.config["auto"] = False
+    await p.start()
+    await p.configure()
+    assert not any(s["ear"] for s in Engine.opened[-1][1]) and Engine.opened[-1][0]["kept"] == 15, "nothing listens when it is off"
+    await p.stop()
+
+
+async def listened():
+    if not clips.CAN_HEAR:
+        return
+    quiet, tone = bytes(ear.HEARD * 2), array("h", [int(8000 * math.sin(i / 5)) for i in range(ear.HEARD)]).tobytes()
+    assert max(ear.Model().hear(tone).values()) < 0.5, "a whistle is not a laugh"
+    kinds, sentences = [], []
+
+    async def reacted(kind, score):
+        kinds.append((kind, score))
+
+    async def spoke(pcm):
+        sentences.append(len(pcm) // 4)
+
+    e = ear.Ear(reacted, spoke)
+    scores = iter([{"speech": s, "laugh": la, "shout": 0} for s, la in ((0, 0.9), (0, 0), (0.9, 0.8), (0.9, 0.6), (0, 0))])
+    e._scores = lambda _window: next(scores)
+    e.feed(quiet * 3)
+    await e.task
+    assert [round(s, 1) for k, s in kinds if k == "laugh"] == [0, 0, 0, 0.6, 0], "one window alone is a cough"
+    assert sentences == [ear.HEARD + 2 * ear.HOP]
+
+    broken, tries = ear.Ear(reacted), []
+    broken._scores = lambda _window: tries.append(1) or 1 / 0
+    broken.feed(quiet)
+    await broken.task
+    broken.feed(quiet)
+    assert broken.broken and len(tries) == 1, "a model that does not load is not tried twice a second"
+
+    from dashhub.ai.dictation import Dictation
+
+    inside, most = [], []
+
+    def slow(_name, _pcm):
+        inside.append(1)
+        most.append(len(inside))
+        time.sleep(0.1)
+        inside.pop()
+        return "x"
+
+    d = Dictation(tempfile.mkdtemp())
+    d.installed, d._transcribe = lambda: "x", slow
+    first = asyncio.create_task(d.text(b""))
+    await asyncio.sleep(0.03)
+    first.cancel()
+    assert await d.text(b"") == "x" and first.cancelled() and max(most) == 1, "two threads never share the model"
+    await d.close()
 
 
 async def filmed(folder):

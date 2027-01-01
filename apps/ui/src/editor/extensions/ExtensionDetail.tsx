@@ -29,7 +29,7 @@ export const linked = (text: string) =>
 		)
 	);
 
-function useAutosave(p: PluginInfo, base = LOCAL_BASE, onSaved?: () => void) {
+export function useAutosave(p: PluginInfo, base = LOCAL_BASE, onSaved?: () => void) {
 	const [draft, setDraft] = useState<Record<string, any>>(p.config ?? {});
 	const [saved, setSaved] = useState(false);
 	const [error, setError] = useState("");

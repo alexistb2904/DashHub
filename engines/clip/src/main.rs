@@ -9,7 +9,7 @@ mod platform;
 #[cfg(not(any(windows, target_os = "macos")))]
 compile_error!("On Linux, DashHub drives gpu-screen-recorder instead of this engine");
 
-use ring::{Reel, Ring, SECOND};
+use ring::{Chunk, Reel, Ring, SECOND};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::cell::Cell;
@@ -51,6 +51,9 @@ pub struct Source {
 	pub id: String,
 	pub kind: Kind,
 	pub level: f32,
+	/// DashHub listens to it for a laugh or a shout, whether or not it is in the clips.
+	#[serde(default)]
+	pub ear: bool,
 }
 
 #[derive(Clone, Deserialize)]
@@ -82,6 +85,13 @@ enum Command {
 		screen: usize,
 	},
 	Levels { levels: Vec<f32> },
+	/// Asks how much the picture moved in the last seconds.
+	Look {
+		id: u64,
+		#[serde(default)]
+		screen: usize,
+		seconds: usize,
+	},
 	/// Writes a video as it is recorded, until `Finish`.
 	Record {
 		id: u64,
@@ -167,6 +177,13 @@ fn save(path: &str, seconds: u32, ring: &Shared) -> Outcome<Made> {
 	writer.write(&cut, 0)?;
 	writer.finish(cut.end)?;
 	Ok(Made { length: cut.end - cut.start, next: None, cut_by: None })
+}
+
+fn listen(ear: Receiver<Chunk>) {
+	for chunk in ear.iter().filter(|chunk| !chunk.samples.is_empty()) {
+		let pcm: String = ring::voice(&chunk.samples).iter().flat_map(|s| s.to_le_bytes()).map(|b| format!("{b:02x}")).collect();
+		say(json!({"event": "voice", "pcm": pcm}));
+	}
 }
 
 fn film(path: &str, mut reel: Reel, ring: &Shared, orders: Receiver<Order>) -> Outcome<Made> {
@@ -267,6 +284,11 @@ fn main() {
 		.map(|(screen, config)| {
 			let ring: Shared = Arc::new(Mutex::new(Ring::new(config.sources.iter().map(|s| s.level).collect(), config.seconds)));
 			SCREEN.set(screen);
+			if let (0, Some(index)) = (screen, config.sources.iter().position(|s| s.ear)) {
+				let (send, ear) = channel();
+				ring.lock().unwrap().ear = Some((index, send));
+				spawn(move || listen(ear));
+			}
 			platform::start(config, &ring);
 			ring
 		})
@@ -288,6 +310,13 @@ fn main() {
 					let mut films = FILMS.lock().unwrap();
 					let work = spawn(move || deliver(id, &path, "recorded", |partial| film(partial, reel, &ring, orders)));
 					films.insert(id, (send, work));
+				}
+				None => absent(id),
+			},
+			Ok(Command::Look { id, screen, seconds }) => match ring(screen) {
+				Some(ring) => {
+					let motion = ring.lock().unwrap().stir(platform::now(), seconds.min(60), platform::Frame::weight);
+					say(json!({"event": "looked", "id": id, "motion": motion}));
 				}
 				None => absent(id),
 			},

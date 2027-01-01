@@ -793,6 +793,7 @@ export const onThisPc = (list: PluginInfo[]) =>
 	list
 		.map((p) => ({ ...p, enabled: p.here ?? p.enabled }))
 		.map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
+export const clipsHere = () => onThisPc(plugins.value).find((p) => p.id === "clips" && !relayedOf(p) && !p.load_error);
 export const relayedMachines = (pid: string) => relayedOf(plugins.value.find((p) => p.id === pid))?.machines ?? null;
 
 // A page shows one machine per relayed extension: a tile arriving on a page follows the tiles of its extension already
