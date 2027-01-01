@@ -298,7 +298,9 @@ class Clipboard(Plugin):
         field("text", "clipboard.text", kind="textarea", help="clipboard.text_help"),
     ])
     async def copy(self, text=""):
-        text = render(text or "", self.host.state)
+        await self.copy_exact(render(text or "", self.host.state))
+
+    async def copy_exact(self, text):
         await self._run(lambda: self.backend.set_text(text))
 
     @action("read", "clipboard.read_into_a_variable", icon="download", fields=[

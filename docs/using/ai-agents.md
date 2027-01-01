@@ -30,6 +30,24 @@ Tap a session to open it. If the agent is waiting for you, its request comes up 
 
 For a Claude Code workflow, you see how many agents are done and how far each phase is. Tap a phase to see its agents. The session stays marked as working until the workflow ends, and the workflow then keeps its duration and token count. DashHub reads workflows from files on this PC, so they don't show for sessions on another one.
 
+## Follow the progress of a task
+
+The **Agent progress** widget shows what each agent is doing, with one Dashy per sub-agent. He types, reads, searches, runs the tests, or raises a question mark when he is stuck. When a session works alone, Dashy shows the main agent. When several sessions are open, tap the dots at the top to switch.
+
+Choose the **Look** in the settings of the widget:
+
+- **The team:** the Dashys side by side, each at work.
+- **The race:** one lane per agent, to see at a glance who is furthest along.
+
+Tap a Dashy to open his page: what he is doing, about how long is left, what blocks him, his steps, his mission and the files he changed. **Details** opens his full conversation. Each action takes one line there. Tap it to see the command and its result.
+
+A gray, sleeping Dashy means that the agent has stopped, or that it finished more than 5 minutes ago. To see him in the list of sessions too, turn on **Show Dashy** in the settings of the **AI agent sessions** widget.
+
+- **Steps:** the Claude desktop app and Codex keep a plan, and DashHub shows it. Claude Code in VS Code or in a terminal often keeps none. To follow its steps too, turn on **Follow the steps of each task** at the top of the settings of the AI Agents extension, then start a new session. This adds a short prompt (about 80 tokens) to each new session and to its agents. When it is off, DashHub follows the work from the files and commands it sees.
+- **Time left** is an estimate. It uses the time the finished steps took, or how long agents of the same type usually need. It stays hidden until there is something to compare with.
+
+The **Overview** of a session also shows the latest pictures, and the **suggestions** your agents leave for later. Tap a suggestion to read it in full, copy it on the PC (with the Clipboard extension on) or discard it. If Claude Code is waiting for your reply, you can also send it straight to Claude.
+
 ## Reply when Claude Code finishes
 
 Turn on **Reply to Claude Code when it stops**, in the advanced settings of the AI Agents extension, to answer Claude Code from the Hub at the end of a turn. The card shows Claude's last message. Type a reply and tap **Send**, and Claude carries on with it. Tap **Done**, or wait 5 minutes, to let the turn end. If you type at the PC, the card closes.

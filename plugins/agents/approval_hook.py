@@ -275,6 +275,17 @@ def reply(agent, name, result):
     return result if output else None
 
 
+STEPS = ("When work has several steps, first list them all, one line each: `[step/total] what you do`, with as many as it really takes. "
+         "Repeat a line when you start that step. Skip this for short work or if you keep a plan with a tool.")
+
+
+def brief(event):
+    name = event.get("hook_event_name")
+    if name not in ("SessionStart", "SubagentStart") or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
+        return None
+    return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": STEPS}}
+
+
 def main(*args):
     machine = next((a.split("=", 1)[1] for a in args if a.startswith("--machine=")), "")
     agent, port, name = ([a for a in args if not a.startswith("--")] + ["", "", ""])[:3]
@@ -287,12 +298,15 @@ def main(*args):
     except ValueError:
         event = {}
     event = event if isinstance(event, dict) else {}
+    note = brief(event) if name == "brief" else None
+    if name == "brief" and not note:
+        return
     if agent == "cursor" and name in CURSOR_ASKS:
         event, name = cursor_request(event, name), "PermissionRequest"
     if agent == "cline":
         event, name = cline_event(event, name)
-    asking, unblocking = name in ("reply", "answer"), name == "unblock"
-    event = normalize(event, "" if name in ("event", "reply", "answer", "unblock") else name)
+    asking, unblocking = name in ("reply", "answer"), name in ("unblock", "brief")
+    event = normalize(event, "" if name in ("event", "reply", "answer", "unblock", "brief") else name)
     if agent == "antigravity" and event["hook_event_name"] == "PreToolUse" and event["tool_name"] in ANTIGRAVITY_ASKS:
         event["hook_event_name"] = "PermissionRequest"
     if machine.startswith("wsl:"):
@@ -334,6 +348,11 @@ def main(*args):
             result = json.loads(answer.partition(b"\r\n\r\n")[2])
     except (OSError, ValueError):
         pass
+    if note:
+        # DashHub may be closed or the extension off, and then nobody reads the steps.
+        if isinstance(result, dict) and result.get("on"):
+            print(json.dumps(note))
+        return
     if question and isinstance(result, dict) and result.get("answer"):
         print(json.dumps(told(agent, str(result["answer"]))))
         return

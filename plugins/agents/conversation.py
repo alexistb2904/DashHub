@@ -5,13 +5,15 @@ from functools import lru_cache
 
 from dashhub.core import i18n
 
-from . import pictures, tools
+from . import edits, pictures, progress, tools
 
 MAX_BYTES = 6 << 20
 MAX_ENTRIES = 150
 TEXT = 3000
 RESULT = 600
 STRIP = 12
+TITLE = 200
+COMMAND = 2000
 HIDDEN = ("<environment_context>", "<user_instructions>", "<permissions", "# AGENTS.md", "<system-reminder>", "<external_",
           "<command-", "<local-command", "<task-notification>", "<turn_aborted>", "<subagent_notification>", "<agent-message")
 EXIT = re.compile(r"(?:exit code|exited with code)[:\s]+(-?\d+)", re.I)
@@ -80,8 +82,16 @@ def _tool(name, args, call_id, cwd):
     if not found:
         return None
     title, sub, icon = found
+    line = tools.shell_call(name, args)
     return {"role": "tool", "id": str(call_id or ""), "name": str(name)[:60], "text": title[:300], "sub": sub[:300],
-            "icon": icon, "state": "running"}
+            "icon": icon, "state": "running", "act": tools.act(name, args), **({"command": line[:COMMAND]} if line else {})}
+
+
+def _files(entry, args, cwd):
+    """The files a call writes, for the summary of a sub-agent."""
+    if entry["role"] == "tool" and entry["act"] == "write" and "command" not in entry:
+        entry["files"] = [[tools.relative(c.file, cwd), c.added, c.removed] for c in edits.from_tool(args)[:20]]
+    return entry
 
 
 def _said(role, text, limit):
@@ -130,10 +140,12 @@ def _claude(o, cwd="", limit=TEXT):
             yield {"role": "ask", "id": str(block.get("id") or ""), "questions": _questions(block.get("input")), "answers": None}
         elif kind == "tool_use" and block.get("name") == "ExitPlanMode" and isinstance(block.get("input"), dict) and block["input"].get("plan"):
             yield {"role": "plan", "id": str(block.get("id") or ""), "text": str(block["input"]["plan"])[:limit], "state": "running"}
+        elif kind == "tool_use" and block.get("name") == "SubagentHandback" and isinstance(block.get("input"), dict):
+            yield {"role": "assistant", "text": str(block["input"].get("message") or "")[:12000], "final": True}
         elif kind == "tool_use":
             entry = _tool(block.get("name", ""), block.get("input"), block.get("id"), cwd)
             if entry:
-                yield entry
+                yield _files(entry, block.get("input"), cwd) if o.get("isSidechain") else entry
         elif kind == "tool_result":
             found = o.get("toolUseResult")
             answers = found.get("answers") if isinstance(found, dict) and isinstance(found.get("answers"), dict) else None
@@ -211,6 +223,10 @@ def _new(e, said):
 SKIPPED = (b'{"type":"api-request', b'{"type":"atis', b'{"type":"file-history', b'{"type":"queue', b'{"type":"world_state')
 
 
+def _item(e):
+    return {"text": e["text"], "sub": e.get("command") or e.get("sub", ""), "icon": e.get("icon", ""), "act": e.get("act", ""), "at": e.get("at", 0)}
+
+
 def _group(entries):
     """The main conversation: tool calls fold into one line per run, and the last text before the next prompt is the answer."""
     out = []
@@ -219,10 +235,10 @@ def _group(entries):
             if out and out[-1]["role"] == "actions":
                 out[-1]["n"] += e["role"] == "tool"
                 if e["role"] == "tool" and len(out[-1]["items"]) < 8:
-                    out[-1]["items"].append({"text": e["text"], "sub": e.get("sub", ""), "icon": e.get("icon", "")})
+                    out[-1]["items"].append(_item(e))
                 out[-1]["failed"] += bool(e["role"] == "result" and e.get("error"))
             elif e["role"] == "tool":
-                out.append({"role": "actions", "n": 1, "failed": 0, "items": [{"text": e["text"], "sub": e.get("sub", ""), "icon": e.get("icon", "")}]})
+                out.append({"role": "actions", "n": 1, "failed": 0, "items": [_item(e)]})
             if e.get("pictures"):
                 out[-1]["pictures"] = [*out[-1].get("pictures", []), *e["pictures"]][-STRIP:]
             continue
@@ -275,6 +291,7 @@ def read(path, cwd="", main=False, local=True):
         if not isinstance(o, dict):
             continue
         shown = pictures.attach(_codex(o, cwd, limit) if "payload" in o else _claude(o, cwd, limit), o, here, cwd, local)
+        shown = [{**e, "at": round(progress.stamp(o.get("timestamp")))} if e["role"] == "tool" else e for e in shown]
         found = [e for e in _link(shown, calls, early) if _new(e, said)]
         if n == 0 and size > MAX_BYTES:
             opening = found[:1]
@@ -297,7 +314,6 @@ def _answer(path, stamp, cwd, main, local, language):
 
 
 def answer(path, cwd="", main=False, local=True):
-    # An open sheet asks again every 3 s, most often for a file nobody wrote to since.
     found = os.stat(path)
     return _answer(path, (found.st_mtime_ns, found.st_size), cwd, main, local, i18n.current())
 
@@ -333,7 +349,7 @@ def first_user(lines):
         if relay:
             text = relay.group(3) or ""
         if text and not text.startswith(HIDDEN):
-            return first_words(text)
+            return first_words(text, TITLE)
     return None
 
 
@@ -364,14 +380,24 @@ def _lines(path, state, size):
             yield raw
 
 
-def scan(path, state=None):
+def _pictured(state, found):
+    if found:
+        state["pictures"] = [*state.get("pictures", []), *found][-STRIP:]
+
+
+def scan(path, state=None, sub=False, local=True):
     state = dict(state or {"offset": 0})
     size = os.path.getsize(path)
     if size < state["offset"]:
         state = {"offset": 0}
     for raw in _lines(path, state, size):
+        at = state["offset"] - len(raw)
+        if b'"tool_result"' in raw:
+            if b'"type":"image"' in raw:
+                _pictured(state, [{"ref": f"{at}.0", "name": ""}])
+            continue
         title = b'-title"' in raw or b'"summary"' in raw
-        user = not state.get("first") and b'"user"' in raw
+        user = b'"user"' in raw
         usage = b'"usage"' in raw and b'"assistant"' in raw
         cost = b'"cost-state"' in raw
         if not (title or user or usage or cost):
@@ -383,6 +409,11 @@ def scan(path, state=None):
         if not isinstance(o, dict):
             continue
         kind = o.get("type")
+        if not o.get("isSidechain") or sub:
+            progress.read_line(state, o, _user_text)
+            if kind == "assistant" and local:
+                _pictured(state, [{"ref": f"{at}.{n}", "name": os.path.basename(p["path"])} for n, p in enumerate(pictures._all(o, ""))
+                                  if p.get("path") and os.path.isfile(p["path"])])
         if kind == "custom-title" and isinstance(o.get("customTitle"), str):
             state["custom"] = o["customTitle"]
         elif kind == "ai-title" and isinstance(o.get("aiTitle"), str):
@@ -391,7 +422,7 @@ def scan(path, state=None):
             state["summary"] = o["summary"]
         elif kind == "cost-state" and isinstance(o.get("totalCostUSD"), (int, float)):
             state["cost"] = round(float(o["totalCostUSD"]), 4)
-        elif user:
+        elif user and not state.get("first"):
             state["first"] = first_user([raw])
             if state["first"] and not state.get("relay"):
                 state["relay"] = relayed_by(raw)
@@ -420,7 +451,7 @@ def _count(state, message_id, usage):
 
 def title_of(state):
     found = next((state.get(k) for k in ("custom", "ai", "summary", "first") if (state.get(k) or "").strip()), "")
-    return found.strip()[:120]
+    return found.strip()[:TITLE]
 
 
 def context(usage, model="", size=None):

@@ -163,7 +163,8 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `system.top` | 4 × 4 | `sort` (cpu, ram), `rows` |
 | `system.cores` | 4 × 2 |  |
 | `adblock.stats` | 4 × 4 | `minutes` |
-| `agents.sessions` | 6 × 4 | `only` |
+| `agents.sessions` | 6 × 4 | `only`, `dashy` (true shows a Dashy in place of the dot) |
+| `agents.progress` | 6 × 6 | `look` (`team`, `race`), `only` |
 | `agents.usage` | 4 × 4 | `cost` |
 | `applemusic.player` | 8 × 4 | `controls` (shuffle, repeat, like), the fields of `media.player` |
 | `applemusic.library` | 8 × 4 | `view` (playlists, tracks, albums, recent), `layout` (grid, list, shelf) |

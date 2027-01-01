@@ -82,6 +82,7 @@ async def main():
     assert (flow["name"], flow["description"], flow["status"]) == ("review-it", 'Don\'t miss a "bug"', "working")
     assert flow["phases"] == [{"title": "Find", "n": 2, "done": 1}, {"title": "Fix", "n": 0, "done": 0}]
     assert flow["agents"]["a1"]["name"] == "find:bugs" and len(flow["agents"]["a1"]["calls"]) == 2 and not shown["subagents"]
+    assert flow["agents"]["a1"]["act"] and flow["agents"]["a1"]["began"] == flow["agents"]["a1"]["since"], "its Dashy shows what it does"
     assert flow["agents"]["a2"]["detail"] == "Two problems" and plugin.sub_files[(*key, "a1")].endswith("agent-a1.jsonl")
     assert "SECRET" not in json.dumps(plugin.hide_commands("agents", host.state["agents"]))
     assert "workflows" not in plugin.redact("agents", host.state["agents"])["sessions"][0]

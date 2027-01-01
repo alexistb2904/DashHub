@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 from dashhub.core import i18n
 
-from . import edits
+from . import commands, edits
 
 LOCALES = Path(__file__).parent / "locales"
 ALIASES = {
@@ -22,6 +22,7 @@ ALIASES = {
 HIDDEN = {"write_stdin"}
 CODE_CALL = re.compile(r"\btools\.(\w+)\s*\(")
 CODE_ARG = re.compile(r"""\b(cmd|command|q|query|url|path)["']?\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)""")
+CODE_STEP = re.compile(r"""\bstep["']?\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)\s*,\s*["']?status["']?\s*:\s*["'](\w+)""")
 WRAPPERS = re.compile(r"^(?:(?:/usr)?/bin/)?(?:ba|z)?sh\s+-l?c\s+|^(?:pwsh|powershell)(?:\.exe)?\s+(?:-NoProfile\s+)?-Command\s+", re.I)
 ICONS = {"Bash": "terminal", "Read": "note", "Write": "note", "Edit": "type", "MultiEdit": "type", "Grep": "folder",
          "Glob": "folder", "WebSearch": "globe", "WebFetch": "globe", "TodoWrite": "check", "Task": "bot", "Agent": "bot",
@@ -93,7 +94,60 @@ def _code(script):
     return None if calls else ("exec", script)
 
 
-def describe(tool, raw=None, cwd=""):
+def code_plan(script):
+    """The plan inside a script of Codex, which is JavaScript and not JSON."""
+    at = script.find("tools.update_plan")
+    rows = CODE_STEP.findall(script, at) if at >= 0 else []
+    return {"plan": [{"step": step[1:-1], "status": status} for step, status in rows]} if rows else None
+
+
+def _sought(pattern):
+    """A search is often a regular expression: its first choice says enough of what is looked for."""
+    first = re.split(r"\\?\|", pattern)[0]
+    plain = re.sub(r"\\[bBsSwWdD][*+?]?|\\(?=\W)|[\^$()]|\.[*+]\??", " ", first)
+    return " ".join(plain.split()) if re.search(r"\w{2}", plain) else pattern
+
+
+def _spoken(line):
+    found = commands.say(line)
+    if not found:
+        return t("agents.tool_runs_a_command")
+    _, key, value = found
+    if key == "agents.tool_reads" and len(value) != 1:
+        return t("agents.tool_reads_n_files", n=len(value))
+    value = _text(value[0] if isinstance(value, list) else value, 80)
+    if key == "agents.tool_searches":
+        return t(key, pattern=_sought(value)) if value else t("agents.cmd_lists_files")
+    return t(key, file=value, name=value, host=value)
+
+
+def shell_call(tool, raw=None):
+    args = _args(raw)
+    if str(tool or "") != "shell" and ALIASES.get(str(tool or "").lower()) != "Bash":
+        return None
+    value = args.get("command") or args.get("cmd") or args.get("input") or ""
+    if isinstance(value, list):
+        value = value[2] if len(value) >= 3 and str(value[1]).lstrip("-").lower() in ("lc", "c", "command") else " ".join(map(str, value))
+    return WRAPPERS.sub("", str(value))
+
+
+ACTS = {"Read": "read", "Write": "write", "Edit": "write", "MultiEdit": "write", "Grep": "search", "Glob": "search", "WebSearch": "search",
+        "WebFetch": "search", "Task": "agent", "Agent": "agent", "Workflow": "agent", "apply_patch": "write"}
+
+
+def act(tool, raw=None):
+    """What a call looks like from the outside: write, test, read, search, run, agent, or "" for anything else."""
+    name = str(tool or "")
+    line = shell_call(name, raw)
+    if line is not None:
+        found = commands.say(line)
+        return found[0] if found else "run"
+    if name == "exec" and isinstance(raw, str) and (inner := _code(raw)) and inner[0] != "exec":
+        return act(*inner)
+    return ACTS.get(ALIASES.get(name.lower(), name), "")
+
+
+def describe(tool, raw=None, cwd="", spoken=True):
     """Return (title, sub, icon) for a tool call, or None when the call should stay hidden."""
     name = str(tool or "")
     if name in HIDDEN:
@@ -103,7 +157,7 @@ def describe(tool, raw=None, cwd=""):
         if inner is None:
             return None
         if inner[0] != "exec":
-            return describe(*inner, cwd)
+            return describe(*inner, cwd, spoken)
     args = _args(raw)
     kind = ALIASES.get(name.lower(), name)
     if name.startswith("mcp__"):
@@ -114,7 +168,11 @@ def describe(tool, raw=None, cwd=""):
     if kind == "Bash" or name == "shell":
         line = command(args.get("command") or args.get("cmd") or args.get("input") or "")
         described = _text(args.get("description"), 120)
-        return (described, line, "terminal") if described else (line or t("agents.tool_runs_a_command"), "", "terminal")
+        if not spoken and line:
+            return line, described, "terminal"
+        if described:
+            return described, line, "terminal"
+        return _spoken(shell_call("Bash", args)), line, "terminal"
     if name == "apply_patch" or (kind == "Edit" and isinstance(args.get("input"), str)):
         patch = edits.patch_text(args.get("input") or args.get("patch"))
         files = [c.file for c in edits.from_patch(patch)] if patch else []
@@ -130,7 +188,7 @@ def describe(tool, raw=None, cwd=""):
         return t("agents.tool_file_n_edits", file=relative(file, cwd), n=len(args.get("edits") or [])), "", "type"
     if kind in ("Grep", "Glob"):
         pattern = _text(args.get("pattern") or args.get("query") or args.get("glob") or file, 120)
-        return t("agents.tool_searches", pattern=pattern), relative(file, cwd) if file and file != pattern else "", "folder"
+        return t("agents.tool_searches", pattern=pattern if kind == "Glob" else _sought(pattern)), relative(file, cwd) if file and file != pattern else "", "folder"
     if kind == "WebSearch":
         return _text(args.get("query"), 120) or t("agents.tool_searches_the_web"), "", "globe"
     if kind == "WebFetch":
@@ -152,6 +210,6 @@ def describe(tool, raw=None, cwd=""):
     return name, relative(file, cwd) if file else _text(hint), ICONS.get(kind, "")
 
 
-def line(tool, raw=None, cwd=""):
-    found = describe(tool, raw, cwd)
+def line(tool, raw=None, cwd="", spoken=True):
+    found = describe(tool, raw, cwd, spoken)
     return found[0][:90] if found else ""

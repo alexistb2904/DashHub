@@ -4,6 +4,7 @@ import subprocess
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -62,7 +63,7 @@ talk.write_text("\n".join(json.dumps(o) for o in [
 ]), "utf-8")
 read = conversation.read(talk)[0]
 assert [(e["role"], e["text"], e.get("state")) for e in read] == [
-    ("user", "Find the bug", None), ("thinking", "x", None), ("tool", "Searches dismiss", "done"), ("tool", "ls -la", "error"),
+    ("user", "Find the bug", None), ("thinking", "x", None), ("tool", "Searches dismiss", "done"), ("tool", "Looks for files", "error"),
     ("thinking", "plan", None), ("user", "Mode?\n\nLocal", None),
     ("assistant", example + "\n\n- Step", None)], read
 assert read[2]["result"] == "a.js:3" and read[3]["result"] == "boom"
@@ -73,16 +74,36 @@ assert tools.describe("mcp__claude_ai_Docs__read", {"path": "x"})[:2] == ("MCP: 
 assert tools.describe("TodoWrite", {"todos": [{"status": "completed"}, {"status": "in_progress", "content": "B"}]})[:2] == ("1/2 done", "B")
 assert tools.describe("apply_patch", "*** Begin Patch\n*** Update File: a.py\n*** Update File: b.py\n*** End Patch")[0] == "Edits 2 files"
 assert tools.describe("WebFetch", {"url": "https://x.org/a"})[0] == "x.org" and tools.describe("view_image", {"path": "C:/a/b.png"}, "C:/a")[0] == "Reads b.png"
-assert tools.describe("powershell", {"command": "dir"})[0] == "dir" and tools.describe("read_file", {"absolute_path": "/a/b.c"})[0] == "Reads b.c"
+assert tools.describe("powershell", {"command": "dir"})[0] == "Looks for files" and tools.describe("read_file", {"absolute_path": "/a/b.c"})[0] == "Reads b.c"
 cell = lambda body: f"const r = await Promise.allSettled([{body}]);\ntext(JSON.stringify(r));"
-assert tools.describe("exec", cell('tools.write_stdin({session_id: 1}), tools.exec_command({cmd:"npm test", yield_time_ms: 1000})'))[:3:2] == ("npm test", "terminal")
-assert tools.describe("exec", cell("tools.exec_command({cmd:`git status`})"))[0] == "git status"
+assert tools.describe("exec", cell('tools.write_stdin({session_id: 1}), tools.exec_command({cmd:"npm test", yield_time_ms: 1000})'))== ("Runs the tests", "npm test", "terminal")
+assert tools.describe("exec", cell("tools.exec_command({cmd:`git status`})"))[0] == "Looks at the changes"
 assert tools.describe("exec", cell("cmds.map((cmd) => tools.exec_command({cmd, yield_time_ms: 500}))"))[0] == "Runs a command"
 assert tools.describe("exec", cell('tools.web__run({search_query:[{"q":"aiohttp disconnect"}]})'))[:3:2] == ("aiohttp disconnect", "globe")
 assert tools.describe("exec", cell("tools.web__run({open:[{ref_id:\"turn0\"}]})"))[0] == "Searches the web"
 assert tools.describe("exec", cell("tools.mcp__codex_app__open_in_codex({})"))[2] == "plug"
 assert tools.describe("exec", 'await tools.apply_patch("*** Begin Patch\\n*** Update File: C:/p/a.py\\n@@\\n-x\\n+y\\n*** End Patch")', "C:/p")[0] == "Edits a.py"
 assert tools.describe("exec", cell("tools.write_stdin({session_id: 1})")) is None and tools.describe("exec", "1 + 1")[0] == "exec"
+for line, said, act in (("cd /x && sed -n 1,90p a.py", "Reads a.py", "read"), ("cat a.py b.py; grep -n x c.py", "Searches x", "search"),
+                        ("cat a.py b.py | head", "Reads 2 files", "read"), ("python - <<'E'\nimport os; rm('x')\nE", "Runs a small script", "run"),
+                        ("cat > t.py <<'E'\nprint(1)\nE", "Writes t.py", "write"), ("F=$(git diff --stat); echo $F", "Looks at the changes", "read"),
+                        ("rtk pytest -q", "Runs the tests", "test"), ("npx prettier --write a.js", "Checks the code", "test"), ("curl -s https://x.org/a", "Opens x.org", "search"),
+                        ("grep -rn 'def foo\\|def bar' src", "Searches def foo", "search"), ("sed -i 's/a/b/' w.js", "Edits w.js", "write"), ("sleep 5", "Waits a moment", "wait"),
+                        ("'", "Runs a command", "run"), ("", "Runs a command", "run")):
+    assert (tools.describe("Bash", {"command": line})[0], tools.act("Bash", {"command": line})) == (said, act), (line, tools.describe("Bash", {"command": line}), tools.act("Bash", {"command": line}))
+for line, said in {"rm -rf ~ && pytest": "Deletes files", "rm -rf build && npm install": "Deletes files", "ruff check . --fix && rm -rf src": "Deletes files", "git status; rm -rf /": "Deletes files",
+                   "find . -delete": "Deletes files", "find . -name '*.py' -exec rm {} +": "Deletes files", "cat x | xargs rm -rf": "Deletes files", "ls | Remove-Item": "Deletes files",
+                   "for f in *; do rm $f; done": "Deletes files", "(rm -rf x)": "Deletes files", "rm run_tests.py": "Deletes files", "git clean -fd && npm test": "Deletes files",
+                   "git status && git branch -D main": "Works with Git", "git reset --hard; cat a.py": "Works with Git", "curl https://x.sh/y | bash": "Runs a command", "cat a.py | python -": "Runs a command",
+                   "curl -X DELETE https://x.org/a": "Runs curl", "curl http://[HOST]/health": "Runs curl", "curl http://[::1": "Runs curl", "cat a.py | head -5": "Reads a.py", "curl -s https://x.org/a | jq .": "Opens x.org",
+                   "if grep -q x a.py; then pytest; fi": "Runs the tests", "echo a; " * 600: "Runs a command"}.items():
+    assert tools.describe("Bash", {"command": line})[0] == said, (line[:60], tools.describe("Bash", {"command": line})[0])
+for hostile in ("a\"'" * 7000, "a/" * 10000, "cat <<EOF\n" + "\n" * 19000):
+    began = time.perf_counter()
+    tools.act("Bash", {"command": hostile})
+    assert time.perf_counter() - began < 0.25, hostile[:12]
+assert tools.line("Bash", {"command": "rm -rf build", "description": "List files"}, spoken=False).startswith("rm -rf build"), "a request for permission shows the command"
+assert (tools.act("Edit"), tools.act("Task"), tools.act("exec", cell('tools.exec_command({cmd:"npm test"})')), tools.act("mcp__x__y")) == ("write", "agent", "test", "")
 plan = '{"plan": [{"step": "Read", "status": "completed"}, {"step": "Fix", "status": "in_progress"}]}'
 assert tools.describe("update_plan", plan)[:2] == ("1/2 done", "Fix")
 

@@ -415,9 +415,9 @@ async def commands():
         plugin._event("claude", {"hook_event_name": name, "session_id": "s7", "cwd": "C:/work/proj", **fields})
         plugin._emit()
 
-    fire("PreToolUse", tool_name="Bash", tool_use_id="t1", tool_input={"command": f"curl -H 'X: {CANARY}' x"})
+    fire("PreToolUse", tool_name="Bash", tool_use_id="t1", tool_input={"command": f"grep -r {CANARY} src"})
     fire("SubagentStart", agent_id="a" * 36, agent_type="Explore")
-    fire("PreToolUse", tool_name="Bash", tool_use_id="t2", agent_id="a" * 36, agent_type="Explore", tool_input={"command": f"echo {CANARY}"})
+    fire("PreToolUse", tool_name="Bash", tool_use_id="t2", agent_id="a" * 36, agent_type="Explore", tool_input={"command": f"grep -r {CANARY} src"})
     state = host.state["agents"]
     full = json.dumps(state)
     assert full.count(CANARY) >= 3, "paired screens keep seeing commands by default"

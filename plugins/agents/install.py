@@ -219,10 +219,7 @@ def desired_hooks(agent, port, make=None):
                         "timeoutMs": (APPROVAL_TIMEOUT if event == "PermissionRequest" else 10) * 1000} for event in ZCODE_EVENTS}
     if agent == "claude":
         hooks = dict.fromkeys(CLAUDE_EVENTS, {"type": "command", "command": run("sh", ""), "async": True, "timeout": 5})
-        # Stop gets a second, synchronous entry beside the async one: it waits for a reply typed on the Hub. With
-        # "Reply to Claude Code" off the server answers at once, so turning the option on needs no new install.
         reply = {"type": "command", "command": run("sh", "reply"), "timeout": REPLY_WAIT}
-        # The third one carries the answer to a question the app shows once the turn is over: it holds nothing up and wakes Claude.
         answer = {"type": "command", "command": run("sh", "answer"), "async": True, "asyncRewake": True, "timeout": ANSWER_WAIT}
         hooks = {**hooks, "PermissionRequest": {"type": "command", "command": run("sh", ""), "timeout": ANSWER_WAIT},
                  "Elicitation": {"type": "command", "command": run("sh", "--hold"), "timeout": QUESTION_TIMEOUT},
@@ -230,6 +227,9 @@ def desired_hooks(agent, port, make=None):
         if UNBLOCK and not make:
             hooks["PreToolUse"] = [hooks["PreToolUse"], {"type": "command", "command": run("sh", "unblock"), "timeout": 10,
                                                           "onFailure": "continue"}]
+        if BRIEF and not make:
+            note = {"type": "command", "command": run("sh", "brief"), "timeout": 5}
+            hooks.update({event: [hooks[event], note] for event in ("SessionStart", "SubagentStart")})
         return hooks
     if agent == "codex":
         return {"PermissionRequest": {"type": "command", "command": run("cmd", ""), "timeout": 55},
@@ -619,6 +619,8 @@ def codex_homes():
 
 EXTRA_HOMES = {}
 UNBLOCK = False
+# Whether Claude Code is asked to say which step it is at. Its hook is only there while the option is on.
+BRIEF = False
 
 
 def sync_unblock(port):

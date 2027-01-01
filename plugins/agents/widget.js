@@ -1,3 +1,5 @@
+import { fitRace, fitTeam, leadLook, leftOf, lookOf, moodOf, shareOf, show, stuck, wallOf } from "./team.js";
+
 const {
   html,
   hooks,
@@ -99,6 +101,15 @@ function Blocks({ add, del }) {
 
 function Counts({ add, del }) {
   return html`<span class="as-counts"><b class="a">+${add}</b> <b class="d">−${del}</b></span>`;
+}
+
+async function post(url, body) {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return r.ok ? "" : (await r.text()) || t("agents.didnt_work");
+  } catch {
+    return t("agents.didnt_work");
+  }
 }
 
 const kilo = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`);
@@ -350,6 +361,36 @@ const prose = (text) => (Markdown ? html`<${Markdown} text=${text || ""} links /
 
 const picture = (from, p, small) => `/p/agents/picture?${new URLSearchParams({ ...from, ref: p.ref, ...(small ? { small: 1 } : {}) })}`;
 
+function Slides({ list, from, at, onAt, full, onPress }) {
+  const box = hooks.useRef(null),
+    timer = hooks.useRef(0),
+    placed = hooks.useRef(false);
+  hooks.useLayoutEffect(() => {
+    const el = box.current;
+    const calm = !placed.current || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    placed.current = true;
+    if (Math.round(el.scrollLeft / el.clientWidth) !== at) el.scrollTo({ left: at * el.clientWidth, behavior: calm ? "auto" : "smooth" });
+  }, [at]);
+  hooks.useEffect(() => () => clearTimeout(timer.current), []);
+  const onScroll = (e) => {
+    const el = e.currentTarget;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const i = Math.round(el.scrollLeft / el.clientWidth);
+      if (i !== at && list[i]) onAt(i);
+    }, 120);
+  };
+  return html`
+    <div class="as-slides" ref=${box} data-noswipe onScroll=${onScroll}>
+      ${list.map(
+        (x, i) => html`
+        <div key=${x.ref} class=${`as-viewer-pic${full && i === at ? " full" : ""}`}>
+          ${Math.abs(i - at) < 2 && html`<img src=${picture(from, x)} alt=${x.name || t("agents.picture")} onClick=${onPress} />`}
+        </div>`
+      )}
+    </div>`;
+}
+
 function Pictures({ list, from }) {
   const [open, setOpen] = hooks.useState(null);
   const [full, setFull] = hooks.useState(false);
@@ -402,9 +443,7 @@ function Pictures({ list, from }) {
             <button disabled=${open === list.length - 1} aria-label=${t("agents.next_picture")} onClick=${() => show(open + 1)}><${Icon} name="chevron-right" size=${22} /></button>`
           }
         </div>
-        <div class=${`as-viewer-pic${full ? " full" : ""}`}>
-          <img key=${p.ref} src=${picture(from, p)} alt=${p.name || t("agents.picture")} onClick=${() => setFull(!full)} />
-        </div>
+        <${Slides} list=${list} from=${from} at=${open} onAt=${show} full=${full} onPress=${() => setFull(!full)} />
       </div>`
     }`;
 }
@@ -412,14 +451,21 @@ function Pictures({ list, from }) {
 function Messages({ talk, from }) {
   const list = hooks.useRef(null);
   const follow = hooks.useRef(true);
+  const [away, setAway] = hooks.useState(false);
   hooks.useLayoutEffect(() => {
     if (follow.current) list.current.scrollTop = list.current.scrollHeight;
   }, [talk]);
   const onScroll = (e) => {
     const el = e.currentTarget;
-    follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+    follow.current = below < 40;
+    setAway(below > el.clientHeight / 2);
   };
-  return hooks.useMemo(
+  const toEnd = () => {
+    list.current.scrollTop = list.current.scrollHeight;
+    list.current.focus({ preventScroll: true });
+  };
+  const lines = hooks.useMemo(
     () => html`
     <ol class="as-talk-list" ref=${list} tabindex="0" aria-label=${t("agents.conversation")} onScroll=${onScroll}>
       ${talk.cut && html`<li class="as-talk-cut">${t("agents.the_start_of_this_conversation_is")}</li>`}
@@ -432,9 +478,9 @@ function Messages({ talk, from }) {
               <${Glyph} status=${m.state === "running" ? "working" : m.state || "done"} />
               ${m.icon && html`<${Icon} name=${m.icon} size=${16} />`}
               <span class="as-talk-tool">${command(m.text)}</span>
-              ${m.sub && html`<span class="as-talk-arg">${m.sub}</span>`}
+              ${m.sub && !m.command && html`<span class="as-talk-arg">${m.sub}</span>`}
             </summary>
-            ${command(m.text) !== m.text && html`<p class="as-talk-out">${m.text}</p>`}
+            ${(m.command || command(m.text) !== m.text) && html`<p class="as-talk-out as-talk-cmd">${m.command || m.text}</p>`}
             <p class="as-talk-out">${m.result || (m.state === "running" ? t("agents.running") : t("agents.no_output"))}</p>
           </details>
           <${Pictures} list=${m.pictures} from=${from} />
@@ -449,7 +495,11 @@ function Messages({ talk, from }) {
           <li key=${i} class=${`actions${m.failed ? " error" : ""}`}>
             <details>
               <summary>${t(m.n > 1 ? "agents.n_actions" : "agents.n_action", { n: m.n })}${m.failed > 0 && html` · ${t("agents.n_failed", { n: m.failed })}`}<${Icon} name="chevron-down" size=${16} /></summary>
-              <ul>${m.items.map((x, j) => html`<li key=${j}>${x.icon && html`<${Icon} name=${x.icon} size=${16} />`}<span>${x.text}</span>${x.sub && html`<small>${x.sub}</small>`}</li>`)}
+              <ul>${m.items.map((x, j) =>
+                x.icon === "terminal" && x.sub
+                  ? html`<li key=${j} class="told"><details><summary><${Icon} name="terminal" size=${16} /><span>${x.text}</span></summary><p class="as-talk-out as-talk-cmd">${x.sub}</p></details></li>`
+                  : html`<li key=${j}>${x.icon && html`<${Icon} name=${x.icon} size=${16} />`}<span>${x.text}</span>${x.sub && html`<small>${x.sub}</small>`}</li>`
+              )}
                 ${m.n > m.items.length && html`<li class="more">${t("agents.and_n_more", { n: m.n - m.items.length })}</li>`}</ul>
             </details>
             <${Pictures} list=${m.pictures} from=${from} />
@@ -468,6 +518,11 @@ function Messages({ talk, from }) {
     </ol>`,
     [talk]
   );
+  return html`
+    <div class="as-talk">
+      ${lines}
+      ${away && html`<button class="as-to-end" aria-label=${t("agents.back_to_the_latest_message")} title=${t("agents.back_to_the_latest_message")} onClick=${toEnd}><${Icon} name="chevron-down" size=${24} /></button>`}
+    </div>`;
 }
 
 function Conversation({ s, talk }) {
@@ -496,7 +551,7 @@ const agentsOf = (s) => {
 };
 const running = (s) => agentsOf(s).filter(([, x]) => x.status === "working").length;
 const SUB_TEXT = { unknown: "agents.status_unknown", working: "agents.running", stopped: "agents.stopped", error: "agents.failed", done: "agents.done" };
-const byActivity = ([, a], [, b]) => (a.status === "working" ? 0 : 1) - (b.status === "working" ? 0 : 1) || b.since - a.since;
+const byActivity = ([, a], [, b]) => (a.status === "working" ? 0 : 1) - (b.status === "working" ? 0 : 1) || (b.began ?? b.since) - (a.began ?? a.since);
 const liveCalls = (x) => (x.calls ?? []).filter((c) => c.state === "running");
 const callText = (c) => (c.text ? command(c.text) : t("agents.command_hidden"));
 const typeOf = (x) => (x.name && x.type && x.type !== "Agent" && x.type !== "workflow-subagent" ? x.type : "");
@@ -523,16 +578,49 @@ function agentLine(x) {
   return calls.length ? callText(calls.at(-1)) : command(x.detail) || x.prompt || t(now() - x.since > 60 ? "agents.running" : "agents.starting");
 }
 
-function AgentRow({ x, on, onOpen }) {
+function Dashy({ look, x, W = 44, H = 34, k, room, run: runs, still, late }) {
+  const box = hooks.useRef(null),
+    pet = hooks.useRef(null);
+  useTick(30000);
+  const next = { W, H, look, mood: moodOf(x, now()), live: liveCalls(x).length > 0, room, run: runs, still, late };
+  hooks.useEffect(() => {
+    pet.current = show(box.current, next);
+    return () => pet.current.stop();
+  }, []);
+  hooks.useEffect(() => pet.current.set(next), Object.values(next));
+  return html`<canvas ref=${box} class=${`tm-px${next.mood === "asleep" ? " off" : ""}`} width=${W} height=${H} style=${k ? { width: `${W * k}px`, height: `${H * k}px` } : null} role="img" aria-label=${t(stuck(x) ? "agents.stuck" : (MOOD_TEXT[x.status] ?? "agents.running"))} />`;
+}
+const MOOD_TEXT = {
+  approval: "hub.answer",
+  waiting: "hub.answer",
+  error: "agents.failed",
+  stopped: "agents.stopped",
+  done: "agents.done",
+  idle: "agents.idle",
+  ended: "agents.session_ended",
+  unknown: "agents.status_unknown",
+};
+
+const LEAD = "lead";
+const nameOf = (s, id, x) => (id === LEAD ? NAMES[s.agent] : x.name || x.type);
+const byArrival = ([, a], [, b]) => (a.began ?? a.since) - (b.began ?? b.since);
+const arrivedIn = (s) =>
+  agentsOf(s)
+    .sort(byArrival)
+    .map(([id]) => id);
+const lookFor = (s, id) => (id === LEAD ? leadLook(s.agent) : lookOf(`${s.agent} ${s.id}`, id, () => arrivedIn(s)));
+
+function AgentRow({ s, id, x, on, onOpen }) {
   const more = liveCalls(x).length - 1;
   return html`
     <button class=${`as-agent ${x.status}${on ? " on" : ""}`} aria-pressed=${on} onClick=${onOpen}>
-      <${Glyph} status=${x.status} />
+      <${Dashy} look=${lookFor(s, id)} x=${x} W=${26} H=${28} k=${1.5} run still />
       <span class="as-row-main">
-        <span class="as-row-top"><b>${x.name || x.type}</b>${typeOf(x) && html`<small>${typeOf(x)}</small>`}</span>
-        <span class="as-row-note">${agentLine(x)}</span>
+        <span class="as-row-top"><b>${nameOf(s, id, x)}</b>${typeOf(x) && html`<small>${typeOf(x)}</small>`}</span>
+        <span class="as-row-note">${sayOf(s, id, x)}</span>
+        <span class=${`as-row-note${stuck(x) ? " tm-warn" : ""}`}><${Timing} id=${id} x=${x} /></span>
       </span>
-      ${x.status === "working" && html`<span class="as-row-side">${more > 0 && html`<span>+${more}</span>`}<${Elapsed} since=${x.since} /></span>`}
+      ${x.status === "working" && more > 0 && html`<span class="as-row-side"><span>+${more}</span></span>`}
     </button>`;
 }
 
@@ -554,7 +642,7 @@ function FlowFacts({ flow }) {
   </span>`;
 }
 
-function Flow({ flow, open, onOpen }) {
+function Flow({ s, flow, open, onOpen }) {
   const live = flow.status === "working";
   const [unfolded, setUnfolded] = hooks.useState(null);
   const [folds, setFolds] = hooks.useState({});
@@ -599,7 +687,7 @@ function Flow({ flow, open, onOpen }) {
               ${
                 (opened || !(p.title || phases.length > 1)) &&
                 html`
-                ${list.map(([id, x]) => html`<${AgentRow} key=${id} x=${x} on=${open === id} onOpen=${() => onOpen(id)} />`)}
+                ${list.map(([id, x]) => html`<${AgentRow} key=${id} s=${s} id=${id} x=${x} on=${open === id} onOpen=${() => onOpen(id)} />`)}
                 ${p.n > list.length && html`<p class="as-about">${t("agents.and_n_more", { n: p.n - list.length })}</p>`}`
               }
             </div>`;
@@ -609,60 +697,206 @@ function Flow({ flow, open, onOpen }) {
     </section>`;
 }
 
-function AgentPane({ s, id, x, readable, onBack }) {
-  const talk = useTalk(x.conv && readable ? `/p/agents/subagent?${new URLSearchParams({ agent: s.agent, id: s.id, sub: id })}` : null, x.status);
-  const flow = s.workflows?.find((f) => f.agents[id]);
-  const read = x.conv && readable && talk !== false;
+const plain = (text) =>
+  text
+    .replace(/^[ \t]*\[\d+\/\d+\].*$/gm, "")
+    .replace(/[*`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const clip = (text, size) => (text.length > size ? `${text.slice(0, size).replace(/\s+\S*$/, "")}…` : text);
+
+function doneBy(talk) {
+  const from = talk.messages.map((m) => m.role).lastIndexOf("user");
+  const calls = talk.messages.slice(from + 1).flatMap((m) => (m.role === "tool" ? [m] : m.role === "actions" ? m.items : []));
+  const rows = [];
+  for (const c of calls) {
+    const kind = ["read", "search"].includes(c.act) ? "look" : c.text;
+    const last = rows.at(-1);
+    if (last?.kind === kind) {
+      last.n++;
+      last.reads += c.act === "read";
+    } else rows.push({ kind, text: c.text, n: 1, reads: +(c.act === "read"), at: c.at });
+  }
+  return rows.map((row, i) => ({
+    text: row.kind !== "look" || row.n === 1 ? row.text : row.reads > 1 ? t("agents.tool_reads_n_files", { n: row.reads }) : t("agents.cmd_searches_n", { n: row.n }),
+    n: row.kind === "look" ? 1 : row.n,
+    took: row.at && rows[i + 1]?.at ? rows[i + 1].at - row.at : 0,
+  }));
+}
+
+function filesOf(talk) {
+  const out = new Map();
+  for (const [file, add, del] of talk.messages.flatMap((m) => m.files ?? [])) {
+    const old = out.get(file) ?? { add: 0, del: 0 };
+    out.set(file, { add: old.add + (add ?? 0), del: old.del + (del ?? 0) });
+  }
+  return [...out].map(([file, n]) => ({ file, ...n }));
+}
+
+function Mission({ text }) {
+  const [all, setAll] = hooks.useState(false);
+  const short = clip(text, 280);
+  return html`<p>${all ? text : short} ${short !== text && html`<button class="tm-more" onClick=${() => setAll(!all)}>${t(all ? "agents.show_less" : "agents.show_all")}</button>`}</p>`;
+}
+
+function Did({ rows, working }) {
+  const last = rows.slice(-7);
   return html`
-    <section class="as-detail" aria-label=${t("agents.conversation_of_name", { name: x.name || x.type })}>
-      <${PaneHead} onBack=${onBack}>
-        <${Glyph} status=${x.status} />
-        <span class="as-pane-main">
-          <span class="as-pane-title">${x.name || x.type}</span>
-          <span class="as-quiet">${[flow && flowName(flow), x.phase, typeOf(x)].filter(Boolean).join(" · ") || t(SUB_TEXT[x.status])}</span>
-        </span>
-        ${x.status === "working" && html`<${Elapsed} since=${x.since} />`}
-      <//>
-      <div class="as-surface">
-        ${
-          !read || (talk !== undefined && !talk?.messages?.length)
-            ? html`
-          <div class="as-brief">
-            ${x.prompt && html`<p>${x.prompt}</p>`}
-            <${Calls} calls=${(x.calls ?? []).slice(-3)} />
-            ${x.detail && !liveCalls(x).length && html`<p>${x.detail}</p>`}
-            <p class="as-quiet">${read ? t("agents.nothing_to_read_in_this_conversation") : t(SUB_TEXT[x.status])}</p>
-          </div>`
-            : talk === undefined
-              ? html`<p class="as-note">${t("agents.loading")}</p>`
-              : html`<${Messages} talk=${talk} from=${{ agent: s.agent, id: s.id, sub: id }} />`
-        }
+    <h4>${t("agents.what_it_did")}</h4>
+    <ol class="tm-steps">
+      ${rows.length > last.length && html`<li class="more"><i /><span>${t("agents.and_n_more", { n: rows.length - last.length })}</span></li>`}
+      ${last.map((row, i) => {
+        const now = working && i === last.length - 1;
+        return html`<li key=${i} class=${now ? "now" : "done"}><i /><span>${row.text}${row.n > 1 && ` ×${row.n}`}</span><small>${now ? t("agents.in_progress") : row.took >= 5 && took(row.took)}</small></li>`;
+      })}
+    </ol>`;
+}
+
+const LONG = 9;
+
+function PlanList({ plan }) {
+  const [all, setAll] = hooks.useState(false);
+  const current = plan.steps.map((step) => step.status !== "next").lastIndexOf(true);
+  const long = plan.steps.length > LONG;
+  const from = long && !all ? Math.max(0, Math.min(current - 2, plan.steps.length - LONG + 2)) : 0;
+  const to = long && !all ? Math.min(plan.steps.length, from + LONG - 2) : plan.steps.length;
+  const before = plan.steps.slice(0, from);
+  const more = (kind, text) =>
+    html`<li class=${kind}><button aria-expanded="false" onClick=${() => setAll(true)}><i /><span>${text}</span><${Icon} name="chevron-down" size=${18} /></button></li>`;
+  return html`
+    <ol class="tm-steps">
+      ${before.length > 0 && more("done", before.every((step) => step.status === "done") ? t("agents.n_done", { n: before.length }) : t("agents.and_n_more", { n: before.length }))}
+      ${plan.steps.slice(from, to).map((step, i) => html`<li key=${from + i} class=${step.status}><i /><span>${stepName(plan, from + i)}</span><small>${step.status === "now" ? t("agents.in_progress") : step.took > 0 && took(step.took)}</small></li>`)}
+      ${to < plan.steps.length && more("next", t("agents.and_n_more", { n: plan.steps.length - to }))}
+      ${long && all && html`<li><button class="tm-more" onClick=${() => setAll(false)}>${t("agents.show_less")}</button></li>`}
+    </ol>`;
+}
+
+function AgentPane({ s, id, x, readable, onBack, go }) {
+  const [details, setDetails] = hooks.useState(false);
+  const lead = id === LEAD;
+  const query = { agent: s.agent, id: s.id, ...(lead ? {} : { sub: id }) };
+  const read = readable && (lead ? s.talk : x.conv);
+  const talk = useTalk(read ? `/p/agents/${lead ? "conversation" : "subagent"}?${new URLSearchParams(query)}` : null, x.status);
+  const messages = talk?.messages?.length ? talk : null;
+  const { rows, files, mission, report, quote } = hooks.useMemo(() => {
+    const users = messages?.messages.filter((m) => m.role === "user" && m.text) ?? [];
+    const said = messages?.messages.filter((m) => m.role === "assistant" && m.text).at(-1)?.text ?? "";
+    return {
+      rows: messages ? doneBy(messages) : (x.calls ?? []).map((c) => ({ text: callText(c), n: 1 })),
+      files: lead || !messages ? [] : filesOf(messages),
+      mission: (lead ? users.at(-1) : users[0])?.text || x.prompt || "",
+      report: !lead && x.status === "done" && said ? prose(said) : null,
+      quote: x.status === "working" ? clip(plain(said), 150) : "",
+    };
+  }, [messages, x.status, x.calls]);
+  const flow = s.workflows?.find((f) => f.agents[id]);
+  const look = lookFor(s, id);
+  const mood = moodOf(x, now());
+  const [wall] = wallOf(look, mood);
+  const changed = lead
+    ? Object.entries(s.files ?? {})
+        .sort((a, b) => b[1].t - a[1].t)
+        .map(([file, f]) => ({ file: f.name || file, add: f.add, del: f.del }))
+    : files;
+  const plan = x.plan && (x.status === "working" || x.plan.done === x.plan.n) ? x.plan : null;
+  if (details && messages) {
+    return html`
+      <section class="as-detail" aria-label=${t("agents.conversation_of_name", { name: nameOf(s, id, x) })}>
+        <${PaneHead} onBack=${() => setDetails(false)}>
+          <span class="as-pane-main"><span class="as-pane-title">${nameOf(s, id, x)}</span><span class="as-quiet">${t("agents.show_details")}</span></span>
+        <//>
+        <div class="as-surface"><${Messages} talk=${messages} from=${query} /></div>
+      </section>`;
+  }
+  return html`
+    <section class="as-detail tm-one" aria-label=${nameOf(s, id, x)}>
+      <header class=${`tm-stage${mood === "asleep" ? " off" : ""}`} style=${{ "--wall": wall }}>
+        ${onBack && html`<button class="as-back" aria-label=${t("hub.back")} onClick=${onBack}><${Icon} name="chevron-left" size=${24} /></button>`}
+        <${Dashy} look=${look} x=${x} W=${56} room late=${isLate(x)} />
+        <div>
+          <h3>${nameOf(s, id, x)}</h3>
+          <p>${sayOf(s, id, x)}</p>
+          ${quote && html`<p class="tm-quote">« ${quote} »</p>`}
+          <b class=${stuck(x) ? "tm-warn" : ""}><${Timing} id=${id} x=${x} /></b>
+        </div>
+      </header>
+      ${stuck(x) && html`<p class="tm-block"><b>${t("agents.what_blocks_it")}</b> ${t("agents.failed_in_a_row", { what: x.fails.text || t("agents.command_hidden"), n: x.fails.n })}${x.fails.why && html` <span>${x.fails.why}</span>`}</p>`}
+      <div class="tm-cols">
+        <section>
+          ${report && html`<h4>${t("agents.its_report")}</h4><div class="tm-report">${report}</div>`}
+          ${
+            plan
+              ? html`
+            <h4>${t("agents.its_steps", { done: plan.done, n: plan.n })}</h4>
+            <${PlanList} plan=${plan} />`
+              : rows.length > 0
+                ? html`<${Did} rows=${rows} working=${x.status === "working"} />`
+                : html`<p class="tm-quote">${t(read && talk === undefined ? "agents.loading" : "agents.nothing_done_yet")}</p>`
+          }
+          ${messages && html`<button class="us-btn" onClick=${() => (lead ? go("talk") : setDetails(true))}>${t("agents.show_details")}</button>`}
+        </section>
+        <section>
+          ${mission && html`<h4>${t("agents.its_mission")}</h4><${Mission} text=${mission} />`}
+          ${
+            changed.length > 0 &&
+            html`
+            <h4>${t("agents.files_changed")}</h4>
+            <ul class="tm-files">${changed.slice(0, 8).map((f) => html`<li key=${f.file}><span>${f.file}</span>${(f.add > 0 || f.del > 0) && html`<${Counts} add=${f.add} del=${f.del} />`}</li>`)}
+              ${changed.length > 8 && html`<li>${t("agents.and_n_more", { n: changed.length - 8 })}</li>`}</ul>`
+          }
+          <p class="tm-quote tm-facts">${[
+            flow && flowName(flow),
+            x.phase,
+            typeOf(x),
+            x.status === "working" && (x.began || (lead && turnLive(s)))
+              ? html`<${WorkedFor} since=${lead ? s.turn.at : x.began} />`
+              : x.took > 0 && t("agents.worked_for", { time: took(x.took) }),
+          ]
+            .filter(Boolean)
+            .map((fact, i) => html`<span key=${i}>${fact}</span>`)}</p>
+        </section>
       </div>
     </section>`;
 }
 
-function Agents({ s, open, onOpen, onBack, two, readable }) {
+function WorkedFor({ since }) {
+  useTick(15000);
+  return t("agents.at_work_for", { time: took(now() - since) });
+}
+
+function Agents({ s, open, onOpen, onBack, two, readable, go }) {
   const list = subsOf(s);
   const hidden = Object.keys(s.subagents ?? {}).length - list.length;
-  const all = agentsOf(s);
-  // On two panes the first working agent opens by itself, and stays open when another one starts.
+  const all = [[LEAD, leadOf(s)], ...agentsOf(s)];
+  // The first working agent opens by itself, and stays open when another one starts.
   const auto = hooks.useRef(null);
-  if (!all.some(([id]) => id === auto.current)) auto.current = (all.find(([, x]) => x.conv && x.status === "working") ?? all.find(([, x]) => x.conv) ?? all[0])?.[0];
-  const id = all.some(([key]) => key === open) ? open : two ? auto.current : null;
-  const flowRows = (live) => flowsOf(s, live).map((flow) => html`<${Flow} key=${flow.id} flow=${flow} open=${id} onOpen=${onOpen} />`);
-  return html`<${Split} open=${Boolean(id)} list=${html`
+  if (!all.some(([id]) => id === auto.current)) auto.current = (all.slice(1).find(([, x]) => x.status === "working") ?? all[0])[0];
+  const strip = !two && !s.workflows?.length;
+  const id = all.some(([key]) => key === open) ? open : two || strip ? auto.current : null;
+  const flowRows = (live) => flowsOf(s, live).map((flow) => html`<${Flow} key=${flow.id} s=${s} flow=${flow} open=${id} onOpen=${onOpen} />`);
+  const pane = id && html`<${AgentPane} key=${id} s=${s} id=${id} x=${all.find(([key]) => key === id)[1]} readable=${readable} go=${go} onBack=${two || strip ? null : onBack} />`;
+  if (strip) {
+    return html`
+      <div class="tm-sheet"><div class="tm-strip" hidden=${all.length < 2}>
+        ${all.map(([key, x]) => html`<button key=${key} class=${id === key ? "on" : ""} aria-pressed=${id === key} aria-label=${nameOf(s, key, x)} onClick=${() => onOpen(key)}><${Dashy} look=${lookFor(s, key)} x=${x} W=${26} H=${28} k=${2} run still /></button>`)}
+      </div>
+      ${pane}</div>`;
+  }
+  const row = ([key, x]) => html`<${AgentRow} key=${key} s=${s} id=${key} x=${x} on=${id === key} onOpen=${() => onOpen(key)} />`;
+  return html`<${Split} open=${Boolean(id)} detail=${pane} list=${html`
+    ${row(all[0])}
     ${flowRows(true)}
     ${
       (list.length > 0 || hidden > 0) &&
       html`
       <section class="as-flow" aria-label=${t("agents.subagents")}>
         ${s.workflows?.length > 0 && list.length > 0 && html`<h3 class="as-h">${t("agents.subagents")}</h3>`}
-        ${list.map(([key, x]) => html`<${AgentRow} key=${key} x=${x} on=${id === key} onOpen=${() => onOpen(key)} />`)}
+        ${list.map(row)}
         ${hidden > 0 && html`<p class="as-about">${t("agents.n_background_tasks", { n: hidden })}</p>`}
       </section>`
     }
-    ${flowRows(false)}`}
-    detail=${id && html`<${AgentPane} key=${id} s=${s} id=${id} x=${all.find(([key]) => key === id)[1]} readable=${readable} onBack=${two ? null : onBack} />`} />`;
+    ${flowRows(false)}`} />`;
 }
 
 const GIT_TEXT = { modified: "agents.still_changed", clean: "agents.committed_or_undone" };
@@ -821,6 +1055,7 @@ function Overview({ s, talk, files, log, asking, go }) {
     <div class=${`as-over${log.length ? "" : " alone"}`}>
       <div class="as-main">
         ${asking ? html`<${AskPane} s=${s} />` : html`<${Now} s=${s} />`}
+        ${s.plan && html`<section class="as-progress"><h3 class="as-h">${t("agents.its_steps", { done: s.plan.done, n: s.plan.n })}</h3><${PlanList} plan=${s.plan} /></section>`}
         ${
           (flows.length > 0 || subs.length > 0 || files.length > 0 || s.pr) &&
           html`
@@ -863,6 +1098,8 @@ function Overview({ s, talk, files, log, asking, go }) {
             <${Pictures} list=${last?.pictures} from=${{ agent: s.agent, id: s.id }} />
           </section>`
         }
+        ${s.ideas?.length > 0 && html`<section class="as-progress"><h3 class="as-h">${t("agents.suggestions")}</h3><${Ideas} s=${s} /></section>`}
+        ${s.pictures?.length > 0 && !last?.pictures && html`<section class="as-progress"><h3 class="as-h">${t("agents.latest_pictures")}</h3><${Pictures} list=${s.pictures} from=${{ agent: s.agent, id: s.id }} /></section>`}
         ${!log.length && html`<${Details} s=${s} />`}
       </div>
       ${log.length > 0 && html`<${Steps} log=${log} onPick=${(diff) => go("files", diff)} />`}
@@ -924,9 +1161,9 @@ function Details({ s }) {
     </div>`;
 }
 
-function Session({ agent, id }) {
-  const [view, setView] = hooks.useState("overview");
-  const [open, setOpen] = hooks.useState({});
+function Session({ agent, id, pick }) {
+  const [view, setView] = hooks.useState(pick ? "agents" : "overview");
+  const [open, setOpen] = hooks.useState(pick ? { agents: pick } : {});
   const from = hooks.useRef(null);
   const two = useMedia("(min-width: 900px)");
   const s = (state.value.agents?.sessions ?? []).find((x) => x.agent === agent && x.id === id);
@@ -955,7 +1192,7 @@ function Session({ agent, id }) {
   const views = [
     { id: "overview", icon: asking ? ASK_ICON[s.status] : "pulse", label: t(request && access.value !== "view" ? "hub.answer" : "agents.overview"), alert: asking },
     s.talk && readable && { id: "talk", icon: "chat", label: t("agents.conversation") },
-    (agents > 0 || s.workflows?.length > 0) && { id: "agents", icon: "bot", label: t("agents.agents"), n: busy || agents, live: busy > 0 },
+    !s.private && { id: "agents", icon: "bot", label: t("agents.agents"), n: busy || agents, live: busy > 0 },
     files.length > 0 && { id: "files", icon: "edit", label: t("agents.files"), n: files.length },
     log.length > 0 && { id: "details", icon: "info", label: t("agents.show_details") },
   ].filter(Boolean);
@@ -1006,7 +1243,7 @@ function Session({ agent, id }) {
           current === "talk"
             ? html`<${Conversation} s=${s} talk=${talk} />`
             : current === "agents"
-              ? html`<${Agents} s=${s} two=${two} readable=${readable} open=${open.agents} onOpen=${(key) => show("agents", key)} onBack=${back} />`
+              ? html`<${Agents} s=${s} go=${go} two=${two} readable=${readable} open=${open.agents} onOpen=${(key) => show("agents", key)} onBack=${back} />`
               : current === "files"
                 ? html`<${Files} s=${s} two=${two} files=${files} edits=${log.filter((e) => e.diff)} picked=${open.files} onPick=${(diff) => show("files", diff)} onBack=${back} />`
                 : current === "details"
@@ -1018,7 +1255,7 @@ function Session({ agent, id }) {
 }
 
 const SessionSheet = (p) => html`<${Session} key=${p.opened} ...${p} />`;
-const openSession = (agent, id) => openSheet(SessionSheet, { agent, id, opened: Date.now() });
+const openSession = (agent, id, pick) => openSheet(SessionSheet, { agent, id, pick, opened: Date.now() });
 
 function Sessions({ w }) {
   const all = state.value.agents?.sessions ?? [];
@@ -1048,9 +1285,9 @@ function SessionRow({ s, w }) {
     <li class=${`${s.status}${leaving ? " leaving" : ""}`}>
       <button class=${`ag-item ${s.status}`} disabled=${w.expand === false}
         onClick=${() => !editing.value && openSession(s.agent, s.id)}>
-        <span class="ag-dot" />
+        ${w.dashy ? html`<${Dashy} look=${leadLook(s.agent)} x=${s} W=${26} H=${24} />` : html`<span class="ag-dot" />`}
         <span class="ag-main">
-          <span class="ag-project">${s.title || s.project}${running(s) > 0 && html`<span class="ag-subs"><${Icon} name="bot" size=${14} />${running(s)}</span>`}${s.tokens && html`<span class="ag-ctx" title=${t("agents.context_used", { used: kilo(s.tokens.used), size: kilo(s.tokens.size), pct: s.tokens.pct })}>${t("agents.context_pct", { pct: s.tokens.pct })}</span>`}<${Doing} s=${s} /></span>
+          <span class="ag-project">${s.title || s.project}${running(s) > 0 && html`<span class="ag-subs"><${Icon} name="bot" size=${14} />${running(s)}</span>`}${s.tokens && html`<span class="ag-ctx" title=${t("agents.context_used", { used: kilo(s.tokens.used), size: kilo(s.tokens.size), pct: s.tokens.pct })}>${t("agents.context_pct", { pct: s.tokens.pct })}</span>`}${s.plan && s.status !== "ended" && html`<span class="ag-ctx" title=${stepLine(s.plan)}>${s.plan.done}/${s.plan.n}</span>`}<${Doing} s=${s} /></span>
           <span class="ag-status">${s.machine ? `${machineName(s.machine)} · ` : ""}${s.title ? `${s.project} · ` : ""}${status(s)}${s.detail ? `, ${s.detail}` : ""}</span>
         </span>
       </button>
@@ -1059,6 +1296,197 @@ function SessionRow({ s, w }) {
       </button>
       ${s.approvals?.map((id) => html`<${Approval} key=${id} id=${id} />`)}
     </li>`;
+}
+
+const stepName = (plan, i) => plan.steps[i].text || t("agents.step_n", { n: i + 1 });
+const stepNow = (plan) => plan.steps.findIndex((x) => x.status === "now");
+function stepLine(plan) {
+  const i = stepNow(plan);
+  return i < 0 ? t("agents.steps_done", { done: plan.done, n: plan.n }) : `${i + 1}/${plan.n} ${stepName(plan, i)}`;
+}
+
+function Left({ x }) {
+  useTick(5000);
+  const left = leftOf(x, now());
+  if (left === null) return null;
+  const about = left < 90 ? Math.ceil(left / 10) * 10 : left;
+  return left < -30 ? t("agents.longer_than_usual") : left < 10 ? t("agents.almost_done") : t("agents.about_left", { time: took(about) });
+}
+
+const isLate = (x) => x.status === "working" && (leftOf(x, now()) ?? 0) < -30;
+const leadOf = (s) => ({ ...s, lead: true, began: s.status === "working" && turnLive(s) ? s.turn.at : undefined });
+
+function sayOf(s, id, x) {
+  if (stuck(x)) return t("agents.stuck_on", { what: x.fails.text || t("agents.command_hidden") });
+  if (id !== LEAD) return agentLine(x);
+  if (s.private || ATTENTION.includes(s.status)) return status(s);
+  return s.status === "working" && s.act === "agent" ? t("agents.waits_for_its_agents") : headline(s);
+}
+
+function Timing({ id, x }) {
+  useTick(15000);
+  if (stuck(x)) return t("agents.stuck_for", { time: took(now() - x.fails.since) });
+  if (x.status !== "working") return id !== LEAD && x.took > 0 ? t("agents.finished_in", { time: took(x.took) }) : id === LEAD ? "" : t(SUB_TEXT[x.status]);
+  if (leftOf(x, now()) !== null) return html`<${Left} x=${x} />`;
+  if (x.plan) return t("agents.step_of", { i: Math.min(x.plan.n, x.plan.done + 1), n: x.plan.n });
+  return x.began ? t("agents.for_time", { time: took(now() - x.began) }) : t("agents.running");
+}
+
+function Ideas({ s }) {
+  const [open, setOpen] = hooks.useState(null);
+  const [note, setNote] = hooks.useState("");
+  const [prompt, setPrompt] = hooks.useState("");
+  const reply = state.value.agents_approvals?.[s.approvals?.[0]]?.reply;
+  const asked = hooks.useRef("");
+  const read = async (idea) => {
+    asked.current = idea;
+    const body = JSON.stringify({ agent: s.agent, id: s.id, idea, do: "read" });
+    const answer = await fetch("/p/agents/idea", { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => null);
+    if (!answer?.ok) return asked.current === idea && setNote(t("agents.didnt_work"));
+    const found = await answer.json();
+    if (asked.current === idea) setPrompt(found.prompt);
+  };
+  const act = async (idea, what) => {
+    if (editing.value) return;
+    const failed = await post("/p/agents/idea", { agent: s.agent, id: s.id, idea, do: what });
+    setNote(failed || (what === "copy" ? t("agents.copied_on_the_pc") : ""));
+  };
+  return html`
+    <ul class="ap-ideas">
+      ${s.ideas.map(
+        (x) => html`
+        <li key=${x.id}>
+          <button class="ap-idea" aria-expanded=${open === x.id} disabled=${access.value === "view"} onClick=${() => {
+            setNote("");
+            setPrompt("");
+            setOpen(open === x.id ? null : x.id);
+            if (open !== x.id) read(x.id);
+          }}>
+            <${Icon} name="star" size=${16} />
+            <span class="ap-text">${x.text}</span>
+          </button>
+          ${
+            open === x.id &&
+            html`
+            ${prompt && prompt !== x.text && html`<p class="ap-prompt">${prompt}</p>`}
+            <div class="ap-do">
+              ${reply && html`<button class="us-btn primary" onClick=${() => act(x.id, "send")}>${t("agents.send_to_who", { who: NAMES[s.agent] })}</button>`}
+              <button class=${`us-btn${reply ? "" : " primary"}`} onClick=${() => act(x.id, "copy")}>${t("agents.copy_on_the_pc")}</button>
+              <button class="us-btn" onClick=${() => act(x.id, "discard")}>${t("agents.discard")}</button>
+            </div>
+            ${note && html`<p class="us-note" role="status">${note}</p>`}`
+          }
+        </li>`
+      )}
+    </ul>`;
+}
+
+// Claude shows when he works alone, or next to the agents he left in the background.
+function crewOf(s) {
+  const since = s.turn?.at ?? s.since;
+  const agents = [
+    ...flowsOf(s, true).flatMap((flow) => Object.entries(flow.agents).filter(([, x]) => x.status === "working")),
+    ...subsOf(s).filter(([, x]) => x.status === "working" || (x.status !== "unknown" && s.status === "working" && x.since >= since)),
+  ].sort(byArrival);
+  const busy = agents.some(([, x]) => x.status === "working");
+  const alone = !busy || ATTENTION.includes(s.status) || (s.status === "working" && s.act && s.act !== "agent");
+  return [...(alone ? [[LEAD, leadOf(s)]] : []), ...agents];
+}
+
+function End({ s, crew }) {
+  useTick(15000);
+  const at = (left) => hour(now() + left);
+  const mine = s.status === "working" && s.plan ? leftOf(s, now()) : null;
+  if (mine > 0) return html`<span>${t("agents.done_around", { time: at(mine) })}</span>`;
+  const lefts = crew.filter(([id, x]) => id !== LEAD && x.status === "working").map(([, x]) => (stuck(x) ? null : leftOf(x, now())));
+  const last = lefts.length && lefts.every((left) => left !== null) ? Math.max(...lefts) : 0;
+  if (last > 0) return html`<span>${t("agents.agents_done_around", { time: at(last) })}</span>`;
+  return s.status === "working" && turnLive(s) ? html`<span>${t("agents.for_time", { time: took(now() - s.turn.at) })}</span>` : null;
+}
+
+function useSize() {
+  const box = hooks.useRef(null);
+  const [size, setSize] = hooks.useState(null);
+  hooks.useLayoutEffect(() => {
+    const fit = () =>
+      setSize((old) => (old?.w === box.current.clientWidth && old?.h === box.current.clientHeight ? old : { w: box.current.clientWidth, h: box.current.clientHeight }));
+    const watch = new ResizeObserver(fit);
+    watch.observe(box.current);
+    fit();
+    return () => watch.disconnect();
+  }, []);
+  return [box, size];
+}
+
+function Team({ s, crew, size, pick }) {
+  const { shown, cols, side, say, k, bare } = fitTeam(size.w, size.h, crew.length);
+  return html`
+    <div class=${`tm-team${side ? " side" : ""}`} style=${{ gridTemplateColumns: `repeat(${Math.min(cols, shown)}, minmax(0, 1fr))` }}>
+      ${crew.slice(0, shown).map(
+        ([id, x]) => html`
+        <button key=${id} class=${stuck(x) ? "stuck" : ""} aria-label=${nameOf(s, id, x)} onClick=${() => pick(id)}>
+          <${Dashy} look=${lookFor(s, id)} x=${x} W=${bare ? 30 : 44} H=${bare ? 30 : 34} k=${k} late=${isLate(x)} />
+          ${!bare && html`<span><b>${nameOf(s, id, x)}</b>${say && html`<p>${sayOf(s, id, x)}</p>`}<small><${Timing} id=${id} x=${x} /></small></span>`}
+        </button>`
+      )}
+    </div>`;
+}
+
+function Race({ s, crew, size, pick }) {
+  useTick(15000);
+  const { shown, kind, k } = fitRace(size.w, size.h, crew.length);
+  return html`
+    <div class=${`tm-race ${kind}`}>
+      ${crew.slice(0, shown).map(([id, x]) => {
+        const share = shareOf(x, now());
+        return html`
+        <button key=${id} class=${stuck(x) ? "stuck" : x.status} aria-label=${nameOf(s, id, x)} onClick=${() => pick(id)}>
+          ${kind !== "bare" && html`<span><b>${nameOf(s, id, x)}</b>${kind !== "slim" && html`<p>${sayOf(s, id, x)}</p>`}</span>`}
+          <div class="tm-lane" style=${{ height: `${30 * k}px` }}>
+            <i style=${{ transform: `scaleX(${share})` }} />
+            <div style=${{ left: `${share * 100}%` }}><${Dashy} look=${lookFor(s, id)} x=${x} W=${30} H=${30} k=${k} run late=${isLate(x)} /></div>
+          </div>
+          ${["wide", "tall"].includes(kind) && html`<small><${Timing} id=${id} x=${x} /></small>`}
+        </button>`;
+      })}
+    </div>`;
+}
+
+function Progress({ w }) {
+  const [picked, setPicked] = hooks.useState(null);
+  const kept = hooks.useRef(null);
+  const [box, size] = useSize();
+  const keyOf = (s) => `${s.agent} ${s.id}`;
+  const all = (state.value.agents?.sessions ?? []).filter((s) => !w.only || w.only === "all" || s.agent === w.only);
+  const busy = all.filter((s) => s.status === "working" || ATTENTION.includes(s.status));
+  const list = busy.length ? busy : all.slice(0, 1);
+  const find = (key) => list.find((s) => keyOf(s) === key);
+  // Two sessions at work swap places in the list at each event, so the one on screen stays until it is done or another one asks.
+  const s = find(picked) ?? list.find((x) => ATTENTION.includes(x.status)) ?? find(kept.current) ?? list[0];
+  kept.current = s && keyOf(s);
+  let crew = s ? crewOf(s) : [];
+  const open = (id) => !editing.value && openSession(s.agent, s.id, s.private ? undefined : id);
+  const Look = w.look === "race" ? Race : Team;
+  const fit = size && (w.look === "race" ? fitRace : fitTeam)(size.w, size.h, crew.length);
+  const rest = fit ? crew.length - fit.shown : 0;
+  if (rest > 0) crew = [...crew].sort((a, b) => stuck(b[1]) - stuck(a[1]));
+  return html`
+    <div class="ap">
+      ${
+        s
+          ? html`
+        <header class="ap-head">
+          <button onClick=${() => open()}><b>${s.title || s.project}</b><${End} s=${s} crew=${crew} /></button>
+          ${list.length > 1 && html`<div class="ap-tabs">${list.slice(0, 5).map((x) => html`<button key=${keyOf(x)} class=${ATTENTION.includes(x.status) ? "alert" : ""} aria-pressed=${x === s} aria-label=${x.title || x.project} onClick=${() => setPicked(keyOf(x))}><i /></button>`)}</div>`}
+        </header>
+        ${s.approvals?.map((id) => html`<${Approval} key=${id} id=${id} />`)}`
+          : html`<${Empty} icon="bot" title=${t("agents.no_sessions_running")} hint=${t("agents.your_agent_sessions_will_show_up")} />`
+      }
+      <div class="tm-box" ref=${box} hidden=${!s}>
+        ${s && size && html`<${Look} s=${s} crew=${crew} size=${size} pick=${open} />`}
+        ${rest > 0 && html`<button class="tm-rest" onClick=${() => open(crew[fit.shown][0])}>${size.w < 160 ? `+${rest}` : t("agents.and_n_more", { n: rest })}</button>`}
+      </div>
+    </div>`;
 }
 
 function when(resetsAt, now) {
@@ -1397,3 +1825,4 @@ function UsageSheet({ w }) {
 registerWidget("agents.sessions", Sessions);
 registerOpener("agents", ({ agent, id }) => openSession(agent, id));
 registerWidget("agents.usage", Usage);
+registerWidget("agents.progress", Progress);
