@@ -69,7 +69,9 @@ export const SYNONYM_WORDS = [...synonyms.keys()].filter((word) => !word.include
 
 /* PostgreSQL drops the small English words by itself. */
 const IGNORED = new Set(
-	"dashhub extension extensions extensiones plugin plugins addon addons le la les l un une des du de d et ou pour avec sur mon ma mes au aux el los las una y o para con mi mis del en".split(" ")
+	"dashhub extension extensions extensiones plugin plugins addon addons le la les l un une des du de d et ou pour avec sur mon ma mes au aux el los las una y o para con mi mis del en".split(
+		" "
+	)
 );
 
 /** The words of a search that count, the same however it was typed. The SQL function `search_text` folds the listings the same way. */

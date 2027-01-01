@@ -281,11 +281,7 @@ function Dictation() {
 					id="assistant-dictation-model"
 					for="assistant-dictation-pick"
 					label={t("assistant.dictation_model")}
-					hint={
-						dictation.installed
-							? t("assistant.dictation_installed", { name: dictationName(find(dictation.installed)!) })
-							: t("assistant.dictation_none")
-					}>
+					hint={dictation.installed ? t("assistant.dictation_installed", { name: dictationName(find(dictation.installed)!) }) : t("assistant.dictation_none")}>
 					<Select id="assistant-dictation-pick" value={chosen} options={options} onChange={setPick} />
 					{model.language && (
 						<Select

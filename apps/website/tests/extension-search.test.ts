@@ -32,7 +32,21 @@ test("the search in PostgreSQL", { skip: !url && "SEARCH_TEST_DATABASE_URL is no
 	before(async () => {
 		await migrateDb();
 		assert.equal(await db.$count(extensions), 0, "the test database is not empty");
-		await db.insert(extensions).values(builtin.map(({ slug, title, summary, description, category, tags, repoUrl }) => ({ slug, title, summary, description, category, tags, repoUrl, builtin: true, status: "published" as const })));
+		await db
+			.insert(extensions)
+			.values(
+				builtin.map(({ slug, title, summary, description, category, tags, repoUrl }) => ({
+					slug,
+					title,
+					summary,
+					description,
+					category,
+					tags,
+					repoUrl,
+					builtin: true,
+					status: "published" as const,
+				}))
+			);
 	});
 	after(async () => {
 		await db.delete(extensions);
