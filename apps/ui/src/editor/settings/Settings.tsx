@@ -139,9 +139,14 @@ export function settingEntries(mac: boolean): SettingEntry[] {
 		tab: x.id,
 		text: `${labelOf(x)} ${t("editor.settings")} ${x.id === "clips" ? clips?.description : ""}`,
 	}));
-	const clipsRows = (clips?.settings ?? []).map(
-		(f): SettingEntry => ({ id: clipsField(f.key), name: f.label, where: t("settings.clips"), icon: "film", tab: "clips", text: `${f.label} ${t("settings.clips")}` })
-	);
+	const clipsRows = (clips?.settings ?? []).map((f): SettingEntry => ({
+		id: clipsField(f.key),
+		name: f.label,
+		where: t("settings.clips"),
+		icon: "film",
+		tab: "clips",
+		text: `${f.label} ${t("settings.clips")}`,
+	}));
 	const others = editorPlugins.value.filter((p) => p.id !== clips?.id);
 	const extensions = others.flatMap((p) => [
 		{
