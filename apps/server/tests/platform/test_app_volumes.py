@@ -5,6 +5,7 @@ import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 SERVER = Path(__file__).resolve().parents[2]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
@@ -94,7 +95,27 @@ class FakeSession:
 def fake_playing(log):
     sessions = [FakeSession(log, "Spotify.exe", 0.8, False, True), FakeSession(log, "Discord.exe", 0.4, True, True),
                 FakeSession(log, "Discord.exe", 0.4, True, True), FakeSession(log, "steam.exe", 1.0, False, False)]
-    return lambda **_: [(s, SimpleNamespace(name=lambda s=s: s.name, exe=lambda: "")) for s in sessions]
+    return lambda **_: [(s, SimpleNamespace(exe=lambda: ""), s.name.removesuffix(".exe")) for s in sessions]
+
+
+def stale_windows_sessions():
+    """An app can exit between looking up its PID and reading its name."""
+    import psutil
+
+    log = []
+    sessions = [FakeSession(log, name, 0.5, False, True) for name in ("Gone.exe", "Protected.exe", "Spotify.exe")]
+    for pid, session in enumerate(sessions, 1):
+        session.pid = pid
+    gone, protected = Mock(), Mock()
+    gone.name.side_effect = psutil.NoSuchProcess(1)
+    protected.name.side_effect = psutil.AccessDenied(2)
+    processes = {1: gone, 2: protected, 3: SimpleNamespace(name=lambda: "Spotify.exe", exe=lambda: "")}
+    sound = SimpleNamespace(sessions=lambda **_: sessions)
+    with patch.dict(sys.modules, {"dashhub.platform.windows.sound": sound}), patch.object(psutil, "Process", processes.get):
+        assert set(controls._windows_sessions()) == {"spotify"}
+        assert controls._windows_set("spotify", 25)
+        assert controls._windows_set("spotify", mute=True)
+        assert log == [("volume", "Spotify.exe", 25), ("mute", "Spotify.exe", True)]
 
 
 def windows_sound():
@@ -261,6 +282,7 @@ async def app_groups():
     assert (round(level, 2), muted) == (0.5, False), "other apps on a Stream Deck leave out what the page's other sliders set"
 
 
+stale_windows_sessions()
 asyncio.run(mixer())
 asyncio.run(app_groups())
 if sys.platform == "win32":
