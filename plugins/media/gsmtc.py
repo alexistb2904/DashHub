@@ -1,5 +1,4 @@
 import asyncio
-import contextlib
 import datetime as dt
 
 from winsdk.windows.media.control import (
@@ -10,56 +9,56 @@ from winsdk.windows.storage.streams import Buffer, InputStreamOptions
 
 
 EVENTS = ("media_properties_changed", "playback_info_changed", "timeline_properties_changed")
+# Never freed, and its listeners are never removed: winsdk keeps the GIL meanwhile, Windows can wait there for a thread that needs it,
+# and the whole server stops for good.
+MANAGERS = []
 
 
 class Backend:
     def __init__(self, changed):
-        self.manager = self.app = None
+        self.manager = None
         self.changed = changed
         self.loop = asyncio.get_running_loop()
-        self.watched = []
+        self.watched = {}
+        self.era = 0
 
     def reset(self):
-        self._unwatch()
-        self.manager = None
+        self.manager, self.watched = None, {}
+        self.era += 1
 
-    def _listen(self, source, event, callback):
-        # Windows calls back from a thread of its own.
-        return source, event, getattr(source, f"add_{event}")(lambda *_: self.loop.call_soon_threadsafe(callback))
+    def _listen(self, source, events):
+        era = self.era
 
-    def _unwatch(self):
-        for source, event, token in self.watched:
-            with contextlib.suppress(OSError):
-                getattr(source, f"remove_{event}")(token)
-        self.watched, self.app = [], None
+        def tell(*_):
+            if era == self.era:
+                self.loop.call_soon_threadsafe(self.changed)
 
-    def _sessions_changed(self):
-        self._unwatch()
-        self.changed()
+        for event in events:
+            getattr(source, f"add_{event}")(tell)
 
     def _watch(self, session):
-        app = session and session.source_app_user_model_id
-        if app == self.app and self.watched:
-            return
-        self._unwatch()
-        self.app = app
-        self.watched = [self._listen(self.manager, event, self._sessions_changed) for event in ("sessions_changed", "current_session_changed")]
-        if session:
-            self.watched += [self._listen(session, event, self.changed) for event in EVENTS]
+        app = session.source_app_user_model_id
+        if app not in self.watched:
+            self.watched[app] = session
+            self._listen(session, EVENTS)
 
     async def _session(self, prefer):
         if self.manager is None:
             self.manager = await MediaManager.request_async()
+            MANAGERS.append(self.manager)
+            self._listen(self.manager, ("sessions_changed", "current_session_changed"))
         prefer = (prefer or "").lower()
         sessions = list(self.manager.get_sessions())
+        apps = {s.source_app_user_model_id for s in sessions}
+        self.watched = {app: s for app, s in self.watched.items() if app in apps}
         chosen = [s for s in sessions if prefer and prefer in s.source_app_user_model_id.lower()]
         return chosen[0] if chosen else self.manager.get_current_session()
 
     async def read(self, prefer):
         s = await self._session(prefer)
-        self._watch(s)
         if s is None:
             return None
+        self._watch(s)
         p = await s.try_get_media_properties_async()
         t = s.get_timeline_properties()
         playing = s.get_playback_info().playback_status == Status.PLAYING
