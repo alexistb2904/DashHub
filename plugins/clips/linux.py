@@ -88,7 +88,7 @@ def arguments(plan, sources, out, portal, replay=True):
     args = ["-w", *(["portal", "-restore-portal-session", "yes"] if portal else [plan["monitor"] or "screen"])]
     if not plan["native"]:
         args += ["-s", f"{plan['width'] & ~1}x{plan['height'] & ~1}"]
-    args += ["-f", str(plan["fps"]), "-c", "mp4", *(["-r", str(plan["seconds"])] if replay else []), "-bm", "cbr", "-q", str(plan["bitrate"] // 1000), "-k", "hevc" if plan["hevc"] else "h264",
+    args += ["-f", str(plan["fps"]), "-c", "mp4", *(["-r", str(plan["kept"])] if replay else []), "-bm", "cbr", "-q", str(plan["bitrate"] // 1000), "-k", "hevc" if plan["hevc"] else "h264",
              "-ac", "aac", "-cursor", "yes", "-v", "no", "-o", str(out)]
     if not plan["hevc"]:
         args += ["-fallback-cpu-encoding", "yes"]
@@ -100,7 +100,7 @@ class Recorder:
     def __init__(self, tell):
         self.tell = tell
         self.proc = None
-        self.reader = None
+        self.reader = self.ear = None
         self.folder = None
         self.saves = deque()
         self.films = {}
@@ -154,12 +154,33 @@ class Recorder:
         self.folder = Path(plan["folder"]) / f".recording-{re.sub(r'[^A-Za-z0-9-]', '_', plan['monitor'])}"
         await asyncio.to_thread(self.folder.mkdir, parents=True, exist_ok=True)
         self.plan, self.sources = plan, sources
-        self.total = plan["seconds"]
+        self.total = plan["kept"]
         self.saves.clear()
         self.proc = proc = await asyncio.create_subprocess_exec(
             *tool, *arguments(plan, sources, self.folder, wayland()), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             env=clean_env(), preexec_fn=die_with_parent)
         self.reader = asyncio.create_task(self._read(proc, plan, sources))
+        if source := next((s for s in sources if s["ear"]), None):
+            self.ear = asyncio.create_task(self._listen(source))
+
+    async def _listen(self, source):
+        device = "@DEFAULT_SOURCE@" if source["id"] == "default" else source["id"]
+        if not which("parec"):
+            self.tell({"event": "error", "source": self.sources.index(source), "code": "no_ear", "detail": "parec"})
+            return
+        while True:
+            proc = await asyncio.create_subprocess_exec("parec", f"--device={device}", "--raw", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=200",
+                                                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=clean_env(), preexec_fn=die_with_parent)
+            try:
+                while True:
+                    self.tell({"event": "voice", "pcm": await proc.stdout.readexactly(6400)})
+            except asyncio.IncompleteReadError:
+                pass
+            finally:
+                if proc.returncode is None:
+                    proc.kill()
+                await proc.wait()
+            await asyncio.sleep(3)
 
     async def _read(self, proc, plan, sources):
         said = deque(maxlen=6)
@@ -191,6 +212,8 @@ class Recorder:
             task.cancel()
         if self.proc is proc:
             self.proc = None
+            if self.ear:
+                self.ear.cancel()
             self.tell({"event": "gone", "code": "permission" if code == CANCELLED else "stopped", "detail": " ".join(said)[-400:], "refused": code == CANCELLED})
 
     @staticmethod
@@ -295,6 +318,8 @@ class Recorder:
             await asyncio.to_thread(shutil.rmtree, self.folder, ignore_errors=True)
 
     async def _end(self):
+        if self.ear:
+            self.ear.cancel()
         proc, self.proc = self.proc, None
         if proc is None or proc.returncode is not None:
             return

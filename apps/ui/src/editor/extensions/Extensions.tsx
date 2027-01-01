@@ -9,7 +9,8 @@ import { updateCount, UpdatesPane } from "./ExtensionUpdates";
 import { alphabetical, groupByCategory, type Grouped } from "../library/groups";
 import { loadSetup, setupView } from "../machines";
 import { Market } from "./Market";
-import { onThisPc, relayedOf } from "../model";
+import { clipsHere, onThisPc, relayedOf } from "../model";
+import { reopen, settingsJump } from "../settings/Settings";
 import { fuzzy } from "../search";
 import { Modal } from "../ui";
 import { themesWanted } from "../themes/themeState";
@@ -178,7 +179,8 @@ export const LAST_EXTENSION = "dashhub.editor.lastExtension";
 type Tab = "installed" | "store" | "updates";
 
 export function Extensions({ onClose, install }: { onClose: () => void; install?: string }) {
-	const catalog = onThisPc(plugins.value);
+	const clips = clipsHere();
+	const catalog = onThisPc(plugins.value).filter((p) => p.id !== clips?.id);
 	const [tab, setTab] = useState<Tab>(install || themesWanted.peek() ? "store" : "installed");
 	const [wanted, setWanted] = useState(install);
 	const openStore =
@@ -320,7 +322,22 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 									</label>
 									<ul class="ext-list" aria-label={t("editor.extensions")}>
 										<Groups list={shown} row={row} />
-										{searching && !first && (
+										{clips && searching && scoreOf(clips) > 0 && (
+											<li>
+												<button
+													type="button"
+													class="ext-row"
+													onClick={() => {
+														settingsJump.value = { tab: "clips", id: "" };
+														reopen("settings");
+													}}>
+													<Icon name={clips.icon} size={18} />
+													<span class="ext-name">{clips.name}</span>
+													<span class="tag">{t("editor.settings")}</span>
+												</button>
+											</li>
+										)}
+										{searching && !first && !(clips && scoreOf(clips) > 0) && (
 											<li class="hint ext-none" role="status">
 												{t("editor.no_extension_matches")}
 											</li>

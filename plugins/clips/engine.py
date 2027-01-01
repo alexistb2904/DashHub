@@ -79,8 +79,8 @@ class Native:
     async def open(self, plans, sources):
         self.proc = proc = await self._spawn()
         self._send([{"monitor": plan["monitor"], "strict": plan["strict"], "height": 0 if plan["native"] else plan["height"], "fps": plan["fps"], "bitrate": plan["bitrate"],
-                    "seconds": plan["seconds"], "hevc": plan["hevc"], "software": plan["software"],
-                    "sources": [{k: s[k] for k in ("id", "kind", "level")} for s in sources]} for plan in plans])
+                    "seconds": plan["kept"], "hevc": plan["hevc"], "software": plan["software"],
+                    "sources": [{k: s[k] for k in ("id", "kind", "level", "ear")} for s in sources]} for plan in plans])
         self.reader = asyncio.create_task(self._read(proc))
 
     def _send(self, order):
@@ -97,6 +97,8 @@ class Native:
                 event = json.loads(line)
             except ValueError:
                 continue
+            if event.get("event") == "voice":
+                event["pcm"] = bytes.fromhex(event["pcm"])
             self.tell(event)
         code = await proc.wait()
         if self.proc is proc:
@@ -105,6 +107,9 @@ class Native:
 
     async def save(self, number, path, seconds, screen):
         self._send({"do": "save", "id": number, "path": str(path), "seconds": seconds, "screen": screen})
+
+    async def look_back(self, number, seconds, screen):
+        self._send({"do": "look", "id": number, "seconds": seconds, "screen": screen})
 
     def forget(self, number):
         pass

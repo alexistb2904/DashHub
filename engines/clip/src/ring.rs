@@ -1,4 +1,5 @@
 use std::collections::VecDeque;
+use std::sync::mpsc::Sender;
 use std::sync::Arc;
 
 pub const SECOND: i64 = 10_000_000;
@@ -48,6 +49,8 @@ pub struct Ring<F> {
 	pub size: (u32, u32),
 	/// How many times the video started again: a file holds the pictures of a single one.
 	pub takes: u32,
+	/// The source whose sound DashHub also listens to, and who takes it there.
+	pub ear: Option<(usize, Sender<Chunk>)>,
 }
 
 /// What a clip is made of, taken out of the ring so the recording goes on while the file is written.
@@ -85,7 +88,7 @@ impl Reel {
 
 impl<F: Clone> Ring<F> {
 	pub fn new(levels: Vec<f32>, seconds: u32) -> Self {
-		Ring { video: VecDeque::new(), audio: levels.iter().map(|_| Track { chunks: VecDeque::new(), next: i64::MIN / 2 }).collect(), levels, keep: ticks(seconds), size: (0, 0), takes: 0 }
+		Ring { video: VecDeque::new(), audio: levels.iter().map(|_| Track { chunks: VecDeque::new(), next: i64::MIN / 2 }).collect(), levels, keep: ticks(seconds), size: (0, 0), takes: 0, ear: None }
 	}
 
 	pub fn set_levels(&mut self, levels: &[f32]) {
@@ -119,6 +122,9 @@ impl<F: Clone> Ring<F> {
 	}
 
 	pub fn push_audio(&mut self, source: usize, now: i64, chunk: Chunk) {
+		if let Some((_, ear)) = self.ear.as_ref().filter(|(index, _)| *index == source) {
+			let _ = ear.send(chunk.clone());
+		}
 		let track = &mut self.audio[source];
 		let mut at = sample(chunk.pts);
 		// The clock of a sound card drifts a little: a chunk that nearly follows the one before does follow it.
@@ -149,6 +155,19 @@ impl<F: Clone> Ring<F> {
 		Some(self.take(video, start, end))
 	}
 
+	/// How much each of the last seconds weighs, the latest one last. A still picture weighs next to nothing, whatever it shows.
+	pub fn stir(&self, now: i64, seconds: usize, weight: impl Fn(&F) -> usize) -> Vec<usize> {
+		let mut out = vec![0; seconds];
+		for packet in self.video.iter().rev().filter(|p| !p.key) {
+			let ago = ((now - packet.pts).max(0) / SECOND) as usize;
+			if ago >= seconds {
+				break;
+			}
+			out[seconds - 1 - ago] += weight(&packet.frame);
+		}
+		out
+	}
+
 	/// The next piece of a recording up to `limit`, as long as a whole one is there, or whatever is left at an edge.
 	pub fn piece(&self, reel: &mut Reel, limit: i64, edge: bool) -> Option<Cut<F>> {
 		loop {
@@ -174,6 +193,11 @@ impl<F: Clone> Ring<F> {
 			}
 		}
 	}
+}
+
+/// 16 kHz mono, which is what speech is heard in.
+pub fn voice(samples: &[i16]) -> Vec<i16> {
+	samples.chunks(6).map(|six| (six.iter().map(|s| *s as i32).sum::<i32>() / six.len() as i32) as i16).collect()
 }
 
 impl<F> Cut<F> {
@@ -264,6 +288,16 @@ mod tests {
 		assert_eq!((sound[0], sound[2 * 24_000], sound[2 * 48_000]), (1500, 0, i16::MAX));
 		ring.set_levels(&[0.0, 0.1]);
 		assert_eq!(ring.cut(2 * SECOND, 2 * SECOND).unwrap().blocks().next().unwrap()[0], 100);
+	}
+
+	#[test]
+	fn one_source_is_heard_as_it_comes_and_the_weight_of_each_second_is_known() {
+		let (mut ring, (send, heard)) = (filled(100, 60), std::sync::mpsc::channel());
+		ring.ear = Some((1, send));
+		ring.push_audio(0, 0, chunk(0, 7, 480));
+		ring.push_audio(1, 0, chunk(0, 1000, 480));
+		assert_eq!(heard.try_iter().map(|c| voice(&c.samples)).collect::<Vec<_>>(), [vec![1000; 160]]);
+		assert_eq!(ring.stir(10 * SECOND, 3, |frame| if *frame >= 90 { 5 } else { 1 }), [9, 14, 45]);
 	}
 
 	#[test]

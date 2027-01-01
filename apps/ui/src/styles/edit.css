@@ -34,6 +34,7 @@
 @import "./edit/extensions/activity-history.css";
 @import "./edit/help/whats-new.css";
 @import "./edit/settings/settings.css";
+@import "./edit/settings/clips.css";
 @import "./edit/extensions/sound-manager.css";
 @import "./edit/automations/automation-templates.css";
 @import "./edit/profiles/catalogue.css";

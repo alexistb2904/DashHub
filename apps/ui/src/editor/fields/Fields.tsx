@@ -11,6 +11,7 @@ import { editorPlugins, nameOf } from "../catalog";
 import { alphabetical } from "../library/groups";
 import { CodeField } from "../code/Code";
 import { AppField, ProcessField } from "./AppField";
+import { BanksField } from "./BanksField";
 import { DevicesField } from "./DevicesField";
 import { ColumnsField, ItemKeyField, NamedColorsField, PaletteField, StepsField } from "./ChartFields";
 import { FolderField, FoldersField } from "./FolderField";
@@ -96,7 +97,7 @@ const ON_COLORS: [string, string][] = [
 ];
 
 const defaultsOf = (fields: Field[]) => Object.fromEntries(fields.filter((f) => f.default !== undefined).map((f) => [f.key, f.default]));
-const toOptions = (choices: [any, string, string?][] = []): Option[] => choices.map(([value, label, group]) => ({ value: String(value), label, group }));
+export const toOptions = (choices: [any, string, string?][] = []): Option[] => choices.map(([value, label, group]) => ({ value: String(value), label, group }));
 
 export function visibleFields(all: Field[], values: Values) {
 	// A field with `when` only makes sense while the switch it names is on, or, written "key=a|b", while that field holds one of those values.
@@ -250,6 +251,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "installs") return <InstallsField field={f} />;
 	if (f.kind === "manager") return <ManagerField field={f} />;
 	if (f.kind === "levels") return <LevelsField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
+	if (f.kind === "banks") return <BanksField field={f} value={value && typeof value === "object" ? value : {}} set={set} />;
 	if (f.kind === "lead") return <LeadField field={f} value={value} set={set} />;
 	if (f.kind === "correction") return <CorrectionField field={f} value={value && typeof value === "object" ? value : {}} set={set} />;
 	if (f.kind === "ambient") return <AmbientField field={f} value={value && typeof value === "object" ? value : {}} values={values} set={set} />;

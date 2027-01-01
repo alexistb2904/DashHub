@@ -87,6 +87,8 @@ def main():
             assert saved["event"] == "saved" and 2.5 <= saved["seconds"] <= 6, saved
             assert tracks(clip.read_bytes()) == 2 and not list(target.parent.glob("*.part"))
             print("clip:", clip)
+        send({"do": "look", "id": 50, "seconds": 5})
+        assert len(wait("looked", id=50)["motion"]) == 5
         video = target.with_stem("video é")
         send({"do": "record", "id": 100, "path": str(video), "screen": 0})
         for on in (True, False):

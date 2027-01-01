@@ -1,4 +1,5 @@
 import asyncio
+import importlib.util
 import json
 import os
 import re
@@ -12,12 +13,14 @@ from pathlib import Path
 import psutil
 from aiohttp import web
 
+from dashhub.core import i18n
 from dashhub.platform import overlay, xdg
 from dashhub.toolkit import studio
 from dashhub.api import Plugin, action, button, field, preset
 
+from .ear import LIMITS, Ear, said
 from .engine import Failed
-from .plan import PROFILES, bounded, chosen, numbers, plan, sources
+from .plan import LOOKED, PROFILES, bounded, chosen, listening, numbers, plan, sources, stirred
 
 if sys.platform.startswith("linux"):
     from . import linux
@@ -33,10 +36,16 @@ SAVE_LIMIT = 90
 START_LIMIT = 20
 LOOK_AGAIN = 60  # between two looks for a chosen screen that is not plugged in
 CLICKABLE = 3600
+LOOK_LIMIT, READ_LIMIT = 1, 10
+REST = 5  # seconds after a clip in which the end of the same laugh does not make another one
+CAN_HEAR = importlib.util.find_spec("wasmtime") is not None
+# A picture that moves more than before makes a clip of a softer reaction, and one where nothing moves asks for a stronger one.
+EAGER = {True: 0.7, None: 1, False: 1.8}
 SPARE = 500_000_000
 GAME, CALL = ("game", "game_or_call"), ("call", "game_or_call")
 LENGTHS = [["15", "clips.s15"], ["20", "clips.s20"], ["30", "clips.s30"], ["60", "clips.m1"], ["120", "clips.m2"], ["300", "clips.m5"], ["600", "clips.m10"]]
 HALF = re.compile(r" \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d( screen \d+)?[ ()_\d]*\.mp4\.part$")
+BANKS = [[bank, f"clips.bank_{bank}", f"clips.bank_{bank}_words"] for bank in ("surprise", "win", "anger", "laugh", "clip", "kills", "fear")]
 RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{kind}{n}" for kind in ("COM", "LPT") for n in range(1, 10))}
 
 
@@ -88,6 +97,19 @@ def room_at(folder):
     return shutil.disk_usage(folder).free
 
 
+def monitor_at(area):
+    from dashhub.screen_vision.display import DisplayCapture, monitor_metadata
+
+    display = DisplayCapture()
+    try:
+        display.select(1)
+        found = monitor_metadata(display._monitors)
+    finally:
+        display.close()
+    here = next((m for m in found if area and [m["left"], m["top"]] == list(area[:2])), None) or next((m for m in found if m["is_primary"]), found[0])
+    return here["monitor"]
+
+
 class Take:
     """The recording of one screen."""
 
@@ -96,6 +118,15 @@ class Take:
         self.ready = None
         self.deaf = {}
         self.since = time.monotonic()
+
+
+class Moment:
+    """A reaction that was heard, until the seconds after it are recorded too."""
+
+    def __init__(self, before, after):
+        self.at, self.before = time.monotonic(), before
+        self.until, self.limit = self.at + after, self.at + 2 * after
+        self.why, self.cut_short, self.task = [], asyncio.Event(), None
 
 
 class Film:
@@ -140,6 +171,18 @@ class Clips(Plugin):
             ["auto", "clips.profile_auto"], ["low", "clips.profile_low"], ["medium", "clips.profile_medium"], ["high", "clips.profile_high"],
             ["ultimate", "clips.profile_ultimate"], ["custom", "clips.profile_custom"]]),
         field("seconds", "clips.length", kind="select", default="auto", custom=True, help="clips.length_help", choices=[["auto", "clips.auto"], *LENGTHS]),
+        field("auto", "clips.auto_clips", kind="bool", section="clips.reactions_section", default=False, help="clips.auto_clips_help" if CAN_HEAR else "clips.auto_clips_unsupported"),
+        field("reactions", "clips.reactions", kind="multi", default=["laugh", "shout", "words"], when="auto", choices=[
+            ["laugh", "clips.reaction_laugh"], ["shout", "clips.reaction_shout"], ["words", "clips.reaction_words"]]),
+        field("before", "clips.before", kind="select", default="30", custom=True, when="auto", choices=[["10", "clips.s10"], *LENGTHS[:5]]),
+        field("after", "clips.after", kind="select", default="20", custom=True, when="auto", help="clips.after_help", choices=[
+            ["0", "clips.right_away"], ["5", "clips.s5"], ["10", "clips.s10"], *LENGTHS[:4]]),
+        field("sensitivity", "clips.sensitivity", kind="select", default="medium", when="auto", help="clips.sensitivity_help", choices=[
+            ["low", "clips.sensitivity_low"], ["medium", "clips.sensitivity_medium"], ["high", "clips.sensitivity_high"]]),
+        field("speech", "clips.speech", kind="installs", url="/p/clips/speech", when="auto", help="clips.speech_help"),
+        field("banks", "clips.words", kind="banks", default={"kills": {"on": False}, "fear": {"on": False}}, when="auto", help="clips.words_help",
+              choices=[*BANKS, ["own", "clips.bank_own", ""]]),
+        field("vision_capture", "clips.read_screen", kind="bool", default=False, when="auto", help="clips.read_screen_help"),
         field("shortcut", "clips.shortcut", kind="keys", section="clips.saved_clips", default="", help="clips.shortcut_linux_help" if LINUX else "clips.shortcut_help"),
         field("folder", "clips.folder", kind="folder", default=str(videos() / "DashHub"), help="clips.folder_help"),
         field("banner", "clips.banner", kind="bool", default=True),
@@ -181,6 +224,9 @@ class Clips(Plugin):
         self.saves, self.number = {}, 0
         self.film, self.films, self.filming = None, {}, asyncio.Lock()
         self.last = None
+        self.ear = self.moment = None  # the moment a new reaction adds to, among those not saved yet
+        self.moments, self.looks = set(), {}
+        self.rested, self.closing = 0, False
         self.shown = None
         self._publish()
         self.publish({"video": ""}, part="time")
@@ -206,6 +252,12 @@ class Clips(Plugin):
     def shortcuts(self):
         keys = self.config.get("shortcut")
         return [(keys, "save")] if keys else []
+
+    def _hears(self):
+        return CAN_HEAR and bool(self._value("auto"))
+
+    def _around(self):
+        return bounded(self._value("before"), 30, 1, 600), bounded(self._value("after"), 20, 0, 300)
 
     def _screens_wanted(self):
         value = self.config.get("screens")
@@ -257,9 +309,16 @@ class Clips(Plugin):
 
     async def _record(self):
         heard = sources([row for key in ("microphone", "sources") for row in self.config.get(key, self._value(key)) or []])
+        around, microphone = 0, []
+        if self._hears():
+            before, after = self._around()
+            # A second reaction makes the clip longer, up to twice the time after the first.
+            around = before + 2 * after + (READ_LIMIT if self._value("vision_capture") else 0)
+            microphone = self.config.get("microphone", self._value("microphone")) or [{"value": "input:default"}]
+        heard = listening(heard, microphone)
         volumes = [s["level"] for s in heard]
         key = json.dumps([{k: self._value(k) for k in ("resolution", "fps", "seconds", "bitrate", "quality", "format", "folder")},
-                          [(s["kind"], s["id"], LINUX and s["level"] > 0) for s in heard]])
+                          [(s["kind"], s["id"], s["ear"], LINUX and s["level"] > 0) for s in heard], around])
         wanted = self._screens_wanted()
         # Another setting would cut the video in two, so it waits for its end.
         if self.films and key != self.key:
@@ -291,7 +350,7 @@ class Clips(Plugin):
         screens, number = chosen(self.machine, wanted), numbers(self.machine)
         # One that has just been unplugged is waited for: starting again without it would empty the memory of the others.
         away = {name: take.plan for name, take in self.takes.items() if TOGETHER and name in wanted and name not in present and take.engine.alive}
-        plans = {s["id"]: {**plan(self.config, self.machine, psutil.virtual_memory().total, kept, s, len(screens) + len(away)), "folder": str(folder), "strict": len(wanted) > 1}
+        plans = {s["id"]: {**plan(self.config, self.machine, psutil.virtual_memory().total, kept, s, len(screens) + len(away), around), "folder": str(folder), "strict": len(wanted) > 1}
                  for s in screens} | away
         self.wanted_screens, self.lacking = wanted, not present or bool(set(wanted) - present)
         if dropped := [name for name in self.takes if name not in plans]:
@@ -314,6 +373,20 @@ class Clips(Plugin):
                 self._failed(e.code, e.detail, takes)
 
     async def _close(self, names=None):
+        self.closing = True
+        try:
+            await self._shut(names)
+        finally:
+            self.closing = False
+
+    async def _shut(self, names):
+        if self.moments:
+            for moment in self.moments:
+                moment.cut_short.set()
+            await asyncio.wait({moment.task for moment in self.moments}, timeout=SAVE_LIMIT)
+        if names is None and self.ear:
+            self.ear.close()
+            self.ear = None
         closing = {name: take for name, take in self.takes.items() if names is None or name in names}
         # A game often ends right after the moment worth keeping, so a clip being written is finished first.
         if waiting := [waiting for _, waiting, take in self.saves.values() if take in closing.values()]:
@@ -352,6 +425,16 @@ class Clips(Plugin):
     def _told(self, takes, event):
         kind, source, take = event.get("event"), event.get("source"), takes[event.get("screen", 0)]
         if take not in self.takes.values():
+            return
+        if kind == "voice":
+            # On Linux each screen has a recorder, and each recorder an ear.
+            if take.engine is next(iter(self.takes.values())).engine and self._hears() and not self.closing:
+                self.ear = self.ear or Ear(self._reacted, self._spoke)
+                self.ear.feed(event["pcm"])
+            return
+        if kind == "looked":
+            if (waiting := self.looks.get(event["id"])) and not waiting.done():
+                waiting.set_result(event["motion"])
             return
         if kind == "ready":
             take.ready, take.problem, self.problem = event, None, None
@@ -396,7 +479,7 @@ class Clips(Plugin):
 
     def _text(self, code):
         known = {"config", "encoder", "screen", "no_screen", "hybrid", "audio", "app_audio", "no_device", "microphone", "permission", "write", "empty",
-                 "missing", "media_pack", "stopped", "no_recorder", "old_system", "folder", "full"}
+                 "missing", "media_pack", "stopped", "no_ear", "no_recorder", "old_system", "folder", "full"}
         key = f"clips.error_{code if code in known else 'stopped'}"
         return self.t(key)
 
@@ -426,6 +509,8 @@ class Clips(Plugin):
             return "warn", f"{self._text(self.problem)} {text}"
         for source, code in sorted({source: code for take in taking for source, code in take.deaf.items()}.items()):
             return "warn", f"{self._name(source)}: {self._text(code)} {text}", "microphone" if self.heard[source]["kind"] == "input" else "sources"
+        if self.ear and self.ear.broken:
+            return "warn", f"{self.t('clips.auto_clips_unsupported')} {text}", "auto"
         if not r.get("hardware"):
             return "warn", f"{self.t('clips.on_processor')} {text}"
         return "ok", text
@@ -448,20 +533,23 @@ class Clips(Plugin):
             trouble = self._trouble()
             raise RuntimeError(self._text(trouble) if trouble else self.t("clips.not_recording"))
         whole = taking[0].plan["seconds"]
-        length = bounded(seconds, whole, 1, whole)
-        folder = Path(taking[0].plan["folder"])
+        await self._keep(taking, bounded(seconds, whole, 1, whole))
+
+    async def _keep(self, taking, length, moment=None):
+        folder, why = Path(taking[0].plan["folder"]), ", ".join(moment.why) if moment else ""
         try:
             if await asyncio.to_thread(room_at, folder) < SPARE + sum(take.plan["bitrate"] for take in taking) // 8 * length * 2:
                 raise Failed("full")
             await asyncio.to_thread(folder.mkdir, parents=True, exist_ok=True)
-            stem = self._stem()
+            stem = self._stem(why)
             orders = [self._claim(self.saves, folder, stem, take, len(taking) > 1) for take in taking]
             paths = [self.saves[number][0] for number in orders]
             saved = await asyncio.gather(*(self._save(number, length) for number in orders), return_exceptions=True)
             done = [(path, event) for path, event in zip(paths, saved) if isinstance(event, dict)]
             if done:
                 path, seconds = done[0][0], done[0][1]["seconds"]
-                await self._tell(path, seconds, self.t("clips.saved") if len(done) == 1 else self.t("clips.saved_n", n=len(done)), self._length(max(1, round(seconds))))
+                title = self.t("clips.saved_by_itself", why=why) if why else self.t("clips.saved") if len(done) == 1 else self.t("clips.saved_n", n=len(done))
+                await self._tell(path, seconds, title, self._length(max(1, round(seconds))), why=why)
             for error in saved:
                 if isinstance(error, BaseException):
                     raise error
@@ -471,9 +559,113 @@ class Clips(Plugin):
             print(f"clips: {e}", flush=True)
             raise RuntimeError(self._text("folder")) from None
 
-    def _stem(self):
+    async def _reacted(self, kind, score):
+        limit = LIMITS.get(self._value("sensitivity"), LIMITS["medium"])[kind]
+        if kind in self._value("reactions") and score >= limit * EAGER[True] and score >= limit * EAGER[await self._stirred()]:
+            self._moment(self.t(f"clips.reaction_{kind}"))
+
+    async def _spoke(self, pcm):
+        dictation = getattr(self.host, "dictation", None)
+        if "words" not in self._value("reactions") or not dictation or not dictation.installed():
+            return
+        try:
+            text = await dictation.text(pcm)
+        except (LookupError, RuntimeError):
+            return
+        if phrase := said(text, self._phrases()):
+            self._moment(phrase)
+
+    def _phrases(self):
+        banks, original, out = self._value("banks"), {bank: text for bank, _, text in BANKS}, []
+        for bank in (*original, "own"):
+            mine = banks.get(bank) or {}
+            if mine.get("on", True):
+                out += mine["words"] if "words" in mine else self._listed(self.t(original[bank])) if bank in original else []
+        return out
+
+    # Games write "Victory" in any language.
+    def _both(self, key):
+        with i18n.using("en"):
+            english = self.t(key)
+        return f"{self.t(key)},{english}"
+
+    @staticmethod
+    def _listed(text):
+        return [part.strip() for part in text.split(",")]
+
+    async def _stirred(self):
+        found = []
+        # The Linux recorder does not say what its pictures weigh.
+        for take in () if LINUX else self._ready():
+            self.number += 1
+            number, waiting = self.number, asyncio.get_running_loop().create_future()
+            self.looks[number] = waiting
+            try:
+                await take.engine.look_back(number, LOOKED, take.index)
+                found.append(stirred(await asyncio.wait_for(waiting, LOOK_LIMIT), take.plan["bitrate"]))
+            except (Failed, asyncio.TimeoutError):
+                found.append(None)
+            finally:
+                del self.looks[number]
+        return True if True in found else None if None in found or not found else False
+
+    def _moment(self, why):
+        if self.closing or self.moment is None and time.monotonic() < self.rested:
+            return
+        before, after = self._around()
+        if self.moment is None:
+            self.moment = Moment(before, after)
+            self.moment.task = asyncio.create_task(self._catch(self.moment))
+            self.moments.add(self.moment)
+        moment = self.moment
+        moment.until = min(time.monotonic() + after, moment.limit)
+        if why not in moment.why:
+            moment.why.append(why)
+
+    async def _catch(self, moment):
+        try:
+            await self._wait_and_keep(moment)
+        finally:
+            self.moments.discard(moment)
+
+    async def _wait_and_keep(self, moment):
+        reading = asyncio.create_task(self._read_screen()) if self._value("vision_capture") else None
+        while (left := moment.until - time.monotonic()) > 0 and not moment.cut_short.is_set():
+            try:
+                await asyncio.wait_for(moment.cut_short.wait(), left)
+            except asyncio.TimeoutError:
+                pass
+        self.moment, self.rested = None, time.monotonic() + REST
+        if reading:
+            hurry = asyncio.create_task(moment.cut_short.wait())
+            await asyncio.wait({reading, hurry}, timeout=READ_LIMIT, return_when=asyncio.FIRST_COMPLETED)
+            hurry.cancel()
+            if not reading.done():
+                reading.cancel()
+            elif seen := reading.result():
+                moment.why.append(seen)
+        if not (taking := self._ready()):
+            return
+        try:
+            await self._keep(taking, min(taking[0].plan["kept"], round(moment.before + time.monotonic() - moment.at)), moment)
+        except RuntimeError as e:
+            print(f"clips: {e}", flush=True)
+
+    async def _read_screen(self):
+        """What a game writes across the screen as something happens, such as Victory or Game over."""
+        try:
+            area = next((s.get("area") for s in self.machine["monitors"] if s["id"] == next(iter(self.takes))), None)
+            monitor = await asyncio.to_thread(monitor_at, area)
+            async with asyncio.timeout(READ_LIMIT):
+                found = await self.vision.read({"middle": {"region": (0.1, 0.05, 0.8, 0.7), "kind": "ocr", "detect": True, "threshold": 0.6}}, monitor=monitor)
+        except Exception as e:
+            print(f"clips: screen: {e!r}", flush=True)
+            return None
+        return said(str(found["middle"]["value"] or ""), self._listed(self._both("clips.scene_words")))
+
+    def _stem(self, why=""):
         games = self._state("games")
-        return file_name(games.get("running") if games.get("playing") else "", datetime.now())
+        return file_name(f"{games.get('running') or '' if games.get('playing') else ''} {why}", datetime.now())
 
     def _claim(self, among, folder, stem, take, several):
         path = free_path(folder, f"{stem} screen {take.number}" if several else stem)
@@ -484,8 +676,8 @@ class Clips(Plugin):
         among[self.number] = path, asyncio.get_running_loop().create_future(), take
         return self.number
 
-    async def _tell(self, path, seconds, title, length, notify=True):
-        self.last = {"name": path.stem, "seconds": round(seconds), "time": int(time.time())}
+    async def _tell(self, path, seconds, title, length, notify=True, why=""):
+        self.last = {"name": path.stem, "seconds": round(seconds), "time": int(time.time()), "why": why}
         self._publish()
         if not notify:
             return
@@ -701,6 +893,7 @@ class Clips(Plugin):
 
     def routes(self):
         return [("GET", "screens", self._screens), ("GET", "formats", self._formats), ("GET", "sources", self._sources), ("GET", "microphones", self._microphones),
+                ("GET", "speech", self._speech), ("POST", "speech", self._speech_install),
                 *([("GET", "recorder", self._recorder), ("POST", "recorder", self._recorder_install)] if LINUX else [])]
 
     async def _look(self, req):
@@ -741,6 +934,28 @@ class Clips(Plugin):
         group = {"output": "clips.outputs", "input": "clips.microphones", "app": "clips.apps"}
         return [{"value": f"{a['kind']}:{a['id']}", "label": self.t(default[a["kind"]]) if a["id"] == "default" else a["name"], "group": self.t(group[a["kind"]])}
                 for a in found]
+
+    async def _speech(self, req):
+        self._owner(req)
+        dictation = getattr(self.host, "dictation", None)
+        status = dictation.status() if dictation else {"supported": False}
+        if not status["supported"]:
+            return web.json_response({"rows": [], "empty": self.t("clips.speech_unsupported")})
+        here = next((m for m in status["models"] if m["id"] == status["installed"]), None)
+        row = {"id": "speech", "name": here["name"] if here else self.t("clips.speech_name"), "text": self.t("clips.speech_ready" if here else "clips.speech_needed"), "done": bool(here)}
+        if not here:
+            row["install"] = self.t("clips.install")
+        return web.json_response({"rows": [row]})
+
+    async def _speech_install(self, req):
+        self._owner(req)
+        dictation = self.host.dictation
+        dictation.begin(f"tinyasr-{i18n.current()}")
+        if dictation.task:
+            await asyncio.shield(dictation.task)
+        if dictation.error:
+            raise web.HTTPBadGateway(text=dictation.error)
+        return await self._speech(req)
 
     async def _recorder(self, req):
         self._owner(req)

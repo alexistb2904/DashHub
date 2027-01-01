@@ -15,10 +15,11 @@ import { ManageSounds, QuickSettings } from "../extensions/ExtensionDetail";
 import { LAST_EXTENSION } from "../extensions/Extensions";
 import { editorPlugins } from "../catalog";
 import { Fields } from "../fields/Fields";
-import { dialog, mutate, openTour } from "../model";
+import { clipsHere, dialog, mutate, openTour } from "../model";
 import { rank } from "../search";
 import { Group, Modal, Select, Setting } from "../ui";
 import { Appearance } from "./Appearance";
+import { ClipsSettings, clipsField } from "./Clips";
 import { General } from "./General";
 import { Performance } from "./Performance";
 import { StandbySettings } from "./Standby";
@@ -36,6 +37,7 @@ const TABS = [
 	{ id: "appearance", icon: "palette", label: "editor.appearance", part: "settings.nav_look" },
 	{ id: "standby", icon: "moon", label: "settings.standby", part: "settings.nav_look" },
 	{ id: "sounds", icon: "volume", label: "editor.sounds", part: "settings.nav_look" },
+	{ id: "clips", icon: "film", label: "settings.clips", part: "settings.nav_advanced" },
 	{ id: "assistant", icon: "sparkle", label: "assistant.title", part: "settings.nav_advanced" },
 	{ id: "hosting", icon: "cloud", label: "hosting.tab_linked", part: "settings.nav_advanced" },
 	{ id: "performance", icon: "speed", label: "settings.performance", part: "settings.nav_advanced" },
@@ -49,7 +51,7 @@ type Tab = (typeof TABS)[number]["id"];
 const DECK_TABS: Tab[] = ["appearance", "standby", "sounds", "performance"];
 const NO_SAVE_TABS: Tab[] = ["tutorials", "suggest", "help"];
 const onServer = () => hosting.value === "server";
-const shownTabs = () => TABS.filter((x) => (x.id !== "vision" || !onServer()) && (x.id !== "desktop" || desktopOptions.value));
+const shownTabs = () => TABS.filter((x) => (x.id !== "vision" || !onServer()) && (x.id !== "desktop" || desktopOptions.value) && (x.id !== "clips" || clipsHere()));
 const labelOf = (s: (typeof TABS)[number]) => t(s.id === "hosting" ? hostingTab() : s.label);
 
 // Every setting the search can land on: its tab, the id of its row and its label. Its other names live in settings.kw_<id>.
@@ -128,15 +130,20 @@ export function settingEntries(mac: boolean): SettingEntry[] {
 			where = labelOf(tab);
 		return { id, name, where, icon: tab.icon, tab: at, text: `${name} ${where} ${t(`settings.kw_${id.replace(/-/g, "_")}`)}` };
 	});
+	const clips = clipsHere();
 	const pages = tabs.map((x): SettingEntry => ({
 		id: "",
 		name: labelOf(x),
 		where: t("editor.settings"),
 		icon: x.icon,
 		tab: x.id,
-		text: `${labelOf(x)} ${t("editor.settings")}`,
+		text: `${labelOf(x)} ${t("editor.settings")} ${x.id === "clips" ? clips?.description : ""}`,
 	}));
-	const extensions = editorPlugins.value.flatMap((p) => [
+	const clipsRows = (clips?.settings ?? []).map(
+		(f): SettingEntry => ({ id: clipsField(f.key), name: f.label, where: t("settings.clips"), icon: "film", tab: "clips", text: `${f.label} ${t("settings.clips")}` })
+	);
+	const others = editorPlugins.value.filter((p) => p.id !== clips?.id);
+	const extensions = others.flatMap((p) => [
 		{
 			id: `ext-${p.id}`,
 			name: p.name,
@@ -159,7 +166,7 @@ export function settingEntries(mac: boolean): SettingEntry[] {
 				text: `${f.label} ${p.name} ${p.id}`,
 			})),
 	]);
-	return [...rows, ...pages, ...extensions];
+	return [...rows, ...pages, ...clipsRows, ...extensions];
 }
 
 export const settingsJump = signal<{ tab: Tab; id: string } | null>(null);
@@ -436,6 +443,7 @@ function SettingsBody() {
 	};
 	const current = TABS.find((x) => x.id === tab)!;
 	const tabs = shownTabs();
+	const clips = clipsHere();
 	const sv = onServer() ? "_server" : "";
 	const at = tabs.findIndex((x) => x.id === tab);
 	const opens = (i: number) => tabs[i].part !== tabs[i - 1]?.part;
@@ -494,6 +502,9 @@ function SettingsBody() {
 								}}>
 								<Icon name={s.icon} size={18} />
 								<span class="ext-name">{labelOf(s)}</span>
+								{s.id === "clips" && clips?.enabled && clips.status_level && clips.status_level !== "ok" && (
+									<span class={`st-dot st-${clips.status_level}`} role="img" aria-label={clips.status ?? ""} />
+								)}
 							</button>
 						</li>
 					))}
@@ -528,7 +539,10 @@ function SettingsBody() {
 				) : (
 					<>
 						<header class="settings-head">
-							<h3>{labelOf(current)}</h3>
+							<h3>
+								{labelOf(current)}
+								{tab === "clips" && <span class="tag ext-experimental">{t("editor.experimental")}</span>}
+							</h3>
 							<p>
 								{t(
 									tab === "companions"
@@ -561,6 +575,8 @@ function SettingsBody() {
 							<Devices live={live} refresh={refreshAccess} go={setTab} />
 						) : tab === "companions" ? (
 							<CompanionApps />
+						) : tab === "clips" ? (
+							<ClipsSettings at={target} />
 						) : tab === "assistant" ? (
 							<AssistantSettings />
 						) : tab === "hosting" ? (
