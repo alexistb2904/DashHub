@@ -344,7 +344,8 @@ export function stage(canvas) {
     if (game || rope) return 60;
     if (still.matches) return 3;
     if (view.resting) return 6;
-    return view.music || P.fx.length || P.press || !RESTS.includes(P.act) ? 20 : 12;
+    const light = document.documentElement.dataset.graphics === "performance";
+    return view.music || P.fx.length || P.press || !RESTS.includes(P.act) ? (light ? 12 : 20) : light ? 8 : 12;
   };
   /** Asks for the next picture. The wait is a timer, because each frame asked for wakes the whole page, up to 144 times a second. */
   function wake(wait = 0) {

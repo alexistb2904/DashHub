@@ -43,10 +43,13 @@ const useLive = (draw, deps) => useWatch(LIVE, (el, [live]) => draw(el, live ?? 
 
 // One frame loop for every needle and every car, stopped as soon as nothing moves
 const moving = new Set();
-let beat = 0;
+let beat = 0,
+  turned = 0;
 
 function turn(now) {
   beat = 0;
+  if (document.documentElement.dataset.graphics === "performance" && now - turned < 30) return void (beat = requestAnimationFrame(turn));
+  turned = now;
   for (const step of moving) if (!step(now)) moving.delete(step);
   if (moving.size) beat = requestAnimationFrame(turn);
 }

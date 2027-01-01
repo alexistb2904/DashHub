@@ -47,6 +47,12 @@
 	}
 }
 
+/* Set by the Android app. */
+:root[data-graphics="performance"] {
+	--blur: none;
+	transition: none;
+}
+
 :root[data-light],
 .deck-tint[data-light] {
 	--a-lo: 0.46;

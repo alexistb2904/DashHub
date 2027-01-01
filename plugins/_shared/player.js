@@ -336,7 +336,7 @@ function Words({ m, line, early }) {
       // A page out of sight keeps the time without asking for frames.
       if (runs && page?.classList.contains("away")) return void (timer = setTimeout(paint, 100));
       // About 60 a second also on a faster screen: each one draws the words again, and a word fills up too slowly to show more.
-      if (stamp - painted < (track?.classList.contains("moving") ? 100 : 14)) return runs && again();
+      if (stamp - painted < (track?.classList.contains("moving") ? 100 : document.documentElement.dataset.graphics === "performance" ? 30 : 14)) return runs && again();
       const pos = forward(seen, m, early);
       if (runs) {
         const sung = line[2].some(([start, end]) => start <= pos && pos < end);

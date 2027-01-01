@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Paneli kullanırken ekranın parlaklığı.</string>
     <string name="dashboard_size">Panel boyutu</string>
     <string name="dashboard_size_hint">Panelin düğmelerini ve yazılarını yalnızca bu cihazda büyütür veya küçültür.</string>
+    <string name="graphics">Grafikler</string>
+    <string name="graphics_auto">Otomatik (%1$s)</string>
+    <string name="graphics_quality">Kalite</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Performans</string>
+    <string name="graphics_auto_hint">Cihazın gücüne ve Android sürümüne göre seçilir.</string>
+    <string name="graphics_quality_hint">Tüm efektler, olabildiğince net ve akıcı. Güçlü bir cihaz için.</string>
+    <string name="graphics_normal_hint">Aynı görünüm, daha hafif animasyonlar.</string>
+    <string name="graphics_performance_hint">Daha az bulanıklık ve animasyon: panel daha hızlı çalışır, cihaz daha az ısınır.</string>
     <string name="standby_title">Bekleme</string>
     <string name="dim_after">Karartma süresi</string>
     <string name="dim_after_hint">Bu süre boyunca dokunulmazsa ekran kararır. Bir dokunuş ekranı uyandırır.</string>

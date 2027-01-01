@@ -145,3 +145,7 @@
 	color: #fff;
 	font-size: 12px;
 }
+
+:root[data-graphics="performance"] .gl-img {
+	animation: none;
+}

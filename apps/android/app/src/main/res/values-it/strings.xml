@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Luminosità dello schermo mentre usi la dashboard.</string>
     <string name="dashboard_size">Dimensione della dashboard</string>
     <string name="dashboard_size_hint">Ingrandisce o riduce pulsanti e testo della dashboard solo su questo dispositivo.</string>
+    <string name="graphics">Grafica</string>
+    <string name="graphics_auto">Automatica (%1$s)</string>
+    <string name="graphics_quality">Qualità</string>
+    <string name="graphics_normal">Normale</string>
+    <string name="graphics_performance">Prestazioni</string>
+    <string name="graphics_auto_hint">Scelta in base alla potenza del dispositivo e alla versione di Android.</string>
+    <string name="graphics_quality_hint">Tutti gli effetti, con la massima nitidezza e fluidità. Per un dispositivo potente.</string>
+    <string name="graphics_normal_hint">Stesso aspetto, con animazioni più leggere.</string>
+    <string name="graphics_performance_hint">Meno sfocature e animazioni: la dashboard è più veloce e il dispositivo si scalda meno.</string>
     <string name="standby_title">Standby</string>
     <string name="dim_after">Attenua dopo</string>
     <string name="dim_after_hint">Senza tocchi per questo tempo, lo schermo si attenua. Un tocco lo riattiva.</string>

@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">使用仪表板时的屏幕亮度。</string>
     <string name="dashboard_size">仪表板大小</string>
     <string name="dashboard_size_hint">仅在此设备上放大或缩小仪表板的按钮和文字。</string>
+    <string name="graphics">图形效果</string>
+    <string name="graphics_auto">自动（%1$s）</string>
+    <string name="graphics_quality">画质</string>
+    <string name="graphics_normal">标准</string>
+    <string name="graphics_performance">性能</string>
+    <string name="graphics_auto_hint">根据此设备的性能和 Android 版本选择。</string>
+    <string name="graphics_quality_hint">显示全部效果，尽可能清晰流畅。适合性能强的设备。</string>
+    <string name="graphics_normal_hint">外观不变，动画更轻量。</string>
+    <string name="graphics_performance_hint">减少模糊和动画，让仪表板运行更快，设备也不易发热。</string>
     <string name="standby_title">待机</string>
     <string name="dim_after">变暗等待时间</string>
     <string name="dim_after_hint">在这段时间内没有触摸，屏幕就会变暗。触摸即可唤醒。</string>

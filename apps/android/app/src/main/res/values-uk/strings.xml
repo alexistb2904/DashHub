@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Яскравість екрана, поки ви користуєтеся панеллю.</string>
     <string name="dashboard_size">Розмір панелі</string>
     <string name="dashboard_size_hint">Збільшує або зменшує кнопки й текст панелі лише на цьому пристрої.</string>
+    <string name="graphics">Графіка</string>
+    <string name="graphics_auto">Автоматично (%1$s)</string>
+    <string name="graphics_quality">Якість</string>
+    <string name="graphics_normal">Звичайна</string>
+    <string name="graphics_performance">Продуктивність</string>
+    <string name="graphics_auto_hint">Вибирається за потужністю пристрою та версією Android.</string>
+    <string name="graphics_quality_hint">Усі ефекти, якнайчіткіше та якнайплавніше. Для потужного пристрою.</string>
+    <string name="graphics_normal_hint">Той самий вигляд, але легша анімація.</string>
+    <string name="graphics_performance_hint">Менше розмиття й анімації: панель працює швидше, а пристрій менше гріється.</string>
     <string name="standby_title">Режим очікування</string>
     <string name="dim_after">Затемнювати через</string>
     <string name="dim_after_hint">Якщо стільки часу немає дотиків, екран затемнюється. Дотик знову його вмикає.</string>

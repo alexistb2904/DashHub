@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Hoe helder het scherm is terwijl je het dashboard gebruikt.</string>
     <string name="dashboard_size">Grootte van het dashboard</string>
     <string name="dashboard_size_hint">Maakt knoppen en tekst van het dashboard groter of kleiner, alleen op dit apparaat.</string>
+    <string name="graphics">Graphics</string>
+    <string name="graphics_auto">Automatisch (%1$s)</string>
+    <string name="graphics_quality">Kwaliteit</string>
+    <string name="graphics_normal">Normaal</string>
+    <string name="graphics_performance">Prestaties</string>
+    <string name="graphics_auto_hint">Gekozen op basis van de kracht van dit apparaat en de Android-versie.</string>
+    <string name="graphics_quality_hint">Alle effecten, zo scherp en vloeiend mogelijk. Voor een krachtig apparaat.</string>
+    <string name="graphics_normal_hint">Hetzelfde uiterlijk, met lichtere animaties.</string>
+    <string name="graphics_performance_hint">Minder vervaging en animaties, zodat het dashboard sneller werkt en het apparaat minder warm wordt.</string>
     <string name="standby_title">Stand-by</string>
     <string name="dim_after">Dimmen na</string>
     <string name="dim_after_hint">Als het scherm zo lang niet wordt aangeraakt, wordt het gedimd. Een aanraking wekt het.</string>

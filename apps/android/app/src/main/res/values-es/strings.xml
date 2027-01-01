@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Brillo de la pantalla mientras usas el panel.</string>
     <string name="dashboard_size">Tamaño del panel</string>
     <string name="dashboard_size_hint">Agranda o reduce los botones y el texto del panel solo en este dispositivo.</string>
+    <string name="graphics">Gráficos</string>
+    <string name="graphics_auto">Automático (%1$s)</string>
+    <string name="graphics_quality">Calidad</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Rendimiento</string>
+    <string name="graphics_auto_hint">Se elige según la potencia del dispositivo y su versión de Android.</string>
+    <string name="graphics_quality_hint">Todos los efectos, con la máxima nitidez y fluidez. Para un dispositivo potente.</string>
+    <string name="graphics_normal_hint">El mismo aspecto, con animaciones más ligeras.</string>
+    <string name="graphics_performance_hint">Menos desenfoque y animaciones: el panel va más rápido y el dispositivo se calienta menos.</string>
     <string name="standby_title">Reposo</string>
     <string name="dim_after">Atenuar tras</string>
     <string name="dim_after_hint">Si no se toca durante este tiempo, la pantalla se atenúa. Un toque la activa.</string>

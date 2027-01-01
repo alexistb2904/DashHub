@@ -776,6 +776,10 @@ class MainActivity : AppCompatActivity() {
         val percent = java.text.NumberFormat.getPercentInstance(androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0] ?: java.util.Locale.getDefault())
         choiceRow(display, R.string.dashboard_size, ZOOM_LEVELS.map { percent.format(it / 100.0) }, ZOOM_LEVELS.indexOf(prefs.optInt("zoom")),
             { R.string.dashboard_size_hint }) { save("zoom", ZOOM_LEVELS[it]) }
+        val names = mapOf("quality" to R.string.graphics_quality, "normal" to R.string.graphics_normal, "performance" to R.string.graphics_performance)
+        choiceRow(display, R.string.graphics, GRAPHICS.map { key -> names[key]?.let(::getString) ?: getString(R.string.graphics_auto, getString(names.getValue(autoGraphics()))) },
+            GRAPHICS.indexOf(prefs.optString("graphics")),
+            { listOf(R.string.graphics_auto_hint, R.string.graphics_quality_hint, R.string.graphics_normal_hint, R.string.graphics_performance_hint)[it] }) { save("graphics", GRAPHICS[it]) }
     }
 
     private fun standbyPage(body: LinearLayout, prefs: JSONObject) {

@@ -14,6 +14,17 @@ Change brightness, standby, the OLED option, screen-on behavior, media volume or
 
 **Standby display** is what the phone shows in standby: black, a moving clock, or **DashHub's screensaver**, which keeps the page open, dimmed. When the PC is unavailable, the app shows its own notice. If you chose the pet, a page or black in [**Settings → Standby**](overview.md#when-the-pc-is-off), that screen shows instead, and **Quit** closes the app. Both need the latest version of the app.
 
+## Graphics
+
+If the dashboard is slow or heats the phone, open **Settings → Display → Graphics** in the app:
+
+- **Automatic** picks one of the three levels below from the device's memory, its Android version and what its maker certified it for. The level it picked is written next to it.
+- **Quality** shows every effect, as sharp and smooth as possible.
+- **Normal** looks the same, with lighter animations in the sound visualizer.
+- **Performance** removes the blurs and most animations, and draws the visualizer, the pet and the lyrics less often.
+
+The choice applies to this device only.
+
 ## Light, proximity and motion
 
 While the dashboard is open, a paired phone sends its ambient light, proximity and motion to the PC. They appear as `phones.<name>.light` (lux), `phones.<name>.near` and `phones.<name>.moving`, where `<name>` is the device name in lowercase with underscores (`phones.kitchen_tablet.near`). Use them in states, conditions and automations like any other value, for example an automation that runs when `phones.kitchen_tablet.light` changes, or when `phones.kitchen_tablet.near` becomes true. A phone without one of these sensors leaves that value out.

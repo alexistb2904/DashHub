@@ -44,6 +44,7 @@ For USB or wireless debugging, open **Settings → Companion Apps** on the PC, t
 - **Discharge protection** restores the Android timeout on battery, below a level you choose (30% by default, from 5% to 95%). It cannot prevent charging past a percentage.
 - Standby reduces the window’s brightness and displays black or a clock. OLED protection (on by default) shifts the panel and clock without changing Android’s global brightness. Tap to restore. The screen is still on, not locked.
 - **Dashboard size** (80% to 200%) makes the dashboard bigger or smaller on this device only, for a screen whose Android density draws everything small.
+- **Graphics** (Automatic, Quality, Normal or Performance) makes the dashboard lighter on a slow device. The app sets `data-graphics` on the page's root element, which the styles and widgets read.
 - **Hide Android bars** gives the whole screen to the dashboard. Android screen pinning can keep the panel in front, with an Android-controlled exit.
 - **Make DashHub the Home app**, in **Settings → This device**, is an optional role approved through Android. Press Home to go back to DashHub, or open **Settings → This device → Use another Home app** and choose your old one. If the PC is unreachable, use the device settings button on the fallback screen. This is not a managed kiosk, and it does not unlock the phone or force boot launches. In the app list, hold an app to pin it to the top, put it in a folder or rearrange the list.
 

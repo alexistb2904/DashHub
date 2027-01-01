@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Seberapa terang layar saat Anda menggunakan dasbor.</string>
     <string name="dashboard_size">Ukuran dasbor</string>
     <string name="dashboard_size_hint">Memperbesar atau memperkecil tombol dan teks dasbor hanya di perangkat ini.</string>
+    <string name="graphics">Grafis</string>
+    <string name="graphics_auto">Otomatis (%1$s)</string>
+    <string name="graphics_quality">Kualitas</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Performa</string>
+    <string name="graphics_auto_hint">Dipilih menurut kemampuan perangkat dan versi Android-nya.</string>
+    <string name="graphics_quality_hint">Semua efek, setajam dan semulus mungkin. Untuk perangkat yang kuat.</string>
+    <string name="graphics_normal_hint">Tampilan sama, dengan animasi yang lebih ringan.</string>
+    <string name="graphics_performance_hint">Lebih sedikit blur dan animasi, sehingga dasbor lebih cepat dan perangkat tidak cepat panas.</string>
     <string name="standby_title">Siaga</string>
     <string name="dim_after">Redupkan setelah</string>
     <string name="dim_after_hint">Jika tidak disentuh selama ini, layar akan meredup. Satu sentuhan membangunkannya.</string>

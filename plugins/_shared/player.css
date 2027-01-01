@@ -2319,3 +2319,23 @@
     --art: min(calc(100cqw - 32px), calc(100cqh - 12cqw * var(--ts, 1) - 160px - 20px * var(--ts, 1)));
   }
 }
+
+/* Set by the Android app. These blurs and turns are worked out again each time something moves on the page. */
+:root[data-graphics="performance"] .ps-bg {
+  filter: brightness(0.25);
+}
+
+:root[data-graphics="performance"] .mp-bg {
+  filter: none !important;
+  opacity: 0.16;
+}
+
+:root[data-graphics="performance"] .ly .w,
+:root[data-graphics="performance"] .ly p {
+  filter: none !important;
+}
+
+:root[data-graphics="performance"] .mp.d-vinyl .mp-art,
+:root[data-graphics="performance"] .mp-tape i {
+  animation: none;
+}

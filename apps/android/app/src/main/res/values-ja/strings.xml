@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">ダッシュボードを使っている間の画面の明るさです。</string>
     <string name="dashboard_size">ダッシュボードの大きさ</string>
     <string name="dashboard_size_hint">このデバイスでだけ、ダッシュボードのボタンや文字を大きく、または小さくします。</string>
+    <string name="graphics">グラフィック</string>
+    <string name="graphics_auto">自動（%1$s）</string>
+    <string name="graphics_quality">画質優先</string>
+    <string name="graphics_normal">標準</string>
+    <string name="graphics_performance">動作優先</string>
+    <string name="graphics_auto_hint">デバイスの性能と Android のバージョンに合わせて選びます。</string>
+    <string name="graphics_quality_hint">すべての効果を、できるだけ鮮明でなめらかに表示します。高性能なデバイス向けです。</string>
+    <string name="graphics_normal_hint">見た目はそのままで、アニメーションを軽くします。</string>
+    <string name="graphics_performance_hint">ぼかしやアニメーションを減らします。ダッシュボードの動作が速くなり、発熱も抑えられます。</string>
     <string name="standby_title">スタンバイ</string>
     <string name="dim_after">暗くするまでの時間</string>
     <string name="dim_after_hint">この時間タッチがないと画面が暗くなります。タッチすると復帰します。</string>

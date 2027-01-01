@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Brilho da tela enquanto você usa o painel.</string>
     <string name="dashboard_size">Tamanho do painel</string>
     <string name="dashboard_size_hint">Aumenta ou diminui os botões e o texto do painel só neste dispositivo.</string>
+    <string name="graphics">Gráficos</string>
+    <string name="graphics_auto">Automático (%1$s)</string>
+    <string name="graphics_quality">Qualidade</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Desempenho</string>
+    <string name="graphics_auto_hint">Escolhido de acordo com a potência do dispositivo e a versão do Android.</string>
+    <string name="graphics_quality_hint">Todos os efeitos, com o máximo de nitidez e fluidez. Para um dispositivo potente.</string>
+    <string name="graphics_normal_hint">O mesmo visual, com animações mais leves.</string>
+    <string name="graphics_performance_hint">Menos desfoque e animações: o painel fica mais rápido e o dispositivo esquenta menos.</string>
     <string name="standby_title">Repouso</string>
     <string name="dim_after">Escurecer após</string>
     <string name="dim_after_hint">Sem nenhum toque por esse tempo, a tela escurece. Um toque a reativa.</string>

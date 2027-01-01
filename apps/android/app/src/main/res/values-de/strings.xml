@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Wie hell der Bildschirm ist, während du das Dashboard nutzt.</string>
     <string name="dashboard_size">Größe des Dashboards</string>
     <string name="dashboard_size_hint">Macht Schaltflächen und Text des Dashboards nur auf diesem Gerät größer oder kleiner.</string>
+    <string name="graphics">Grafik</string>
+    <string name="graphics_auto">Automatisch (%1$s)</string>
+    <string name="graphics_quality">Qualität</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Leistung</string>
+    <string name="graphics_auto_hint">Wird nach Leistung und Android-Version dieses Geräts gewählt.</string>
+    <string name="graphics_quality_hint">Alle Effekte, so scharf und flüssig wie möglich. Für ein starkes Gerät.</string>
+    <string name="graphics_normal_hint">Gleiches Aussehen mit sparsameren Animationen.</string>
+    <string name="graphics_performance_hint">Weniger Unschärfe und Animationen: Das Dashboard läuft schneller und das Gerät bleibt kühler.</string>
     <string name="standby_title">Standby</string>
     <string name="dim_after">Abdunkeln nach</string>
     <string name="dim_after_hint">Ohne Berührung für diese Zeit wird der Bildschirm abgedunkelt. Eine Berührung weckt ihn.</string>

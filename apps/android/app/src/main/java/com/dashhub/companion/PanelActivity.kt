@@ -285,6 +285,9 @@ class PanelActivity : ComponentActivity() {
         return KeptPanel(keepKey, panel, address, resumeUrl)
     }
 
+    private fun applyGraphics(view: WebView) =
+        view.evaluateJavascript(graphicsScript(prefs.optString("graphics").takeIf { it != "auto" } ?: autoGraphics()), null)
+
     private fun ownsPanel() = ::panel.isInitialized && !handedOver
 
     @Suppress("SetJavaScriptEnabled")
@@ -320,10 +323,14 @@ class PanelActivity : ComponentActivity() {
                 return sameOrigin(address, next) && openCompanionPage(next)
             }
 
-            override fun onPageCommitVisible(view: WebView, url: String) = PanelZoom.apply(view)
+            override fun onPageCommitVisible(view: WebView, url: String) {
+                PanelZoom.apply(view)
+                applyGraphics(view)
+            }
 
             override fun onPageFinished(view: WebView, url: String) {
                 PanelZoom.apply(view)
+                applyGraphics(view)
                 // Loading again over a stuck load reports the one it cancels as finished.
                 if (view.progress <= 10) return
                 val current = parseHttp(url) ?: return
@@ -1127,6 +1134,7 @@ class PanelActivity : ComponentActivity() {
         probeGeneration++
         prefs = storage.read()
         PanelZoom.set(panel, prefs.optInt("zoom"))
+        applyGraphics(panel)
         applyScreenPin()
         lastTouch = SystemClock.elapsedRealtime()
         // Wi-Fi often needs a few seconds once the screen is back on: don't go dark for being offline at once.

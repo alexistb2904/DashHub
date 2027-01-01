@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Яркость экрана, пока вы пользуетесь панелью.</string>
     <string name="dashboard_size">Размер панели</string>
     <string name="dashboard_size_hint">Увеличивает или уменьшает кнопки и текст панели только на этом устройстве.</string>
+    <string name="graphics">Графика</string>
+    <string name="graphics_auto">Автоматически (%1$s)</string>
+    <string name="graphics_quality">Качество</string>
+    <string name="graphics_normal">Обычная</string>
+    <string name="graphics_performance">Производительность</string>
+    <string name="graphics_auto_hint">Выбирается по мощности устройства и версии Android.</string>
+    <string name="graphics_quality_hint">Все эффекты, максимально чётко и плавно. Для мощного устройства.</string>
+    <string name="graphics_normal_hint">Тот же вид, но анимация легче.</string>
+    <string name="graphics_performance_hint">Меньше размытия и анимации: панель работает быстрее, а устройство меньше греется.</string>
     <string name="standby_title">Ожидание</string>
     <string name="dim_after">Затемнять через</string>
     <string name="dim_after_hint">Если столько времени нет касаний, экран затемняется. Касание снова его включает.</string>

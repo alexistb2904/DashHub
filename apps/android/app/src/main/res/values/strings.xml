@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">How bright the screen is while you use the dashboard.</string>
     <string name="dashboard_size">Dashboard size</string>
     <string name="dashboard_size_hint">Makes the dashboard’s buttons and text bigger or smaller on this device only.</string>
+    <string name="graphics">Graphics</string>
+    <string name="graphics_auto">Automatic (%1$s)</string>
+    <string name="graphics_quality">Quality</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Performance</string>
+    <string name="graphics_auto_hint">Chosen for you from this device’s power and Android version.</string>
+    <string name="graphics_quality_hint">Every effect, as sharp and smooth as possible. For a powerful device.</string>
+    <string name="graphics_normal_hint">Same look, with lighter animations.</string>
+    <string name="graphics_performance_hint">Fewer blurs and animations, so the dashboard runs faster and heats the device less.</string>
     <string name="standby_title">Standby</string>
     <string name="dim_after">Dim after</string>
     <string name="dim_after_hint">With no touch for this long, the screen dims. A touch wakes it.</string>

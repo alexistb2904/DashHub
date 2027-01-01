@@ -35,6 +35,6 @@ On Windows 10 before version 2004, only outputs and microphones can be heard. On
 
 ## What it costs
 
-The widget draws only while there is sound and while you can see it. On a slow screen it lowers its own quality to stay smooth. On our test PC, listening took less than 2% of one processor core.
+The widget draws only while there is sound and while you can see it. On a phone, a tablet or a Nest Hub it draws about 30 pictures a second, and it lowers its own quality further on a slow screen. In the Android app, [**Graphics**](../screens/android-settings.md#graphics) changes this. On our test PC, listening took less than 2% of one processor core.
 
 The sound never leaves the PC. A screen receives the height of the bars and nothing else, and a microphone is only heard if you add it to a widget.

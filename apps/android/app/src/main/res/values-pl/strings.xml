@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Jasność ekranu podczas korzystania z panelu.</string>
     <string name="dashboard_size">Rozmiar panelu</string>
     <string name="dashboard_size_hint">Powiększa lub pomniejsza przyciski i tekst panelu tylko na tym urządzeniu.</string>
+    <string name="graphics">Grafika</string>
+    <string name="graphics_auto">Automatycznie (%1$s)</string>
+    <string name="graphics_quality">Jakość</string>
+    <string name="graphics_normal">Normalna</string>
+    <string name="graphics_performance">Wydajność</string>
+    <string name="graphics_auto_hint">Dobierana do mocy urządzenia i wersji Androida.</string>
+    <string name="graphics_quality_hint">Wszystkie efekty, jak najostrzej i najpłynniej. Dla wydajnego urządzenia.</string>
+    <string name="graphics_normal_hint">Ten sam wygląd, lżejsze animacje.</string>
+    <string name="graphics_performance_hint">Mniej rozmycia i animacji: panel działa szybciej, a urządzenie mniej się nagrzewa.</string>
     <string name="standby_title">Czuwanie</string>
     <string name="dim_after">Przyciemnij po</string>
     <string name="dim_after_hint">Po tym czasie bez dotyku ekran się przyciemnia. Dotknięcie go wybudza.</string>

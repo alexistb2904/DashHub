@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Luminosité de l’écran quand vous utilisez le tableau de bord.</string>
     <string name="dashboard_size">Taille du tableau de bord</string>
     <string name="dashboard_size_hint">Agrandit ou réduit les boutons et le texte du tableau de bord sur cet appareil uniquement.</string>
+    <string name="graphics">Graphismes</string>
+    <string name="graphics_auto">Automatique (%1$s)</string>
+    <string name="graphics_quality">Qualité</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Performance</string>
+    <string name="graphics_auto_hint">Choisi selon la puissance de l’appareil et sa version d’Android.</string>
+    <string name="graphics_quality_hint">Tous les effets, aussi nets et fluides que possible. Pour un appareil puissant.</string>
+    <string name="graphics_normal_hint">Le même aspect, avec des animations plus légères.</string>
+    <string name="graphics_performance_hint">Moins de flou et d’animations : le tableau de bord va plus vite et l’appareil chauffe moins.</string>
     <string name="standby_title">Veille</string>
     <string name="dim_after">Passer en veille après</string>
     <string name="dim_after_hint">Sans contact pendant ce temps, l’écran baisse. Un toucher le réveille.</string>

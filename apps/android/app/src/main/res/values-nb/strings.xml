@@ -83,6 +83,15 @@
     <string name="active_brightness_hint">Hvor lys skjermen er mens du bruker dashbordet.</string>
     <string name="dashboard_size">Størrelse på dashbordet</string>
     <string name="dashboard_size_hint">Gjør knappene og teksten i dashbordet større eller mindre, bare på denne enheten.</string>
+    <string name="graphics">Grafikk</string>
+    <string name="graphics_auto">Automatisk (%1$s)</string>
+    <string name="graphics_quality">Kvalitet</string>
+    <string name="graphics_normal">Normal</string>
+    <string name="graphics_performance">Ytelse</string>
+    <string name="graphics_auto_hint">Velges ut fra hvor kraftig enheten er og Android-versjonen.</string>
+    <string name="graphics_quality_hint">Alle effekter, så skarpt og jevnt som mulig. For en kraftig enhet.</string>
+    <string name="graphics_normal_hint">Samme utseende, med lettere animasjoner.</string>
+    <string name="graphics_performance_hint">Mindre uskarphet og færre animasjoner, så dashbordet går raskere og enheten blir mindre varm.</string>
     <string name="standby_title">Hvilemodus</string>
     <string name="dim_after">Demp etter</string>
     <string name="dim_after_hint">Uten berøring så lenge dempes skjermen. En berøring vekker den.</string>
