@@ -23,8 +23,12 @@ WORKERS = min(2 if any(UI in t.parents for t in tests) else 4, os.cpu_count() or
 def run(test):
     limit = BROWSER_SECONDS if UI in test.parents else SECONDS
     start = time.time()
-    with tempfile.TemporaryDirectory(prefix="dashhub-ci-", ignore_cleanup_errors=True) as data, tempfile.TemporaryFile() as output:
-        env = {**os.environ, "DASHHUB_DATA": data, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "PYTHONFAULTHANDLER": "1"}
+    with tempfile.TemporaryDirectory(prefix="dashhub-ci-", ignore_cleanup_errors=True) as folder, tempfile.TemporaryFile() as output:
+        data, temp = Path(folder, "data"), Path(folder, "tmp")
+        data.mkdir()
+        temp.mkdir()
+        # Not TMPDIR: the one of macOS is already long, and a socket path has a limit of 104 characters.
+        env = {**os.environ, "DASHHUB_DATA": str(data), "TEMP": str(temp), "TMP": str(temp), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "PYTHONFAULTHANDLER": "1"}
         # The tests of the capture choose their own session: a developer's Wayland desktop must not decide for them.
         for name in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE"):
             env.pop(name, None)

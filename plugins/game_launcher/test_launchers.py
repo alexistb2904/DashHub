@@ -1,7 +1,9 @@
 import asyncio
+import atexit
 import importlib.util
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -350,6 +352,7 @@ def make_pc(home):
 
 async def main():
     home = Path(tempfile.mkdtemp())
+    atexit.register(shutil.rmtree, home, ignore_errors=True)
     parser_tests(home / "parsers")
     root, epic, gog, xbox, script, marker = make_pc(home)
     launchers.epic_folders = lambda: [epic]
