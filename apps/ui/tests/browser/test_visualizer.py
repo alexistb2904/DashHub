@@ -80,6 +80,14 @@ def run():
                 assert not outside, f"words cut by the edge of the widget: {outside}"
                 page.set_viewport_size({"width": 1024, "height": 600})
 
+                wide = """() => document.querySelector('[data-id="lyrics"] canvas').width"""
+                sizes = []
+                page.evaluate("() => { Object.defineProperty(window, 'devicePixelRatio', { value: 3 }); }")
+                for level in ("performance", "normal", "quality"):
+                    page.evaluate("(level) => { document.documentElement.dataset.graphics = level; }", level)
+                    page.wait_for_function(f"(before) => ({wide})() > before" if sizes else f"() => ({wide})() <= 1024", arg=sizes[-1] if sizes else None)
+                    sizes.append(page.evaluate(wide))
+
                 page.locator('[data-id="bars"] .vz-tap').click()
                 page.wait_for_function("() => window.heard.size === 1")
                 page.keyboard.press("Escape")

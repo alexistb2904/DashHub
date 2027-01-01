@@ -281,7 +281,7 @@ function sparks(s, radius) {
   s.owed = Math.min(20, (s.owed ?? 0) + s.dt * (s.level > 0.04 ? 8 + s.level * 70 : 0) + (s.hit ? 14 : 0));
   while (s.owed >= 1) {
     s.owed--;
-    if (all.length >= 200) continue;
+    if (all.length >= STEPS[quality].sparks) continue;
     const angle = Math.random() * TURN,
       slow = clamp(room(Math.cos(angle), Math.sin(angle)) / (radius * 3), 1, 2.4);
     all.push({
@@ -736,34 +736,70 @@ const DRAW = {
 const scenes = new Set();
 // A desktop follows the frame rate its owner picked, which would look like a slow device here.
 const measured = location.pathname !== "/desktop";
+// From the lightest to the finest: pixels for each point of the page, pixels at most, milliseconds between two pictures, and how late they come before the next one down is used.
+const STEPS = [
+  { scale: 1, pixels: 0.5e6, gap: 45, sparks: 60 },
+  { scale: 1.5, pixels: 1e6, gap: 30, late: 1 / 22, sparks: 120 },
+  { scale: 2, pixels: 2.1e6, gap: 13, late: 1 / 38, sparks: 200 },
+];
+const LEVELS = { performance: 0, normal: 1, quality: 2 };
 let frame = 0,
+  timer = 0,
+  asked = 0,
+  beat = 0,
+  learned = 0,
   last = 0,
   usual = 1 / 60,
+  most = 2,
   quality = 2,
   watch = 0;
 
-const again = () => (frame ||= requestAnimationFrame(tick));
+// A timer sleeps through the frames that would be skipped: each one asked for wakes the whole page, even with nothing drawn.
+function again(wait = 0) {
+  if (frame || timer) return;
+  const ask = () => ((timer = 0), (frame = requestAnimationFrame(tick)));
+  if (wait > 0) timer = setTimeout(ask, wait);
+  else ask();
+}
+
+function use(step) {
+  quality = step;
+  usual = STEPS[step].gap / 1000;
+  for (const scene of scenes) scene.resize();
+}
+
+function follow() {
+  const wanted = LEVELS[root.dataset.graphics] ?? (matchMedia("(pointer: coarse)").matches ? 1 : 2);
+  if (wanted !== most) use((most = wanted));
+}
 
 function tick(stamp) {
   frame = 0;
-  if (last && stamp - last < (quality ? 12 : 30)) return void again();
+  const { gap } = STEPS[quality];
+  // The first frames follow each other, which tells the rate of the screen.
+  if (learned < 12) {
+    if (asked && stamp - asked > 3) beat = Math.min(beat || 50, stamp - asked);
+    asked = stamp;
+    learned++;
+  }
+  if (last && stamp - last < gap - beat * 0.1) return void again();
   const dt = last ? (stamp - last) / 1000 : 1 / 60;
   if (measured && last && dt < 0.2) {
     usual += (dt - usual) * 0.03;
-    if (usual > 1 / 38 && quality) {
-      quality--;
-      usual = 1 / 60;
-      for (const scene of scenes) scene.resize();
-    }
+    if (usual > STEPS[quality].late) use(quality - 1);
   }
   last = stamp;
   let busy = false;
   for (const scene of scenes) if (scene.shown) busy = scene.step(Math.min(dt, 0.1)) || busy;
-  if (busy) again();
-  else last = 0;
+  if (!busy) last = asked = beat = learned = 0;
+  else if (learned < 12) again();
+  else again((Math.ceil(gap / beat - 0.1) - 0.6) * beat - (performance.now() - stamp));
 }
 
-const check = () => scenes.forEach((scene) => scene.check());
+const check = () => {
+  follow();
+  scenes.forEach((scene) => scene.check());
+};
 document.addEventListener("visibilitychange", check);
 
 function makeScene(canvas, latest) {
@@ -854,8 +890,8 @@ function makeScene(canvas, latest) {
       s.W = box.clientWidth;
       s.H = box.clientHeight;
       if (!s.W || !s.H) return;
-      // Past two million pixels, more of them only cost time.
-      s.scale = Math.min(window.devicePixelRatio || 1, [0.75, 1, 2][quality], Math.sqrt(2.1e6 / (s.W * s.H)));
+      const { scale, pixels } = STEPS[quality];
+      s.scale = Math.min(window.devicePixelRatio || 1, scale, Math.sqrt(pixels / (s.W * s.H)));
       canvas.width = Math.round(s.W * s.scale);
       canvas.height = Math.round(s.H * s.scale);
       ctx.setTransform(canvas.width / s.W, 0, 0, canvas.height / s.H, 0, 0);
@@ -1056,6 +1092,7 @@ function makeScene(canvas, latest) {
     near = entry.isIntersecting;
     s.check();
   });
+  follow();
   scenes.add(s);
   s.refresh();
   s.resize();
