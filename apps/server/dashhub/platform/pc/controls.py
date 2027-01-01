@@ -182,22 +182,24 @@ def _playing(**fresh):
     for session in sessions(**fresh):
         if session.pid:
             try:
-                yield session, psutil.Process(session.pid)
-            except psutil.NoSuchProcess:
-                pass
+                process = psutil.Process(session.pid)
+                name = process.name().removesuffix(".exe")
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
+            yield session, process, name
 
 
 def _windows_sessions():
     out = {}
-    for session, process in _playing():
-        name, (level, muted, playing) = process.name().removesuffix(".exe"), session.read()
+    for session, process, name in _playing():
+        level, muted, playing = session.read()
         entry = out.setdefault(slug(name), {"name": name, "volume": round(level * 100), "muted": muted, "playing": False, "exe": _exe(process)})
         entry["playing"] = entry["playing"] or playing
     return out
 
 
 def _windows_set(app, level=None, mute=None):
-    found = [session for session, process in _playing(within=1) if slug(process.name().removesuffix(".exe")) == app]
+    found = [session for session, _, name in _playing(within=1) if slug(name) == app]
     for session in found:
         session.set(None if level is None else level / 100, mute)
     return bool(found)
