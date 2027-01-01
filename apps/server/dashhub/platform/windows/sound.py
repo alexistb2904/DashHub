@@ -283,12 +283,15 @@ def players():
                 with contextlib.suppress(OSError, psutil.Error):
                     pid = value(w.DWORD, _program, ask(_query, ask(_item, listed, n), SESSION))
                     if pid and pid not in out:
-                        out[pid] = psutil.Process(pid)
-    return [(process, process.name().removesuffix(".exe")) for process in out.values() if process.is_running()]
+                        process = psutil.Process(pid)
+                        out[pid] = process, process.name().removesuffix(".exe")
+    return [(process, name) for process, name in out.values() if process.is_running()]
 
 
 def client_of(kind, name):
     """What records a source, and a function that tells when to open it again: the default device moved, or the app was closed."""
+    import psutil
+
     SOUND.enumerator()
     if kind == "all":
         try:
@@ -302,8 +305,9 @@ def client_of(kind, name):
         if process is None:
             raise LookupError(name)
         # The sound may come from a helper: the first process of the program has them all under it.
-        while (parent := process.parent()) and parent.name().lower().removesuffix(".exe") == name:
-            process = parent
+        with contextlib.suppress(psutil.Error):
+            while (parent := process.parent()) and parent.name().lower().removesuffix(".exe") == name:
+                process = parent
         return OPENER().open(process.pid), lambda: not process.is_running()
     flow = INPUT if kind == "input" else OUTPUT
     if name != "default":

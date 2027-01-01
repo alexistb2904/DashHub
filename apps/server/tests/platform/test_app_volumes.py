@@ -118,6 +118,36 @@ def stale_windows_sessions():
         assert log == [("volume", "Spotify.exe", 25), ("mute", "Spotify.exe", True)]
 
 
+def closed_players():
+    """An app that closes while the visualizer lists or opens it leaves the others alone."""
+    import psutil
+
+    from dashhub.platform.windows import sound
+
+    def program(name, parent=None):
+        def read(answer):
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        return SimpleNamespace(pid=name, name=lambda: read(name), parent=lambda: read(parent), is_running=lambda: True)
+
+    processes = {4: program(psutil.NoSuchProcess(4)), 8: program(psutil.AccessDenied(8)),
+                 12: program("Spotify.exe", program("Spotify.exe", program(psutil.AccessDenied(1))))}
+    real = sound.ask, sound.value, sound.SOUND, sound.OPENER, psutil.Process
+    counts = iter([1, 3, *processes] * 2)
+    try:
+        sound.ask, sound.value = lambda *_: None, lambda *_: next(counts)
+        sound.SOUND = sound.Sound()
+        sound.SOUND.enumerator = lambda: None
+        sound.OPENER = lambda: SimpleNamespace(open=lambda pid: ("client", pid))
+        psutil.Process = processes.get
+        assert [name for _, name in sound.players()] == ["Spotify"]
+        assert sound.client_of("app", "Spotify")[0] == ("client", "Spotify.exe")
+    finally:
+        sound.ask, sound.value, sound.SOUND, sound.OPENER, psutil.Process = real
+
+
 def windows_sound():
     """The default devices are kept until Windows says that one changed, and found again when a kept one no longer answers."""
     from dashhub.platform.windows import sound
@@ -287,4 +317,5 @@ asyncio.run(mixer())
 asyncio.run(app_groups())
 if sys.platform == "win32":
     windows_sound()
+    closed_players()
 print("app volumes: ok")
