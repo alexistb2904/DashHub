@@ -6,6 +6,7 @@
   "updates.status_checking": "新しいバージョンを探しています…",
   "updates.status_up_to_date": "DashHub は最新です。",
   "updates.status_available": "バージョン {version} が利用可能です。",
+  "updates.ask_hint": "現在のバージョンは {current} です。DashHub は自動的に再起動して更新をインストールします。",
   "updates.status_downloading": "バージョン {version} をダウンロードしています…",
   "updates.status_ready": "バージョン {version} をダウンロードしました。インストールするには DashHub を再起動してください。",
   "updates.status_installing": "インストールしています… DashHub は再起動します。",

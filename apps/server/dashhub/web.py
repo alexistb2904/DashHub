@@ -132,6 +132,18 @@ async def setup_page(_):
     return web.FileResponse(WEB / "setup.html", headers=NO_CACHE)
 
 
+async def _ask_update(app, state):
+    def answer(index):
+        if index == 0:
+            app["updates"].request("install")
+
+    try:
+        await overlay.notify(i18n.t("core.update_available_title", version=state["latest"]), i18n.t("core.update_available_body", current=state.get("current", "")),
+                             [i18n.t("core.tray_update_install"), i18n.t("core.update_later")], answer, port=app["settings"]["port"], stay=True)
+    except Exception as e:
+        print(f"Update notification: {e!r}", flush=True)
+
+
 def _listen_stdin(state):
     def handle(command):
         app = state["app"]
@@ -235,6 +247,7 @@ async def _lifecycle(app):
     checker.cancel()
     replies.cancel()
     icons.cancel()
+    await overlay.withdraw()
     await app["beacon"].close()
     if releases:
         releases.cancel()
@@ -296,7 +309,8 @@ def make_app(settings, managed=False):
     app[PREVIEW_STATE] = PreviewState()
 
     app["updates"] = ServerUpdates() if settings.get("_server") else Updates(managed, lambda version: app["host"].notify(
-        "DashHub", i18n.t("core.dashhub_version_is_ready", version=version), i18n.t("core.restart_dashhub_to_install_it")))
+        "DashHub", i18n.t("core.dashhub_version_is_ready", version=version), i18n.t("core.restart_dashhub_to_install_it")),
+        lambda state: app["loop"].create_task(_ask_update(app, state)))
     app["automations"] = app["host"].automations = Automations(app["host"])
     app["streamdeck"] = app["host"].streamdeck = StreamDecks(app["host"])
     app["desktop"] = app["host"].desktop = Desktop(app["host"]) if managed and not settings.get("_server") else None

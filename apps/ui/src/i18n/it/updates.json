@@ -6,6 +6,7 @@
   "updates.status_checking": "Ricerca di una nuova versione…",
   "updates.status_up_to_date": "DashHub è aggiornato.",
   "updates.status_available": "È disponibile la versione {version}.",
+  "updates.ask_hint": "Hai la versione {current}. DashHub si riavvia da solo per installare l'aggiornamento.",
   "updates.status_downloading": "Download della versione {version}…",
   "updates.status_ready": "La versione {version} è stata scaricata. Riavvia DashHub per installarla.",
   "updates.status_installing": "Installazione… DashHub si riavvierà.",

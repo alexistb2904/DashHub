@@ -6,6 +6,7 @@
   "updates.status_checking": "새 버전 찾는 중…",
   "updates.status_up_to_date": "DashHub가 최신 버전이에요.",
   "updates.status_available": "버전 {version}을(를) 사용할 수 있어요.",
+  "updates.ask_hint": "지금 버전은 {current}이에요. DashHub가 자동으로 다시 시작되면서 업데이트를 설치해요.",
   "updates.status_downloading": "버전 {version} 다운로드 중…",
   "updates.status_ready": "버전 {version}을(를) 다운로드했어요. 설치하려면 DashHub를 다시 시작하세요.",
   "updates.status_installing": "설치 중… DashHub가 다시 시작돼요.",

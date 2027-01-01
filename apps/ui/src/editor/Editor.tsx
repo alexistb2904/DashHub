@@ -63,6 +63,7 @@ import { SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, Moni
 import { inside } from "../core/layout/desktop";
 import { Menu, MenuButton, PointMenu, Select, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./help/WhatsNew";
+import { UpdateAsk } from "./settings/Updates";
 import { ThemeButton, ThemeEditor } from "./themes/Themes";
 import { copyWidgetCode, parseCode, pasteCode, PasteCode } from "./code/WidgetCode";
 import { AutomationStudio, studioStart } from "./automations/AutomationStudio";
@@ -741,6 +742,7 @@ export function Editor() {
 			{!practicing && !dialog.value && !install && <ExtensionUpdates />}
 			{!practicing && !dialog.value && !install && <WhatsNew />}
 			{!practicing && !dialog.value && <AccessAsks />}
+			{!practicing && !dialog.value && !install && <UpdateAsk />}
 			{menu.value && <TileMenu at={menu.value} />}
 			{pasteCode.value && <PasteCode />}
 			<Toast />

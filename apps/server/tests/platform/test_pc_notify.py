@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
@@ -96,9 +97,21 @@ async def linux():
         fake.emit("ActionInvoked", [len(fake.calls), "default"])
         assert hits == [0] and not overlay.BUBBLES, "a click on the notification itself is its only answer"
 
+        variant = SimpleNamespace(Variant=lambda kind, value: SimpleNamespace(value=value))
+        with mock.patch.dict(sys.modules, dbus_fast=variant):
+            await overlay.notify("DashHub 2 is available", "", ["Restart", "Later"], hits.append, stay=True)
+        hints, expires = fake.calls[-1][-1][-2:]
+        shown = len(fake.calls)
+        assert hints["urgency"].value == 2 and expires == 0, "it stays until it is answered"
+        await overlay.withdraw()
+        assert fake.calls[-1][3:] == ("CloseNotification", "u", [shown]) and not overlay.STAYING
+        overlay.forget(next(iter(overlay.ANSWERS)))
+
 
 asyncio.run(linux())
 assert overlay.toast_xml("Hi & bye", "b", ["Show"], "k1", tap=True) == PLAIN.replace("<toast>", '<toast launch="k1:0">'), "no button, the notification is the button"
+
+assert overlay.toast_xml("t", "b", ["Yes"], "k1", stay=True).startswith('<toast scenario="reminder"><visual>')
 
 
 async def expiry():

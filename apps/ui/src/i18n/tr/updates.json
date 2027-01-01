@@ -6,6 +6,7 @@
   "updates.status_checking": "Yeni sürüm aranıyor…",
   "updates.status_up_to_date": "DashHub güncel.",
   "updates.status_available": "{version} sürümü hazır.",
+  "updates.ask_hint": "{current} sürümünü kullanıyorsun. DashHub güncellemeyi yüklemek için kendiliğinden yeniden başlar.",
   "updates.status_downloading": "{version} sürümü indiriliyor…",
   "updates.status_ready": "{version} sürümü indirildi. Yüklemek için DashHub'ı yeniden başlat.",
   "updates.status_installing": "Yükleniyor… DashHub yeniden başlayacak.",

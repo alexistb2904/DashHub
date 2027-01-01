@@ -728,7 +728,7 @@ fn overlay(app: &AppHandle, msg: &Value) {
     if !buttons {
         let _ = window.set_ignore_cursor_events(true);
     }
-    let shown = Duration::from_secs_f64(msg["seconds"].as_f64().unwrap_or(5.0).clamp(1.0, if buttons { 600.0 } else { 60.0 }));
+    let shown = Duration::from_secs_f64(msg["seconds"].as_f64().unwrap_or(5.0).clamp(1.0, if buttons { 86_400.0 } else { 60.0 }));
     thread::spawn(move || {
         thread::sleep(shown);
         let _ = window.close();

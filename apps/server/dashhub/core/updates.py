@@ -81,9 +81,11 @@ class ServerUpdates:
 
 
 class Updates:
-    def __init__(self, managed, notify, write=None):
+    def __init__(self, managed, notify, ask, write=None):
         self.managed = managed
         self.notify = notify
+        self.ask = ask
+        self.asked = self.asking = None
         self.write = write or (lambda line: print(line, file=sys.__stdout__, flush=True))
         self.state = {"supported": False, "status": "unsupported", "reason": "starting" if managed else "unmanaged"}
 
@@ -101,6 +103,10 @@ class Updates:
         self.state = state
         if state["status"] == "ready" and before != "ready" and state.get("latest"):
             self.notify(str(state["latest"]))
+        # A download that failed is asked about too, or a slow connection keeps an old version for good.
+        if state["status"] in ("ready", "error") and state.get("latest") and state["latest"] != self.asked:
+            self.asked = state["latest"]
+            self.asking = self.ask(state)
 
     def request(self, action, value=None):
         if not self.managed or action not in ACTIONS:

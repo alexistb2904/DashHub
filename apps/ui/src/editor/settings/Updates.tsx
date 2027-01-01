@@ -6,8 +6,11 @@ import { api, say } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
 import { dateTimeText } from "../format";
 import { Switch } from "../ui";
+import { usePolling } from "../usePolling";
+import { reopen, settingsJump } from "./Settings";
 
 const ENDPOINT = "/api/admin/updates";
+const LATER = "dashhub-update-later";
 const SERVER_GUIDE = "https://github.com/alexistb2904/DashHub/blob/main/docs/server/update.md";
 
 type Status = "unsupported" | "idle" | "checking" | "up_to_date" | "available" | "downloading" | "ready" | "installing" | "error";
@@ -50,6 +53,69 @@ const REASON: Record<string, string> = {
 function size(bytes: number) {
 	const mb = bytes / 1024 ** 2;
 	return new Intl.NumberFormat(locale(), { style: "unit", unit: "megabyte", unitDisplay: "short", maximumFractionDigits: 1 }).format(mb);
+}
+
+export function UpdateAsk() {
+	const [view, setView] = useState<View | null>(null);
+	const [later, setLater] = useState(() => sessionStorage.getItem(LATER));
+	const [started, setStarted] = useState(false);
+	const read = () =>
+		api<View>("GET", ENDPOINT)
+			.then(setView)
+			.catch(() => {});
+	usePolling(read, 3000);
+
+	const version = view?.latest;
+	if (!view?.supported || !version || later === version) return null;
+	const busy = ["checking", "downloading", "installing"].includes(view.status);
+	// With automatic updates the download starts by itself, so the card waits for its end.
+	if (!started && (busy || (view.status === "available" && view.automatic))) return null;
+
+	const close = () => {
+		sessionStorage.setItem(LATER, version);
+		setLater(version);
+	};
+	const install = () => {
+		setStarted(true);
+		api<View>("POST", ENDPOINT, { action: "install" })
+			.then(setView)
+			.catch((e) => say((e as Error).message));
+	};
+	const details = () => {
+		settingsJump.value = { tab: "updates", id: "" };
+		reopen("settings");
+	};
+	return (
+		<div class="access-ask update-ask" role="status">
+			<span class="access-ask-text">
+				<b>{t("updates.status_available", { version })}</b>
+				<span class="hint">
+					{busy || view.status === "error"
+						? t(STATUS[view.status], { version })
+						: view.server
+							? t("updates.server_how")
+							: t("updates.ask_hint", { current: view.current ?? "" })}
+				</span>
+			</span>
+			<div class="row">
+				{view.server ? (
+					<a class="btn primary" href={SERVER_GUIDE} target="_blank" rel="noopener noreferrer">
+						{t("updates.server_guide")}
+					</a>
+				) : (
+					<button type="button" class="btn primary" disabled={busy} onClick={install}>
+						{t(view.status === "ready" ? "updates.restart" : "updates.update_now")}
+					</button>
+				)}
+				<button type="button" class="btn ghost" onClick={details}>
+					{t("updates.notes_for", { version })}
+				</button>
+			</div>
+			<button type="button" class="mini" aria-label={t("editor.ext_updates_later")} title={t("editor.ext_updates_later")} onClick={close}>
+				<Icon name="x" size={16} />
+			</button>
+		</div>
+	);
 }
 
 export function Updates() {

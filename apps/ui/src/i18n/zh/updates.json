@@ -6,6 +6,7 @@
   "updates.status_checking": "正在查找新版本…",
   "updates.status_up_to_date": "DashHub 已是最新版本。",
   "updates.status_available": "版本 {version} 可用。",
+  "updates.ask_hint": "你现在使用的是版本 {current}。DashHub 会自动重启以安装更新。",
   "updates.status_downloading": "正在下载版本 {version}…",
   "updates.status_ready": "版本 {version} 已下载。重启 DashHub 以安装。",
   "updates.status_installing": "正在安装… DashHub 将会重启。",

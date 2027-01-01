@@ -6,6 +6,7 @@
   "updates.status_checking": "Mencari versi baru…",
   "updates.status_up_to_date": "DashHub sudah versi terbaru.",
   "updates.status_available": "Versi {version} tersedia.",
+  "updates.ask_hint": "Anda memakai versi {current}. DashHub akan dimulai ulang sendiri untuk memasang pembaruan.",
   "updates.status_downloading": "Mengunduh versi {version}…",
   "updates.status_ready": "Versi {version} sudah diunduh. Mulai ulang DashHub untuk memasangnya.",
   "updates.status_installing": "Memasang… DashHub akan dimulai ulang.",

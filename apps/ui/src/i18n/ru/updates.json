@@ -6,6 +6,7 @@
   "updates.status_checking": "Поиск новой версии…",
   "updates.status_up_to_date": "У вас последняя версия DashHub.",
   "updates.status_available": "Доступна версия {version}.",
+  "updates.ask_hint": "У вас версия {current}. DashHub сам перезапустится, чтобы установить обновление.",
   "updates.status_downloading": "Загрузка версии {version}…",
   "updates.status_ready": "Версия {version} загружена. Перезапустите DashHub, чтобы установить её.",
   "updates.status_installing": "Установка… DashHub перезапустится.",

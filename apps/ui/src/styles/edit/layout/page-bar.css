@@ -67,6 +67,12 @@
 	max-width: min(360px, calc(100vw - 32px));
 	padding-right: 44px;
 }
+.access-ask ~ .update-ask {
+	display: none;
+}
+.update-ask .btn.primary {
+	background: var(--accent);
+}
 .access-ask .row {
 	flex-wrap: wrap;
 }

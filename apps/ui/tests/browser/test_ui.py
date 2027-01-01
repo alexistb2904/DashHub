@@ -130,6 +130,38 @@ def check_vision(page, base):
     page.unroute("**/api/admin/vision/preview", preview)
 
 
+def check_update_ask(browser, base):
+    view = {"supported": True, "reason": "", "status": "downloading", "automatic": True, "current": "1.0.0", "latest": "1.1.0", "notes": ""}
+    posts = []
+
+    def answer(route):
+        if route.request.method == "POST":
+            posts.append(route.request.post_data_json)
+            view["status"] = "installing"
+        route.fulfill(json=view)
+
+    page = browser.new_page()
+    page.route("**/api/admin/updates", answer)
+    with page.expect_response("**/api/admin/updates"):
+        page.goto(f"{base}/edit")
+    card = page.locator(".update-ask")
+    assert card.count() == 0, "a download that runs by itself asks nothing"
+    view["status"] = "ready"
+    card.get_by_role("button", name="Restart to update").click(timeout=10000)
+    card.get_by_text("Installing").wait_for(timeout=4000)
+    assert posts == [{"action": "install"}], posts
+    view["status"] = "error"
+    card.get_by_role("button", name="Update", exact=True).wait_for(timeout=10000)
+    card.get_by_role("button", name="Later").click()
+    card.wait_for(state="detached")
+    with page.expect_response("**/api/admin/updates"):
+        page.reload()
+    page.wait_for_timeout(500)
+    assert card.count() == 0, "closed until the next start"
+    page.close()
+    print("update card: it waits for the download, installs, and stays closed once closed")
+
+
 def main():
     port = free_port()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -190,6 +222,7 @@ def main():
                 check_pet_saver(page.context.browser, base)
                 check_pet_sheet(page.context.browser, base)
                 check_themes(page, base)
+                check_update_ask(page.context.browser, base)
         finally:
             if errors:
                 print("errors in the page:\n" + "\n".join(dict.fromkeys(errors)))

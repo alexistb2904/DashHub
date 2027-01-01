@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from ..core import desktop_app, i18n
 
+STAY = 24 * 3600
 SPOTS = ["top-right", "top-left", "center", "bottom-right", "bottom-left"]
 POWERSHELL = "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe"
 
@@ -44,6 +45,7 @@ MESSAGES = {}
 ANSWERS = {}
 TOASTS = {}
 BUBBLES = {}
+STAYING = []
 OWN = deque(maxlen=20)  # clickable notifications: their sender tells the screens itself, so the mirror of the PC's notifications skips them
 _listening = None
 
@@ -58,7 +60,7 @@ def page(key):
 
 def show(port, title, body, position, seconds, buttons=(), key=None):
     try:
-        seconds = min(max(float(seconds), 1), 600 if buttons else 60)
+        seconds = min(max(float(seconds), 1), STAY if buttons else 60)
     except (TypeError, ValueError):
         seconds = 5
     key = key or str(time.time_ns())
@@ -100,12 +102,13 @@ def answered(key, index):
     return True
 
 
-def toast_xml(title, body, buttons=(), key="", tap=False):
+def toast_xml(title, body, buttons=(), key="", tap=False, stay=False):
     if tap:
         return toast_xml(title, body).replace("<toast>", f'<toast launch="{html.escape(f"{key}:0")}">', 1)
     actions = "".join(f'<action content="{html.escape(label)}" arguments="{html.escape(f"{key}:{i}")}" activationType="background"/>'
                       for i, label in enumerate(buttons))
-    return (f"<toast><visual><binding template=\"ToastGeneric\"><text>{html.escape(title)}</text><text>{html.escape(body)}</text></binding></visual>"
+    opening = '<toast scenario="reminder">' if stay else "<toast>"
+    return (f"{opening}<visual><binding template=\"ToastGeneric\"><text>{html.escape(title)}</text><text>{html.escape(body)}</text></binding></visual>"
             + (f"<actions>{actions}</actions>" if actions else "") + "</toast>")
 
 
@@ -115,12 +118,12 @@ def toast_clicked(loop, argument):
         loop.call_soon_threadsafe(answered, key, int(index))
 
 
-def _toast(title, body, buttons=(), key="", seconds=0, loop=None, tap=False):
+def _toast(title, body, buttons=(), key="", seconds=0, loop=None, tap=False, stay=False):
     from winsdk.windows.data.xml.dom import XmlDocument
     from winsdk.windows.ui.notifications import ToastActivatedEventArgs, ToastNotification, ToastNotificationManager
 
     doc = XmlDocument()
-    doc.load_xml(toast_xml(title, body, buttons, key, tap))
+    doc.load_xml(toast_xml(title, body, buttons, key, tap, stay))
     notification = ToastNotification(doc)
     if buttons:
         notification.expiration_time = datetime.now(timezone.utc) + timedelta(seconds=seconds)
@@ -129,7 +132,10 @@ def _toast(title, body, buttons=(), key="", seconds=0, loop=None, tap=False):
         TOASTS[key] = notification
     # Windows only shows toasts from an app it knows: the installed DashHub, or PowerShell when run from the sources.
     app = "com.dashhub.desktop" if getattr(sys, "frozen", False) else POWERSHELL
-    ToastNotificationManager.create_toast_notifier(app).show(notification)
+    notifier = ToastNotificationManager.create_toast_notifier(app)
+    notifier.show(notification)
+    if stay:
+        STAYING.append((notifier, notification))
 
 
 def bubble_actions(buttons, tap=False):
@@ -144,14 +150,16 @@ def bubble_signal(member, body):
             answered(key, ids.index(body[1]))
 
 
-async def notify(title, body, buttons=(), on_answer=None, seconds=60, port=None, tap=None):
-    """`tap` says what a click on the notification itself does, and `on_answer` does it."""
+async def notify(title, body, buttons=(), on_answer=None, seconds=60, port=None, tap=None, stay=False):
+    """`tap` says what a click on the notification itself does, and `on_answer` does it. `stay` keeps it on screen until it is answered."""
+    if stay:
+        seconds = STAY
     if tap:
         buttons = [tap]
         OWN.append((title, body))
     key = wait(on_answer, len(buttons), seconds) if buttons else ""
     if sys.platform == "win32":
-        return await asyncio.to_thread(_toast, title, body, buttons, key, seconds, asyncio.get_running_loop(), bool(tap))
+        return await asyncio.to_thread(_toast, title, body, buttons, key, seconds, asyncio.get_running_loop(), bool(tap), stay)
     if sys.platform == "darwin" and buttons:
         if port is not None:
             return show(port, title, body, "top-right", 8 if tap else seconds, buttons, key)
@@ -169,7 +177,31 @@ async def notify(title, body, buttons=(), on_answer=None, seconds=60, port=None,
     if buttons and _listening is not (connection := await dbus.bus()):
         await dbus.on_signal("type='signal',interface='org.freedesktop.Notifications',member='ActionInvoked'", bubble_signal)
         _listening = connection
+    hints, expires = {}, int(seconds * 1000) if buttons and not tap else -1
+    if stay:
+        from dbus_fast import Variant
+
+        # Critical, or GNOME takes it off the screen after a few seconds.
+        hints, expires = {"urgency": Variant("y", 2)}, 0
     reply = await dbus.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify",
-                            "susssasa{sv}i", ["DashHub", 0, "", title, body, actions := bubble_actions(buttons, bool(tap)), {}, int(seconds * 1000) if buttons and not tap else -1])
+                            "susssasa{sv}i", ["DashHub", 0, "", title, body, actions := bubble_actions(buttons, bool(tap)), hints, expires])
     if buttons:
         BUBBLES[reply[0]] = key, actions[::2]
+    if stay:
+        STAYING.append(reply[0])
+
+
+async def withdraw():
+    """The buttons of a notification only work while this server runs."""
+    gone, STAYING[:] = list(STAYING), []
+    for item in gone:
+        try:
+            if sys.platform == "win32":
+                notifier, notification = item
+                await asyncio.to_thread(notifier.hide, notification)
+            else:
+                from .linux import dbus
+
+                await dbus.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "CloseNotification", "u", [item])
+        except Exception as e:
+            print(f"Notification left on screen: {e!r}", flush=True)
