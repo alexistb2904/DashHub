@@ -78,6 +78,7 @@
   "clips.stop": "Couper",
   "clips.open_folder": "Ouvrir le dossier des clips",
   "clips.show_clip": "Afficher dans son dossier",
+  "clips.opens_later": "Le clip s'ouvrira quand tu quitteras le plein écran",
   "clips.saved": "Clip enregistré",
   "clips.saved_n": "{n} clips enregistrés",
   "clips.saved_body": "{name}, {length}",

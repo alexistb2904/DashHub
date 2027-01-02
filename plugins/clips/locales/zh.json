@@ -78,6 +78,7 @@
   "clips.stop": "关闭",
   "clips.open_folder": "打开剪辑文件夹",
   "clips.show_clip": "在文件夹中显示",
+  "clips.opens_later": "退出全屏后将打开剪辑",
   "clips.saved": "剪辑已保存",
   "clips.saved_n": "已保存 {n} 个剪辑",
   "clips.saved_body": "{name}，{length}",

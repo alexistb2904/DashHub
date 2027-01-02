@@ -78,6 +78,7 @@
   "clips.stop": "Вимкнути",
   "clips.open_folder": "Відкрити папку кліпів",
   "clips.show_clip": "Показати в папці",
+  "clips.opens_later": "Кліп відкриється, коли ви вийдете з повноекранного режиму",
   "clips.saved": "Кліп збережено",
   "clips.saved_n": "Збережено кліпів: {n}",
   "clips.saved_body": "{name}, {length}",

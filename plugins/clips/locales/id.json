@@ -78,6 +78,7 @@
   "clips.stop": "Matikan",
   "clips.open_folder": "Buka folder klip",
   "clips.show_clip": "Tampilkan di foldernya",
+  "clips.opens_later": "Klip akan dibuka saat kamu keluar dari layar penuh",
   "clips.saved": "Klip disimpan",
   "clips.saved_n": "{n} klip disimpan",
   "clips.saved_body": "{name}, {length}",

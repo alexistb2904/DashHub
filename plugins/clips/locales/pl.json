@@ -78,6 +78,7 @@
   "clips.stop": "Wyłącz",
   "clips.open_folder": "Otwórz folder klipów",
   "clips.show_clip": "Pokaż w folderze",
+  "clips.opens_later": "Klip otworzy się, gdy wyjdziesz z pełnego ekranu",
   "clips.saved": "Klip zapisany",
   "clips.saved_n": "Zapisane klipy: {n}",
   "clips.saved_body": "{name}, {length}",

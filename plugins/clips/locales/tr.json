@@ -78,6 +78,7 @@
   "clips.stop": "Kapat",
   "clips.open_folder": "Klip klasörünü aç",
   "clips.show_clip": "Klasöründe göster",
+  "clips.opens_later": "Tam ekrandan çıktığında klip açılacak",
   "clips.saved": "Klip kaydedildi",
   "clips.saved_n": "{n} klip kaydedildi",
   "clips.saved_body": "{name}, {length}",

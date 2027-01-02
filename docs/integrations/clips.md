@@ -11,7 +11,7 @@ order: 270
 1. In the editor, open **Settings → Clips** and turn it on. A line under the switch says what it records.
 2. Add **Save clip** to a page, from the **Clips** part of the library.
 3. Press it after something worth keeping. The video lands in the **Clips folder** you see under **Saved clips**, named after the game when DashHub knows it.
-4. Tap the notification, on your screen or on the PC, to open the folder with the clip selected.
+4. Tap the notification, on your screen or on the PC, to open the folder with the clip selected. On Windows, if a game or another app is in full screen, the folder waits until you leave it.
 
 ## Clips that save themselves
 
@@ -50,7 +50,7 @@ Everything is in **Settings → Clips**, in four parts: **Recording**, **Automat
 - **Bitrate**, under **Advanced options**, is how much detail each second of video keeps, whatever the resolution and the frame rate. 1080p at 15 frames per second and 40 Mb/s looks much cleaner than at 4 Mb/s, and makes a file ten times bigger. Pick a number or type your own, up to 100. It's lowered when the clip would take too much memory, or to 8 when the processor does the recording. The line under the switch shows the one in use. On **Automatic**, it follows the **Quality** you choose.
 - **Video format**, under **Advanced options**: H.264 plays everywhere. H.265 makes smaller files and shows up only if your graphics card can record it.
 - **Shortcut to save a clip** works in every app, full screen games included. It is empty until you choose one. Linux needs [one more permission](../getting-started/linux.md#optional-keyboard-and-mouse-triggers) for it.
-- **Also show a notification on the PC** is on at first. Turn it off to keep only the banner on your screens.
+- **Also show a notification on the PC** is on at first. Turn it off to keep only the banner on your screens. Windows usually hides notifications during a full screen game: you find them in the notification center afterwards.
 
 Windows lets only a few programs record a screen at the same time. If Clips says the screen can't be recorded, close another recorder.
 

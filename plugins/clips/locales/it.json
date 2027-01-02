@@ -78,6 +78,7 @@
   "clips.stop": "Disattiva",
   "clips.open_folder": "Apri la cartella dei clip",
   "clips.show_clip": "Mostra nella cartella",
+  "clips.opens_later": "La clip si aprirà quando esci dallo schermo intero",
   "clips.saved": "Clip salvato",
   "clips.saved_n": "{n} clip salvati",
   "clips.saved_body": "{name}, {length}",

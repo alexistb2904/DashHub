@@ -78,6 +78,7 @@
   "clips.stop": "オフにする",
   "clips.open_folder": "クリップのフォルダーを開く",
   "clips.show_clip": "フォルダーで表示",
+  "clips.opens_later": "全画面を終了するとクリップが開きます",
   "clips.saved": "クリップを保存しました",
   "clips.saved_n": "{n} 件のクリップを保存しました",
   "clips.saved_body": "{name}、{length}",

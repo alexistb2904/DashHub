@@ -681,12 +681,21 @@ async def screens(folder, together):
     assert [(s["value"], s["number"], s["label"], s["primary"]) for s in listed] == [("A", 1, "Desk", True), ("B", 2, "Screen 2", False)]
 
     opened = []
-    with mock.patch.object(clips.sys, "platform", "win32"), mock.patch.object(clips.subprocess, "Popen", opened.append), mock.patch.object(p, "open_folder", mock.AsyncMock()) as whole:
+    with mock.patch.object(clips.sys, "platform", "win32"), mock.patch.object(clips.subprocess, "Popen", opened.append), mock.patch.object(p, "open_folder", mock.AsyncMock()) as whole, \
+            mock.patch.object(clips, "OUT_OF_GAME", 0), mock.patch.object(clips.focus, "foreground", mock.AsyncMock(return_value=mock.Mock(fullscreen=False))) as front:
         await p.show(names[1])
         assert opened == [f'explorer.exe /select,"{folder / names[1]}"']
         for name in ("..\\..\\secret.mp4", "/etc/passwd", "gone.mp4", ""):
             await p.show(name)
         assert len(opened) == 1 and whole.await_count == 4, "nothing outside the folder of the clips is shown"
+        front.return_value = mock.Mock(fullscreen=True)
+        await p.show(names[0])
+        await p.show(names[1])
+        await asyncio.sleep(0.05)
+        assert len(opened) == 1 and "full screen" in host.notes[-1][1], "a window in front of a full screen game can close it"
+        front.side_effect = [mock.Mock(fullscreen=full) for full in (False, True, False, False)]
+        await asyncio.wait_for(p.to_open, 5)
+        assert opened[1:] == [f'explorer.exe /select,"{folder / names[1]}"'], "only the last clip asked for opens, once the game is really left"
     await p.stop()
     assert not p.takes
 

@@ -78,6 +78,7 @@
   "clips.stop": "끄기",
   "clips.open_folder": "클립 폴더 열기",
   "clips.show_clip": "폴더에서 보기",
+  "clips.opens_later": "전체 화면을 나가면 클립이 열립니다",
   "clips.saved": "클립을 저장했어요",
   "clips.saved_n": "클립 {n}개를 저장했어요",
   "clips.saved_body": "{name}, {length}",

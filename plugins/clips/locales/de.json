@@ -78,6 +78,7 @@
   "clips.stop": "Ausschalten",
   "clips.open_folder": "Den Clip-Ordner öffnen",
   "clips.show_clip": "Im Ordner anzeigen",
+  "clips.opens_later": "Der Clip öffnet sich, sobald du den Vollbildmodus verlässt",
   "clips.saved": "Clip gespeichert",
   "clips.saved_n": "{n} Clips gespeichert",
   "clips.saved_body": "{name}, {length}",

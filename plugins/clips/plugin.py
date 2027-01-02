@@ -8,13 +8,14 @@ import subprocess
 import sys
 import time
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 
 import psutil
 from aiohttp import web
 
 from dashhub.core import i18n
-from dashhub.platform import overlay, xdg
+from dashhub.platform import focus, overlay, xdg
 from dashhub.toolkit import studio
 from dashhub.api import Plugin, action, button, field, preset
 
@@ -36,6 +37,7 @@ SAVE_LIMIT = 90
 START_LIMIT = 20
 LOOK_AGAIN = 60  # between two looks for a chosen screen that is not plugged in
 CLICKABLE = 3600
+OUT_OF_GAME = 1  # seconds between two looks at whether a full screen app is still in front
 LOOK_LIMIT, READ_LIMIT = 1, 10
 REST = 5  # seconds after a clip in which the end of the same laugh does not make another one
 CAN_HEAR = importlib.util.find_spec("wasmtime") is not None
@@ -228,10 +230,13 @@ class Clips(Plugin):
         self.moments, self.looks = set(), {}
         self.rested, self.closing = 0, False
         self.shown = None
+        self.to_open = None
         self._publish()
         self.publish({"video": ""}, part="time")
 
     async def stop(self):
+        if self.to_open:
+            self.to_open.cancel()
         if self.film and self.film.task:
             await self._end(self.film)
             await asyncio.wait({self.film.task}, timeout=SAVE_LIMIT + 5)
@@ -858,6 +863,9 @@ class Clips(Plugin):
 
     @action("folder", "clips.open_folder", icon="folder")
     async def open_folder(self):
+        await self._out_of_game(self._open_folder)
+
+    async def _open_folder(self):
         folder = self._folder()
         try:
             await asyncio.to_thread(folder.mkdir, parents=True, exist_ok=True)
@@ -874,6 +882,9 @@ class Clips(Plugin):
         path = self._folder() / Path(str(name).replace("\\", "/")).name
         if path.suffix != ".mp4" or not await asyncio.to_thread(path.is_file):
             return await self.open_folder()
+        await self._out_of_game(partial(self._select, path))
+
+    async def _select(self, path):
         if sys.platform == "win32":
             subprocess.Popen(f'explorer.exe /select,"{path}"')
         elif sys.platform == "darwin":
@@ -884,7 +895,32 @@ class Clips(Plugin):
             try:
                 await dbus.call("org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1", "ShowItems", "ass", [[path.as_uri()], ""])
             except Exception:
-                await self.open_folder()
+                await self._open_folder()
+
+    # A window that comes in front of a game in exclusive full screen takes the screen from it, and some games close.
+    async def _out_of_game(self, opening):
+        if not await self._full_screen():
+            return await opening()
+        if self.to_open:
+            self.to_open.cancel()
+        self.to_open = asyncio.create_task(self._open_later(opening))
+        self.notify(self.t("clips.opens_later"))
+
+    async def _open_later(self, opening):
+        # Twice in a row, because a game that changes its display leaves the front for an instant.
+        clear = 0
+        while clear < 2:
+            await asyncio.sleep(OUT_OF_GAME)
+            clear = 0 if await self._full_screen() else clear + 1
+        try:
+            await opening()
+        except (OSError, RuntimeError) as e:
+            print(f"clips: {e}", flush=True)
+
+    @staticmethod
+    async def _full_screen():
+        window = await focus.foreground(fullscreen=True) if sys.platform == "win32" else None
+        return bool(window and window.fullscreen)
 
     @staticmethod
     def _owner(req):

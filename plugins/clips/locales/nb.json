@@ -78,6 +78,7 @@
   "clips.stop": "Slå av",
   "clips.open_folder": "Åpne klippmappen",
   "clips.show_clip": "Vis i mappen",
+  "clips.opens_later": "Klippet åpnes når du går ut av fullskjerm",
   "clips.saved": "Klipp lagret",
   "clips.saved_n": "{n} klipp lagret",
   "clips.saved_body": "{name}, {length}",

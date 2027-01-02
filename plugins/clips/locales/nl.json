@@ -78,6 +78,7 @@
   "clips.stop": "Uitzetten",
   "clips.open_folder": "De map met clips openen",
   "clips.show_clip": "In de map tonen",
+  "clips.opens_later": "De clip opent zodra je het volledige scherm verlaat",
   "clips.saved": "Clip opgeslagen",
   "clips.saved_n": "{n} clips opgeslagen",
   "clips.saved_body": "{name}, {length}",

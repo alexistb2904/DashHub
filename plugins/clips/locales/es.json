@@ -78,6 +78,7 @@
   "clips.stop": "Desactivar",
   "clips.open_folder": "Abrir la carpeta de clips",
   "clips.show_clip": "Mostrar en su carpeta",
+  "clips.opens_later": "El clip se abrirá cuando salgas de la pantalla completa",
   "clips.saved": "Clip guardado",
   "clips.saved_n": "{n} clips guardados",
   "clips.saved_body": "{name}, {length}",

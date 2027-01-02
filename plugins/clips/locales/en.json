@@ -78,6 +78,7 @@
   "clips.stop": "Turn off",
   "clips.open_folder": "Open the clips folder",
   "clips.show_clip": "Show in its folder",
+  "clips.opens_later": "The clip will open when you leave the full screen app",
   "clips.saved": "Clip saved",
   "clips.saved_n": "{n} clips saved",
   "clips.saved_body": "{name}, {length}",

@@ -78,6 +78,7 @@
   "clips.stop": "Desligar",
   "clips.open_folder": "Abrir a pasta de clipes",
   "clips.show_clip": "Mostrar na pasta",
+  "clips.opens_later": "O clipe será aberto quando você sair da tela cheia",
   "clips.saved": "Clipe salvo",
   "clips.saved_n": "{n} clipes salvos",
   "clips.saved_body": "{name}, {length}",
