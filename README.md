@@ -50,7 +50,7 @@ DashHub runs on your PC and puts your music, games, Discord, lights and AI agent
 
 **Dashy** lives on your screens. Feed it, play with it and dress it up, and its house grows into a castle. It has the weather of your city, dances to your music, and stays there when the PC is off. Turn it on under **Extensions → Pet**, or choose it as a screensaver in **Settings → Standby**. [Everything about Dashy](docs/integrations/pet.md).
 
-New in 0.5.9: pages open faster and a slow screen no longer freezes after a tap, [charts](docs/using/charts.md) get your colors and up to 30 days of history, and [Clips](docs/integrations/clips.md) records whole videos. [Everything in 0.5.9](https://github.com/alexistb2904/DashHub/releases/tag/v0.5.9).
+New in 0.6.0: [Clips](docs/integrations/clips.md) saves the moment by itself when you laugh or shout, the [Agent progress](docs/using/ai-agents.md) widget shows your AI agents as Dashys at work, and a [Graphics](docs/screens/android-settings.md#graphics) setting makes the Android app lighter on a slow phone. [Everything in 0.6.0](https://github.com/alexistb2904/DashHub/releases/tag/v0.6.0).
 
 ## A clock and a song, or everything at once
 
